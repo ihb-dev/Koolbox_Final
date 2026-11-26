@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" font-family="Segoe UI, system-ui, sans-serif">
+  
+  <rect width="1200" height="700" fill="#f6f8fa"/>
+  <rect x="0" y="0" width="1200" height="32" fill="#24292e"/>
+  <circle cx="18" cy="16" r="5" fill="#ff5f56"/><circle cx="36" cy="16" r="5" fill="#ffbd2e"/><circle cx="54" cy="16" r="5" fill="#27c93f"/>
+  <text x="600" y="20" fill="#c9d1d9" font-size="11" text-anchor="middle">GitHub Desktop — Resolve conflicts</text>
+  
+  <rect x="0" y="32" width="1200" height="56" fill="#fafbfc" stroke="#d1d5da"/>
+  <rect x="12" y="42" width="380" height="36" rx="3" fill="#ffffff" stroke="#d1d5da"/>
+  <text x="28" y="58" fill="#586069" font-size="10">Current repository</text>
+  <text x="28" y="72" fill="#24292e" font-size="13" font-weight="600">go4food-customised</text>
+  <polyline points="376,62 382,68 388,62" fill="none" stroke="#586069" stroke-width="1.5"/>
+  <rect x="404" y="42" width="380" height="36" rx="3" fill="#ffffff" stroke="#d1d5da"/>
+  <text x="420" y="58" fill="#586069" font-size="10">Current branch</text>
+  <text x="420" y="72" fill="#24292e" font-size="13" font-weight="600">main</text>
+  <polyline points="768,62 774,68 780,62" fill="none" stroke="#586069" stroke-width="1.5"/>
+  <rect x="796" y="42" width="380" height="36" rx="3" fill="#ffffff" stroke="#d1d5da" stroke-width="1"/>
+  <text x="812" y="58" fill="#586069" font-size="10">Fetch origin</text>
+  <text x="812" y="72" fill="#24292e" font-size="13" font-weight="600">Last fetched just now</text>
+  
+  <rect width="1200" height="700" fill="#000" opacity="0.35"/>
+  <rect x="180" y="120" width="840" height="480" rx="8" fill="#ffffff" stroke="#d1d5da"/>
+  
+    <text x="210" y="170" fill="#24292e" font-size="22" font-weight="600">Resolve conflicts before merge</text>
+    <line x1="210" y1="190" x2="990" y2="190" stroke="#e1e4e8"/>
+    <rect x="210" y="208" width="760" height="44" rx="6" fill="#fff4f4" stroke="#f9d0d0"/>
+    <circle cx="230" cy="230" r="10" fill="#e7000b"/>
+    <text x="226" y="236" fill="#ffffff" font-size="13" font-weight="700">!</text>
+    <text x="252" y="236" fill="#24292e" font-size="13">3 conflicted files. Open them in your editor, resolve the markers, then save.</text>
+    <rect x="210" y="270" width="760" height="44" fill="#fafbfc" stroke="#d1d5da"/>
+    <text x="230" y="298" fill="#24292e" font-size="13">customer/lib/utils/fire_store_utils.dart</text>
+    <text x="820" y="298" fill="#e7000b" font-size="12" font-weight="600">2 conflicts</text>
+    <rect x="890" y="280" width="64" height="26" rx="4" fill="#ffffff" stroke="#d1d5da"/>
+    <text x="922" y="298" fill="#24292e" font-size="11" text-anchor="middle">Open</text>
+    <rect x="210" y="318" width="760" height="44" fill="#fafbfc" stroke="#d1d5da"/>
+    <text x="230" y="346" fill="#24292e" font-size="13">customer/lib/languages/app_en.dart</text>
+    <text x="820" y="346" fill="#e7000b" font-size="12" font-weight="600">1 conflict</text>
+    <rect x="890" y="328" width="64" height="26" rx="4" fill="#ffffff" stroke="#d1d5da"/>
+    <text x="922" y="346" fill="#24292e" font-size="11" text-anchor="middle">Open</text>
+    <rect x="210" y="366" width="760" height="44" fill="#fafbfc" stroke="#d1d5da"/>
+    <text x="230" y="394" fill="#24292e" font-size="13">customer/pubspec.yaml</text>
+    <text x="820" y="394" fill="#e7000b" font-size="12" font-weight="600">1 conflict</text>
+    <rect x="890" y="376" width="64" height="26" rx="4" fill="#ffffff" stroke="#d1d5da"/>
+    <text x="922" y="394" fill="#24292e" font-size="11" text-anchor="middle">Open</text>
+    <rect x="690" y="488" width="120" height="40" rx="4" fill="#ffffff" stroke="#d1d5da"/>
+    <text x="750" y="514" fill="#24292e" font-size="13" text-anchor="middle">Abort merge</text>
+    <rect x="820" y="488" width="150" height="40" rx="4" fill="#2da44e"/>
+    <text x="895" y="514" fill="#ffffff" font-size="13" text-anchor="middle" font-weight="600">Continue merge</text>
+    <rect x="820" y="488" width="150" height="40" rx="4" fill="none" stroke="#e7000b" stroke-width="3"/>
+  
+  <rect x="40" y="660" width="1120" height="32" rx="4" fill="#e7000b"/>
+  <text x="600" y="681" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle">&#9654; Resolve each file in your editor, then click Continue merge</text>
+</svg>

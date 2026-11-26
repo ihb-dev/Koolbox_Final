@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" font-family="Segoe UI, system-ui, sans-serif">
+  
+  <rect width="1200" height="700" fill="#f6f8fa"/>
+  <rect x="0" y="0" width="1200" height="32" fill="#24292e"/>
+  <circle cx="18" cy="16" r="5" fill="#ff5f56"/><circle cx="36" cy="16" r="5" fill="#ffbd2e"/><circle cx="54" cy="16" r="5" fill="#27c93f"/>
+  <text x="600" y="20" fill="#c9d1d9" font-size="11" text-anchor="middle">GitHub Desktop — v4.2.0 branch</text>
+  
+  <rect x="0" y="32" width="1200" height="56" fill="#fafbfc" stroke="#d1d5da"/>
+  <rect x="12" y="42" width="380" height="36" rx="3" fill="#ffffff" stroke="#d1d5da"/>
+  <text x="28" y="58" fill="#586069" font-size="10">Current repository</text>
+  <text x="28" y="72" fill="#24292e" font-size="13" font-weight="600">go4food-customised</text>
+  <polyline points="376,62 382,68 388,62" fill="none" stroke="#586069" stroke-width="1.5"/>
+  <rect x="404" y="42" width="380" height="36" rx="3" fill="#ffffff" stroke="#d1d5da"/>
+  <text x="420" y="58" fill="#586069" font-size="10">Current branch</text>
+  <text x="420" y="72" fill="#24292e" font-size="13" font-weight="600">v4.2.0</text>
+  <polyline points="768,62 774,68 780,62" fill="none" stroke="#586069" stroke-width="1.5"/>
+  <rect x="796" y="42" width="380" height="36" rx="3" fill="#ffffff" stroke="#3068FF" stroke-width="2"/>
+  <text x="812" y="58" fill="#586069" font-size="10">Push origin</text>
+  <text x="812" y="72" fill="#24292e" font-size="13" font-weight="600">1 commit to push</text>
+  <rect x="0" y="88" width="1200" height="612" fill="#ffffff"/>
+  <rect x="0" y="88" width="380" height="612" fill="#ffffff" stroke="#d1d5da"/>
+  <rect x="10" y="100" width="180" height="32" rx="3" fill="#fafbfc"/>
+  <text x="32" y="121" fill="#586069" font-size="12">Changes</text>
+  <rect x="194" y="100" width="176" height="32" rx="3" fill="#f1f8ff" stroke="#3068FF"/>
+  <text x="240" y="121" fill="#3068FF" font-size="12" font-weight="600">History</text>
+  <rect x="14" y="146" width="352" height="56" fill="#f1f8ff" stroke="#3068FF"/>
+  <text x="26" y="170" fill="#24292e" font-size="13" font-weight="600">Upgrade to v4.2.0</text>
+  <text x="26" y="190" fill="#586069" font-size="11">you committed just now &#8226; 218 files changed</text>
+  <text x="26" y="232" fill="#586069" font-size="11">Earlier history&#8230;</text>
+  <text x="26" y="258" fill="#24292e" font-size="13">Initial commit — my customised v1.3 build</text>
+  <rect x="380" y="88" width="820" height="612" fill="#ffffff" stroke="#d1d5da"/>
+  <text x="790" y="360" fill="#24292e" font-size="22" font-weight="600" text-anchor="middle">Push your local changes to origin</text>
+  <text x="790" y="396" fill="#586069" font-size="14" text-anchor="middle">1 commit on v4.2.0 needs to be uploaded to GitHub.</text>
+  <rect x="40" y="660" width="1120" height="32" rx="4" fill="#e7000b"/>
+  <text x="600" y="681" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle">&#9654; Click "Push origin" at the top-right</text>
+</svg>

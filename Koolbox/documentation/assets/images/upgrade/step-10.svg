@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" font-family="Segoe UI, system-ui, sans-serif">
+  <rect width="1200" height="700" fill="#f6f8fa"/>
+  <rect x="0" y="0" width="1200" height="40" fill="#e7e9eb"/>
+  <text x="600" y="26" fill="#24292e" font-size="13" text-anchor="middle" font-weight="600">File Explorer — copying v4.2.0 lib folders</text>
+  <rect x="20" y="60" width="560" height="620" rx="6" fill="#ffffff" stroke="#d1d5da"/>
+  <rect x="20" y="60" width="560" height="40" fill="#fafbfc" stroke="#d1d5da"/>
+  <text x="36" y="86" fill="#24292e" font-size="13" font-weight="600">v4.2.0-package  (source)</text>
+  <g font-size="13" fill="#24292e">
+    <text x="40" y="140">customer/</text>
+    <text x="60" y="166">lib  -&gt; <tspan fill="#2da44e" font-weight="600">copy this</tspan></text>
+    <text x="40" y="200">restaurant/</text>
+    <text x="60" y="226">lib  -&gt; <tspan fill="#2da44e" font-weight="600">copy this</tspan></text>
+    <text x="40" y="260">driver/</text>
+    <text x="60" y="286">lib  -&gt; <tspan fill="#2da44e" font-weight="600">copy this</tspan></text>
+    <text x="40" y="320">admin_panel/</text>
+    <text x="60" y="346">lib  -&gt; <tspan fill="#2da44e" font-weight="600">copy this</tspan></text>
+    <text x="40" y="380">function/</text>
+    <text x="60" y="406">functions  -&gt; <tspan fill="#2da44e" font-weight="600">copy this</tspan></text>
+    <text x="40" y="446" fill="#959da5">android (do not copy)</text>
+    <text x="40" y="470" fill="#959da5">ios (do not copy)</text>
+    <text x="40" y="494" fill="#959da5">assets (do not copy)</text>
+  </g>
+  <text x="600" y="380" fill="#586069" font-size="32" text-anchor="middle">&#10142;</text>
+  <rect x="620" y="60" width="560" height="620" rx="6" fill="#ffffff" stroke="#d1d5da"/>
+  <rect x="620" y="60" width="560" height="40" fill="#fafbfc" stroke="#d1d5da"/>
+  <text x="636" y="86" fill="#24292e" font-size="13" font-weight="600">go4food-customised  (your project)</text>
+  <g font-size="13" fill="#24292e">
+    <text x="640" y="140">customer/</text>
+    <text x="660" y="166">lib  &#8592; <tspan fill="#e7000b" font-weight="600">replace</tspan></text>
+    <text x="640" y="200">restaurant/</text>
+    <text x="660" y="226">lib  &#8592; <tspan fill="#e7000b" font-weight="600">replace</tspan></text>
+    <text x="640" y="260">driver/</text>
+    <text x="660" y="286">lib  &#8592; <tspan fill="#e7000b" font-weight="600">replace</tspan></text>
+    <text x="640" y="320">admin_panel/</text>
+    <text x="660" y="346">lib  &#8592; <tspan fill="#e7000b" font-weight="600">replace</tspan></text>
+    <text x="640" y="380">function/</text>
+    <text x="660" y="406">functions  &#8592; <tspan fill="#e7000b" font-weight="600">replace</tspan></text>
+    <text x="640" y="446" fill="#959da5">android (keep yours)</text>
+    <text x="640" y="470" fill="#959da5">ios (keep yours, with GoogleService-Info.plist)</text>
+    <text x="640" y="494" fill="#959da5">assets (keep your branding)</text>
+  </g>
+</svg>

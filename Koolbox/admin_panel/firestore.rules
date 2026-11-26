@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Temporary initial policy for testing the admin panel only.
+    // Admin records must be created by the project owner in Firebase Console.
+    function isKoolboxAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admin/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admin/$(request.auth.uid)).data.roleId == 'e6b30c67-8bcf-4971-aaf7-b5e23284b77b'
+        && get(/databases/$(database)/documents/admin/$(request.auth.uid)).data.isActive == true;
+    }
+
+    match /{document=**} {
+      allow read, write: if isKoolboxAdmin();
+    }
+  }
+}

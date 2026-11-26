@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" font-family="Segoe UI, system-ui, sans-serif">
+  
+  <rect width="1200" height="700" fill="#f6f8fa"/>
+  <rect x="0" y="0" width="1200" height="32" fill="#24292e"/>
+  <circle cx="18" cy="16" r="5" fill="#ff5f56"/><circle cx="36" cy="16" r="5" fill="#ffbd2e"/><circle cx="54" cy="16" r="5" fill="#27c93f"/>
+  <text x="600" y="20" fill="#c9d1d9" font-size="11" text-anchor="middle">GitHub Desktop — main branch</text>
+  
+  <rect x="0" y="32" width="1200" height="56" fill="#fafbfc" stroke="#d1d5da"/>
+  <rect x="12" y="42" width="380" height="36" rx="3" fill="#ffffff" stroke="#d1d5da"/>
+  <text x="28" y="58" fill="#586069" font-size="10">Current repository</text>
+  <text x="28" y="72" fill="#24292e" font-size="13" font-weight="600">go4food-customised</text>
+  <polyline points="376,62 382,68 388,62" fill="none" stroke="#586069" stroke-width="1.5"/>
+  <rect x="404" y="42" width="380" height="36" rx="3" fill="#ffffff" stroke="#d1d5da"/>
+  <text x="420" y="58" fill="#586069" font-size="10">Current branch</text>
+  <text x="420" y="72" fill="#24292e" font-size="13" font-weight="600">main</text>
+  <polyline points="768,62 774,68 780,62" fill="none" stroke="#586069" stroke-width="1.5"/>
+  <rect x="796" y="42" width="380" height="36" rx="3" fill="#ffffff" stroke="#d1d5da" stroke-width="1"/>
+  <text x="812" y="58" fill="#586069" font-size="10">Fetch origin</text>
+  <text x="812" y="72" fill="#24292e" font-size="13" font-weight="600">Last fetched just now</text>
+  
+  <rect width="1200" height="700" fill="#000" opacity="0.35"/>
+  <rect x="320" y="100" width="560" height="540" rx="8" fill="#ffffff" stroke="#d1d5da"/>
+  
+    <text x="350" y="150" fill="#24292e" font-size="22" font-weight="600">Merge into main</text>
+    <line x1="350" y1="170" x2="850" y2="170" stroke="#e1e4e8"/>
+    <text x="350" y="206" fill="#586069" font-size="13">Choose a branch to merge into</text>
+    <text x="350" y="226" fill="#24292e" font-size="14" font-weight="600">main</text>
+    <rect x="350" y="248" width="500" height="40" rx="4" fill="#fafbfc" stroke="#d1d5da"/>
+    <text x="364" y="274" fill="#959da5" font-size="13">Filter branches</text>
+    <rect x="350" y="296" width="500" height="36" fill="#fff4f4" stroke="#e7000b" stroke-width="2"/>
+    <circle cx="368" cy="314" r="5" fill="#3068FF"/>
+    <text x="384" y="319" fill="#24292e" font-size="14" font-weight="600">v4.2.0</text>
+    <text x="730" y="319" fill="#586069" font-size="12">just now</text>
+    <text x="350" y="356" fill="#586069" font-size="12">develop</text>
+    <text x="350" y="378" fill="#586069" font-size="12">feature/old-experiment</text>
+    <text x="350" y="430" fill="#2da44e" font-size="13">218 commits will be merged from v4.2.0 into main</text>
+    <rect x="610" y="488" width="100" height="40" rx="4" fill="#ffffff" stroke="#d1d5da"/>
+    <text x="660" y="514" fill="#24292e" font-size="13" text-anchor="middle">Cancel</text>
+    <rect x="720" y="488" width="130" height="40" rx="4" fill="#2da44e"/>
+    <text x="785" y="514" fill="#ffffff" font-size="13" text-anchor="middle" font-weight="600">Create a merge commit</text>
+    <rect x="720" y="488" width="130" height="40" rx="4" fill="none" stroke="#e7000b" stroke-width="3"/>
+  
+  <rect x="40" y="660" width="1120" height="32" rx="4" fill="#e7000b"/>
+  <text x="600" y="681" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle">&#9654; Select v4.2.0 then click "Create a merge commit"</text>
+</svg>

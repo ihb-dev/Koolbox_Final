@@ -1,0 +1,2976 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <head>
+        <meta charset="utf-8">
+        <title>Go4Food - Documentation</title>
+        <meta name="description" content="Author: Elaynetech, Support: info@elaynetech.com">
+        <meta name="author" content="Elaynetech">
+        <meta name="copyright" content="Elaynetech">
+        <meta name="generator" content="Documenter v2.0 http://rxa.li/documenter">
+        <META NAME="robots" CONTENT="noindex,nofollow">
+        <link href="https://fonts.googleapis.com/css?family=Montserrat:300,400,500,600,700,800,900" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css?family=Poppins:400,500,600,700" rel="stylesheet">
+        <link rel="stylesheet" href="assets/css/documenter_style.css" media="all">
+        <link rel="stylesheet" href="assets/js/google-code-prettify/prettify.css" media="screen">
+        <script src="assets/js/google-code-prettify/prettify.js"></script>
+        <script src="assets/js/jquery.js"></script>
+        <script src="assets/js/jquery.scrollTo.js"></script>
+        <script src="assets/js/jquery.easing.js"></script>
+        <script>document.createElement('section'); var duration = '500', easing = 'swing';</script>
+        <script src="assets/js/script.js"></script>
+        <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg"/>
+    </head>
+</head>
+
+<body class="documenter-project-folder">
+
+    <!-- ===== SIDEBAR ===== -->
+    <div id="documenter_sidebar">
+        <a href="#documenter_cover" id="documenter_logo">
+            <img src="./assets/images/logo.svg" height="50" width="50" alt="Go4Food Logo" />
+            <span class="logo-title">Go4Food</span>
+        </a>
+        <ul id="documenter_nav">
+            <li><a class="current" href="#introduction" title="Home">Home</a></li>
+            <li><a href="#prerequisites" title="Prerequisites">Prerequisites</a></li>
+            <li><a href="#quick-start" title="Quick Start Guide">Quick Start Guide</a></li>
+            <li><a href="#setting-up-flutter" title="Setting Up Flutter">Setting Up Flutter</a></li>
+            <li>
+                <a href="#enabling-authentication-firebase-console" title="Enabling Authentication">Enabling Authentication</a>
+            </li>
+            <li>
+                <a href="#firestore-database-collection-import-export" title="Firestore Database Import">Firestore Database Import</a>
+            </li>
+            <li>
+                <a href="#firestore-database-indexing-import" title="Firestore Database Indexing">Firestore Database Indexing</a>
+            </li>
+            <li>
+                <a href="#import-firebase-cloud-function" title="Firebase Cloud Function">Firebase Cloud Function</a>
+            </li>
+            <li>
+                <a href="#admin-setup" title="Admin Setup">Admin Setup</a>
+                <ul>
+                    <li><a href="#change-app-name">Change App Name</a></li>
+                    <li><a href="#setup-firebase">Setup Firebase</a></li>
+                    <li><a href="#create-a-google-maps-key">Google Maps API Key</a></li>
+                    <li><a href="#change-fav-icon">Change Favicon</a></li>
+                    <li><a href="#cors-config">CORS Configuration</a></li>
+                    <li><a href="#deploy-server">Deploy on Server</a></li>
+                    <li><a href="#deploy-firebase">Deploy on Firebase</a></li>
+                </ul>
+            </li>
+            <li>
+                <a href="#application-setup" title="Application Setup">Application Setup</a>
+                <ul>
+                    <li><a href="#changing-package-name-in-flutter">Change Package Name</a></li>
+                    <li><a href="#changing-application-name-in-flutter-for-android-iOS-and-web">Change App Name</a></li>
+                    <li><a href="#changing-application-logo">Change App Logo</a></li>
+                    <li><a href="#setting-up-firebase">Firebase Setup (CLI)</a></li>
+                    <li><a href="#setting-up-firebase-manually">Firebase Setup (Manual)</a></li>
+                    <li><a href="#create-a-google-maps-api-key-and-integrate">Google Maps API</a></li>
+                    <li><a href="#generate-keys">Generate SHA Keys</a></li>
+                    <li><a href="#generate-jks-file">Generate JKS File</a></li>
+                    <li><a href="#create-apk-aab-file">Generate APK/AAB</a></li>
+                    <li><a href="#to-run-a-flutter-application">Run Flutter App</a></li>
+                </ul>
+            </li>
+            <li>
+                <a href="#get-notification" title="Notification Setup">Notification Setup</a>
+            </li>
+            <li>
+                <a href="#notification-setup-for-web" title="Web Notification Setup">Web Notification Setup</a>
+            </li>
+            <li>
+                <a href="#landing-page-setting" title="Landing Page Setting">Landing Page Setting</a>
+            </li>
+            <li>
+                <a href="#localization-setup" title="Localization (Multi-Language)">Localization (Multi-Language)</a>
+            </li>
+            <li><a href="#troubleshooting" title="Troubleshooting">Troubleshooting</a></li>
+            <li><a href="#faq" title="FAQ">FAQ</a></li>
+            <li>
+                <a href="#upgrade-guide" title="Upgrade Guide">Upgrade Guide</a>
+                <ul>
+                    <li><a href="#upgrade-github-desktop">Upgrade via GitHub Desktop</a></li>
+                    <li><a href="#upgrade-manual-lib">Manual Upgrade &mdash; Replace lib</a></li>
+                </ul>
+            </li>
+            <li><a href="#changelog" title="Changelog">Changelog</a></li>
+        </ul>
+        <div id="documenter_copyright">&copy; Go4Food by Elaynetech. All Rights Reserved.</div>
+    </div>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div id="documenter_content">
+
+        <!-- ===== INTRODUCTION ===== -->
+        <section id="introduction">
+            <div class="hero-banner">
+                <h1>Go4Food Documentation</h1>
+                <p>Setup and deployment guide for your multi-platform food delivery app.</p>
+                <span class="version-badge">v4.2.0 - Flutter + Firebase</span>
+            </div>
+
+            <div class="quick-info">
+                <div class="quick-info-card">
+                    <div class="card-icon">&#128187;</div>
+                    <div class="card-label">Platform</div>
+                    <div class="card-value">Android, iOS &amp; Web</div>
+                </div>
+                <div class="quick-info-card">
+                    <div class="card-icon">&#128295;</div>
+                    <div class="card-label">Framework</div>
+                    <div class="card-value">Flutter + Firebase</div>
+                </div>
+                <div class="quick-info-card">
+                    <div class="card-icon">&#128231;</div>
+                    <div class="card-label">Support Email</div>
+                    <div class="card-value"><a href="mailto:info@elaynetech.com">info@elaynetech.com</a></div>
+                </div>
+                <div class="quick-info-card">
+                    <div class="card-icon">&#128222;</div>
+                    <div class="card-label">WhatsApp</div>
+                    <div class="card-value"><a href="tel:+919904697433">+91 99046 97433</a></div>
+                </div>
+            </div>
+
+            <h3>Key Features</h3>
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <div class="feature-icon">&#128241;</div>
+                    <h4>Multi-Platform</h4>
+                    <p>One Flutter codebase for Android, iOS, and Web.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">&#128272;</div>
+                    <h4>Authentication</h4>
+                    <p>Phone, Google, and Apple sign-in via Firebase Auth.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">&#128506;</div>
+                    <h4>Location Services</h4>
+                    <p>Google Maps for live delivery tracking and location pickers.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">&#128276;</div>
+                    <h4>Push Notifications</h4>
+                    <p>Live notifications via Firebase Cloud Messaging (FCM) on every platform.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">&#9881;</div>
+                    <h4>Admin Panel</h4>
+                    <p>Flutter web dashboard for orders, users, and restaurants.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">&#9729;</div>
+                    <h4>Serverless Backend</h4>
+                    <p>Firebase Cloud Functions and Firestore. Scales for you.</p>
+                </div>
+            </div>
+
+            <h3>What's Included</h3>
+            <ul>
+                <li><span>Customer App</span> - Flutter mobile app for Android &amp; iOS</li>
+                <li><span>Admin Panel</span> - Flutter web dashboard</li>
+                <li><span>Cloud Functions</span> - Firebase backend for orders, notifications, etc.</li>
+                <li><span>Landing Page</span> - Marketing page wired to Firebase</li>
+                <li><span>Database Files</span> - Pre-built Firestore collections</li>
+                <li><span>Firestore Indexes</span> - Tuned indexes for faster queries</li>
+                <li><span>Documentation</span> - This setup guide</li>
+            </ul>
+        </section>
+
+        <!-- ===== PREREQUISITES ===== -->
+        <section id="prerequisites">
+            <div class="page-header">
+                <h2>Prerequisites</h2>
+                <hr class="notop">
+            </div>
+            <p>Get these tools and accounts ready before you start.</p>
+
+            <h3>Required Software</h3>
+            <table class="requirements-table">
+                <thead>
+                    <tr>
+                        <th>Software</th>
+                        <th>Version</th>
+                        <th>Purpose</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Flutter SDK</strong></td>
+                        <td>Latest Stable</td>
+                        <td>Framework for building the app</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Dart SDK</strong></td>
+                        <td>Bundled with Flutter</td>
+                        <td>Programming language for Flutter</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Android Studio</strong></td>
+                        <td>Latest</td>
+                        <td>IDE &amp; Android SDK/Emulator</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Xcode</strong> (macOS only)</td>
+                        <td>Latest</td>
+                        <td>iOS development &amp; simulator</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Node.js &amp; npm</strong></td>
+                        <td>LTS version</td>
+                        <td>Firebase CLI &amp; Cloud Functions</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Firebase CLI</strong></td>
+                        <td>Latest</td>
+                        <td>Deploy and manage Firebase services</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Git</strong></td>
+                        <td>Latest</td>
+                        <td>Version control</td>
+                    </tr>
+                    <tr>
+                        <td><strong>VS Code / Android Studio</strong></td>
+                        <td>Latest</td>
+                        <td>Code editor with Flutter/Dart plugins</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Required Accounts</h3>
+            <ul>
+                <li><span>Google Account</span> - For Firebase Console &amp; Google Cloud</li>
+                <li><span>Firebase Account</span> - Project hosting, database, authentication, and functions</li>
+                <li><span>Google Cloud Console</span> - For Google Maps API keys</li>
+                <li><span>Apple Developer Account</span> (optional) - Required for iOS deployment &amp; Apple Sign-In</li>
+                <li><span>Google Play Console</span> (optional) - For publishing to Google Play Store</li>
+            </ul>
+
+            <div class="warning-box info-box">
+                <h5>Important:</h5>
+                <ul style="margin-bottom: 0;">
+                    <li>Cloud Functions and phone auth need the <strong>Blaze plan</strong> (pay-as-you-go). The free Spark plan won't run them.</li>
+                    <li>Check Flutter's <strong>system requirements</strong> for your OS.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ===== QUICK START GUIDE ===== -->
+        <section id="quick-start">
+            <div class="page-header">
+                <h2>Quick Start Guide</h2>
+                <hr class="notop">
+            </div>
+            <p>Follow these steps in order. Each one links to its detailed section below.</p>
+
+            <div class="toc-box">
+                <h4>Setup Sequence</h4>
+                <ol>
+                    <li><a href="#setting-up-flutter">Install and configure Flutter SDK</a></li>
+                    <li><a href="#setup-firebase">Create a Firebase project and connect it to your app</a></li>
+                    <li><a href="#enabling-authentication-firebase-console">Enable authentication methods (Phone, Google, Apple)</a></li>
+                    <li><a href="#firestore-database-collection-import-export">Import the Firestore database collections</a></li>
+                    <li><a href="#firestore-database-indexing-import">Deploy Firestore indexes for optimized queries</a></li>
+                    <li><a href="#import-firebase-cloud-function">Deploy Firebase Cloud Functions</a></li>
+                    <li><a href="#create-a-google-maps-api-key-and-integrate">Set up Google Maps API keys</a></li>
+                    <li><a href="#generate-keys">Generate and add SHA-1/SHA-256 keys to Firebase</a></li>
+                    <li><a href="#get-notification">Configure push notifications</a></li>
+                    <li><a href="#admin-setup">Set up the Admin Panel</a></li>
+                    <li><a href="#to-run-a-flutter-application">Build and run the application</a></li>
+                </ol>
+            </div>
+
+            <div class="success-box">
+                <h5>Estimated Setup Time</h5>
+                <p>Setup usually takes <strong>1-2 hours</strong>, depending on your Flutter and Firebase experience.</p>
+            </div>
+        </section>
+
+        <!-- ===== SETTING UP FLUTTER ===== -->
+        <section id="setting-up-flutter">
+            <div class="page-header">
+                <h2>Setting Up Flutter on Windows and macOS</h2>
+                <hr class="notop">
+            </div>
+            <p>Install Flutter on Windows or macOS using the steps below.</p>
+
+            <h3>Setting Up Flutter on Windows</h3>
+            <h5>System Requirements</h5>
+            <ul>
+                <li><span>Operating System:</span> Windows 10 or later (64-bit)</li>
+                <li><span>Disk Space:</span> At least 2.8 GB (excluding IDE and tools)</li>
+                <li><span>Required Tool:</span> Git for Windows</li>
+            </ul>
+
+            <h5>Download Flutter SDK</h5>
+            <ul>
+                <li>Open the <a href="https://docs.flutter.dev/get-started/install/windows" target="_blank">Flutter install page</a>.</li>
+                <li>Download the latest <span>stable</span> SDK (ZIP).</li>
+                <li>Extract the ZIP and move the <span class="green">flutter</span> folder somewhere safe, e.g. <span class="green">C:\src\flutter</span>.</li>
+            </ul>
+
+            <h5>Add Flutter to System Path</h5>
+            <ul>
+                <li>Open Start, search for <span>"Environment Variables"</span>, and click <span>"Edit the system environment variables"</span>.</li>
+                <li>In <span>System Properties</span>, click <span>Environment Variables</span>.</li>
+                <li>Under <span>User variables</span>, find the <span class="green">Path</span> variable.</li>
+                <li>If it exists, click <span>Edit</span> and add <span class="green">flutter\bin</span> (e.g. <span class="green">C:\src\flutter\bin</span>) at the end.</li>
+                <li>If not, click <span>New</span>, name it <span class="green">Path</span>, and enter the path to <span class="green">flutter\bin</span>.</li>
+            </ul>
+
+            <h5>Verify Installation</h5>
+            <ul>
+                <li>Open <span>Command Prompt</span> and run:</li>
+            </ul>
+            <pre><code>flutter doctor</code></pre>
+            <ul>
+                <li>It checks your setup and lists anything missing (like Android Studio).</li>
+            </ul>
+
+            <h5>Install Android Studio</h5>
+            <ul>
+                <li>Get it from <a href="https://developer.android.com/studio" target="_blank">developer.android.com</a>.</li>
+                <li>Run the installer. It also installs:</li>
+                <ul>
+                    <li>Android SDK</li>
+                    <li>Android SDK Command-line Tools</li>
+                    <li>Android SDK Build-Tools</li>
+                </ul>
+                <li>Open <span>Android Studio &gt; Settings &gt; Plugins</span> and install the <span>Flutter</span> and <span>Dart</span> plugins.</li>
+            </ul>
+
+            <h5>Set Up an Android Emulator</h5>
+            <ul>
+                <li>In Android Studio, open <span>Tools &gt; AVD Manager</span>.</li>
+                <li>Follow the prompts to create a new Android Virtual Device (AVD).</li>
+            </ul>
+
+            <h5>Final Setup Check</h5>
+            <ul>
+                <li>Run it again to confirm everything is set:</li>
+            </ul>
+            <pre><code>flutter doctor</code></pre>
+            <ul>
+                <li>Fix any issues it lists.</li>
+            </ul>
+
+            <h3>Setting Up Flutter on macOS</h3>
+            <h5>System Requirements</h5>
+            <ul>
+                <li><span>Operating System:</span> macOS 10.15 (Catalina) or later</li>
+                <li><span>Disk Space:</span> At least 2.8 GB (excluding IDE and tools)</li>
+                <li><span>Required Tools:</span> Git, Xcode (for iOS development)</li>
+            </ul>
+
+            <h5>Download Flutter SDK</h5>
+            <ul>
+                <li>Open the <a href="https://docs.flutter.dev/get-started/install/macos" target="_blank">Flutter install page for macOS</a>.</li>
+                <li>Download and extract the SDK somewhere, e.g. <span class="green">~/development/flutter</span>.</li>
+            </ul>
+
+            <h5>Add Flutter to PATH</h5>
+            <ul>
+                <li>Open your shell profile (<span class="green">.zshrc</span> or <span class="green">.bashrc</span>) and add:</li>
+            </ul>
+            <pre><code>export PATH="$PATH:$HOME/development/flutter/bin"</code></pre>
+            <ul>
+                <li>Run <span class="green">source ~/.zshrc</span> or restart the terminal to apply.</li>
+            </ul>
+
+            <h5>Install Xcode</h5>
+            <ul>
+                <li>Install Xcode from the Mac App Store.</li>
+                <li>Then configure the CLI tools:</li>
+            </ul>
+            <pre><code>sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
+sudo xcodebuild -runFirstLaunch</code></pre>
+
+            <h5>Install CocoaPods</h5>
+            <ul>
+                <li>Needed for iOS dependencies:</li>
+            </ul>
+            <pre><code>sudo gem install cocoapods</code></pre>
+
+            <h5>Verify Installation</h5>
+            <pre><code>flutter doctor</code></pre>
+            <ul>
+                <li>Fix any issues before moving on.</li>
+            </ul>
+        </section>
+
+        <!-- ===== ENABLING AUTHENTICATION ===== -->
+        <section id="enabling-authentication-firebase-console">
+            <div class="page-header">
+                <h2>Enabling Authentication (Firebase Console)</h2>
+                <hr class="notop">
+            </div>
+            <p>Go4Food supports three sign-in methods. Enable each one in the Firebase Console.</p>
+
+            <div class="auth-cards">
+                <div class="auth-card">
+                    <div class="auth-card-icon">&#128241;</div>
+                    <h3>1. Phone Authentication</h3>
+                    <ul>
+                        <li>Open the <a href="https://console.firebase.google.com/" target="_blank">Firebase Console</a> and select your project.</li>
+                        <li>In the sidebar, click <span>"Authentication"</span>.</li>
+                        <li>Open the <span>"Sign-in method"</span> tab.</li>
+                        <li>Find <span>"Phone"</span>, click the edit icon, toggle it on, and click <span>Save</span>.</li>
+                    </ul>
+                </div>
+
+                <div class="auth-card">
+                    <div class="auth-card-icon">&#128100;</div>
+                    <h3>2. Google Sign-In</h3>
+                    <ul>
+                        <li>In the same <span>Sign-in method</span> tab, click the edit icon next to <span>"Google"</span>.</li>
+                        <li>Toggle <span>Enable</span> on.</li>
+                        <li>If asked, fill in the <span>OAuth consent screen</span>:
+                            <ul>
+                                <li>App name</li>
+                                <li>Support email</li>
+                                <li>Developer contact details</li>
+                            </ul>
+                        </li>
+                        <li>Save.</li>
+                    </ul>
+                </div>
+
+                <div class="auth-card">
+                    <div class="auth-card-icon">&#63743;</div>
+                    <h3>3. Apple Sign-In</h3>
+                    <ul>
+                        <li>In <span>Authentication &gt; Sign-in method</span>, click the edit icon next to <span>Apple</span>.</li>
+                        <li>Enable it and add your Apple Developer credentials:
+                            <ul>
+                                <li>Team ID</li>
+                                <li>Service ID</li>
+                                <li>Key ID</li>
+                                <li>Private Key (.p8 file)</li>
+                            </ul>
+                        </li>
+                        <li>Save.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <h5>Note:</h5>
+                <p>Apple Sign-In needs an active Apple Developer account ($99/year). It's required for iOS apps that offer third-party login.</p>
+            </div>
+        </section>
+
+        <!-- ===== FIRESTORE DATABASE IMPORT ===== -->
+        <section id="firestore-database-collection-import-export">
+            <div class="page-header">
+                <h2>Firestore Database Collection Import</h2>
+                <hr class="notop">
+            </div>
+            <p>Import the pre-built collections to set up your Firestore with the right structure.</p>
+
+            <h3>1. Install Node.js and npm</h3>
+            <ul>
+                <li>Get the <span>LTS</span> installer from <a href="https://nodejs.org" target="_blank">nodejs.org</a> and install it.</li>
+                <li>Verify with:</li>
+            </ul>
+            <pre><code>node -v
+npm -v</code></pre>
+
+            <h3>2. Extract Database Files</h3>
+            <ul>
+                <li>Find <span class="green">database.zip</span> in the project package.</li>
+                <li>Extract it to a folder on your computer.</li>
+            </ul>
+
+            <h3>3. Open Terminal or Command Prompt</h3>
+            <ul>
+                <li>Move into the extracted folder:</li>
+            </ul>
+            <pre><code>cd path/to/extracted/folder</code></pre>
+
+            <h3>4. Generate Firebase Service Account Key</h3>
+            <ul>
+                <li>Open the <a href="https://console.firebase.google.com/" target="_blank">Firebase Console</a> and select your project.</li>
+                <li>Click the <span>gear icon (&#9881;)</span> next to <span>"Project Overview"</span> &rarr; <span>"Project settings"</span>.</li>
+                <li>Open the <span>"Service accounts"</span> tab.</li>
+                <li>Under <span>Firebase Admin SDK</span>, make sure <span>"Node.js"</span> is selected.</li>
+                <li>Click <span class="green">Generate new private key</span>, then <span>"Generate key"</span>.</li>
+                <li>A JSON file downloads to your computer.</li>
+                <li>Use it to <span>replace</span> the existing <span class="green">config.json</span> in your project folder (rename if needed).</li>
+            </ul>
+
+            <div class="step-card">
+                <span class="step-number">&#128270;</span>
+                <strong>Navigation Path:</strong> Firebase Console &rarr; &#9881; (Gear Icon) &rarr; Project Settings &rarr; Service accounts tab &rarr; Firebase Admin SDK &rarr; Node.js &rarr; Generate new private key
+            </div>
+
+            <h3>5. Prepare config.json</h3>
+            <ul>
+                <li>If <span class="green">config.json</span> doesn't already exist:</li>
+                <ul>
+                    <li>In the Firebase Console, go to <span>Project Settings &gt; General</span>.</li>
+                    <li>Scroll to <span>Your Apps &gt; Firebase SDK snippet &gt; Config</span>.</li>
+                    <li>Copy the config object (not the script tag).</li>
+                    <li>Create <span class="green">config.json</span> in your project folder and paste it in.</li>
+                </ul>
+            </ul>
+
+            <h3>6. Run Import Command</h3>
+            <ul>
+                <li>Inside the database folder, run:</li>
+            </ul>
+            <pre><code>npm install firestore-export-import</code></pre>
+            <pre><code>node import</code></pre>
+
+            <div class="success-box">
+                <h5>Success:</h5>
+                <p>When the import finishes, your Firestore has all the required collections and documents.</p>
+            </div>
+        </section>
+
+        <!-- ===== FIRESTORE DATABASE INDEXING ===== -->
+        <section id="firestore-database-indexing-import">
+            <div class="page-header">
+                <h2>Firestore Database Indexing Import</h2>
+                <hr class="notop">
+            </div>
+            <div class="warning-box info-box">
+                <h5>Important Notes:</h5>
+                <ul style="margin-bottom: 0;">
+                    <li>Be <span>inside the right project directory</span> before running any Firebase CLI command.</li>
+                    <li>You need an <span>Editor or Owner role</span> on the Firebase project to deploy indexes.</li>
+                    <li>After deploy, <span>queries run faster</span> using the new indexes.</li>
+                </ul>
+            </div>
+
+            <h3>1. Navigate to Your Firebase Project Folder</h3>
+            <ul>
+                <li>Open a terminal and move into your Firestore index folder:</li>
+            </ul>
+            <pre><code>cd path/to/firestore_index</code></pre>
+            <ul>
+                <li>Replace <span class="green">path/to/firestore_index</span> with your actual folder path.</li>
+            </ul>
+
+            <h5>Step A: Run firebase init</h5>
+            <ul>
+                <li>Initialize Firebase in the folder:</li>
+            </ul>
+            <pre><code>firebase init</code></pre>
+            <ul>
+                <li>You'll see the Firebase logo and this message:</li>
+            </ul>
+            <div class="step-card">
+                <strong>Terminal Output:</strong>
+                <pre><code>You're about to initialize a Firebase project in this directory:
+  C:\path\to\your\firestore_index
+
+? Are you ready to proceed? (Y/n)</code></pre>
+            </div>
+            <ul>
+                <li>Type <span class="green">y</span> and press Enter.</li>
+            </ul>
+
+            <h5>Step B: Select Firebase Features</h5>
+            <ul>
+                <li>Use <span>arrow keys</span> to navigate, <span class="green">Space</span> to select:</li>
+            </ul>
+            <div class="step-card">
+                <strong>Select this option:</strong>
+                <pre><code>(*) Firestore: Configure security rules and indexes files for Firestore</code></pre>
+                <p>Use arrow keys to move, Space to select, Enter to confirm.</p>
+            </div>
+
+            <h5>Step C: Choose Firebase Project</h5>
+            <ul>
+                <li>Pick <span class="green">Use an existing project</span>.</li>
+                <li>Select your Go4Food project from the list and press <span class="green">Enter</span>.</li>
+            </ul>
+
+            <h5>Step D: Set Up Firestore Rules and Indexes</h5>
+            <ul>
+                <li>For the rules file (<span class="green">firestore.rules</span>), press Enter for the default. Type <span class="green">y</span> to overwrite if asked.</li>
+                <li>For the indexes file (<span class="green">firestore.indexes.json</span>), press Enter for the default. Overwrite if asked.</li>
+                <li>You should see: <span class="green">Firebase initialization complete!</span></li>
+            </ul>
+
+            <h5>Step E: Deploy Firestore Indexes</h5>
+            <ul>
+                <li>Deploy the indexes from <span class="green">firestore.indexes.json</span>:</li>
+            </ul>
+            <pre><code>firebase deploy --only firestore:indexes</code></pre>
+
+            <h5>Deployment Complete</h5>
+            <ul>
+                <li>You should see this output:</li>
+            </ul>
+            <div class="step-card">
+                <strong>Expected Terminal Output:</strong>
+                <pre><code>=== Deploying to 'your-project-id'...
+
+i  firestore: reading indexes from firestore.indexes.json...
+i  cloud.firestore: checking firestore.rules for compilation errors...
++  cloud.firestore: rules file firestore.rules compiled successfully
+i  firestore: deploying indexes...
++  firestore: deployed indexes in firestore.indexes.json successfully
+
++  Deploy complete!
+
+Project Console: https://console.firebase.google.com/project/your-project-id/overview</code></pre>
+            </div>
+        </section>
+
+        <!-- ===== FIREBASE CLOUD FUNCTION ===== -->
+        <section id="import-firebase-cloud-function">
+            <div class="page-header">
+                <h2>How to Import Firebase Cloud Functions</h2>
+                <hr class="notop">
+            </div>
+
+            <h3>1. Install Firebase CLI Tools</h3>
+            <ul>
+                <li>Install globally:</li>
+            </ul>
+            <pre><code>npm install -g firebase-tools</code></pre>
+            <ul>
+                <li>Check the version:</li>
+            </ul>
+            <pre><code>firebase --version</code></pre>
+
+            <h3>2. Firebase Project Setup</h3>
+            <h5>Log in to Firebase:</h5>
+            <pre><code>firebase login</code></pre>
+
+            <div class="warning-box info-box">
+                <h5>Important:</h5>
+                <ul style="margin-bottom: 0;">
+                    <li>Run the commands below from your Cloud Functions folder (e.g. <span class="green">your-project/functions/</span>).</li>
+                </ul>
+            </div>
+
+            <h5>Initialize Firebase (if not already done):</h5>
+            <pre><code>firebase init</code></pre>
+
+            <h5>Answer the prompts as follows:</h5>
+            <div class="step-card">
+                <strong>Firebase Init Prompts for Cloud Functions:</strong>
+                <pre><code>? Are you ready to proceed? Yes
+? Which Firebase features do you want to set up?
+  (*) Functions: Configure a Cloud Functions directory and its files
+
+=== Project Setup
+? Please select an option: Use an existing project
+? Select a default Firebase project: your-project-id
+
+=== Functions Setup
+? What language would you like to use? JavaScript
+? Do you want to use ESLint? No
+? Do you want to install dependencies with npm now? Yes</code></pre>
+            </div>
+            <ul>
+                <li>Wait for npm to finish. You should see:</li>
+            </ul>
+            <div class="step-card">
+                <pre><code>+  Wrote functions/package.json
++  Wrote functions/index.js
++  Wrote functions/.gitignore
++  Wrote configuration info to firebase.json
++  Wrote project information to .firebaserc
+
++  Firebase initialization complete!</code></pre>
+            </div>
+
+            <h3>3. Install Function Dependencies</h3>
+            <ul>
+                <li>Go into <span class="green">functions/</span> and install the Node packages:</li>
+            </ul>
+            <pre><code>cd functions
+npm install</code></pre>
+
+            <h3>4. Deploy Your Functions</h3>
+            <ul>
+                <li>Deploy them to Firebase:</li>
+            </ul>
+            <pre><code>firebase deploy --only functions</code></pre>
+            <ul>
+                <li>Expected output:</li>
+            </ul>
+            <div class="step-card">
+                <strong>Expected Terminal Output:</strong>
+                <pre><code>=== Deploying to 'your-project-id'...
+
+i  deploying functions
+i  functions: preparing codebase default for deployment...
+i  functions: ensuring required API cloudfunctions.googleapis.com is enabled...
++  functions: required API cloudfunctions.googleapis.com is enabled
+i  functions: Loading and analyzing source code...
+
++  Deploy complete!
+
+Project Console: https://console.firebase.google.com/project/your-project-id/overview</code></pre>
+            </div>
+            <ul>
+                <li>This deploys only the functions, leaving other Firebase services untouched.</li>
+            </ul>
+
+            <div class="success-box">
+                <h5>Tip:</h5>
+                <p>If deploy fails: check your function files for syntax errors, confirm all dependencies installed, and make sure you're on the <strong>Blaze plan</strong>.</p>
+            </div>
+        </section>
+
+        <!-- ===== ADMIN SETUP ===== -->
+        <section id="admin-setup">
+            <div class="page-header">
+                <h2>Admin Setup</h2>
+                <hr class="notop">
+            </div>
+            <p>Setup guides for the Admin Panel.</p>
+            <div class="warning-box info-box">
+                <h5>Important Notes:</h5>
+                <ul style="margin-bottom: 0;">
+                    <li>Some Firebase features need the <strong>Blaze plan</strong>.</li>
+                    <li>If you're on the free <strong>Spark plan</strong>, upgrade to Blaze for full features.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ===== CHANGE APP NAME (Admin) ===== -->
+        <section id="change-app-name">
+            <div class="page-header">
+                <h2>Changing Application Name (Admin Panel - Web)</h2>
+                <hr class="notop">
+            </div>
+
+            <h3>Update HTML Title</h3>
+            <ul>
+                <li>Open <span class="green">web/index.html</span>.</li>
+                <li>In the <span class="green">&lt;head&gt;</span>, edit the <span class="green">&lt;title&gt;</span> tag:</li>
+            </ul>
+            <pre><code>&lt;head&gt;
+  ...
+  &lt;title&gt;Your New App Name&lt;/title&gt;
+  ...
+&lt;/head&gt;</code></pre>
+        </section>
+
+        <!-- ===== SETUP FIREBASE (Admin) ===== -->
+        <section id="setup-firebase">
+            <div class="page-header">
+                <h2>Setting Up Firebase for Admin Panel (CLI)</h2>
+                <hr class="notop">
+            </div>
+
+            <h3>1. Install Firebase CLI Tools</h3>
+            <pre><code>npm install -g firebase-tools</code></pre>
+
+            <h3>2. Authenticate Firebase CLI</h3>
+            <pre><code>firebase login</code></pre>
+            <ul>
+                <li>A browser will open for Google sign-in.</li>
+            </ul>
+
+            <h3>3. Create a Firebase Project</h3>
+            <ul>
+                <li>From the terminal:</li>
+            </ul>
+            <pre><code>firebase projects:create</code></pre>
+            <h3 style="text-align: center;">OR</h3>
+            <ul>
+                <li>Use the <a href="https://console.firebase.google.com/" target="_blank">Firebase Console</a>.</li>
+                <li>Enter a name, click <span class="green">Continue</span>, then <span>Create Project</span>.</li>
+                <li>Add an app:</li>
+            </ul>
+
+            <div class="step-card">
+                <span class="step-number">1</span>
+                <strong>Add Firebase to your Flutter app:</strong>
+                <ul>
+                    <li>On the Project Overview page, click the <span>Flutter icon</span> (diamond shape) under <span>"Get started by adding Firebase to your app"</span>.</li>
+                    <li>The wizard shows two commands to run.</li>
+                </ul>
+            </div>
+
+            <div class="step-card">
+                <span class="step-number">2</span>
+                <strong>Run the FlutterFire CLI commands from the wizard:</strong>
+                <pre><code>$ dart pub global activate flutterfire_cli</code></pre>
+                <pre><code>$ flutterfire configure --project=YOUR_PROJECT_ID</code></pre>
+                <p>This registers each platform with Firebase and creates <span class="green">lib/firebase_options.dart</span>.</p>
+                <ul>
+                    <li>Click <span class="green">Next</span>, then <span class="green">Continue to console</span>.</li>
+                </ul>
+            </div>
+
+            <h3>4. Initialize Firebase in Your Flutter App</h3>
+            <ul>
+                <li>In the Android Studio Terminal, run:</li>
+            </ul>
+            <pre><code>dart pub global activate flutterfire_cli</code></pre>
+            <pre><code>flutterfire configure --project=YOUR_PROJECT_ID</code></pre>
+            <ul>
+                <li>The CLI asks which platforms to configure. For the Admin Panel:</li>
+            </ul>
+            <div class="step-card">
+                <strong>Platform Selection (Admin Panel = Web only):</strong>
+                <pre><code>? Which platforms should your configuration support?
+  ( ) android
+  ( ) ios
+  ( ) macos
+  (*) web        &lt;-- Select ONLY this
+  ( ) windows</code></pre>
+                <p>Use arrow keys and Space to pick <span class="green">web</span> only. Press Enter.</p>
+            </div>
+            <ul>
+                <li>If asked <span>"firebase_options.dart already exists. Do you want to override it?"</span>, type <span class="green">yes</span>.</li>
+                <li>You're done when you see: <span class="green">Firebase configuration file lib/firebase_options.dart generated successfully</span>.</li>
+            </ul>
+        </section>
+
+        <!-- ===== GOOGLE MAPS KEY (Admin) ===== -->
+        <section id="create-a-google-maps-key">
+            <div class="page-header">
+                <h2>Create a Google Maps API Key (Admin Panel)</h2>
+                <hr class="notop">
+            </div>
+
+            <h3>1. Generate a Google Maps API Key</h3>
+            <ul>
+                <li>Open the <a href="https://console.cloud.google.com/" target="_blank">Google Cloud Console</a>.</li>
+                <li>Create or select a project.</li>
+                <li>Enable these APIs:</li>
+                <ul>
+                    <li>Maps SDK for Android</li>
+                    <li>Maps SDK for iOS</li>
+                    <li>Maps JavaScript API</li>
+                </ul>
+                <li>Go to <span>APIs &amp; Services &gt; Credentials</span>.</li>
+                <li>Click <span>"Create Credentials" &gt; "API key"</span> and copy the key.</li>
+            </ul>
+
+            <h3>2. Add API Key to Flutter Web</h3>
+            <ul>
+                <li>Open <span class="green">web/index.html</span> and add this inside <span class="green">&lt;head&gt;</span>:</li>
+            </ul>
+            <pre><code>&lt;script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&amp;libraries=places"&gt;&lt;/script&gt;</code></pre>
+        </section>
+
+        <!-- ===== CHANGE FAVICON ===== -->
+        <section id="change-fav-icon">
+            <div class="page-header">
+                <h2>Change the Favicon</h2>
+                <hr class="notop">
+            </div>
+
+            <h3>Flutter Web</h3>
+            <p>The favicon is the small icon shown in the browser tab.</p>
+            <h5>Replace Favicon:</h5>
+            <ul>
+                <li>Make a favicon (<span class="green">favicon.ico</span> or PNG, 16x16 or 32x32 px).</li>
+                <li>Open your project's <span class="green">web/</span> folder.</li>
+                <li>Replace the existing <span class="green">favicon.png</span> or <span class="green">favicon.ico</span> with your own &mdash; keep the <span>same filename</span>.</li>
+            </ul>
+
+            <div class="info-box">
+                <h5>Tip:</h5>
+                <p>Use <strong>favicon.io</strong> or <strong>realfavicongenerator.net</strong> to generate every size from one logo.</p>
+            </div>
+        </section>
+
+        <!-- ===== CORS CONFIG ===== -->
+        <section id="cors-config">
+            <div class="page-header">
+                <h2>CORS Configuration for Web Panel</h2>
+                <hr class="notop">
+            </div>
+            <p>Configure CORS on your Firebase Storage bucket so the web panel can load images and files.</p>
+
+            <h3>1. Open the Google Cloud Console</h3>
+            <ul>
+                <li>Go to <a href="https://console.cloud.google.com/" target="_blank">Google Cloud Console</a>.</li>
+            </ul>
+
+            <h3>2. Select Your Project</h3>
+            <ul>
+                <li>Click your project name at the top-left to make sure you're in the right one.</li>
+            </ul>
+
+            <h3>3. Activate Google Cloud Shell</h3>
+            <ul>
+                <li>Click the <span>Activate Cloud Shell</span> icon at the top-right (<strong>&#9633;&gt;_</strong>).</li>
+                <li>A terminal opens at the bottom of the screen.</li>
+                <li>Wait for it to load. You'll see something like:</li>
+            </ul>
+            <div class="step-card">
+                <pre><code>Welcome to Cloud Shell! Type "help" to get started.
+Your Cloud Platform project in this session is set to your-project-id.
+Use 'gcloud config set project [PROJECT_ID]' to change to a different project.</code></pre>
+            </div>
+
+            <h3>4. Create a CORS Configuration File</h3>
+            <ul>
+                <li>In Cloud Shell, run:</li>
+            </ul>
+            <pre><code>echo '[{ "origin": ["*"], "method": ["GET"], "maxAgeSeconds": 3600, "responseHeader": ["Content-Type"] }]' > cors-config.json</code></pre>
+            <ul>
+                <li>This creates <span class="green">cors-config.json</span> in Cloud Shell.</li>
+            </ul>
+
+            <h3>5. Get Your Storage Bucket Name</h3>
+            <ul>
+                <li>In the Firebase Console, click <span>Storage</span> in the sidebar.</li>
+                <li>Copy the bucket URL at the top (e.g. <span class="green">gs://your-project-id.appspot.com</span>).</li>
+            </ul>
+
+            <h3>6. Apply the CORS Configuration to Your Bucket</h3>
+            <ul>
+                <li>In Cloud Shell, run:</li>
+            </ul>
+            <pre><code>gsutil cors set cors-config.json gs://YOUR_BUCKET_NAME</code></pre>
+            <ul>
+                <li>Swap in your real bucket name (e.g. <span class="green">go4food-7fd09.appspot.com</span>).</li>
+            </ul>
+
+            <div class="warning-box info-box">
+                <h5>Security Note:</h5>
+                <ul style="margin-bottom: 0;">
+                    <li><span class="green">"origin": ["*"]</span> allows any domain. For production, lock it down to your domain.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ===== DEPLOY ON SERVER ===== -->
+        <section id="deploy-server">
+            <div class="page-header">
+                <h2>Deploy Admin Panel on Server</h2>
+                <hr class="notop">
+            </div>
+            <div class="info-box">
+                <h5>Note:</h5>
+                <p>Run all commands from your project folder.</p>
+            </div>
+
+            <h3>1. Create the Build for Server Upload</h3>
+            <ul>
+                <li>Run these in order:</li>
+            </ul>
+            <pre><code>flutter clean</code></pre>
+            <pre><code>flutter pub get</code></pre>
+            <pre><code>flutter build web --release</code></pre>
+            <ul>
+                <li>Output looks like:</li>
+            </ul>
+            <div class="step-card">
+                <pre><code>Compiling lib/main.dart for the Web...
+&checkmark; Built build\web                                          19.5s</code></pre>
+            </div>
+            <ul>
+                <li>The build lands in:</li>
+            </ul>
+            <pre><code>build/web/</code></pre>
+            <ul>
+                <li>Upload everything in <span class="green">build/web/</span> to your host (FTP, cPanel, or SSH).</li>
+            </ul>
+        </section>
+
+        <!-- ===== DEPLOY ON FIREBASE ===== -->
+        <section id="deploy-firebase">
+            <div class="page-header">
+                <h2>Deploy Admin Panel on Firebase Hosting</h2>
+                <hr class="notop">
+            </div>
+            <div class="info-box">
+                <h5>Note:</h5>
+                <p>Run all commands from your project folder.</p>
+            </div>
+
+            <h3>1. Build and Deploy Using Firebase Hosting</h3>
+            <ul>
+                <li>Install Firebase CLI (if needed):</li>
+            </ul>
+            <pre><code>npm install -g firebase-tools</code></pre>
+            <ul>
+                <li>Log in:</li>
+            </ul>
+            <pre><code>firebase login</code></pre>
+            <ul>
+                <li>Initialize in your project folder:</li>
+            </ul>
+            <pre><code>firebase init</code></pre>
+
+            <div class="step-card">
+                <strong>Answer the prompts:</strong>
+                <pre><code>? Are you ready to proceed? (Y/n) y
+
+? Which Firebase features do you want to set up?
+  (*) Hosting: Configure files for Firebase Hosting
+      and (optionally) set up GitHub Action deploys
+
+=== Project Setup
+? Please select an option: Use an existing project
+i  Using project your-project-id
+
+=== Hosting Setup
+? What do you want to use as your public directory? build/web
+? Configure as a single-page app (rewrite all urls to /index.html)? Yes
+? Set up automatic builds and deploys with GitHub? No</code></pre>
+            </div>
+            <ul>
+                <li>You should see: <span class="green">+ Firebase initialization complete!</span></li>
+            </ul>
+
+            <ul>
+                <li>Build the release version:</li>
+            </ul>
+            <pre><code>flutter build web --release</code></pre>
+
+            <ul>
+                <li>Deploy to Firebase Hosting:</li>
+            </ul>
+            <pre><code>firebase deploy</code></pre>
+
+            <div class="step-card">
+                <strong>Expected Deployment Output:</strong>
+                <pre><code>=== Deploying to 'go4food-7fd09'...
+
+i  deploying firestore, hosting
+i  hosting[go4food-7fd09]: beginning deploy...
+i  hosting[go4food-7fd09]: found 516 files in build/web
++  hosting[go4food-7fd09]: file upload complete
++  hosting[go4food-7fd09]: version finalized
++  hosting[go4food-7fd09]: release complete
+
++  Deploy complete!
+
+Project Console: https://console.firebase.google.com/project/go4food-7fd09/overview
+Hosting URL: https://go4food-7fd09.web.app</code></pre>
+            </div>
+
+            <div class="success-box">
+                <h5>Success:</h5>
+                <p>Your Admin Panel is live. Copy the <span>Hosting URL</span> from the output (e.g. <span class="green">https://go4food-7fd09.web.app</span>) to open it.</p>
+            </div>
+        </section>
+
+        <!-- ===== APPLICATION SETUP ===== -->
+        <section id="application-setup">
+            <div class="page-header">
+                <h2>Application Setup</h2>
+                <hr class="notop">
+            </div>
+            <p>Setup guides for the Customer App (Android &amp; iOS).</p>
+        </section>
+
+        <!-- ===== CHANGE PACKAGE NAME ===== -->
+        <section id="changing-package-name-in-flutter">
+            <div class="page-header">
+                <h2>Changing Package Name in Flutter</h2>
+                <hr class="notop">
+            </div>
+            <p>Changing the package name updates several files on both Android and iOS.</p>
+
+            <h3>Android</h3>
+            <h5>Update the applicationId in build.gradle:</h5>
+            <ul>
+                <li>Open <span class="green">android/app/build.gradle</span>.</li>
+                <li>In the <span class="green">defaultConfig</span> block, set the <span class="green">applicationId</span>:</li>
+            </ul>
+            <pre><code>defaultConfig {
+    applicationId "com.new.package.name"
+}</code></pre>
+
+            <h5>Rename Java Package Directories:</h5>
+            <ul>
+                <li>Open <span class="green">android/app/src/main/java/</span>.</li>
+                <li>Rename the folders to match your new package (e.g. <span class="green">com/new/package/name</span>).</li>
+                <li>The folder path must match the <span class="green">applicationId</span> above.</li>
+            </ul>
+
+            <h5>Update AndroidManifest.xml:</h5>
+            <ul>
+                <li>Open <span class="green">android/app/src/main/AndroidManifest.xml</span>.</li>
+                <li>Set the <span class="green">package</span> attribute on the root <span class="green">&lt;manifest&gt;</span> tag:</li>
+            </ul>
+            <pre><code>&lt;manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.new.package.name"&gt;
+&lt;/manifest&gt;</code></pre>
+
+            <h5>Update Other Manifest Files:</h5>
+            <ul>
+                <li>Also update <span class="green">package</span> in:</li>
+                <ul>
+                    <li><span class="green">android/app/src/debug/AndroidManifest.xml</span></li>
+                    <li><span class="green">android/app/src/profile/AndroidManifest.xml</span></li>
+                </ul>
+            </ul>
+
+            <h3>iOS</h3>
+            <h5>Update PRODUCT_BUNDLE_IDENTIFIER in Xcode:</h5>
+            <ul>
+                <li>Open <span class="green">ios/Runner.xcworkspace</span> in Xcode.</li>
+                <li>Select the <span class="green">Runner</span> target &rarr; <span>Build Settings</span> tab.</li>
+                <li>Find <span class="green">PRODUCT_BUNDLE_IDENTIFIER</span> and set your new bundle ID (e.g. <span class="green">com.new.package.name</span>).</li>
+            </ul>
+
+            <h5>Update Bundle Identifier in Info.plist:</h5>
+            <ul>
+                <li>Open <span class="green">ios/Runner/Info.plist</span> and update <span class="green">CFBundleIdentifier</span>.</li>
+            </ul>
+        </section>
+
+        <!-- ===== CHANGE APPLICATION NAME ===== -->
+        <section id="changing-application-name-in-flutter-for-android-iOS-and-web">
+            <div class="page-header">
+                <h2>Changing Application Name (Android &amp; iOS)</h2>
+                <hr class="notop">
+            </div>
+
+            <h3>Prerequisites</h3>
+            <ul>
+                <li>Flutter SDK installed</li>
+                <li>A Flutter project created</li>
+                <li>Basic knowledge of Flutter project structure</li>
+            </ul>
+
+            <h3>Android</h3>
+            <h5>Update AndroidManifest.xml:</h5>
+            <ul>
+                <li>Open <span class="green">android/app/src/main/AndroidManifest.xml</span>.</li>
+                <li>Find the <span class="green">application</span> tag and edit <span class="green">android:label</span>:</li>
+            </ul>
+            <pre><code>&lt;application
+    android:name="${applicationName}"
+    android:icon="@mipmap/ic_launcher"
+    android:label="Your App Name"
+    ...&gt;
+&lt;/application&gt;</code></pre>
+
+            <h5>Update strings.xml:</h5>
+            <ul>
+                <li>Open <span class="green">android/app/src/main/res/values/strings.xml</span> and edit <span class="green">app_name</span>:</li>
+            </ul>
+            <pre><code>&lt;string name="app_name"&gt;Your New App Name&lt;/string&gt;</code></pre>
+
+            <h3>iOS</h3>
+            <h5>Update Info.plist:</h5>
+            <ul>
+                <li>Open <span class="green">ios/Runner/Info.plist</span> and update the <span class="green">CFBundleName</span> value:</li>
+            </ul>
+            <pre><code>&lt;key&gt;CFBundleName&lt;/key&gt;
+&lt;string&gt;Your New App Name&lt;/string&gt;</code></pre>
+
+            <h5>Update Display Name in Xcode:</h5>
+            <ul>
+                <li>Open <span class="green">ios/Runner.xcworkspace</span>.</li>
+                <li>Select the <span>Runner</span> target &rarr; <span>General</span> tab.</li>
+                <li>Edit the <span>Display Name</span> field.</li>
+            </ul>
+        </section>
+
+        <!-- ===== CHANGE APPLICATION LOGO ===== -->
+        <section id="changing-application-logo">
+            <div class="page-header">
+                <h2>Changing Application Logo in Flutter</h2>
+                <hr class="notop">
+            </div>
+
+            <h3>Android</h3>
+            <h5>Replace Default Icons:</h5>
+            <ul>
+                <li>Create your icons in each density. Open <span class="green">android/app/src/main/res/</span>.</li>
+                <li>Replace <span class="green">ic_launcher.png</span> in each folder:</li>
+                <ul>
+                    <li><span class="green">mipmap-mdpi</span> (48x48 px)</li>
+                    <li><span class="green">mipmap-hdpi</span> (72x72 px)</li>
+                    <li><span class="green">mipmap-xhdpi</span> (96x96 px)</li>
+                    <li><span class="green">mipmap-xxhdpi</span> (144x144 px)</li>
+                    <li><span class="green">mipmap-xxxhdpi</span> (192x192 px)</li>
+                </ul>
+            </ul>
+
+            <h5>Update Icon Reference in AndroidManifest.xml:</h5>
+            <ul>
+                <li>Open <span class="green">android/app/src/main/AndroidManifest.xml</span>.</li>
+                <li>Make sure <span class="green">android:icon</span> points to your icon:</li>
+            </ul>
+            <pre><code>&lt;application
+    android:icon="@mipmap/ic_launcher"
+    ...&gt;
+&lt;/application&gt;</code></pre>
+
+            <h3>iOS</h3>
+            <h5>Replace AppIcon Set:</h5>
+            <ul>
+                <li>Prepare icons in the iOS sizes and formats.</li>
+                <li>Replace the contents of <span class="green">ios/Runner/Assets.xcassets/AppIcon.appiconset/</span>.</li>
+                <li>Follow Apple's size and naming rules.</li>
+            </ul>
+
+            <div class="info-box">
+                <h5>Tip:</h5>
+                <p>Use <strong>appicon.co</strong> or the <span class="green">flutter_launcher_icons</span> package to generate every icon size from one image.</p>
+            </div>
+        </section>
+
+        <!-- ===== FIREBASE SETUP (App - CLI) ===== -->
+        <section id="setting-up-firebase">
+            <div class="page-header">
+                <h2>Setting Up Firebase for App (CLI Method)</h2>
+                <hr class="notop">
+            </div>
+            <div class="info-box">
+                <h5>Note:</h5>
+                <p>Same steps work for the Admin Panel and Customer App.</p>
+            </div>
+
+            <h3>1. Install Firebase CLI Tools</h3>
+            <pre><code>npm install -g firebase-tools</code></pre>
+
+            <h3>2. Authenticate Firebase CLI</h3>
+            <pre><code>firebase login</code></pre>
+            <ul>
+                <li>A browser opens for Google sign-in.</li>
+            </ul>
+
+            <h3>3. Create a Firebase Project</h3>
+            <pre><code>firebase projects:create</code></pre>
+            <h3 style="text-align: center;">OR</h3>
+            <ul>
+                <li>Use the <a href="https://console.firebase.google.com/" target="_blank">Firebase Console</a>.</li>
+                <li>Enter a name, click <span class="green">Continue</span>, then <span>Create Project</span>.</li>
+                <li>Add your app:</li>
+            </ul>
+            <div class="step-card">
+                <span class="step-number">&#10148;</span>
+                <strong>On the Project Overview page, click the <span>Flutter icon</span>. The wizard shows two commands:</strong>
+                <pre><code>$ dart pub global activate flutterfire_cli
+$ flutterfire configure --project=YOUR_PROJECT_ID</code></pre>
+                <p>Run both in your project terminal. Click <span class="green">Next</span> &rarr; <span class="green">Continue to console</span>.</p>
+            </div>
+
+            <h3>4. Initialize Firebase in Your Flutter App</h3>
+            <ul>
+                <li>In the Android Studio Terminal, run:</li>
+            </ul>
+            <pre><code>dart pub global activate flutterfire_cli</code></pre>
+            <pre><code>flutterfire configure --project=YOUR_PROJECT_ID</code></pre>
+            <ul>
+                <li>The CLI asks which platforms. For the Customer App:</li>
+            </ul>
+            <div class="step-card">
+                <strong>Platform Selection (Customer App = Android &amp; iOS):</strong>
+                <pre><code>? Which platforms should your configuration support?
+  (*) android    &lt;-- Select this
+  (*) ios        &lt;-- Select this
+  ( ) macos
+  ( ) web
+  ( ) windows</code></pre>
+                <p>Use arrow keys and Space to pick <span class="green">android</span> and <span class="green">ios</span>. Press Enter.</p>
+            </div>
+            <ul>
+                <li>If asked <span>"firebase_options.dart already exists. Do you want to override it?"</span>, type <span class="green">yes</span>.</li>
+                <li>You're done when you see:</li>
+            </ul>
+            <div class="step-card">
+                <pre><code>Firebase configuration file lib/firebase_options.dart generated successfully
+with the following Firebase apps:
+
+Platform  Firebase App Id
+android   1:XXXXXXXXX:android:XXXXXXXXX
+ios       1:XXXXXXXXX:ios:XXXXXXXXX</code></pre>
+            </div>
+        </section>
+
+        <!-- ===== FIREBASE SETUP (Manual) ===== -->
+        <section id="setting-up-firebase-manually">
+            <div class="page-header">
+                <h2>Setting Up Firebase for App (Manual Method)</h2>
+                <hr class="notop">
+            </div>
+
+            <h3>1. Create a Firebase Project</h3>
+            <ul>
+                <li>Open the <a href="https://console.firebase.google.com/" target="_blank">Firebase Console</a>.</li>
+                <li>Click <span>"Add project"</span> and follow the steps.</li>
+                <li>You'll land on the project dashboard.</li>
+            </ul>
+
+            <h3>2. Add Your Flutter App to Firebase</h3>
+            <h5>Android Setup:</h5>
+            <ul>
+                <li>Click the Android icon to register an Android app.</li>
+                <li>Enter your package name (from <span class="green">android/app/src/main/AndroidManifest.xml</span>).</li>
+                <li>Download <span class="green">google-services.json</span>.</li>
+                <li>Put it in <span class="green">android/app/</span>.</li>
+            </ul>
+
+            <h5>iOS Setup:</h5>
+            <ul>
+                <li>Click the iOS icon to register an iOS app.</li>
+                <li>Enter your bundle ID (from Xcode settings).</li>
+                <li>Download <span class="green">GoogleService-Info.plist</span>.</li>
+                <li>In Xcode:</li>
+                <ul>
+                    <li>Open <span class="green">ios/Runner.xcworkspace</span>.</li>
+                    <li>Drag <span class="green">GoogleService-Info.plist</span> into the Runner project (check "Copy items if needed").</li>
+                </ul>
+            </ul>
+
+            <h3>3. Add Firebase Packages</h3>
+            <ul>
+                <li>Add these to <span class="green">pubspec.yaml</span>:</li>
+            </ul>
+            <pre><code>dependencies:
+  firebase_core: ^latest
+  firebase_auth: ^latest
+  cloud_firestore: ^latest</code></pre>
+            <pre><code>flutter pub get</code></pre>
+
+            <h3>4. Configure DefaultFirebaseOptions</h3>
+            <ul>
+                <li>Run the FlutterFire CLI to generate the config:</li>
+            </ul>
+            <pre><code>flutterfire configure</code></pre>
+            <ul>
+                <li>It creates <span class="green">lib/firebase_options.dart</span> with per-platform configs.</li>
+            </ul>
+
+            <h3>5. Initialize Firebase in main.dart</h3>
+            <pre><code>void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  runApp(MyApp());
+}</code></pre>
+        </section>
+
+        <!-- ===== GOOGLE MAPS API (App) ===== -->
+        <section id="create-a-google-maps-api-key-and-integrate">
+            <div class="page-header">
+                <h2>Google Maps API Key Integration (App)</h2>
+                <hr class="notop">
+            </div>
+
+            <h3>1. Generate a Google Maps API Key</h3>
+            <ul>
+                <li>Open the <a href="https://console.cloud.google.com/" target="_blank">Google Cloud Console</a>.</li>
+                <li>Create or select a project.</li>
+                <li>Enable these APIs:</li>
+                <ul>
+                    <li>Maps SDK for Android</li>
+                    <li>Maps SDK for iOS</li>
+                    <li>Maps JavaScript API</li>
+                    <li>Places API</li>
+                    <li>Geocoding API</li>
+                    <li>Directions API</li>
+                </ul>
+                <li>Go to <span>APIs &amp; Services &gt; Credentials</span>.</li>
+                <li>Click <span>"Create Credentials" &gt; "API key"</span> and copy the key.</li>
+            </ul>
+
+            <h3>2. Add API Key - Android</h3>
+            <ul>
+                <li>Open <span class="green">android/app/src/main/AndroidManifest.xml</span> and add this inside <span class="green">&lt;application&gt;</span>:</li>
+            </ul>
+            <pre><code>&lt;meta-data
+    android:name="com.google.android.geo.API_KEY"
+    android:value="YOUR_API_KEY"/&gt;</code></pre>
+
+            <h3>3. Add API Key - iOS</h3>
+            <ul>
+                <li>Open <span class="green">ios/Runner/AppDelegate.swift</span>.</li>
+                <li>In <span class="green">application(_:didFinishLaunchingWithOptions:)</span>, add:</li>
+            </ul>
+            <pre><code>import GoogleMaps
+GMSServices.provideAPIKey("YOUR_API_KEY")</code></pre>
+
+            <div class="warning-box info-box">
+                <h5>Security Tip:</h5>
+                <ul style="margin-bottom: 0;">
+                    <li>Restrict your API key in Google Cloud Console to specific apps (package name / bundle ID) and APIs to prevent misuse.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ===== GENERATE SHA KEYS ===== -->
+        <section id="generate-keys">
+            <div class="page-header">
+                <h2>Generate SHA-1 and SHA-256 Keys</h2>
+                <hr class="notop">
+            </div>
+            <p>Firebase needs SHA keys for Google Sign-In and Phone Auth on Android.</p>
+
+            <h3>1. Generate SHA Keys</h3>
+            <h5>For Windows (Debug Keystore):</h5>
+            <pre><code>keytool -list -v -keystore "%USERPROFILE%\.android\debug.keystore" -alias androiddebugkey -storepass android -keypass android</code></pre>
+
+            <h5>For macOS/Linux (Debug Keystore):</h5>
+            <pre><code>keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android</code></pre>
+
+            <ul>
+                <li>Copy the <span>SHA1</span> and <span>SHA256</span> values from the output.</li>
+            </ul>
+
+            <h3>2. Add SHA Keys to Firebase Console</h3>
+            <ul>
+                <li>Open the <a href="https://console.firebase.google.com/" target="_blank">Firebase Console</a> and select your project.</li>
+                <li>Click the <span>gear icon (&#9881;)</span> &rarr; <span>"Project settings"</span>.</li>
+                <li>Open the <span>"General"</span> tab.</li>
+                <li>Scroll to <span>"Your apps"</span> and find your Android app.</li>
+                <li>Click <span>"Add Fingerprint"</span>.</li>
+                <li>Paste your SHA-1 key, pick <span>SHA1</span>, and click <span>Save</span>.</li>
+                <li>Click <span>"Add Fingerprint"</span> again for the SHA-256 key, pick <span>SHA256</span>, and click <span>Save</span>.</li>
+            </ul>
+            <div class="step-card">
+                <span class="step-number">&#128270;</span>
+                <strong>Navigation Path:</strong> Firebase Console &rarr; &#9881; Gear Icon &rarr; Project Settings &rarr; General tab &rarr; Your apps &rarr; Android app &rarr; Add Fingerprint
+            </div>
+
+            <div class="warning-box info-box">
+                <h5>Important Notes:</h5>
+                <ul style="margin-bottom: 0;">
+                    <li>For release builds, use your <strong>release keystore</strong>, not the debug one.</li>
+                    <li>Keep your keystore safe &mdash; <strong>never share it publicly</strong>.</li>
+                    <li>Regenerate SHA keys if you change the signing config or keystore.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ===== GENERATE JKS FILE ===== -->
+        <section id="generate-jks-file">
+            <div class="page-header">
+                <h2>Generate a JKS File (Android App Signing)</h2>
+                <hr class="notop">
+            </div>
+            <p>A <strong>JKS (Java KeyStore)</strong> file holds the private key used to digitally sign your Android
+                release builds. Google Play requires every APK/AAB to be signed, and all future updates must use the
+                <strong>same</strong> key &mdash; so create this keystore once and keep it safe.</p>
+
+            <div class="info-box">
+                <h5>Note:</h5>
+                <p>You need the <span class="green">keytool</span> command, which ships with the JDK (already
+                    installed with Android Studio / Flutter). Run all commands from your terminal.</p>
+            </div>
+
+            <h3>1. Generate the Keystore with keytool</h3>
+            <p>Run the command below in your terminal to generate the JKS file used for
+                <strong>Android app signing only</strong>. Replace <span class="green">(Project_name)</span> with your
+                own project name &mdash; the file is created in the current folder.</p>
+
+            <pre><code>keytool -genkey -v -keystore (Project_name).jks -keyalg RSA -keysize 2048 -validity 10000 -alias (Project_name)</code></pre>
+
+            <ul>
+                <li><span class="green">-keystore (Project_name).jks</span> &mdash; the output JKS file name, created in the current folder.</li>
+                <li><span class="green">-alias (Project_name)</span> &mdash; a name for the key inside the keystore (remember it; you'll need it later).</li>
+                <li><span class="green">-validity 10000</span> &mdash; validity in days (~27 years; Play recommends a long validity).</li>
+            </ul>
+
+            <h3>2. Answer the Prompts</h3>
+            <ul>
+                <li>The tool first asks you to <strong>create a keystore password</strong>, then to confirm it.</li>
+                <li>It then asks for your name, organization, city, state, and country code &mdash; you can fill these
+                    in or leave them blank and press Enter.</li>
+                <li>When asked <span>"Is CN=... correct?"</span>, type <span class="green">yes</span> and press Enter.</li>
+                <li>Finally, press Enter to use the <strong>same password</strong> for the key as the keystore (recommended).</li>
+            </ul>
+            <div class="step-card">
+                <strong>Example prompts:</strong>
+                <pre><code>Enter keystore password:  ********
+Re-enter new password:    ********
+What is your first and last name?
+  [Unknown]:  Your Name
+What is the name of your organizational unit?
+  [Unknown]:  Go4Food
+...
+Is CN=Your Name, OU=Go4Food, ... correct?
+  [no]:  yes
+
+Enter key password for &lt;(Project_name)&gt;
+        (RETURN if same as keystore password):</code></pre>
+            </div>
+            <ul>
+                <li>Once finished, your keystore file (e.g. <span class="green">(Project_name).jks</span>) is created
+                    in the current folder.</li>
+            </ul>
+
+            <h3>3. Move the Keystore into Your Project</h3>
+            <ul>
+                <li>Copy the generated <span class="green">.jks</span> file into the app's android folder, e.g.
+                    <span class="green">android/app/(Project_name).jks</span>.</li>
+            </ul>
+            <div class="warning-box info-box">
+                <h5>Important:</h5>
+                <ul style="margin-bottom: 0;">
+                    <li>Add the keystore and its passwords to <span class="green">.gitignore</span> &mdash;
+                        <strong>never commit them to version control</strong>.</li>
+                </ul>
+            </div>
+
+            <h3>4. Create a key.properties File</h3>
+            <ul>
+                <li>Create a file at <span class="green">android/key.properties</span> with your keystore details:</li>
+            </ul>
+            <pre><code># android/key.properties
+storePassword=YOUR_KEYSTORE_PASSWORD
+keyPassword=YOUR_KEY_PASSWORD
+keyAlias=(Project_name)
+storeFile=(Project_name).jks</code></pre>
+            <ul>
+                <li><span class="green">storeFile</span> is the path to the <span class="green">.jks</span> file
+                    relative to the <span class="green">android/app/</span> folder.</li>
+                <li>Add <span class="green">key.properties</span> to your <span class="green">.gitignore</span> too.</li>
+            </ul>
+
+            <h3>5. Reference the Keystore in build.gradle</h3>
+            <ul>
+                <li>Open <span class="green">android/app/build.gradle</span>.</li>
+                <li>Above the <span class="green">android { }</span> block, load the properties file:</li>
+            </ul>
+            <pre><code>def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('key.properties')
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}</code></pre>
+            <ul>
+                <li>Inside the <span class="green">android { }</span> block, add a
+                    <span class="green">signingConfigs</span> block and use it in the
+                    <span class="green">release</span> build type:</li>
+            </ul>
+            <pre><code>android {
+    signingConfigs {
+        release {
+            keyAlias keystoreProperties['keyAlias']
+            keyPassword keystoreProperties['keyPassword']
+            storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
+            storePassword keystoreProperties['storePassword']
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+        }
+    }
+}</code></pre>
+
+            <h3>6. Build the Signed Release</h3>
+            <ul>
+                <li>Build a signed APK or AAB &mdash; it is now signed with your JKS key automatically:</li>
+            </ul>
+            <pre><code>flutter build apk --release
+# or
+flutter build appbundle --release</code></pre>
+
+            <div class="warning-box info-box">
+                <h5>Important Notes:</h5>
+                <ul style="margin-bottom: 0;">
+                    <li><strong>Back up your JKS file and passwords</strong> in a secure place. If you lose them, you
+                        cannot publish updates to your existing app on Google Play.</li>
+                    <li>Use the <strong>same keystore</strong> for every release of the same app &mdash; a new key
+                        creates a different app identity.</li>
+                    <li>Keep the keystore and <span class="green">key.properties</span> out of Git and away from
+                        public sharing.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ===== GENERATE APK/AAB ===== -->
+        <section id="create-apk-aab-file">
+            <div class="page-header">
+                <h2>Generate APK or AAB File</h2>
+                <hr class="notop">
+            </div>
+            <div class="info-box">
+                <h5>Note:</h5>
+                <p>Run all commands from your project folder in the terminal.</p>
+            </div>
+
+            <h3>1. Generate APK (for direct installation)</h3>
+            <pre><code>flutter clean</code></pre>
+            <pre><code>flutter pub get</code></pre>
+            <pre><code>flutter build apk --release</code></pre>
+            <ul>
+                <li>The release APK will be generated at:</li>
+            </ul>
+            <pre><code>build/app/outputs/flutter-apk/app-release.apk</code></pre>
+
+            <h3>2. Generate AAB (for Google Play Store)</h3>
+            <pre><code>flutter clean</code></pre>
+            <pre><code>flutter pub get</code></pre>
+            <pre><code>flutter build appbundle --release</code></pre>
+            <ul>
+                <li>The release AAB file will be generated at:</li>
+            </ul>
+            <pre><code>build/app/outputs/bundle/release/app-release.aab</code></pre>
+
+            <div class="info-box">
+                <h5>Difference between APK and AAB:</h5>
+                <ul style="margin-bottom: 0;">
+                    <li><span>APK:</span> Universal package for direct installation or testing on devices.</li>
+                    <li><span>AAB:</span> Optimized format required by Google Play Store. It generates smaller, device-specific APKs automatically.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ===== RUN FLUTTER APPLICATION ===== -->
+        <section id="to-run-a-flutter-application">
+            <div class="page-header">
+                <h2>Run a Flutter Application</h2>
+                <hr class="notop">
+            </div>
+
+            <h3>Using Command-Line Interface (CLI)</h3>
+            <h5>Open Terminal and move into your project:</h5>
+            <pre><code>cd path/to/your_flutter_project</code></pre>
+            <h5>Run the app:</h5>
+            <pre><code>flutter run</code></pre>
+            <ul>
+                <li>Builds and runs on the connected device or emulator.</li>
+            </ul>
+
+            <h3>Using Android Studio</h3>
+            <ul>
+                <li>Open your Flutter project in Android Studio.</li>
+                <li>Click the green <strong>Run</strong> button in the toolbar.</li>
+                <li>Pick an emulator or device from the dropdown.</li>
+            </ul>
+
+            <h3>Using Visual Studio Code</h3>
+            <ul>
+                <li>Open your project with <span>File &gt; Open Folder</span>.</li>
+                <li>Press <span class="green">Ctrl + Shift + P</span> (<span class="green">Cmd + Shift + P</span> on macOS).</li>
+                <li>Select <span>Flutter: Run</span>.</li>
+                <li>Pick a device from the list.</li>
+            </ul>
+
+            <div class="info-box">
+                <h5>Useful Flutter Commands:</h5>
+                <ul style="margin-bottom: 0;">
+                    <li><span class="green">flutter devices</span> - List all connected devices</li>
+                    <li><span class="green">flutter run -d chrome</span> - Run on Chrome (web)</li>
+                    <li><span class="green">flutter run -d &lt;device_id&gt;</span> - Run on a specific device</li>
+                    <li><span class="green">flutter run --release</span> - Run in release mode</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ===== NOTIFICATION SETUP ===== -->
+        <section id="get-notification">
+            <div class="page-header">
+                <h2>Notification Setup - Get SenderId and JSON File</h2>
+                <hr class="notop">
+            </div>
+
+            <h3>1. Get Notification Sender ID</h3>
+            <ul>
+                <li>Open the <a href="https://console.firebase.google.com/" target="_blank">Firebase Console</a>.</li>
+                <li>Click the <span>gear icon (&#9881;)</span> &rarr; <span>"Project settings"</span>.</li>
+                <li>Open the <span>"Cloud Messaging"</span> tab.</li>
+                <li>Under <span>"Firebase Cloud Messaging API (V1)"</span> (should be <span class="green">Enabled</span>), find <span>"Sender ID"</span>.</li>
+                <li>Copy the numeric <span>Sender ID</span>.</li>
+            </ul>
+            <div class="step-card">
+                <span class="step-number">&#128270;</span>
+                <strong>Navigation Path:</strong> &#9881; Gear Icon &rarr; Project Settings &rarr; Cloud Messaging tab &rarr; Sender ID
+            </div>
+
+            <h3>2. Get Web Push Certificate (VAPID Key)</h3>
+            <ul>
+                <li>Still on the <span>Cloud Messaging</span> tab, scroll to <span>"Web configuration"</span>.</li>
+                <li>If no key pair exists under <span>"Web Push certificates"</span>, click <span class="green">Generate key pair</span>.</li>
+                <li>Copy the long string under the <span>"Key pair"</span> column &mdash; this is your <span>VAPID Key</span>.</li>
+            </ul>
+            <div class="step-card">
+                <span class="step-number">&#128270;</span>
+                <strong>Navigation Path:</strong> Project Settings &rarr; Cloud Messaging tab &rarr; Web configuration &rarr; Web Push certificates &rarr; Copy Key pair
+            </div>
+
+            <h3>3. Get Web Client ID (for Google Sign-In)</h3>
+            <ul>
+                <li>In the Firebase Console sidebar, go to <span>Authentication</span> &rarr; <span>"Sign-in method"</span>.</li>
+                <li>Click the edit (pencil) icon next to <span>"Google"</span>.</li>
+                <li>Expand <span>"Web SDK configuration"</span>.</li>
+                <li>Copy the <span>Web client ID</span> for the Admin Panel.</li>
+            </ul>
+            <div class="step-card">
+                <span class="step-number">&#128270;</span>
+                <strong>Navigation Path:</strong> Authentication &rarr; Sign-in method &rarr; Google (edit) &rarr; Web SDK configuration &rarr; Web client ID
+            </div>
+
+            <h3>4. Get Firebase Service Account JSON File</h3>
+            <ul>
+                <li>Go to <span>Project Settings</span> &rarr; <span>"Service accounts"</span> tab.</li>
+                <li>Click <span class="green">Generate new private key</span>.</li>
+                <li>A JSON file downloads. Keep it safe &mdash; you'll upload it to the Admin Panel.</li>
+            </ul>
+            <div class="step-card">
+                <span class="step-number">&#128270;</span>
+                <strong>Navigation Path:</strong> &#9881; Gear Icon &rarr; Project Settings &rarr; Service accounts tab &rarr; Generate new private key
+            </div>
+
+            <h3>5. Add All Keys in Admin Panel</h3>
+            <ul>
+                <li>Open your <span>Admin Panel</span>.</li>
+                <li>In the sidebar, expand <span>Settings</span> &rarr; click <span>"General Settings"</span> or <span>"Notification Settings"</span>.</li>
+                <li>Fill in these fields:</li>
+            </ul>
+            <div class="step-card">
+                <strong>Admin Panel &rarr; Settings &rarr; Notification Settings:</strong>
+                <table class="requirements-table">
+                    <thead>
+                        <tr>
+                            <th>Field</th>
+                            <th>What to Enter</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Notification Sender Key</strong></td>
+                            <td>Sender ID from the Cloud Messaging tab</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Web Notification Key</strong></td>
+                            <td>VAPID Key from Web Push certificates</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Client ID for Google Login</strong></td>
+                            <td>Web client ID from Authentication &rarr; Google</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Upload JSON File</strong></td>
+                            <td>Service Account JSON from Firebase</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <ul>
+                <li>Fill in everything, upload the JSON, and click <span class="green">Save</span>.</li>
+            </ul>
+
+            <div class="info-box">
+                <h5>Also in General Settings:</h5>
+                <p>You may also need to add the <span>Google Map Key</span> and <span>Notification Sender Key</span> under <span>Settings &rarr; General Settings</span>.</p>
+            </div>
+        </section>
+
+        <!-- ===== WEB NOTIFICATION SETUP ===== -->
+        <section id="notification-setup-for-web">
+            <div class="page-header">
+                <h2>Notification Setup for Web</h2>
+                <hr class="notop">
+            </div>
+
+            <h3>1. Add Notification Key in Admin Panel</h3>
+            <ul>
+                <li>See the <a href="#get-notification">Notification Setup</a> section above.</li>
+                <li>Make sure you added the <span>Web Notification Key</span> in the Admin Panel.</li>
+            </ul>
+
+            <h3>2. Configure Firebase Messaging in Flutter Web</h3>
+            <ul>
+                <li>Open the <span class="green">web/</span> folder.</li>
+                <li>Make sure <span class="green">firebase-messaging-sw.js</span> exists &mdash; it handles background notifications.</li>
+            </ul>
+
+            <h5>Get Firebase config values:</h5>
+            <ul>
+                <li>Go to <span>Firebase Console &rarr; Project Settings (&#9881;) &rarr; General</span>.</li>
+                <li>Under <span>"Your apps"</span> &rarr; your Web app, copy the <span class="green">firebaseConfig</span> object.</li>
+            </ul>
+
+            <h5>Update firebase-messaging-sw.js:</h5>
+            <ul>
+                <li>Open <span class="green">web/firebase-messaging-sw.js</span> and paste your config:</li>
+            </ul>
+            <pre><code>// Give the service worker access to Firebase Messaging.
+importScripts('https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js');
+importScripts('https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js');
+
+// Your Firebase Config
+firebase.initializeApp({
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_AUTH_DOMAIN",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_STORAGE_BUCKET",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID",
+  measurementId: "YOUR_MEASUREMENT_ID"
+});
+
+const messaging = firebase.messaging();</code></pre>
+            <ul>
+                <li>Swap each <span class="green">YOUR_*</span> placeholder for your real Firebase value.</li>
+            </ul>
+        </section>
+
+        <!-- ===== LANDING PAGE SETTING ===== -->
+        <section id="landing-page-setting">
+            <div class="page-header">
+                <h2>Landing Page Setting</h2>
+                <hr class="notop">
+            </div>
+
+            <p>
+                The Landing Page is a standalone marketing site under <span class="green">landing_page/</span>.
+                Edit all copy and images from the admin panel
+                (<strong>Service Management &rarr; Landing Page</strong>). Content loads from Firestore at runtime
+                &mdash; no redeploy needed.
+            </p>
+
+            <h3>Folder Structure</h3>
+            <pre><code>landing_page/
+  index.html              Main marketing page
+  privacy-policy.html     Privacy Policy (reads settings/constant.privacyPolicy)
+  terms.html              Terms & Conditions (reads settings/constant.termsAndConditions)
+  app.js                  Hydrates index.html from Firestore
+  legal.js                Hydrates both legal pages from Firestore
+  styles.css              Shared stylesheet (peach / orange theme)
+  assets/                 Default logo, phone mockup, step & feature illustrations
+  README.md               Quick start notes</code></pre>
+
+            <h3>1. Update Firebase Credentials</h3>
+            <ul>
+                <li>Open <span class="green">landing_page/app.js</span> <strong>and</strong> <span class="green">landing_page/legal.js</span>.</li>
+                <li>Near the top of each, find the <span class="green">firebaseConfig</span> object:</li>
+            </ul>
+            <pre><code>const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_AUTH_DOMAIN",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_STORAGE_BUCKET",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID",
+  measurementId: "YOUR_MEASUREMENT_ID"
+};</code></pre>
+            <ul>
+                <li>Replace the placeholders with your Web SDK config (same one the admin panel and customer web app use).</li>
+                <li><strong>Note:</strong> These files use the Firebase <strong>compat</strong> SDK via plain
+                    <span class="green">&lt;script&gt;</span> tags &mdash; not modules. This lets the page work
+                    when opened from disk (file://) and over HTTP.</li>
+            </ul>
+
+            <h3>2. Get Firebase Credentials</h3>
+            <ul>
+                <li>Open the <a href="https://console.firebase.google.com/" target="_blank">Firebase Console</a> and select your project.</li>
+                <li>Click the <span>gear icon (&#9881;)</span> &rarr; <span>"Project settings"</span> &rarr; <span>"General"</span> tab.</li>
+                <li>Scroll to <span>"Your apps"</span> &rarr; <strong>Web apps</strong> and copy the <span class="green">firebaseConfig</span> object.</li>
+                <li>Paste it into <span class="green">app.js</span> and <span class="green">legal.js</span>, then save.</li>
+            </ul>
+            <div class="info-box">
+                <h5>No Web App shown?</h5>
+                <p>Click <span>"Add app"</span> &rarr; the <span>Web icon (&lt;/&gt;)</span> &rarr; enter a nickname &rarr; <span>"Register app"</span>. The firebaseConfig will appear.</p>
+            </div>
+
+            <h3>3. Edit Content from Admin Panel</h3>
+            <p>Open the admin panel &rarr; <strong>Service Management &rarr; Landing Page</strong>. You can edit:</p>
+            <ul>
+                <li><strong>Brand:</strong> Brand name, tagline, logo (image upload), favicon (image upload).</li>
+                <li><strong>Hero:</strong> Title, subtitle, hero image, primary &amp; secondary CTA text / links.</li>
+                <li><strong>About:</strong> Title + text + image (drives the "Why Choose" section heading).</li>
+                <li><strong>Feature cards:</strong> Repeatable &mdash; icon key (<span class="green">price</span>, <span class="green">variety</span>, <span class="green">truck</span>, <span class="green">support</span>, <span class="green">secure</span>) or an emoji, title, description.</li>
+                <li><strong>How it works:</strong> Repeatable steps with title, description, optional image.</li>
+                <li><strong>Testimonials:</strong> Repeatable &mdash; name, role, initials, avatar image, star rating, quote.</li>
+                <li><strong>App download:</strong> Section title / text, Play Store URL, App Store URL, mockup image.</li>
+                <li><strong>Contact &amp; Footer:</strong> Email, phone, address, social URLs, footer copyright text.</li>
+                <li><strong>Publish toggle:</strong> When off, visitors see a "Coming soon" placeholder.</li>
+            </ul>
+            <p>
+                Click <strong>Save</strong>. Changes show on the next page load &mdash; no deploy needed.
+            </p>
+
+            <h3>4. Privacy Policy &amp; Terms &amp; Conditions</h3>
+            <p>
+                <span class="green">privacy-policy.html</span> and <span class="green">terms.html</span> read from
+                <span class="green">settings/constant</span> &mdash; the same document the mobile apps use.
+                Edit them in the admin's <strong>System Management &rarr; Policy Settings</strong> screen.
+            </p>
+            <ul>
+                <li>Privacy Policy text &rarr; <span class="green">settings/constant.privacyPolicy</span></li>
+                <li>Terms &amp; Conditions text &rarr; <span class="green">settings/constant.termsAndConditions</span></li>
+            </ul>
+            <p>One source of truth &mdash; the apps and website always show the same legal text.</p>
+
+            <h3>5. Running Locally</h3>
+            <p>Two ways to preview the page:</p>
+            <ol>
+                <li>
+                    <strong>Double-click <span class="green">index.html</span>.</strong>
+                    The browser opens it via <span class="green">file://</span>. The compat SDK still loads. If your
+                    browser blocks network requests from <span class="green">file://</span>, the page falls back to
+                    built-in copy.
+                </li>
+                <li>
+                    <strong>Serve it over HTTP</strong> (recommended):
+                    <pre><code>cd landing_page
+python -m http.server 8000
+# or
+npx serve .</code></pre>
+                    Then open <span class="green">http://localhost:8000/</span>.
+                </li>
+            </ol>
+            <p>
+                Open <strong>DevTools &rarr; Console</strong>. A <span class="green">[Go4Food] Loaded document</span>
+                log lists every field that was read &mdash; use it to verify your Firestore data loaded.
+            </p>
+
+            <h3>6. Deploying to Production</h3>
+            <p>It's a plain static site. Deploy to any static host:</p>
+
+            <h5>Option A &mdash; Firebase Hosting (recommended)</h5>
+            <pre><code>npm install -g firebase-tools
+cd landing_page
+firebase login
+firebase init hosting
+# - Use existing project &rarr; your Firebase project
+# - Public directory: .  (this current folder)
+# - Configure as SPA? &rarr; No
+# - Set up automatic builds? &rarr; No
+# - Overwrite index.html? &rarr; No
+
+firebase deploy --only hosting</code></pre>
+            <p>You'll get a live URL like <span class="green">https://your-project.web.app</span>.</p>
+
+            <h5>Option B &mdash; Any other static host</h5>
+            <p>Upload the whole <span class="green">landing_page/</span> folder to Netlify, Vercel, GitHub Pages,
+                AWS S3 + CloudFront, or your own server. No build step needed.</p>
+
+            <h3>7. Troubleshooting</h3>
+
+            <h5>Footer or contact info shows default values instead of mine</h5>
+            <ul>
+                <li>Open DevTools Console and check the first orange <span class="green">[Go4Food]</span> line.</li>
+                <li>If you see <strong>"settings/landing_page does NOT exist"</strong>, open the admin's Landing Page screen, fill the form, and save.</li>
+                <li>Otherwise it's a browser cache &mdash; hard refresh with <strong>Ctrl + Shift + R</strong>.</li>
+            </ul>
+
+            <h5>Image uploads show "Upload failed"</h5>
+            <ul>
+                <li>The admin's toast shows the Firebase error code (e.g. <span class="green">storage/unauthorized</span>) &mdash; use it to find the cause.</li>
+                <li>Check you're still logged in &mdash; expired sessions also break uploads.</li>
+            </ul>
+
+            <h5>Logo looks too small or duplicated in the header</h5>
+            <ul>
+                <li>Upload a wordmark logo (logo + brand text in one image). The page then hides the brand-name text so it's not duplicated.</li>
+                <li>For an icon-plus-text look, upload an icon-only logo.</li>
+            </ul>
+
+            <div class="step-card">
+                <span class="step-number">&#9989;</span>
+                <strong>Setup Complete:</strong> Firebase config &rarr; Admin content &rarr; Deploy.
+                The landing page is live and admin-driven.
+            </div>
+        </section>
+
+        <!-- ===== LOCALIZATION (MULTI-LANGUAGE) ===== -->
+        <section id="localization-setup">
+            <div class="page-header">
+                <h2>Localization (Multi-Language)</h2>
+                <hr class="notop">
+            </div>
+
+            <p>
+                Multi-language support spans the whole system. The <strong>Admin Panel</strong> is where you register
+                languages, and the <strong>mobile apps</strong> (<strong>Customer</strong>, <strong>Driver</strong>,
+                <strong>Restaurant</strong>) show their UI in whichever language the user picks. It uses
+                <strong>GetX</strong> and has <strong>three pieces</strong> that must stay in sync:
+            </p>
+            <ul>
+                <li><strong>Admin Panel</strong> &mdash; under <strong>Languages</strong>, add / edit / enable each
+                    language as <em>metadata</em> (name + code + active + default). Saved to the Firestore
+                    <span class="green">languages</span> collection. This makes the language
+                    <em>show up as an option</em> in the apps.
+                    <br>
+                    <em>Note:</em> the Admin Panel is itself multi-language &mdash; its own translations live in
+                    <span class="green">lib/app/lang/</span>.</li>
+                <li><strong>App strings files</strong> &mdash; each app's <span class="green">lib/lang/</span> holds
+                    the actual translated strings (one map per language). This is what makes UI text
+                    <em>actually change</em>.</li>
+                <li><strong>App locale switch</strong> &mdash; each app reads the language list from Firestore,
+                    lets the user pick one, and applies it at runtime via GetX.</li>
+            </ul>
+
+            <div class="warning-box info-box">
+                <h5>Important &mdash; how the two halves connect:</h5>
+                <p>Adding a language in the Admin Panel <strong>only adds it to the list</strong>. The strings
+                    <strong>aren't</strong> downloaded from Firestore. If you add code <span class="green">de</span>
+                    in the panel but the app has no matching <span class="green">app_de.dart</span>, selecting it
+                    shows raw English keys. Both steps are required.</p>
+            </div>
+
+            <h3>1. Add a Language in the Admin Panel</h3>
+            <ul>
+                <li>Open the <strong>Admin Panel</strong> &rarr; <strong>Settings</strong> &rarr; <strong>Languages</strong>.</li>
+                <li>Click <span class="green">+ Add Language</span>. The dialog has these fields:</li>
+            </ul>
+            <div class="step-card">
+                <strong>Admin Panel &rarr; Settings &rarr; Languages &rarr; + Add Language:</strong>
+                <table class="requirements-table">
+                    <thead>
+                        <tr>
+                            <th>Field</th>
+                            <th>What to Enter</th>
+                            <th>Example</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Language name</strong></td>
+                            <td>Display name shown in the app's language list</td>
+                            <td>English / हिंदी / العربية / Fran&ccedil;ais / Portugu&ecirc;s</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Code</strong></td>
+                            <td>ISO language code &mdash; <strong>must match exactly</strong> the key in the app's
+                                strings file</td>
+                            <td>en / hi / ar / fr / pt</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Active</strong></td>
+                            <td>Whether users can see and pick this language</td>
+                            <td>true / false</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Default</strong></td>
+                            <td>Fallback for first-time users (only one allowed)</td>
+                            <td>true / false</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <ul>
+                <li>Turn on <strong>Active</strong> and click <span class="green">Save</span>.</li>
+                <li>This writes a document to the Firestore <span class="green">languages</span> collection:</li>
+            </ul>
+            <pre><code>// Firestore: languages/{autoId}
+{
+  "id":              "LzSABjMohyW3MA0CaxVH",
+  "name":            "English",
+  "code":            "en",
+  "active":          true,
+  "defaultLanguage": true
+}</code></pre>
+            <ul>
+                <li><strong>Admin Panel</strong> fetches <strong>all</strong> languages (active + inactive).</li>
+                <li><strong>User apps</strong> fetch only <span class="green">active == true</span> languages.</li>
+                <li>Only <strong>one</strong> language can be default. You can't delete the default without setting
+                    another one first.</li>
+            </ul>
+            <div class="step-card">
+                <span class="step-number">&#128270;</span>
+                <strong>Navigation Path:</strong> Admin Panel &rarr; Settings &rarr; Languages &rarr;
+                + Add Language &rarr; enter Name + Code + Active + Default &rarr; Save
+            </div>
+
+            <h3>2. App-Side Files You Need</h3>
+            <p>
+                Every app keeps its translations under a <span class="green">lang/</span> folder and registers them
+                in <span class="green">LocalizationService</span>. The structure is the same across all apps:
+            </p>
+            <pre><code>customer/   (also driver/, restaurant/)
+  lib/
+    lang/
+      app_en.dart                  English strings     -> const Map enUS
+      app_hi.dart                  Hindi strings       -> const Map hiIN
+      app_ar.dart                  Arabic strings      -> const Map lnAr
+      app_fr.dart                  French strings      -> const Map frFR
+      app_pt.dart                  Portuguese strings  -> const Map ptBR
+    services/
+      localization_service.dart    Registers the maps with GetX
+
+admin_panel/  (note the different path)
+  lib/
+    app/
+      lang/
+        app_en.dart, app_ar.dart, app_hi.dart, app_fr.dart, app_pt.dart
+      services/
+        localization_service.dart</code></pre>
+            <ul>
+                <li>To add a <strong>new</strong> language, create <strong>one file per app</strong> (e.g.
+                    <span class="green">app_de.dart</span> for German) and register it &mdash; see Step 4.</li>
+                <li><strong>admin_panel</strong> uses <span class="green">lib/app/lang/</span> (extra <strong>app</strong>
+                    folder). All other apps use <span class="green">lib/lang/</span>.</li>
+                <li>The <strong>driver</strong> app also has <span class="green">app_es.dart</span> (Spanish), but it's
+                    currently <em>commented out</em> in LocalizationService.</li>
+            </ul>
+
+            <h3>3. How Strings Are Stored in Those Files</h3>
+            <p>
+                Each file is a Dart <span class="green">const Map&lt;String, String&gt;</span> of
+                <strong>key &rarr; translated value</strong>. The <strong>key is the English text</strong>; the
+                value is the translation.
+            </p>
+            <pre><code>// lib/lang/app_en.dart
+const Map&lt;String, String&gt; enUS = {
+  "Skip": "Skip",
+  "Welcome": "Welcome",
+  "Home": "Home",
+  "Search": "Search",
+  "Order Now": "Order Now",
+  // ... hundreds more key-value pairs
+};</code></pre>
+            <pre><code>// lib/lang/app_ar.dart  -> SAME keys, translated values
+const Map&lt;String, String&gt; lnAr = {
+  "Skip": "تخطي",
+  "Welcome": "أهلاً",
+  "Home": "الرئيسية",
+  "Search": "بحث",
+  "Order Now": "اطلب الآن",
+  // ... same keys, Arabic translations
+};</code></pre>
+            <div class="warning-box info-box">
+                <h5>Golden rule &mdash; keep the keys identical:</h5>
+                <p>Every language map must use the <strong>same keys</strong>. The key is what the UI looks up. If
+                    a language is missing a key, GetX shows the raw key text for that one string. Add new keys to
+                    <strong>every</strong> <span class="green">app_xx.dart</span> file.</p>
+            </div>
+            <p>Variable naming convention across all apps:</p>
+            <table class="requirements-table">
+                <thead>
+                    <tr><th>Language</th><th>Code</th><th>Variable</th><th>File</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>English</td><td>en</td><td><span class="green">enUS</span></td><td>app_en.dart</td></tr>
+                    <tr><td>Hindi</td><td>hi</td><td><span class="green">hiIN</span></td><td>app_hi.dart</td></tr>
+                    <tr><td>Arabic</td><td>ar</td><td><span class="green">lnAr</span></td><td>app_ar.dart</td></tr>
+                    <tr><td>French</td><td>fr</td><td><span class="green">frFR</span></td><td>app_fr.dart</td></tr>
+                    <tr><td>Portuguese</td><td>pt</td><td><span class="green">ptBR</span></td><td>app_pt.dart</td></tr>
+                    <tr><td>Spanish</td><td>es</td><td><span class="green">esES</span></td><td>app_es.dart</td></tr>
+                </tbody>
+            </table>
+
+            <h3>4. Register the Maps in <span class="green">LocalizationService</span></h3>
+            <p>
+                <span class="green">lib/services/localization_service.dart</span> extends GetX's
+                <span class="green">Translations</span> class and maps each <strong>code</strong> to its strings map.
+                The <strong>code here must match the Code from the Admin Panel</strong> (Step 1).
+            </p>
+            <pre><code>// lib/services/localization_service.dart
+import 'package:get/get.dart';
+import 'package:flutter/material.dart';
+import '../lang/app_en.dart';
+import '../lang/app_hi.dart';
+import '../lang/app_ar.dart';
+import '../lang/app_fr.dart';
+import '../lang/app_pt.dart';
+
+class LocalizationService extends Translations {
+  static const locale = Locale('en', 'US');      // default locale
+  static final locales = [
+    const Locale('en'),
+    const Locale('hi'),
+    const Locale('ar'),
+    const Locale('fr'),
+    const Locale('pt'),
+  ];
+
+  @override
+  Map&lt;String, Map&lt;String, String&gt;&gt; get keys =&gt; {
+    'en': enUS,   // from app_en.dart
+    'hi': hiIN,   // from app_hi.dart
+    'ar': lnAr,   // from app_ar.dart
+    'fr': frFR,   // from app_fr.dart
+    'pt': ptBR,   // from app_pt.dart
+  };
+
+  void changeLocale(String lang) {
+    Get.updateLocale(Locale(lang));  // switches the active language at runtime
+  }
+}</code></pre>
+            <p>This file exists in all four apps:</p>
+            <ul>
+                <li><span class="green">admin_panel/lib/app/services/localization_service.dart</span></li>
+                <li><span class="green">customer/lib/services/localization_service.dart</span></li>
+                <li><span class="green">driver/lib/services/localization_service.dart</span></li>
+                <li><span class="green">restaurant/lib/services/localization_service.dart</span></li>
+            </ul>
+            <ul>
+                <li>To add German: create <span class="green">app_de.dart</span> with the same keys, import it,
+                    add <span class="green">const Locale('de')</span> to <span class="green">locales</span>, and
+                    add <span class="green">'de': deDE</span> to <span class="green">keys</span>.</li>
+            </ul>
+
+            <h3>5. Wire It Into the App (<span class="green">main.dart</span>)</h3>
+            <p>
+                In each app's <span class="green">main.dart</span>, pass the translations and default/fallback
+                locale to <span class="green">GetMaterialApp</span>:
+            </p>
+            <pre><code>GetMaterialApp(
+  translations: LocalizationService(),         // the maps from Step 4
+  locale: LocalizationService.locale,          // Locale('en', 'US')
+  fallbackLocale: LocalizationService.locale,  // used if a key/locale is missing
+  // ...
+);</code></pre>
+
+            <h3>6. Using a String in the UI</h3>
+            <p>
+                Call <span class="green">.tr</span> on the <strong>key</strong> anywhere. GetX looks it up in the
+                active language map and returns the translation.
+            </p>
+            <pre><code>// Simple string
+Text("Home".tr)
+AppButton(text: "Order Now".tr)
+
+// Parameterized string -> .trParams replaces @placeholders
+Text("delivery_time".trParams({ "minutes": "30" }))
+// active locale = ar  ->  resolves against lnAr map</code></pre>
+            <ul>
+                <li>The string you pass to <span class="green">.tr</span> is the <strong>key</strong> &mdash; it must
+                    exist in the maps. This project uses the English text as the key
+                    (e.g. <span class="green">"Order Now".tr</span>).</li>
+                <li><span class="green">.trParams({...})</span> replaces each <span class="green">@name</span>
+                    placeholder in the translated value.</li>
+            </ul>
+
+            <h3>7. How the User Selects a Language</h3>
+            <ul>
+                <li>The <strong>Language</strong> screen calls <span class="green">FireStoreUtils.getLanguage()</span>,
+                    which reads <span class="green">active == true</span> languages from Firestore &mdash; the same
+                    list you manage in the Admin Panel.</li>
+                <li>The <strong>default language</strong> appears first.</li>
+                <li>First-time users get the Firestore default pre-selected.</li>
+                <li>The user picks a language and taps <strong>Continue</strong>. The app then:</li>
+            </ul>
+            <pre><code>// 1) switch the active language immediately
+LocalizationService().changeLocale(selectedLanguage.code);   // Get.updateLocale(...)
+
+// 2) remember the choice for next launch (SharedPreferences)
+Preferences.setString(
+  Preferences.languageCodeKey,        // key: "languageCodeKey"
+  jsonEncode(selectedLanguage.toJson()),  // value: full LanguageModel as JSON
+);</code></pre>
+            <ul>
+                <li>On the next launch, the <strong>Splash Screen</strong> reads <span class="green">languageCodeKey</span>
+                    and re-applies that locale automatically:</li>
+            </ul>
+            <pre><code>// SplashScreenController
+Future&lt;void&gt; redirectScreen() async {
+  final savedLang = Preferences.getString(Preferences.languageCodeKey);
+  if (savedLang == "null" || savedLang.isEmpty) {
+    Get.offAll(() =&gt; const LanguageScreenView(isFirstTime: true));
+    return;
+  } else {
+    final lang = LanguageModel.fromJson(jsonDecode(savedLang));
+    LocalizationService().changeLocale(lang.code ?? "en");
+  }
+  // ... continue to main screen
+}</code></pre>
+            <p>Controller &amp; preference file locations:</p>
+            <table class="requirements-table">
+                <thead>
+                    <tr><th>App</th><th>Language Screen Controller</th><th>Preferences File</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>customer</td>
+                        <td><span class="green">customer/lib/app/modules/language_screen/controllers/language_screen_controller.dart</span></td>
+                        <td><span class="green">customer/lib/utils/preferences.dart</span></td>
+                    </tr>
+                    <tr>
+                        <td>driver</td>
+                        <td><span class="green">driver/lib/app/modules/language_screen/controllers/language_screen_controller.dart</span></td>
+                        <td><span class="green">driver/lib/utils/preferences.dart</span></td>
+                    </tr>
+                    <tr>
+                        <td>restaurant</td>
+                        <td><span class="green">restaurant/lib/app/modules/language_screen/controllers/language_screen_controller.dart</span></td>
+                        <td><span class="green">restaurant/lib/utils/preferences.dart</span></td>
+                    </tr>
+                    <tr>
+                        <td>admin_panel</td>
+                        <td><span class="green">admin_panel/lib/app/modules/language/controllers/language_controller.dart</span></td>
+                        <td><span class="green">admin_panel/lib/app/services/shared_preferences/app_preference.dart</span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>The Complete Flow (Admin &rarr; App UI)</h3>
+            <div class="step-card">
+                <strong>End-to-end:</strong>
+                <ol>
+                    <li><strong>Admin</strong> adds a language (Name + Code + Active + Default) under
+                        <strong>Admin Panel &rarr; Settings &rarr; Languages</strong> &rarr; saved to the
+                        <span class="green">languages</span> collection.</li>
+                    <li><strong>Developer</strong> creates <span class="green">lib/lang/app_&lt;code&gt;.dart</span>
+                        in each app with the translated key/value map (same keys as English).
+                        For admin_panel: <span class="green">lib/app/lang/app_&lt;code&gt;.dart</span>.</li>
+                    <li><strong>Developer</strong> registers that map in
+                        <span class="green">localization_service.dart</span> under the matching
+                        <span class="green">code</span>.</li>
+                    <li>App starts &rarr; splash screen checks SharedPreferences &rarr; if no saved language,
+                        redirects to Language screen &rarr; fetches the language list from Firestore &rarr;
+                        the new language now appears.</li>
+                    <li>User selects it &rarr; <span class="green">Get.updateLocale()</span> switches the active map
+                        &rarr; choice saved to SharedPreferences.</li>
+                    <li>Every <span class="green">"key".tr</span> / <span class="green">.trParams()</span> in the UI
+                        instantly resolves against the new language map &rarr; the whole app re-renders translated.</li>
+                </ol>
+            </div>
+
+            <div class="warning-box info-box">
+                <h5>Quick checklist when adding a new language:</h5>
+                <p>
+                    &#9744; Add the language (Name + Code) in <strong>Admin Panel &rarr;
+                    Settings &rarr; Languages</strong>.<br>
+                    &#9744; Create <span class="green">app_&lt;code&gt;.dart</span> in <strong>all four</strong> apps
+                    (admin_panel, customer, driver, restaurant)
+                    with every key translated.<br>
+                    &#9744; Import it + add the <span class="green">Locale</span> and <span class="green">keys</span>
+                    entry in each app's <span class="green">localization_service.dart</span>.<br>
+                    &#9744; Make sure the <strong>Code</strong> in the panel === the <strong>code key</strong> in
+                    <span class="green">LocalizationService</span> (e.g. <span class="green">fr</span>).<br>
+                    &#9744; Remember: admin_panel uses <span class="green">lib/app/lang/</span>, all others use
+                    <span class="green">lib/lang/</span>.<br>
+                    &#9744; Rebuild and run &mdash; the new language appears and translates the UI.
+                </p>
+            </div>
+        </section>
+
+        <!-- ===== TROUBLESHOOTING ===== -->
+        <section id="troubleshooting">
+            <div class="page-header">
+                <h2>Troubleshooting</h2>
+                <hr class="notop">
+            </div>
+            <p>Fixes for common setup issues.</p>
+
+            <h3>Flutter Issues</h3>
+
+            <h5>"flutter" is not recognized as a command</h5>
+            <ul>
+                <li>Add Flutter to PATH and restart your terminal.</li>
+                <li>On Windows, check <span>System Properties &gt; Environment Variables</span>.</li>
+                <li>On macOS/Linux, check <span class="green">.zshrc</span> or <span class="green">.bashrc</span>.</li>
+            </ul>
+
+            <h5>flutter doctor shows issues</h5>
+            <ul>
+                <li>Run <span class="green">flutter doctor -v</span> for details.</li>
+                <li>Install any missing components.</li>
+                <li>Accept Android licenses: <span class="green">flutter doctor --android-licenses</span></li>
+            </ul>
+
+            <h3>Firebase Issues</h3>
+
+            <h5>Firebase CLI not found</h5>
+            <ul>
+                <li>Install: <span class="green">npm install -g firebase-tools</span></li>
+                <li>Verify: <span class="green">firebase --version</span></li>
+            </ul>
+
+            <h5>Permission denied during firebase deploy</h5>
+            <ul>
+                <li>Log in: <span class="green">firebase login</span></li>
+                <li>Make sure you have Editor or Owner role on the project.</li>
+            </ul>
+
+            <h5>Cloud Functions deployment fails</h5>
+            <ul>
+                <li>Confirm you're on the <strong>Blaze plan</strong>.</li>
+                <li>Run <span class="green">npm install</span> in <span class="green">functions/</span>.</li>
+                <li>Match your Node.js version to <span class="green">engines</span> in <span class="green">functions/package.json</span>.</li>
+            </ul>
+
+            <h3>Google Maps Issues</h3>
+
+            <h5>Map shows grey/blank</h5>
+            <ul>
+                <li>Check the API key is right and not restricted to another app.</li>
+                <li>Make sure the required Maps APIs are enabled in Google Cloud Console.</li>
+                <li>Confirm billing is enabled on the project.</li>
+            </ul>
+
+            <h3>Build Issues</h3>
+
+            <h5>Build fails with Gradle errors</h5>
+            <ul>
+                <li>Run <span class="green">flutter clean</span>, then <span class="green">flutter pub get</span>.</li>
+                <li>Check <span class="green">minSdkVersion</span> in <span class="green">android/app/build.gradle</span> works for all dependencies.</li>
+            </ul>
+
+            <h5>iOS build fails</h5>
+            <ul>
+                <li>Reinstall iOS deps: <span class="green">cd ios && pod install && cd ..</span></li>
+                <li>Open <span class="green">ios/Runner.xcworkspace</span> and check signing/provisioning.</li>
+            </ul>
+        </section>
+
+        <!-- ===== FAQ ===== -->
+        <section id="faq">
+            <div class="page-header">
+                <h2>Frequently Asked Questions (FAQ)</h2>
+                <hr class="notop">
+            </div>
+
+            <h5>Q: Do I need a Mac to build the iOS app?</h5>
+            <p>Yes. Xcode only runs on macOS. You can build Android and Web on Windows or Linux.</p>
+
+            <h5>Q: Which Firebase plan do I need?</h5>
+            <p>Use the <strong>Blaze plan</strong> (pay-as-you-go). Cloud Functions and phone auth don't work on the free Spark plan. Blaze still has a free tier.</p>
+
+            <h5>Q: Can I use my own backend instead of Firebase?</h5>
+            <p>Go4Food is built for Firebase. Swapping the backend takes major code changes.</p>
+
+            <h5>Q: How do I update the app after making changes?</h5>
+            <p>Rebuild with the right command (<span class="green">flutter build apk</span>, <span class="green">flutter build web</span>, etc.) and redeploy.</p>
+
+            <h5>Q: The app crashes on startup. What should I check?</h5>
+            <ul>
+                <li>Confirm <span class="green">google-services.json</span> (Android) and <span class="green">GoogleService-Info.plist</span> (iOS) are in the right folders.</li>
+                <li>Confirm Firebase is initialized in <span class="green">main.dart</span>.</li>
+                <li>Read the logs with <span class="green">flutter run --verbose</span>.</li>
+            </ul>
+
+            <h5>Q: How do I contact support?</h5>
+            <ul>
+                <li><span>Email:</span> <a href="mailto:info@elaynetech.com">info@elaynetech.com</a></li>
+                <li><span>WhatsApp:</span> <a href="tel:+919904697433">+91 99046 97433</a></li>
+            </ul>
+        </section>
+
+        <!-- ===== CHANGELOG ===== -->
+        <!-- ===== UPGRADE GUIDE ===== -->
+        <section id="upgrade-guide">
+            <div class="page-header">
+                <h2>Bringing Your Customised Build to the Latest Version</h2>
+                <hr class="notop">
+            </div>
+            <p>Want to pull future Go4Food releases into your own customised project without losing the changes you've made? The cleanest path is to keep your project under Git and treat each new release as another branch you merge in. The notes below cover what to prepare, what to expect, and where our support scope ends.</p>
+
+            <div class="note-box info-box">
+                <h5>Note</h5>
+                <ol style="margin: 0;">
+                    <li>Take a complete backup of your project before applying any update &mdash; we cannot recover changes lost during a merge.</li>
+                    <li>Apply the same procedure separately for each application folder shipped in the package: <span class="green">customer/</span>, <span class="green">restaurant/</span>, <span class="green">driver/</span>, <span class="green">admin_panel/</span>, and <span class="green">function/</span>.</li>
+                    <li>Don't edit your application package name, bundle ID, or version metadata directly during the merge &mdash; these are tied to your release builds on Play Store / App Store and changing them will break in-place updates for existing users.</li>
+                </ol>
+            </div>
+
+            <div class="warning-box info-box">
+                <h5>Warning</h5>
+                <p style="margin: 0;">Manual updates to Go4Food require working knowledge of <strong>Flutter</strong> and <strong>Firebase</strong>. Always back up your project and validate every change in a staging Firebase environment before deploying to production. We can't be held responsible for issues or data loss caused by manual updates &mdash; refer to the official Flutter and Firebase documentation when in doubt.</p>
+            </div>
+
+            <div class="policy-box info-box">
+                <h5>Note &mdash; Support Scope</h5>
+                <p>Per Envato's standard support policy, installation, configuration, customisation, and upgrade work are <strong>not</strong> included in free item support. Free support covers only bugs or errors in the originally delivered code.</p>
+                <p>The steps on this page are provided as informational guidelines to help you self-serve when bringing a customised project up to the latest release.</p>
+                <p style="margin: 0;"><strong>Please don't open support tickets for issues encountered during the upgrade process</strong> &mdash; these fall outside the scope of free item support.</p>
+            </div>
+
+            <h3 id="upgrade-github-desktop" class="anchor-offset">Upgrade via GitHub Desktop &mdash; Step by Step</h3>
+            <p>Use GitHub Desktop to keep your customised project on a private branch and merge each new Go4Food release into it without losing your changes. Follow the steps below in order.</p>
+
+            <h4>Step 1 &mdash; Download and install GitHub Desktop</h4>
+            <ol class="gh-steps">
+                <li>Open <a href="https://desktop.github.com/" target="_blank">https://desktop.github.com/</a> and download the installer for your OS (Windows or macOS).</li>
+                <li>Run the installer and complete the standard setup.</li>
+                <li>Launch GitHub Desktop.</li>
+                <div class="step-image"><img onerror="this.style.display='none';this.parentElement.classList.add('step-image-placeholder');" src="assets/images/upgrade/step-01.svg" alt="GitHub Desktop installed and launched"></div>
+            </ol>
+
+            <h4>Step 2 &mdash; Sign in to GitHub</h4>
+            <ol class="gh-steps">
+                <li>On first launch GitHub Desktop prompts you to sign in. Click <strong>Sign in to GitHub.com</strong>.</li>
+                <li>Complete the browser-based sign-in flow and return to GitHub Desktop. Confirm your name and email on the configure-git screen and click <strong>Finish</strong>.</li>
+                <div class="step-image"><img onerror="this.style.display='none';this.parentElement.classList.add('step-image-placeholder');" src="assets/images/upgrade/step-02.svg" alt="GitHub Desktop sign-in screen"></div>
+            </ol>
+
+            <h4>Step 3 &mdash; Open the &ldquo;Add&rdquo; menu</h4>
+            <ol class="gh-steps">
+                <li>Click the <strong>Current repository</strong> dropdown at the top-left.</li>
+                <li>In the panel that opens, click the <strong>Add</strong> dropdown at the top-right.</li>
+                <div class="step-image"><img onerror="this.style.display='none';this.parentElement.classList.add('step-image-placeholder');" src="assets/images/upgrade/step-03.svg" alt="Current repository dropdown with Add menu open"></div>
+            </ol>
+
+            <h4>Step 4 &mdash; Create a new repository</h4>
+            <ol class="gh-steps">
+                <li>From the <strong>Add</strong> dropdown, choose <strong>Create new repository&hellip;</strong></li>
+                <div class="step-image"><img onerror="this.style.display='none';this.parentElement.classList.add('step-image-placeholder');" src="assets/images/upgrade/step-04.svg" alt="Create new repository option"></div>
+            </ol>
+
+            <h4>Step 5 &mdash; Fill in the repository form</h4>
+            <ol class="gh-steps">
+                <li><strong>Name:</strong> e.g. <span class="green">go4food-customised</span>.</li>
+                <li><strong>Local path:</strong> browse to the folder that contains your existing Go4Food project.</li>
+                <li>Leave the other options at their defaults and click <strong>Create repository</strong>.</li>
+                <div class="step-image"><img onerror="this.style.display='none';this.parentElement.classList.add('step-image-placeholder');" src="assets/images/upgrade/step-05.svg" alt="Create a new repository form filled in"></div>
+            </ol>
+
+            <h4>Step 6 &mdash; Commit your existing project as the baseline</h4>
+            <ol class="gh-steps">
+                <li>GitHub Desktop lists every file in your project under <strong>Changes</strong>.</li>
+                <li>Type a commit summary &mdash; for example <em>Initial commit &mdash; my customised v4.1 build</em>.</li>
+                <li>Click <strong>Commit to main</strong>.</li>
+                <div class="step-image"><img onerror="this.style.display='none';this.parentElement.classList.add('step-image-placeholder');" src="assets/images/upgrade/step-06.svg" alt="Initial commit on main"></div>
+            </ol>
+
+            <h4>Step 7 &mdash; Publish the repository to GitHub</h4>
+            <ol class="gh-steps">
+                <li>Click <strong>Publish repository</strong> at the top of the window.</li>
+                <li>Tick <strong>Keep this code private</strong>.</li>
+                <li>Click <strong>Publish Repository</strong>.</li>
+                <div class="step-image"><img onerror="this.style.display='none';this.parentElement.classList.add('step-image-placeholder');" src="assets/images/upgrade/step-07.svg" alt="Publish repository dialog with private ticked"></div>
+            </ol>
+
+            <h4>Step 8 &mdash; Create a v4.2.0 branch</h4>
+            <ol class="gh-steps">
+                <li>Click <strong>Current branch</strong> &rarr; <strong>New branch</strong>.</li>
+                <li>Name it <span class="green">v4.2.0</span> and click <strong>Create branch</strong>.</li>
+                <li>Confirm you are now on the <span class="green">v4.2.0</span> branch (shown in the top bar).</li>
+                <div class="step-image"><img onerror="this.style.display='none';this.parentElement.classList.add('step-image-placeholder');" src="assets/images/upgrade/step-08.svg" alt="Create branch dialog with v4.2.0"></div>
+            </ol>
+
+            <h4>Step 9 &mdash; Download the latest Go4Food release</h4>
+            <div class="gh-row">
+                <div class="gh-row-card">
+                    <div class="gh-row-num">1</div>
+                    <h5>Open CodeCanyon Downloads</h5>
+                    <p>Go to your <a href="https://codecanyon.net/downloads" target="_blank">CodeCanyon Downloads</a> page and find the Go4Food item.</p>
+                </div>
+                <div class="gh-row-card">
+                    <div class="gh-row-num">2</div>
+                    <h5>Download &amp; extract v4.2.0</h5>
+                    <p>Pull the Go4Food <strong>v4.2.0</strong> package and unzip it to a <strong>temporary folder</strong> &mdash; do <strong>not</strong> extract it over your existing project.</p>
+                </div>
+            </div>
+
+            <h4>Step 10 &mdash; Replace the code folders on the v4.2.0 branch</h4>
+            <ol class="gh-steps">
+                <li>Make sure the <span class="green">v4.2.0</span> branch is still active in GitHub Desktop.</li>
+                <li>From the extracted v4.2.0 package, copy these folders into your project, replacing the existing ones:
+                    <ul>
+                        <li><span class="green">customer/lib/</span></li>
+                        <li><span class="green">restaurant/lib/</span></li>
+                        <li><span class="green">driver/lib/</span></li>
+                        <li><span class="green">admin_panel/lib/</span></li>
+                        <li><span class="green">function/functions/</span></li>
+                    </ul>
+                </li>
+                <li>Leave everything else untouched &mdash; branding, Firebase config files, signing keystore, and platform projects.</li>
+                <div class="step-image"><img onerror="this.style.display='none';this.parentElement.classList.add('step-image-placeholder');" src="assets/images/upgrade/step-10.svg" alt="Replacing lib folders from v4.2.0 package"></div>
+            </ol>
+
+            <h4>Step 11 &mdash; Commit the v4.2.0 changes</h4>
+            <ol class="gh-steps">
+                <li>Switch back to GitHub Desktop &mdash; the updated files appear under <strong>Changes</strong>.</li>
+                <li>Enter the commit summary <em>Upgrade to v4.2.0</em>.</li>
+                <li>Click <strong>Commit to v4.2.0</strong>.</li>
+                <div class="step-image"><img onerror="this.style.display='none';this.parentElement.classList.add('step-image-placeholder');" src="assets/images/upgrade/step-11.svg" alt="Commit v4.2.0 changes"></div>
+            </ol>
+
+            <h4>Step 12 &mdash; Push the v4.2.0 branch to GitHub</h4>
+            <ol class="gh-steps">
+                <li>Click <strong>Push origin</strong> at the top of the window.</li>
+                <li>Wait for the push to complete.</li>
+                <div class="step-image"><img onerror="this.style.display='none';this.parentElement.classList.add('step-image-placeholder');" src="assets/images/upgrade/step-12.svg" alt="Push origin to upload v4.2.0 branch"></div>
+            </ol>
+
+            <h4>Step 13 &mdash; Merge v4.2.0 into main</h4>
+            <ol class="gh-steps">
+                <li>Switch <strong>Current branch</strong> back to <strong>main</strong>.</li>
+                <li>From the top menu choose <strong>Branch</strong> &rarr; <strong>Merge into current branch&hellip;</strong></li>
+                <li>Select <span class="green">v4.2.0</span> and click <strong>Create a merge commit</strong>.</li>
+                <div class="step-image"><img onerror="this.style.display='none';this.parentElement.classList.add('step-image-placeholder');" src="assets/images/upgrade/step-13.svg" alt="Merge v4.2.0 into main"></div>
+            </ol>
+
+            <h4>Step 14 &mdash; Resolve conflicts (if any)</h4>
+            <ol class="gh-steps">
+                <li>If GitHub Desktop reports conflicts, click <strong>Open in your editor</strong>.</li>
+                <li>In each conflicted file, look for the markers <span class="green">&lt;&lt;&lt;&lt;&lt;&lt;&lt;</span>, <span class="green">=======</span>, <span class="green">&gt;&gt;&gt;&gt;&gt;&gt;&gt;</span> and keep the correct lines.</li>
+                <li>Save each file and return to GitHub Desktop &mdash; the conflict count drops as files are resolved.</li>
+                <li>When the count reaches zero, click <strong>Continue merge</strong>, then <strong>Push origin</strong>.</li>
+                <div class="step-image"><img onerror="this.style.display='none';this.parentElement.classList.add('step-image-placeholder');" src="assets/images/upgrade/step-14.svg" alt="Resolve merge conflicts"></div>
+            </ol>
+
+            <h4>Step 15 &mdash; Apply the changes to your real project</h4>
+            <div class="gh-row">
+                <div class="gh-row-card">
+                    <div class="gh-row-num">1</div>
+                    <h5>Review the merge</h5>
+                    <p>Open GitHub Desktop's <strong>History</strong> tab and walk through each commit from the v4.2.0 merge.</p>
+                </div>
+                <div class="gh-row-card">
+                    <div class="gh-row-num">2</div>
+                    <h5>Compare side-by-side</h5>
+                    <p>For every change, open the file in your editor next to the matching file in your real project.</p>
+                </div>
+                <div class="gh-row-card">
+                    <div class="gh-row-num">3</div>
+                    <h5>Copy &amp; paste</h5>
+                    <p><strong>Apply each change to your real project</strong>, one at a time, keeping the customisations you already had.</p>
+                </div>
+            </div>
+
+            <h3 id="upgrade-manual-lib" class="anchor-offset">Manual Upgrade &mdash; Replace the lib Folder</h3>
+            <p>If you'd rather skip Git entirely, you can upgrade by replacing the <span class="green">lib/</span> folder of each app with the one from the new release. This is faster but loses any customisation you made inside <span class="green">lib/</span>, so review the diff before overwriting.</p>
+
+            <div class="note-box info-box" style="border-left-color: #e7000b; background: #fff4f4;">
+                <h5 style="color: #e7000b;">Important note</h5>
+                <p style="margin: 0;">While replacing the <span class="green">lib</span> folder manually, <strong>do not overwrite <span class="green">firebase_options.dart</span></strong>. Keep your existing Firebase configuration file.</p>
+            </div>
+
+            <ol class="gh-steps">
+                <li>Take a complete backup of your existing project folder (zip the whole thing).</li>
+                <li>Open your <a href="https://codecanyon.net/downloads" target="_blank">CodeCanyon Downloads</a> page and download the latest Go4Food package. Extract it to a temporary folder &mdash; <strong>do not</strong> extract it over your existing project.</li>
+                <li>In the extracted package, locate the <span class="green">lib/</span> folder inside each app:
+                    <ul>
+                        <li><span class="green">customer/lib/</span></li>
+                        <li><span class="green">restaurant/lib/</span></li>
+                        <li><span class="green">driver/lib/</span></li>
+                        <li><span class="green">admin_panel/lib/</span></li>
+                    </ul>
+                </li>
+                <li>In your existing project, delete the corresponding <span class="green">lib/</span> folder for the app you're upgrading &mdash; but <strong>first back up</strong> your existing <span class="green">lib/firebase_options.dart</span> file (you'll restore it in the next step).</li>
+                <li>Copy the new <span class="green">lib/</span> folder from the extracted package into the same location in your project.</li>
+                <li><strong>Restore your own <span class="green">lib/firebase_options.dart</span></strong> over the one shipped in the new release. This file is generated by <span class="green">flutterfire configure</span> against <em>your</em> Firebase project &mdash; if you overwrite it with the sample one from the release, your apps will connect to the wrong Firebase.</li>
+                <li>Re-apply any other customisations you previously made inside <span class="green">lib/</span> (branding constants, custom screens, etc.) on top of the new files.</li>
+                <li>Open <span class="green">pubspec.yaml</span> in each app and compare it with the new release. Add any new dependencies introduced in the latest version.</li>
+                <li>From each app folder, refresh dependencies:
+                    <pre><code>flutter clean
+flutter pub get</code></pre>
+                    On macOS, also run <span class="green">pod install --repo-update</span> inside <span class="green">customer/ios</span>.
+                </li>
+                <li>Build and run each app to confirm the upgrade works alongside your customisations.</li>
+            </ol>
+
+            <div class="warning-box info-box">
+                <h5>Warning</h5>
+                <p style="margin: 0;">The manual method overwrites every file inside <span class="green">lib/</span>. Any changes you made there will be lost unless you re-apply them after the copy. If you've heavily customised <span class="green">lib/</span>, prefer the GitHub Desktop method above &mdash; it merges your changes with the new release rather than replacing them.</p>
+            </div>
+
+        </section>
+
+        <!-- ===== CHANGELOG ===== -->
+        <section id="changelog">
+            <div class="page-header">
+                <h2>Changelog</h2>
+                <hr class="notop">
+            </div>
+
+            <div class="changelog-entry latest">
+                <div class="changelog-version">
+                    Version 4.2.0
+                    <span class="changelog-date">30 June 2026</span>
+                    <span class="badge-latest">Latest</span>
+                </div>
+                <ul>
+                    <li>Introduced the Reward System across customer and admin apps to earn and redeem points on orders.</li>
+                    <li>Added Order Batching for drivers to receive and deliver multiple orders in a single trip.</li>
+                    <li>Improved wallet validations and payment gateway feedback across all apps.</li>
+                </ul>
+                <h5 class="changelog-category">Restaurant App</h5>
+                <ul>
+                    <li>Fixed the mobile number field not clearing after changing the country format.</li>
+                    <li>Prevented adding money to the wallet when the entered amount is 0.</li>
+                    <li>Fixed a null value error after uploading a restaurant image while adding a restaurant.</li>
+                    <li>Added a toast message when payment gateway configuration is missing while adding money to the wallet.</li>
+                    <li>Fixed mobile number validation issues.</li>
+                </ul>
+                <h5 class="changelog-category">Customer App</h5>
+                <ul>
+                    <li>Fixed the mobile number field not clearing after changing the country format.</li>
+                    <li>Prevented adding money to the wallet when the entered amount is 0.</li>
+                    <li>Fixed an issue where the Add Review option remained visible after a review was submitted, preventing duplicate reviews.</li>
+                    <li>Added a toast message when payment gateway configuration is missing while adding money to the wallet.</li>
+                    <li>Added a Reward System to earn and redeem reward points on orders.</li>
+                    <li>Added a My Rewards screen to view reward point balance, transaction history, and redeemed rewards.</li>
+                    <li>Fixed mobile number validation issues.</li>
+                </ul>
+                <h5 class="changelog-category">Driver App</h5>
+                <ul>
+                    <li>Fixed the mobile number field not clearing after changing the country format.</li>
+                    <li>Prevented adding money to the wallet when the entered amount is 0.</li>
+                    <li>Added a toast message when payment gateway configuration is missing while adding money to the wallet.</li>
+                    <li>Added Order Batching functionality, allowing drivers to receive and deliver multiple orders in a single trip.</li>
+                    <li>Fixed mobile number validation issues.</li>
+                </ul>
+                <h5 class="changelog-category">Admin Panel</h5>
+                <ul>
+                    <li>Added Batching Settings to configure radius limits, preparation time gaps, and the maximum number of orders per driver.</li>
+                    <li>Added Reward System configuration and management.</li>
+                </ul>
+            </div>
+
+            <div class="changelog-entry">
+                <div class="changelog-version">
+                    Version 4.1.0
+                    <span class="changelog-date">07 May 2026</span>
+                </div>
+                <ul>
+                    <li>Fully redesigned Admin Panel for a cleaner, more modern experience.</li>
+                    <li>Added the ability to send test emails directly from the admin panel.</li>
+                    <li>Resolved minor bugs affecting application stability and user experience.</li>
+                </ul>
+                <h5 class="changelog-category">Admin Panel (Redesigned)</h5>
+                <ul>
+                    <li>Dashboard refreshed with updated layout, cards and metrics.</li>
+                    <li>Customer Details, Delivery Boy Details, Owner Details and Restaurant Details screens redesigned for clarity.</li>
+                    <li>Support User Dashboard reworked for faster ticket triage.</li>
+                    <li>Email Templates module redesigned with cleaner editor surface.</li>
+                    <li>New &ldquo;Send Test Email&rdquo; action lets admins verify any template against a target inbox before sending live.</li>
+                </ul>
+                <h5 class="changelog-category">General</h5>
+                <ul>
+                    <li>Bug fixes across customer, restaurant, driver and admin apps for improved stability.</li>
+                </ul>
+            </div>
+
+            <div class="changelog-entry">
+                <div class="changelog-version">
+                    Version 4.0.0
+                    <span class="changelog-date">20 April 2026</span>
+                </div>
+                <ul>
+                    <li>Launched public Marketing Landing Page with Privacy Policy &amp; Terms pages.</li>
+                    <li>Admin-driven content &mdash; edits reflect on the website instantly.</li>
+                    <li>Improved cross-platform stability and overall UI polish.</li>
+                </ul>
+                <h5 class="changelog-category">Landing Page (NEW)</h5>
+                <ul>
+                    <li>Responsive public site with Hero, Why Choose, Features, How It Works, Testimonials and Download CTA sections.</li>
+                    <li>Privacy Policy &amp; Terms pages read from the shared policy settings.</li>
+                    <li>Works by simply opening <span class="green">index.html</span> &mdash; no local server required.</li>
+                </ul>
+                <h5 class="changelog-category">Admin Panel</h5>
+                <ul>
+                    <li>Added Landing Page module to manage brand, hero, features, testimonials, contact &amp; more.</li>
+                    <li>Replaced image-URL fields with image uploaders (logo, favicon, hero, testimonials, etc.).</li>
+                    <li>Added Excel bulk import for Admin Foods with downloadable template.</li>
+                    <li>Redesigned Food Details view with Product Tax panel.</li>
+                    <li>Fixed Admin Products pagination and image-upload error reporting.</li>
+                </ul>
+                <h5 class="changelog-category">Customer Web</h5>
+                <ul>
+                    <li>Ported full tax system from the mobile app (product-wise &amp; order-wise).</li>
+                    <li>Added zone-based restaurant filtering to match mobile behaviour.</li>
+                    <li>Fixed location-permission Continue flow and restaurant-details empty list.</li>
+                    <li>Tablet responsive tweaks and Flutter-web stability patches.</li>
+                </ul>
+                <h5 class="changelog-category">Restaurant App</h5>
+                <ul>
+                    <li>Added &ldquo;Import from Admin Products&rdquo; with multi-select bulk import.</li>
+                </ul>
+                <h5 class="changelog-category">Driver App</h5>
+                <ul>
+                    <li>Full bill details now shown everywhere for COD orders.</li>
+                    <li>Fixed Android build error by adding Firestore dependency.</li>
+                </ul>
+            </div>
+
+            <div class="changelog-entry">
+                <div class="changelog-version">
+                    Version 3.9.0
+                    <span class="changelog-date">30 March 2026</span>
+                </div>
+                <ul>
+                    <li>Improved overall app performance and stability.</li>
+                    <li>Fixed bugs and optimized app responsiveness.</li>
+                </ul>
+                <h5 class="changelog-category">Customer App</h5>
+                <ul>
+                    <li>Added pagination in Notification screen.</li>
+                    <li>Added pagination in Orders screen.</li>
+                    <li>Implemented language selection after Splash Screen.</li>
+                </ul>
+                <h5 class="changelog-category">Restaurant App</h5>
+                <ul>
+                    <li>Added pagination in Notification screen.</li>
+                    <li>Added pagination in Orders screen.</li>
+                    <li>Added pagination in Wallet (Transaction History).</li>
+                    <li>Added pagination in Review screen.</li>
+                    <li>Implemented language selection after Splash Screen.</li>
+                    <li>Added Subscription feature.</li>
+                </ul>
+                <h5 class="changelog-category">Driver App</h5>
+                <ul>
+                    <li>Added pagination in Notification screen.</li>
+                    <li>Implemented language selection after Splash Screen.</li>
+                </ul>
+                <h5 class="changelog-category">Admin Panel</h5>
+                <ul>
+                    <li>Added search functionality in Drawer.</li>
+                    <li>Enabled order status change by Admin.</li>
+                    <li>Separated Restaurant Settings and Driver Settings.</li>
+                    <li>Fixed minor UI and functional issues.</li>
+                </ul>
+            </div>
+
+            <div class="changelog-entry">
+                <div class="changelog-version">
+                    Version 3.8.0
+                    <span class="changelog-date">05 March 2026</span>
+                </div>
+                <ul>
+                    <li>Fixed minor bugs and improved stability.</li>
+                    <li>Updated project to support latest Flutter version (3.41.1).</li>
+                </ul>
+            </div>
+
+            <div class="changelog-entry">
+                <div class="changelog-version">
+                    Version 3.7.0
+                    <span class="changelog-date">21 February 2026</span>
+                </div>
+                <ul>
+                    <li>Added Help &amp; Support feature.</li>
+                    <li>Added Role &amp; Employee management.</li>
+                    <li>Added Change Password option on Admin login screen.</li>
+                    <li>Enabled Web notification receiving with click action support.</li>
+                    <li>Optimized Google Maps API performance.</li>
+                    <li>Fixed minor bugs and improved stability.</li>
+                    <li>Updated project to support latest Flutter version (3.41.1).</li>
+                </ul>
+            </div>
+
+            <div class="changelog-entry">
+                <div class="changelog-version">
+                    Version 3.6.0
+                    <span class="changelog-date">15 January 2026</span>
+                </div>
+                <ul>
+                    <li>Integrated OSM (OpenStreetMap) for map functionality.</li>
+                    <li>Updated cuisine display order to show first for open restaurants and last for closed restaurants.</li>
+                    <li>Fixed minor bugs and improved overall performance.</li>
+                    <li>Updated project to support Flutter version 3.38.0.</li>
+                </ul>
+            </div>
+
+            <div class="changelog-entry">
+                <div class="changelog-version">
+                    Version 3.5.0
+                    <span class="changelog-date">12 December 2025</span>
+                </div>
+                <ul>
+                    <li>Added AI setting with enable/disable option.</li>
+                    <li>Fixed account disable screen and added logout button.</li>
+                    <li>Added delivery charge enable/disable with "Free Delivery" display and driver wallet hidden when disabled.</li>
+                    <li>Added default language selection from admin panel.</li>
+                    <li>Improved live tracking for customer and driver apps.</li>
+                    <li>Updated project to support Flutter version 3.38.3.</li>
+                </ul>
+            </div>
+
+            <div class="changelog-entry">
+                <div class="changelog-version">
+                    Version 3.4.0
+                    <span class="changelog-date">21 November 2025</span>
+                </div>
+                <ul>
+                    <li>Additional Packaging Fee Module.</li>
+                    <li>Multiple Tax Rule System.</li>
+                    <li>Real-Time ETA Enhancement.</li>
+                    <li>AI-Powered Smart Features for product creation.</li>
+                    <li>Platform Fee Module.</li>
+                    <li>Dynamic Country Code Detection.</li>
+                    <li>Zone-Based Search &amp; Redirection.</li>
+                </ul>
+            </div>
+
+            <div class="changelog-entry">
+                <div class="changelog-version">
+                    Version 3.3.0
+                    <span class="changelog-date">07 November 2025</span>
+                </div>
+                <ul>
+                    <li>Fixed: Zone feature issue.</li>
+                    <li>Improved: Top-rated foods and popular restaurants display correctly.</li>
+                    <li>Added: Cuisine-wise restaurant and food listing.</li>
+                    <li>Enhanced: Search functionality for both Restaurants and Dishes.</li>
+                    <li>Implemented: Zone feature for managing delivery areas and coverage.</li>
+                </ul>
+            </div>
+
+            <div class="changelog-entry">
+                <div class="changelog-version">
+                    Version 3.2.0
+                    <span class="changelog-date">01 November 2025</span>
+                </div>
+                <ul>
+                    <li>Referral &amp; Earn Feature.</li>
+                    <li>Admin Push Notification System.</li>
+                    <li>Email Templates Integration.</li>
+                    <li>Withdraw Request Approved &ndash; Push Notification.</li>
+                    <li>Updated Dependencies (Flutter &amp; Firebase Latest).</li>
+                    <li>Supported Flutter Version: Flutter 3.24.0 (Stable).</li>
+                    <li>Auto Restrict Orders &ndash; Restaurant Cannot Accept If Driver Not Available.</li>
+                </ul>
+            </div>
+
+            <div class="changelog-entry">
+                <div class="changelog-version">
+                    Version 3.1.0
+                    <span class="changelog-date">02 October 2025</span>
+                </div>
+                <ul>
+                    <li>Added Home Delivery &amp; Takeaway Option (Customer App).</li>
+                    <li>Introduced Self-Delivery Feature (Restaurant Panel).</li>
+                    <li>Integrated Xendit &amp; Midtrans Payment Gateways.</li>
+                    <li>Updated Restaurant Document Verification Flow for smoother onboarding.</li>
+                    <li>Minor bug fixes and performance enhancements.</li>
+                </ul>
+            </div>
+
+            <div class="changelog-entry">
+                <div class="changelog-version">
+                    Version 3.0.0
+                    <span class="changelog-date">01 September 2025</span>
+                </div>
+                <ul>
+                    <li>Minor bugs fixing.</li>
+                </ul>
+            </div>
+
+            <div class="changelog-entry">
+                <div class="changelog-version">
+                    Version 2.0.0
+                    <span class="changelog-date">06 August 2025</span>
+                </div>
+                <ul>
+                    <li>Customer can now choose between Home Delivery and Take Away.</li>
+                    <li>Vendor-side and Driver-side document requirements are now type-based and configurable from the admin panel.</li>
+                    <li>Document submission flow is now dynamic based on account type.</li>
+                    <li>Added Owner Add option in Admin Panel for better management of restaurants/business owners.</li>
+                    <li>Revamped home screen with a cleaner and modern layout.</li>
+                    <li>Fixed home screen auto-refresh issue on return from background or other pages.</li>
+                    <li>Users can explore the app and browse restaurants without login (ordering still requires login).</li>
+                </ul>
+            </div>
+
+            <div class="changelog-entry">
+                <div class="changelog-version">
+                    Version 1.0.0
+                    <span class="changelog-date">Initial Launch</span>
+                </div>
+                <ul>
+                    <li>Customer App (Android &amp; iOS).</li>
+                    <li>Driver App (Android &amp; iOS).</li>
+                    <li>Restaurant Panel.</li>
+                    <li>Admin Panel with Firebase backend.</li>
+                    <li>Core features: ordering, delivery tracking, vendor management, real-time updates.</li>
+                </ul>
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- Back to Top Button -->
+    <a href="#introduction" class="back-to-top" title="Back to Top">&#8593;</a>
+
+    <!-- Step screenshot lightbox (full-screen image preview for Upgrade Guide) -->
+    <div id="step-lightbox" class="step-lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+        <button type="button" class="step-lightbox-close" aria-label="Close">&times;</button>
+        <img class="step-lightbox-img" src="" alt="">
+        <div class="step-lightbox-caption"></div>
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,194 @@
+// ignore_for_file: depend_on_referenced_packages
+
+import 'dart:convert';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:restaurant/app/models/document_model.dart';
+import 'package:restaurant/app/models/location_lat_lng.dart';
+import 'package:restaurant/app/models/positions_model.dart';
+
+class DriverUserModel {
+  String? driverId;
+  String? firstName;
+  String? lastName;
+  String? slug;
+  String? email;
+  String? password;
+  String? countryCode;
+  String? phoneNumber;
+  String? userType;
+  String? loginType;
+  bool? active;
+  bool? isOnline;
+  bool? isVerified;
+  String? profileImage;
+  String? fcmToken;
+  String? walletAmount;
+  String? status;
+  List<dynamic>? activeOrderIds;
+  String? vendorId;
+  Timestamp? createdAt;
+  LocationLatLng? location;
+  Positions? position;
+  DriverVehicleDetails? driverVehicleDetails;
+  dynamic rotation;
+  String? reviewSum;
+  String? reviewCount;
+  List<DriverVerifyDocumentModel>? verifyDocument;
+  List<dynamic>? searchNameKeywords;
+  List<dynamic>? searchEmailKeywords;
+  List<String>? zoneIds;
+
+  String fullNameString() {
+    return '$firstName $lastName';
+  }
+
+  DriverUserModel(
+      {this.driverId,
+      this.firstName,
+      this.lastName,
+      this.slug,
+      this.email,
+      this.countryCode,
+      this.phoneNumber,
+      this.userType,
+      this.loginType,
+      this.active,
+      this.isOnline,
+      this.isVerified,
+      this.profileImage,
+      this.fcmToken,
+      this.walletAmount,
+      this.createdAt,
+      this.location,
+      this.position,
+      this.driverVehicleDetails,
+      this.status,
+      this.activeOrderIds,
+      this.rotation,
+      this.reviewSum,
+      this.reviewCount,
+      this.vendorId,
+      this.searchNameKeywords,
+      this.searchEmailKeywords,
+      this.verifyDocument,
+      this.zoneIds});
+
+  @override
+  String toString() {
+    return 'DriverUserModel{driverId: $driverId,vendorId: $vendorId firstName: $firstName, lastName: $lastName, slug: $slug, email: $email, countryCode: $countryCode, phoneNumber: $phoneNumber, userType: $userType, loginType: $loginType, active: $active, isOnline: $isOnline, isVerified: $isVerified, profileImage: $profileImage, fcmToken: $fcmToken, walletAmount: $walletAmount, createdAt: $createdAt, location: $location, position: $position, driverVehicleDetails: $driverVehicleDetails, rotation: $rotation, reviewSum: $reviewSum, reviewCount: $reviewCount, searchNameKeywords: $searchNameKeywords, searchEmailKeywords: $searchEmailKeywords,verifyDocument: $verifyDocument}';
+  }
+
+  DriverUserModel.fromJson(Map<String, dynamic> json) {
+    driverId = json['driverId'];
+    vendorId = json['vendorId'];
+    firstName = json['firstName'];
+    lastName = json['lastName'];
+    slug = json['slug'];
+    email = json['email'];
+    password = json['password'];
+    countryCode = json['countryCode'];
+    phoneNumber = json['phoneNumber'];
+    userType = json['userType'];
+    loginType = json['loginType'];
+    active = json['active'];
+    isOnline = json['isOnline'];
+    isVerified = json['isVerified'];
+    profileImage = json['profileImage'];
+    fcmToken = json['fcmToken'];
+    createdAt = json['createdAt'];
+    walletAmount = json['walletAmount'] ?? "0.0";
+    driverVehicleDetails = json['driverVehicleDetails'] != null ? DriverVehicleDetails.fromJson(json["driverVehicleDetails"]) : null;
+    location = json['location'] != null ? LocationLatLng.fromJson(json['location']) : LocationLatLng();
+    position = json['position'] != null ? Positions.fromJson(json['position']) : Positions();
+    rotation = json['rotation'];
+    status = json['status'];
+    activeOrderIds = json['activeOrderIds'] is List ? List<dynamic>.from(json['activeOrderIds']) : [];
+    reviewSum = json['reviewSum'] ?? "0.0";
+    reviewCount = json['reviewCount'] ?? "0.0";
+    searchNameKeywords = json['searchNameKeywords'] ?? [];
+    searchEmailKeywords = json['searchEmailKeywords'] ?? [];
+    zoneIds = json['zoneIds'] != null ? List<String>.from(json['zoneIds']) : [];
+    if (json['verifyDocument'] != null) {
+      verifyDocument = List<DriverVerifyDocumentModel>.from(
+        (json['verifyDocument'] as List).map((x) => DriverVerifyDocumentModel.fromJson(x)),
+      );
+    } else {
+      verifyDocument = [];
+    }
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+
+    data['driverId'] = driverId;
+    data['vendorId'] = vendorId;
+    data['firstName'] = firstName;
+    data['lastName'] = lastName;
+    data['slug'] = slug;
+    data['email'] = email;
+    data['countryCode'] = countryCode;
+    data['phoneNumber'] = phoneNumber;
+    data['userType'] = userType;
+    data['loginType'] = loginType;
+    data['active'] = active ?? false;
+    data['isOnline'] = isOnline ?? false;
+    data['isVerified'] = isVerified ?? false;
+    data['profileImage'] = profileImage;
+    data['fcmToken'] = fcmToken;
+    data['walletAmount'] = walletAmount;
+    data['createdAt'] = createdAt ?? Timestamp.now();
+    data['status'] = status;
+    data['activeOrderIds'] = activeOrderIds ?? [];
+    if (location != null) {
+      data['location'] = location!.toJson();
+    }
+    if (driverVehicleDetails != null) {
+      data["driverVehicleDetails"] = driverVehicleDetails!.toJson();
+    }
+    if (position != null) {
+      data['position'] = position!.toJson();
+    }
+    if (verifyDocument != null) {
+      data['verifyDocument'] = List<dynamic>.from(verifyDocument!.map((x) => x.toJson()));
+    }
+    data['rotation'] = rotation;
+    data['reviewSum'] = reviewSum;
+    data['reviewCount'] = reviewCount;
+    data['searchNameKeywords'] = searchNameKeywords;
+    data['searchEmailKeywords'] = searchEmailKeywords;
+    data['zoneIds'] = zoneIds ?? [];
+    return data;
+  }
+}
+
+class DriverVehicleDetails {
+  String? vehicleTypeName;
+  String? modelName;
+  String? vehicleNumber;
+  bool? isVerified;
+
+  DriverVehicleDetails({
+    this.vehicleTypeName,
+    this.modelName,
+    this.vehicleNumber,
+    this.isVerified,
+  });
+
+  factory DriverVehicleDetails.fromRawJson(String str) => DriverVehicleDetails.fromJson(json.decode(str));
+
+  String toRawJson() => json.encode(toJson());
+
+  factory DriverVehicleDetails.fromJson(Map<String, dynamic> json) => DriverVehicleDetails(
+        vehicleTypeName: json["vehicleTypeName"],
+        modelName: json["modelName"],
+        vehicleNumber: json["vehicleNumber"],
+        isVerified: json["isVerified"],
+      );
+
+  Map<String, dynamic> toJson() => {
+        "vehicleTypeName": vehicleTypeName ?? '',
+        "modelName": modelName ?? '',
+        "vehicleNumber": vehicleNumber ?? '',
+        "isVerified": isVerified ?? false,
+      };
+}

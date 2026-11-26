@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "799528744697",
+    "project_id": "koolbox-ae390",
+    "storage_bucket": "koolbox-ae390.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:799528744697:android:57201bd06378503d285428",
+        "android_client_info": {
+          "package_name": "com.koolbox.customer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC1UIjToQslTvkjQz1tVYjNJHarTttZpiw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:799528744697:android:411700b2d280d966285428",
+        "android_client_info": {
+          "package_name": "com.koolbox.driver"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC1UIjToQslTvkjQz1tVYjNJHarTttZpiw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:799528744697:android:5303c5258957d6b0285428",
+        "android_client_info": {
+          "package_name": "com.koolbox.restaurant"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC1UIjToQslTvkjQz1tVYjNJHarTttZpiw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

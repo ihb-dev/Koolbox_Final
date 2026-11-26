@@ -1,0 +1,1513 @@
+/*!
+ * Go4Food Documentation - Modern UI
+ * Enhanced styling with gradients, animations, and responsive design
+ */
+
+/* ===== Reset & Base ===== */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: none;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    color: #2d3748;
+    background-color: #f7f8fc;
+    min-height: 100vh;
+    line-height: 1.7;
+}
+
+::selection {
+    background: #F25812;
+    color: #fff;
+}
+
+::-moz-selection {
+    background: #F25812;
+    color: #fff;
+}
+
+a {
+    color: #F25812;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+a:hover {
+    color: #d94400;
+    text-decoration: underline;
+}
+
+img {
+    border: 0;
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    margin: 12px 0;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+img:hover {
+    transform: scale(1.02);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+p, ul, ol {
+    margin: 14px 0;
+    line-height: 1.8;
+}
+
+li {
+    list-style: none;
+}
+
+strong, b {
+    font-weight: 600;
+}
+
+hr {
+    border: none;
+    height: 1px;
+    background: linear-gradient(to right, #F25812, #ff8a50, transparent);
+    margin: 20px 0;
+}
+
+hr.notop {
+    margin-top: 0;
+}
+
+/* ===== Scrollbar ===== */
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #F25812, #ff8a50);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #d94400;
+}
+
+/* ===== Sidebar ===== */
+#documenter_sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 300px;
+    height: 100vh;
+    background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    z-index: 100;
+    padding: 0;
+    overflow: hidden;
+    box-shadow: 4px 0 20px rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+}
+
+#documenter_sidebar #documenter_logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 22px 20px;
+    background: rgba(255,255,255,0.05);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    flex-shrink: 0;
+    text-decoration: none;
+}
+
+#documenter_sidebar #documenter_logo img {
+    max-height: 45px;
+    width: auto;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0;
+}
+
+.logo-title {
+    font-size: 24px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #F24B48, #FD7414);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.5px;
+}
+
+#documenter_sidebar #documenter_logo img:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+#documenter_sidebar ul {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 15px 12px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.2) transparent;
+}
+
+#documenter_sidebar ul::-webkit-scrollbar {
+    width: 4px;
+}
+#documenter_sidebar ul::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.2);
+    border-radius: 2px;
+}
+
+#documenter_sidebar ul li {
+    margin-bottom: 2px;
+}
+
+#documenter_sidebar ul > li > a {
+    display: block;
+    padding: 10px 16px;
+    color: rgba(255,255,255,0.75);
+    font-size: 13.5px;
+    font-weight: 500;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    border-left: 3px solid transparent;
+    background: transparent;
+    text-decoration: none;
+    line-height: 1.4;
+}
+
+#documenter_sidebar ul > li > a:hover {
+    background: rgba(242, 88, 18, 0.15);
+    color: #fff;
+    border-left-color: #F25812;
+    text-decoration: none;
+    padding-left: 20px;
+}
+
+#documenter_sidebar ul > li > a.current {
+    background: linear-gradient(135deg, #F25812, #ff6b35);
+    color: #fff;
+    border-left-color: #fff;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(242, 88, 18, 0.3);
+    text-decoration: none;
+}
+
+/* Submenu */
+#documenter_sidebar ul li ul {
+    margin: 4px 0 8px 12px;
+    padding: 0 !important;
+    display: block;
+}
+
+#documenter_sidebar ul li ul li {
+    margin-bottom: 1px;
+}
+
+#documenter_sidebar ul li ul li a {
+    display: block;
+    padding: 7px 12px 7px 20px;
+    color: rgba(255,255,255,0.55);
+    font-size: 12.5px;
+    font-weight: 400;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    border-left: 2px solid transparent;
+    background: transparent;
+    text-decoration: none;
+}
+
+#documenter_sidebar ul li ul li a:hover {
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.9);
+    border-left-color: #ff8a50;
+    text-decoration: none;
+}
+
+#documenter_sidebar ul li ul li a.current {
+    background: rgba(242, 88, 18, 0.2);
+    color: #fff;
+    border-left-color: #F25812;
+    text-decoration: none;
+}
+
+#documenter_copyright {
+    padding: 12px 16px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    text-align: center;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    flex-shrink: 0;
+    background: rgba(0,0,0,0.1);
+}
+
+/* ===== Main Content ===== */
+#documenter_content {
+    margin-left: 300px;
+    padding: 40px 50px 100px;
+    max-width: 1100px;
+    min-height: 100vh;
+}
+
+/* ===== Cover / Intro Section ===== */
+#documenter_cover {
+    padding-top: 20px !important;
+}
+
+/* ===== Hero Banner ===== */
+.hero-banner {
+    background: linear-gradient(135deg, #F25812 0%, #ff6b35 50%, #ff8a50 100%);
+    border-radius: 16px;
+    padding: 40px 45px;
+    color: #fff;
+    margin-bottom: 30px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(242, 88, 18, 0.25);
+}
+
+.hero-banner::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 400px;
+    height: 400px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+}
+
+.hero-banner::after {
+    content: '';
+    position: absolute;
+    bottom: -30%;
+    left: -10%;
+    width: 250px;
+    height: 250px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50%;
+}
+
+.hero-banner h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+}
+
+.hero-banner p {
+    font-size: 16px;
+    opacity: 0.9;
+    position: relative;
+    z-index: 1;
+    margin: 0;
+}
+
+.hero-banner .version-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-top: 12px;
+    position: relative;
+    z-index: 1;
+    backdrop-filter: blur(5px);
+}
+
+/* ===== Quick Info Cards ===== */
+.quick-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin: 25px 0 30px;
+}
+
+.quick-info-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    border: 1px solid #eef0f5;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.quick-info-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.quick-info-card .card-icon {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.quick-info-card .card-label {
+    font-size: 12px;
+    color: #8892a6;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+
+.quick-info-card .card-value {
+    font-size: 15px;
+    font-weight: 600;
+    color: #2d3748;
+}
+
+.quick-info-card .card-value a {
+    color: #F25812;
+    font-weight: 600;
+}
+
+/* ===== Section Styling ===== */
+#documenter_content section {
+    padding-top: 30px;
+    animation: fadeInUp 0.4s ease;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.page-header {
+    margin-bottom: 8px;
+}
+
+#documenter_content h1 {
+    font-size: 30px;
+    font-weight: 700;
+    color: #1a202c;
+}
+
+#documenter_content h2 {
+    font-size: 26px;
+    font-weight: 700;
+    color: #1a202c;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.section-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, #F25812, #ff6b35);
+    color: #fff;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+#documenter_content h3 {
+    font-size: 22px;
+    font-weight: 600;
+    color: #2d3748;
+    margin: 25px 0 14px;
+    padding-left: 14px;
+    border-left: 4px solid #F25812;
+}
+
+#documenter_content h4 {
+    font-size: 19px;
+    font-weight: 600;
+    color: #2d3748;
+    margin: 20px 0 12px;
+}
+
+#documenter_content h5 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #4a5568;
+    margin: 18px 0 10px;
+}
+
+#documenter_content h6 {
+    font-size: 14px;
+    font-weight: 500;
+    color: #718096;
+    margin: 14px 0;
+}
+
+#documenter_content p {
+    margin: 0 0 16px;
+    color: #4a5568;
+}
+
+/* ===== Lists ===== */
+#documenter_content ol li {
+    list-style: decimal;
+    margin-left: 30px;
+    margin-bottom: 6px;
+    color: #4a5568;
+}
+
+#documenter_content ul li {
+    list-style: none;
+    margin-left: 0;
+    margin-bottom: 8px;
+    padding: 4px 0 4px 22px;
+    position: relative;
+    color: #4a5568;
+}
+
+#documenter_content ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 13px;
+    width: 8px;
+    height: 8px;
+    background: linear-gradient(135deg, #F25812, #ff8a50);
+    border-radius: 50%;
+}
+
+#documenter_content ul li span {
+    font-weight: 600;
+    color: #2d3748;
+}
+
+#documenter_content ul li span.green {
+    color: #38a169;
+    font-weight: 500 !important;
+    background: #f0fff4;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    font-size: 14px;
+}
+
+#documenter_content ul ul {
+    padding: 4px 0 4px 10px !important;
+    margin: 0;
+}
+
+#documenter_content ul ul li::before {
+    width: 6px;
+    height: 6px;
+    background: #cbd5e0;
+    top: 14px;
+}
+
+#documenter_content a {
+    color: #F25812;
+    text-decoration: none;
+    font-weight: 500;
+    border-bottom: 1px dashed rgba(242, 88, 18, 0.3);
+    transition: all 0.3s ease;
+}
+
+#documenter_content a:hover {
+    border-bottom-color: #F25812;
+    text-decoration: none;
+}
+
+/* ===== Code Blocks ===== */
+pre {
+    margin: 14px 0 20px !important;
+    max-width: 100%;
+    white-space: pre-wrap;
+    border: none !important;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace !important;
+    color: #e2e8f0 !important;
+    background: #1e293b !important;
+    padding: 18px 22px !important;
+    tab-size: 2 !important;
+    line-height: 1.7 !important;
+    border-radius: 12px !important;
+    font-size: 14px !important;
+    word-break: break-all;
+    word-wrap: break-word;
+    display: block;
+    overflow: auto;
+    position: relative;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    border-left: 4px solid #F25812 !important;
+}
+
+code {
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+}
+
+pre code {
+    padding: 0;
+    font-size: inherit !important;
+    color: inherit;
+    white-space: pre-wrap;
+    background-color: transparent;
+    border-radius: 0;
+}
+
+:not(pre) > code {
+    padding: 2px 8px;
+    font-size: 13px !important;
+    color: #F25812;
+    background-color: #fff5f0;
+    border-radius: 6px;
+    border: 1px solid #feebd7;
+}
+
+pre .string {
+    color: #a5d6a7 !important;
+}
+
+pre .keyword {
+    color: #ef9a9a !important;
+}
+
+/* ===== Info & Warning Boxes ===== */
+.info-box {
+    padding: 18px 22px;
+    background: linear-gradient(135deg, #ebf8ff, #f0f9ff);
+    border-radius: 12px;
+    border-left: 4px solid #4299e1;
+    margin: 20px 0;
+    box-shadow: 0 2px 10px rgba(66, 153, 225, 0.08);
+}
+
+.info-box h5 {
+    font-size: 15px;
+    color: #2b6cb0;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.info-box p,
+.info-box ul li {
+    color: #2c5282;
+    font-size: 14px;
+}
+
+.info-box ul li::before {
+    background: #4299e1 !important;
+}
+
+.warning-box.info-box {
+    background: linear-gradient(135deg, #fff5f5, #fef2f2);
+    border-color: #e53e3e;
+    box-shadow: 0 2px 10px rgba(229, 62, 62, 0.08);
+}
+
+.warning-box.info-box h5 {
+    color: #c53030;
+}
+
+.warning-box ul li,
+.warning-box p,
+.warning-box span {
+    color: #c53030 !important;
+}
+
+.warning-box ul li::before {
+    background: #e53e3e !important;
+}
+
+/* ===== Success Box ===== */
+.success-box {
+    padding: 18px 22px;
+    background: linear-gradient(135deg, #f0fff4, #f0fdf4);
+    border-radius: 12px;
+    border-left: 4px solid #38a169;
+    margin: 20px 0;
+    box-shadow: 0 2px 10px rgba(56, 161, 105, 0.08);
+}
+
+.success-box h5 {
+    color: #276749;
+    font-size: 15px;
+}
+
+.success-box p,
+.success-box li {
+    color: #276749;
+}
+
+/* ===== Image Row ===== */
+.image-row {
+    display: flex;
+    gap: 16px;
+    margin: 16px 0;
+    flex-wrap: wrap;
+}
+
+.image-row img {
+    flex: 1;
+    min-width: 280px;
+    max-width: calc(50% - 8px);
+}
+
+/* ===== Step Cards ===== */
+.step-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin: 16px 0;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    border: 1px solid #edf2f7;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.step-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+}
+
+.step-card .step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, #F25812, #ff6b35);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: 700;
+    margin-right: 12px;
+}
+
+/* ===== Feature Grid ===== */
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 18px;
+    margin: 20px 0;
+}
+
+.feature-item {
+    background: #fff;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    border: 1px solid #edf2f7;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.feature-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+.feature-item .feature-icon {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.feature-item h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #2d3748;
+}
+
+.feature-item p {
+    font-size: 13px;
+    color: #718096;
+    margin: 0;
+}
+
+/* ===== Requirements Table ===== */
+.requirements-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    margin: 16px 0;
+}
+
+.requirements-table thead th {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    color: #fff;
+    padding: 14px 18px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.requirements-table tbody td {
+    padding: 12px 18px;
+    border-bottom: 1px solid #edf2f7;
+    font-size: 14px;
+    color: #4a5568;
+    background: #fff;
+}
+
+.requirements-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.requirements-table tbody tr:hover td {
+    background: #f7fafc;
+}
+
+/* ===== Buttons ===== */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #F25812, #ff6b35);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(242, 88, 18, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(242, 88, 18, 0.4);
+    text-decoration: none;
+    color: #fff;
+}
+
+/* ===== Alert Boxes (legacy support) ===== */
+#documenter_content div.alert {
+    padding: 14px 20px;
+    border-radius: 10px;
+    margin: 16px 0;
+    font-size: 14px;
+}
+
+#documenter_content div.alert-success {
+    background: #f0fff4;
+    border: 1px solid #c6f6d5;
+    color: #276749;
+}
+
+#documenter_content div.alert-danger,
+#documenter_content div.alert-error {
+    background: #fff5f5;
+    border: 1px solid #fed7d7;
+    color: #c53030;
+}
+
+#documenter_content div.alert-info {
+    background: #ebf8ff;
+    border: 1px solid #bee3f8;
+    color: #2b6cb0;
+}
+
+/* ===== TOC (Table of Contents for sections) ===== */
+.toc-box {
+    background: #fff;
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin: 20px 0;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    border: 1px solid #edf2f7;
+}
+
+.toc-box h4 {
+    font-size: 18px;
+    margin-bottom: 14px;
+    color: #1a202c;
+}
+
+.toc-box ol {
+    counter-reset: toc;
+    padding-left: 0;
+    margin: 0;
+}
+
+.toc-box ol li {
+    counter-increment: toc;
+    list-style: none !important;
+    margin-left: 0 !important;
+    padding: 8px 0;
+    font-size: 14px;
+    position: relative;
+}
+
+.toc-box ol li::before {
+    content: counter(toc) ".";
+    color: #F25812;
+    font-weight: 700;
+    margin-right: 8px;
+    position: static;
+    width: auto;
+    height: auto;
+    background: none;
+    border-radius: 0;
+}
+
+/* ===== Changelog ===== */
+.changelog-entry {
+    background: #fff;
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin: 18px 0;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    border: 1px solid #edf2f7;
+    border-left: 4px solid #F25812;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.changelog-entry:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+}
+
+.changelog-entry.latest {
+    border-left-color: #38a169;
+    background: linear-gradient(135deg, #f0fff4 0%, #fff 40%);
+}
+
+.changelog-version {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1a202c;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.changelog-date {
+    font-size: 13px;
+    font-weight: 500;
+    color: #718096;
+    background: #edf2f7;
+    padding: 3px 12px;
+    border-radius: 20px;
+}
+
+.changelog-entry.latest .changelog-date {
+    background: #c6f6d5;
+    color: #276749;
+}
+
+.badge-latest {
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, #38a169, #48bb78);
+    padding: 3px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.changelog-category {
+    font-size: 14px;
+    font-weight: 600;
+    color: #F25812;
+    margin: 14px 0 6px;
+    padding-left: 0;
+    border-left: none;
+}
+
+.changelog-entry ul {
+    margin: 6px 0 0;
+}
+
+.changelog-entry ul li {
+    font-size: 14px;
+    padding: 3px 0 3px 22px;
+    color: #4a5568;
+}
+
+/* ===== Back to Top ===== */
+.back-to-top {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 46px;
+    height: 46px;
+    background: linear-gradient(135deg, #F25812, #ff6b35);
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 4px 12px rgba(242, 88, 18, 0.3);
+    cursor: pointer;
+    z-index: 999;
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+
+.back-to-top:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(242, 88, 18, 0.4);
+    text-decoration: none;
+    color: #fff;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 900px) {
+    #documenter_sidebar {
+        width: 260px;
+    }
+    #documenter_content {
+        margin-left: 260px;
+        padding: 30px 25px 80px;
+    }
+}
+
+@media (max-width: 768px) {
+    #documenter_sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        max-height: none;
+    }
+    #documenter_sidebar ul {
+        height: auto;
+        max-height: 300px;
+    }
+    #documenter_content {
+        margin-left: 0;
+        padding: 20px 16px 60px;
+    }
+    .hero-banner {
+        padding: 28px 22px;
+    }
+    .hero-banner h1 {
+        font-size: 24px;
+    }
+    .quick-info {
+        grid-template-columns: 1fr;
+    }
+    .image-row {
+        flex-direction: column;
+    }
+    .image-row img {
+        max-width: 100%;
+    }
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===== Print Styles ===== */
+@media print {
+    * {
+        background: transparent !important;
+        color: black !important;
+        text-shadow: none !important;
+        box-shadow: none !important;
+    }
+
+    #documenter_sidebar {
+        display: none;
+    }
+
+    #documenter_content {
+        margin-left: 0;
+        padding: 20px;
+    }
+
+    .hero-banner {
+        border: 2px solid #000;
+    }
+
+    a[href]:after {
+        content: " (" attr(href) ")";
+    }
+
+    pre, blockquote {
+        border: 1px solid #999;
+        page-break-inside: avoid;
+    }
+
+    img {
+        page-break-inside: avoid;
+    }
+
+    .back-to-top {
+        display: none;
+    }
+}
+
+/* ===================================================================
+   Sidebar — collapsible group menus
+   =================================================================== */
+#documenter_nav ul.sub-list {
+    /* Children of a collapsible group start hidden — the JS toggles
+       them open. Indented so the hierarchy reads cleanly. */
+    display: none;
+    margin: 0 0 4px 0;
+    padding: 0 0 0 16px;
+    list-style: none;
+}
+
+#documenter_nav li.open > ul.sub-list {
+    display: block;
+}
+
+/* Caret indicator on the parent link. We use a pure-CSS chevron so
+   no extra markup or icon font is required. */
+#documenter_nav a.has-sub {
+    position: relative;
+    padding-right: 28px;
+}
+
+#documenter_nav a.has-sub::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-65%) rotate(45deg);
+    transition: transform 0.2s ease;
+    opacity: 0.7;
+}
+
+#documenter_nav li.open > a.has-sub::after {
+    /* Pointing down when expanded */
+    transform: translateY(-30%) rotate(-135deg);
+    opacity: 1;
+}
+
+#documenter_nav a.has-sub:hover::after {
+    opacity: 1;
+}
+
+/* ===================================================================
+   Upgrade Guide — note / policy boxes and step image frames
+   =================================================================== */
+.note-box.info-box {
+    background: #fffbeb;
+    border: 1px solid rgba(245, 158, 11, 0.18);
+    border-left: 4px solid #f59e0b;
+    padding: 16px 20px;
+    border-radius: 6px;
+    margin: 18px 0;
+}
+.note-box.info-box h5 {
+    color: #b45309;
+    margin: 0 0 8px;
+}
+.note-box.info-box ol,
+.note-box.info-box ul {
+    margin: 0;
+    padding-left: 20px;
+}
+.note-box.info-box ol li,
+.note-box.info-box ul li,
+.note-box.info-box p,
+.note-box.info-box span {
+    color: #78491a;
+}
+
+.policy-box.info-box {
+    background: #ecfeff;
+    border: 1px solid rgba(8, 145, 178, 0.15);
+    border-left: 4px solid #0891b2;
+    padding: 16px 20px;
+    border-radius: 6px;
+    margin: 18px 0;
+}
+.policy-box.info-box h5 {
+    color: #0e7490;
+    margin: 0 0 8px;
+}
+.policy-box.info-box p {
+    color: #155e75;
+    margin: 0 0 8px;
+}
+.policy-box.info-box p:last-child {
+    margin-bottom: 0;
+}
+
+/* Numbered steps + screenshot frame used in the GitHub Desktop walk-through */
+.gh-steps {
+    padding-left: 22px;
+    margin: 10px 0 22px;
+}
+.gh-steps > li {
+    margin-bottom: 6px;
+    line-height: 1.6;
+}
+.step-image {
+    margin: 14px 0 18px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #f9fafb;
+    list-style: none;
+}
+.step-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* Graceful fallback when the screenshot file doesn't exist yet. The
+   <img> tag's onerror promotes the parent .step-image to also carry
+   the .step-image-placeholder class, which renders the alt text as a
+   styled "coming soon" card instead of the broken-image icon. */
+.step-image-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 140px;
+    padding: 24px 16px;
+    background: #fafafa;
+    border: 1px dashed #d1d5db;
+}
+.step-image-placeholder::before {
+    content: '\1F4F7';   /* 📷 camera */
+    font-size: 28px;
+    margin-bottom: 8px;
+    opacity: 0.55;
+}
+.step-image-placeholder::after {
+    content: 'Screenshot coming soon';
+    color: #6b7280;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+/* Sub-heading anchor offset so deep-link jumps don't sit under the sticky top */
+.anchor-offset {
+    scroll-margin-top: 80px;
+}
+
+/* ===================================================================
+   Step screenshot lightbox — full-screen image preview
+   =================================================================== */
+.step-image img {
+    cursor: zoom-in;
+}
+
+.step-lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 17, 22, 0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 4vh 4vw;
+    z-index: 9999;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.step-lightbox.is-open {
+    display: flex;
+    opacity: 1;
+}
+
+.step-lightbox-img {
+    display: block;
+    max-width: 100%;
+    max-height: 84vh;
+    width: auto;
+    height: auto;
+    border-radius: 10px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    background: #ffffff;
+    cursor: default;
+    object-fit: contain;
+}
+
+.step-lightbox-caption {
+    position: absolute;
+    bottom: 14px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 13px;
+    padding: 0 16px;
+}
+
+.step-lightbox-close {
+    position: absolute;
+    top: 18px;
+    right: 22px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.step-lightbox-close:hover {
+    background: rgba(255, 255, 255, 0.28);
+    transform: scale(1.08);
+}
+
+body.lightbox-open {
+    overflow: hidden;
+}
+
+/* ===================================================================
+   Upgrade Guide — each step rendered as a card
+   Wraps every <h4> + ol.gh-steps (or .gh-row) pair into a single
+   bordered card with a Go4Food-orange header strip.
+   =================================================================== */
+#upgrade-guide > h4 {
+    margin: 28px 0 0;
+    padding: 13px 22px;
+    background: linear-gradient(90deg, #F25812, #ff8a50);
+    color: #ffffff;
+    border-radius: 12px 12px 0 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    border: 1px solid #d94e0f;
+    border-bottom: none;
+    box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.25) inset;
+}
+
+#upgrade-guide > h4 + ol.gh-steps {
+    background: #ffffff;
+    border: 1px solid #f0e2db;
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    padding: 18px 26px 20px;
+    margin: 0 0 22px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.04);
+}
+
+#upgrade-guide > h4 + ol.gh-steps > li {
+    margin-bottom: 8px;
+}
+
+#upgrade-guide > h4 + ol.gh-steps > li:last-child {
+    margin-bottom: 0;
+}
+
+/* Screenshot frame inside a step card — drop the duplicate outline */
+#upgrade-guide > h4 + ol.gh-steps .step-image {
+    margin: 14px auto 0;
+    border-color: #f5e8e0;
+    background: #ffffff;
+    max-width: 580px;
+}
+
+/* Step cards that use the gh-row variant (Steps 9 & 15) */
+#upgrade-guide > h4 + .gh-row {
+    background: #ffffff;
+    border: 1px solid #f0e2db;
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    padding: 18px 20px 20px;
+    margin: 0 0 22px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.04);
+    gap: 14px;
+}
+
+#upgrade-guide > h4 + .gh-row .gh-row-card {
+    background: #fffaf6;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+}
+
+#upgrade-guide > h4 + .gh-row .gh-row-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.06);
+}
+
+/* Multi-card row for the no-screenshot steps */
+.gh-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 14px 0 22px;
+}
+
+.gh-row-card {
+    position: relative;
+    flex: 1 1 220px;
+    min-width: 220px;
+    background: #ffffff;
+    border: 1px solid #f0e2db;
+    border-radius: 14px;
+    padding: 22px 18px 18px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.gh-row-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #F25812, #ff8a50);
+    opacity: 0.95;
+}
+
+.gh-row-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+    border-color: #f5c2a8;
+}
+
+.gh-row-num {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, #F25812, #ff8a50);
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 4px 10px rgba(242, 88, 18, 0.32);
+    border: 3px solid #fff;
+    margin-bottom: 12px;
+}
+
+#documenter_content .gh-row-card h5 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1f2937;
+    margin: 0 0 6px;
+}
+
+.gh-row-card p {
+    font-size: 13px;
+    color: #6b7280;
+    line-height: 1.55;
+    margin: 0;
+}
+
+/* ===================================================================
+   Enabling Authentication — 3-up sign-in method cards
+   =================================================================== */
+.auth-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin: 18px 0 24px;
+}
+
+@media (max-width: 900px) {
+    .auth-cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+.auth-card {
+    position: relative;
+    background: #ffffff;
+    border: 1px solid #f0e2db;
+    border-radius: 14px;
+    padding: 22px 20px 18px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    overflow: hidden;
+}
+
+.auth-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #F25812, #ff8a50);
+}
+
+.auth-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+    border-color: #f5c2a8;
+}
+
+.auth-card-icon {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, #F25812, #ff8a50);
+    color: #ffffff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    line-height: 1;
+    box-shadow: 0 4px 10px rgba(242, 88, 18, 0.28);
+    margin-bottom: 12px;
+}
+
+#documenter_content .auth-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1f2937;
+    margin: 0 0 12px;
+    padding: 0;
+    border: none;
+}
+
+.auth-card ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.auth-card ul li {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #374151;
+    margin-bottom: 6px;
+}
+
+.auth-card ul ul {
+    margin-top: 6px;
+}
+
+.auth-card ul ul li {
+    font-size: 13px;
+    color: #6b7280;
+}

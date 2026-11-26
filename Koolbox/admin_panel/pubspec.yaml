@@ -1,0 +1,136 @@
+name: admin_panel
+version: 1.1.0+2
+publish_to: none
+description: A new Flutter project.
+environment:
+  sdk: '>=3.1.2 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.9
+
+  get: ^4.7.3
+  flutter_svg: ^2.3.0
+  fluttertoast: ^9.1.0
+  provider: ^6.1.5+1
+  shared_preferences: ^2.5.5
+  flutter_screenutil: ^5.9.3
+  nb_utils: ^7.3.5
+  image_picker: ^1.2.2
+  image_cropper: ^12.2.1
+
+  intl: ^0.20.2
+  html: ^0.15.6
+  dotted_border: ^3.1.0
+  uuid: ^4.5.3
+  geocoding: ^4.0.0
+  timelines_plus: ^2.0.0
+
+  flutter_rating_bar: ^4.0.1
+  percent_indicator: ^4.2.5
+  dropdown_search: ^7.0.0
+  shimmer: ^3.0.0
+  country_code_picker: ^3.4.1
+
+  #Firebase
+  firebase_auth: ^6.5.3
+  firebase_core: ^4.11.0
+  firebase_messaging: ^16.4.0
+  firebase_storage: ^13.4.3
+  cloud_functions: ^6.3.3
+  cached_network_image: ^3.4.1
+  flutter_easyloading: ^3.0.5
+  flex_color_picker:
+  flutter_custom_text_input_formatter: ^0.0.4
+  geoflutterfire2:
+  libphonenumber_plugin: ^0.3.3
+  flutterflow_paginate_firestore: ^1.0.3+1
+  geolocator: ^14.0.3
+  googleapis_auth: ^2.3.2
+  flutter_dash: ^1.0.0
+
+  #  location_picker_flutter_map
+  google_maps_flutter: ^2.17.1
+  flutter_map: ^8.3.0
+  location: ^8.0.1
+  url_launcher: ^6.3.2
+  flutter_map_location_marker: ^10.2.0
+  flutter_map_cancellable_tile_provider: ^3.1.1
+
+  syncfusion_flutter_xlsio: ^33.2.13+1
+  syncfusion_flutter_datepicker: ^33.2.13+1
+  syncfusion_flutter_charts: ^33.2.13+1
+  archive: ^4.0.9
+  xml: ^7.0.1
+  video_player: ^2.11.1
+
+  html_editor_enhanced:
+    path: ./html_editor_enhanced
+
+
+dependency_overrides:
+  intl: ^0.20.2
+  cloud_firestore: ^6.6.0
+  lottie: ^3.3.3
+  geolocator: ^14.0.2
+  http: ^1.6.0
+  file_picker: ^11.0.2
+  latlong2: ^0.10.1
+
+dev_dependencies:
+  flutter_lints:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/
+    - assets/fonts/
+    - assets/image/
+    - assets/icons/
+    - assets/json/
+    - assets/animation/
+    - assets/video/
+
+  fonts:
+    - family: Satoshi-Black
+      fonts:
+        - asset: assets/fonts/Satoshi-Black.otf
+
+    - family: Satoshi-BlackItalic
+      fonts:
+        - asset: assets/fonts/Satoshi-BlackItalic.otf
+
+    - family: Satoshi-Bold
+      fonts:
+        - asset: assets/fonts/Satoshi-Bold.otf
+
+    - family: Satoshi-BoldItalic
+      fonts:
+        - asset: assets/fonts/Satoshi-BoldItalic.otf
+
+    - family: Satoshi-Italic
+      fonts:
+        - asset: assets/fonts/Satoshi-Italic.otf
+
+    - family: Satoshi-Light
+      fonts:
+        - asset: assets/fonts/Satoshi-Light.otf
+
+    - family: Satoshi-LightItalic
+      fonts:
+        - asset: assets/fonts/Satoshi-LightItalic.otf
+
+    - family: Satoshi-Medium
+      fonts:
+        - asset: assets/fonts/Satoshi-Medium.otf
+
+    - family: Satoshi-MediumItalic
+      fonts:
+        - asset: assets/fonts/Satoshi-MediumItalic.otf
+
+    - family: Satoshi-Regular
+      fonts:
+        - asset: assets/fonts/Satoshi-Regular.otf

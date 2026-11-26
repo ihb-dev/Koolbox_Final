@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" font-family="Segoe UI, system-ui, sans-serif">
+  
+  <rect width="1200" height="700" fill="#f6f8fa"/>
+  <rect x="0" y="0" width="1200" height="32" fill="#24292e"/>
+  <circle cx="18" cy="16" r="5" fill="#ff5f56"/><circle cx="36" cy="16" r="5" fill="#ffbd2e"/><circle cx="54" cy="16" r="5" fill="#27c93f"/>
+  <text x="600" y="20" fill="#c9d1d9" font-size="11" text-anchor="middle">GitHub Desktop — main branch</text>
+  
+  <rect x="0" y="32" width="1200" height="56" fill="#fafbfc" stroke="#d1d5da"/>
+  <rect x="12" y="42" width="380" height="36" rx="3" fill="#ffffff" stroke="#d1d5da"/>
+  <text x="28" y="58" fill="#586069" font-size="10">Current repository</text>
+  <text x="28" y="72" fill="#24292e" font-size="13" font-weight="600">go4food-customised</text>
+  <polyline points="376,62 382,68 388,62" fill="none" stroke="#586069" stroke-width="1.5"/>
+  <rect x="404" y="42" width="380" height="36" rx="3" fill="#ffffff" stroke="#d1d5da"/>
+  <text x="420" y="58" fill="#586069" font-size="10">Current branch</text>
+  <text x="420" y="72" fill="#24292e" font-size="13" font-weight="600">main</text>
+  <polyline points="768,62 774,68 780,62" fill="none" stroke="#586069" stroke-width="1.5"/>
+  <rect x="796" y="42" width="380" height="36" rx="3" fill="#ffffff" stroke="#d1d5da" stroke-width="1"/>
+  <text x="812" y="58" fill="#586069" font-size="10">Fetch origin</text>
+  <text x="812" y="72" fill="#24292e" font-size="13" font-weight="600">Last fetched just now</text>
+  
+  <rect width="1200" height="700" fill="#000" opacity="0.35"/>
+  <rect x="330" y="110" width="540" height="480" rx="8" fill="#ffffff" stroke="#d1d5da"/>
+  
+    <text x="360" y="160" fill="#24292e" font-size="22" font-weight="600">Publish repository</text>
+    <line x1="360" y1="180" x2="840" y2="180" stroke="#e1e4e8"/>
+    <text x="360" y="212" fill="#24292e" font-size="14" font-weight="700">GitHub.com</text>
+    <line x1="360" y1="222" x2="450" y2="222" stroke="#3068FF" stroke-width="3"/>
+    <text x="470" y="212" fill="#959da5" font-size="14">GitHub Enterprise</text>
+    <text x="360" y="254" fill="#24292e" font-size="13" font-weight="600">Name</text>
+    <rect x="360" y="264" width="480" height="38" rx="4" fill="#fafbfc" stroke="#d1d5da"/>
+    <text x="374" y="288" fill="#24292e" font-size="14">go4food-customised</text>
+    <text x="360" y="326" fill="#24292e" font-size="13" font-weight="600">Description</text>
+    <rect x="360" y="336" width="480" height="38" rx="4" fill="#fafbfc" stroke="#d1d5da"/>
+    <text x="374" y="360" fill="#959da5" font-size="13">(Optional)</text>
+    <rect x="346" y="394" width="508" height="50" rx="6" fill="none" stroke="#e7000b" stroke-width="3"/>
+    <rect x="360" y="410" width="18" height="18" rx="3" fill="#3068FF" stroke="#3068FF"/>
+    <polyline points="364,419 368,423 376,414" fill="none" stroke="#ffffff" stroke-width="2"/>
+    <text x="388" y="424" fill="#24292e" font-size="14" font-weight="600">Keep this code private</text>
+    <rect x="680" y="510" width="76" height="40" rx="4" fill="#ffffff" stroke="#d1d5da"/>
+    <text x="718" y="536" fill="#24292e" font-size="13" text-anchor="middle">Cancel</text>
+    <rect x="764" y="510" width="76" height="40" rx="4" fill="#2da44e"/>
+    <text x="802" y="536" fill="#ffffff" font-size="13" text-anchor="middle" font-weight="600">Publish</text>
+  
+  <rect x="40" y="660" width="1120" height="32" rx="4" fill="#e7000b"/>
+  <text x="600" y="681" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle">&#9654; Tick "Keep this code private" then click Publish Repository</text>
+</svg>

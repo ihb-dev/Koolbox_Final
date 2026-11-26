@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <!-- bowl with salad -->
+  <ellipse cx="80" cy="110" rx="60" ry="14" fill="#1b1b1f" opacity=".08"/>
+  <path d="M20 70h120c0 27-27 48-60 48S20 97 20 70z" fill="#2e3138"/>
+  <path d="M22 70h116" stroke="#11131a" stroke-width="2"/>
+  <!-- veggies -->
+  <circle cx="60" cy="58" r="10" fill="#FF6B6B"/>
+  <circle cx="80" cy="50" r="10" fill="#FFD572"/>
+  <circle cx="100" cy="58" r="10" fill="#7BC47F"/>
+  <circle cx="70" cy="64" r="7" fill="#FF9C6B"/>
+  <circle cx="92" cy="64" r="7" fill="#A2D28D"/>
+  <circle cx="80" cy="66" r="6" fill="#F49AA0"/>
+  <path d="M50 68c-6 0-8 4-12 4" stroke="#4aa07a" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M116 68c4 0 6 4 12 4" stroke="#4aa07a" stroke-width="3" stroke-linecap="round" fill="none"/>
+</svg>

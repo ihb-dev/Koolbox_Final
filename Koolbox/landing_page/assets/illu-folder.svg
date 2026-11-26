@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <defs>
+    <linearGradient id="fg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFC272"/>
+      <stop offset="1" stop-color="#FF8A30"/>
+    </linearGradient>
+  </defs>
+  <!-- back folder tab -->
+  <path d="M12 34a6 6 0 0 1 6-6h20l6 6h34a6 6 0 0 1 6 6v4H12V34z" fill="#FFB86B"/>
+  <!-- folder body -->
+  <rect x="12" y="40" width="72" height="40" rx="6" fill="url(#fg)"/>
+  <!-- checkmark tile -->
+  <rect x="28" y="48" width="40" height="22" rx="4" fill="#fff"/>
+  <path d="M36 60l5 5 12-12" stroke="#FF6B1A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

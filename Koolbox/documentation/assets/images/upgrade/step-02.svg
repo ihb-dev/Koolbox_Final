@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" font-family="Segoe UI, system-ui, sans-serif">
+  
+  <rect width="1200" height="700" fill="#f6f8fa"/>
+  <rect x="0" y="0" width="1200" height="32" fill="#24292e"/>
+  <circle cx="18" cy="16" r="5" fill="#ff5f56"/><circle cx="36" cy="16" r="5" fill="#ffbd2e"/><circle cx="54" cy="16" r="5" fill="#27c93f"/>
+  <text x="600" y="20" fill="#c9d1d9" font-size="11" text-anchor="middle">GitHub Desktop — Welcome</text>
+  <rect x="0" y="32" width="1200" height="668" fill="#ffffff"/>
+  <text x="600" y="120" fill="#24292e" font-size="26" font-weight="600" text-anchor="middle">Let's get started!</text>
+  <text x="600" y="156" fill="#586069" font-size="14" text-anchor="middle">Sign in to GitHub.com or your GitHub Enterprise instance to get started.</text>
+  <rect x="350" y="220" width="500" height="76" rx="6" fill="#fafbfc" stroke="#d1d5da"/>
+  <text x="600" y="248" fill="#24292e" font-size="16" font-weight="600" text-anchor="middle">GitHub.com</text>
+  <text x="600" y="272" fill="#586069" font-size="12" text-anchor="middle">github.com  &#8226;  open source &amp; private projects</text>
+  <rect x="490" y="304" width="220" height="42" rx="6" fill="#2da44e"/>
+  <text x="600" y="331" fill="#ffffff" font-size="14" font-weight="600" text-anchor="middle">Sign in</text>
+  <rect x="490" y="304" width="220" height="42" rx="6" fill="none" stroke="#e7000b" stroke-width="3"/>
+  <rect x="350" y="380" width="500" height="76" rx="6" fill="#fafbfc" stroke="#d1d5da"/>
+  <text x="600" y="408" fill="#24292e" font-size="16" font-weight="600" text-anchor="middle">GitHub Enterprise</text>
+  <text x="600" y="432" fill="#586069" font-size="12" text-anchor="middle">For users on a private GitHub Enterprise instance</text>
+  <rect x="490" y="464" width="220" height="42" rx="6" fill="#ffffff" stroke="#d1d5da"/>
+  <text x="600" y="491" fill="#24292e" font-size="14" font-weight="600" text-anchor="middle">Sign in</text>
+  <rect x="40" y="660" width="1120" height="32" rx="4" fill="#e7000b"/>
+  <text x="600" y="681" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle">&#9654; Click Sign in under GitHub.com</text>
+</svg>

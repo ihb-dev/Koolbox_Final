@@ -1,0 +1,86 @@
+// ignore_for_file: depend_on_referenced_packages
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class NotificationModel {
+  String? id;
+  String? type;
+  String? title;
+  String? description;
+  String? orderId;
+  String? ownerId;
+  String? customerId;
+  String? driverId;
+  String? senderId;
+  String? employeeId;
+  bool? isRead;
+  Timestamp? createdAt;
+  String? userType;
+
+  NotificationModel({
+    this.id,
+    this.title,
+    this.description,
+    this.orderId,
+    this.ownerId,
+    this.customerId,
+    this.driverId,
+    this.senderId,
+    this.employeeId,
+    this.isRead,
+    this.createdAt,
+    this.userType,
+    this.type,
+  });
+
+  NotificationModel.fromJson(Map<String, dynamic> json) {
+    id = json['id'];
+    title = json['title'];
+    type = json['type'];
+    description = json['description'];
+    orderId = json['orderId'];
+    ownerId = json['ownerId'];
+    customerId = json['customerId'];
+    driverId = json['driverId'];
+    senderId = json['senderId'];
+    employeeId = json['employeeId'];
+    isRead = json['isRead'];
+    createdAt = json['createdAt'];
+    userType = json['userType'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['id'] = id;
+    data['title'] = title;
+    data['type'] = type;
+    data['description'] = description;
+    data['orderId'] = orderId;
+    data['customerId'] = customerId;
+    data['driverId'] = driverId;
+    data['ownerId'] = ownerId;
+    data['senderId'] = senderId;
+    data['employeeId'] = employeeId;
+    data['isRead'] = isRead;
+    data['createdAt'] = createdAt;
+    data['userType'] = userType;
+    return data;
+  }
+
+  Map<String, dynamic> toNotificationJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['id'] = id;
+    data['title'] = title;
+    data['type'] = type;
+    data['description'] = description;
+    data['orderId'] = orderId;
+    data['customerId'] = customerId;
+    data['ownerId'] = ownerId;
+    data['driverId'] = driverId;
+    data['employeeId'] = employeeId;
+    data['isRead'] = isRead;
+    data['senderId'] = senderId;
+    data['userType'] = userType;
+    return data;
+  }
+}

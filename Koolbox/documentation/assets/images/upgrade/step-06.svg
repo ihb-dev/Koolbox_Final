@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" font-family="Segoe UI, system-ui, sans-serif">
+
+  <rect width="1200" height="700" fill="#f6f8fa"/>
+  <rect x="0" y="0" width="1200" height="32" fill="#24292e"/>
+  <circle cx="18" cy="16" r="5" fill="#ff5f56"/><circle cx="36" cy="16" r="5" fill="#ffbd2e"/><circle cx="54" cy="16" r="5" fill="#27c93f"/>
+  <text x="600" y="20" fill="#c9d1d9" font-size="11" text-anchor="middle">GitHub Desktop — main branch</text>
+
+  <rect x="0" y="32" width="1200" height="56" fill="#fafbfc" stroke="#d1d5da"/>
+  <rect x="12" y="42" width="380" height="36" rx="3" fill="#ffffff" stroke="#d1d5da"/>
+  <text x="28" y="58" fill="#586069" font-size="10">Current repository</text>
+  <text x="28" y="72" fill="#24292e" font-size="13" font-weight="600">go4food-customised</text>
+  <polyline points="376,62 382,68 388,62" fill="none" stroke="#586069" stroke-width="1.5"/>
+  <rect x="404" y="42" width="380" height="36" rx="3" fill="#ffffff" stroke="#d1d5da"/>
+  <text x="420" y="58" fill="#586069" font-size="10">Current branch</text>
+  <text x="420" y="72" fill="#24292e" font-size="13" font-weight="600">main</text>
+  <polyline points="768,62 774,68 780,62" fill="none" stroke="#586069" stroke-width="1.5"/>
+  <rect x="796" y="42" width="380" height="36" rx="3" fill="#ffffff" stroke="#d1d5da" stroke-width="1"/>
+  <text x="812" y="58" fill="#586069" font-size="10">Fetch origin</text>
+  <text x="812" y="72" fill="#24292e" font-size="13" font-weight="600">Last fetched just now</text>
+
+  <rect x="0" y="88" width="380" height="612" fill="#ffffff" stroke="#d1d5da"/>
+  <rect x="10" y="100" width="180" height="32" rx="3" fill="#f1f8ff" stroke="#3068FF"/>
+  <text x="32" y="121" fill="#3068FF" font-size="12" font-weight="600">Changes</text>
+  <text x="100" y="121" fill="#3068FF" font-size="11">218</text>
+  <rect x="194" y="100" width="176" height="32" rx="3" fill="#fafbfc"/>
+  <text x="240" y="121" fill="#586069" font-size="12">History</text>
+  <rect x="20" y="152" width="14" height="14" rx="2" fill="#3068FF"/><polyline points="23,159 26,162 31,156" stroke="#ffffff" fill="none" stroke-width="2"/><text x="42" y="163" fill="#24292e" font-size="12">pubspec.yaml</text><rect x="20" y="180" width="14" height="14" rx="2" fill="#3068FF"/><polyline points="23,187 26,190 31,184" stroke="#ffffff" fill="none" stroke-width="2"/><text x="42" y="191" fill="#24292e" font-size="12">customer/lib/main.dart</text><rect x="20" y="208" width="14" height="14" rx="2" fill="#3068FF"/><polyline points="23,215 26,218 31,212" stroke="#ffffff" fill="none" stroke-width="2"/><text x="42" y="219" fill="#24292e" font-size="12">restaurant/lib/main.dart</text><rect x="20" y="236" width="14" height="14" rx="2" fill="#3068FF"/><polyline points="23,243 26,246 31,240" stroke="#ffffff" fill="none" stroke-width="2"/><text x="42" y="247" fill="#24292e" font-size="12">driver/lib/main.dart</text><rect x="20" y="264" width="14" height="14" rx="2" fill="#3068FF"/><polyline points="23,271 26,274 31,268" stroke="#ffffff" fill="none" stroke-width="2"/><text x="42" y="275" fill="#24292e" font-size="12">admin_panel/lib/main.dart</text><rect x="20" y="292" width="14" height="14" rx="2" fill="#3068FF"/><polyline points="23,299 26,302 31,296" stroke="#ffffff" fill="none" stroke-width="2"/><text x="42" y="303" fill="#24292e" font-size="12">function/functions/index.js</text><rect x="20" y="320" width="14" height="14" rx="2" fill="#3068FF"/><polyline points="23,327 26,330 31,324" stroke="#ffffff" fill="none" stroke-width="2"/><text x="42" y="331" fill="#24292e" font-size="12">android/build.gradle</text><rect x="20" y="348" width="14" height="14" rx="2" fill="#3068FF"/><polyline points="23,355 26,358 31,352" stroke="#ffffff" fill="none" stroke-width="2"/><text x="42" y="359" fill="#24292e" font-size="12">ios/Runner/Info.plist</text><rect x="20" y="376" width="14" height="14" rx="2" fill="#3068FF"/><polyline points="23,383 26,386 31,380" stroke="#ffffff" fill="none" stroke-width="2"/><text x="42" y="387" fill="#24292e" font-size="12">README.md</text><rect x="20" y="404" width="14" height="14" rx="2" fill="#3068FF"/><polyline points="23,411 26,414 31,408" stroke="#ffffff" fill="none" stroke-width="2"/><text x="42" y="415" fill="#24292e" font-size="12">assets/images/logo.png</text>
+  <rect x="14" y="500" width="352" height="36" rx="3" fill="#fafbfc" stroke="#3068FF" stroke-width="2"/>
+  <text x="26" y="523" fill="#24292e" font-size="12" font-weight="600">Initial commit — my customised v4.1 build</text>
+  <rect x="14" y="544" width="352" height="48" rx="3" fill="#fafbfc" stroke="#d1d5da"/>
+  <text x="26" y="572" fill="#959da5" font-size="11">Description (optional)</text>
+  <rect x="14" y="604" width="352" height="40" rx="3" fill="#2da44e" stroke="#2da44e"/>
+  <text x="190" y="629" fill="#ffffff" font-size="13" font-weight="600" text-anchor="middle">Commit to main</text>
+  <rect x="14" y="604" width="352" height="40" rx="3" fill="none" stroke="#e7000b" stroke-width="3"/>
+
+  <rect x="380" y="88" width="820" height="612" fill="#ffffff" stroke="#d1d5da"/>
+  <rect x="380" y="100" width="820" height="40" fill="#fafbfc" stroke="#d1d5da"/>
+  <text x="400" y="124" fill="#24292e" font-size="13" font-weight="600">pubspec.yaml</text>
+  <rect x="380" y="160" width="820" height="22" fill="#e6ffed"/><text x="400" y="176" fill="#28a745" font-size="12" font-family="Consolas, monospace">+ name: go4food</text><rect x="380" y="182" width="820" height="22" fill="#e6ffed"/><text x="400" y="198" fill="#28a745" font-size="12" font-family="Consolas, monospace">+ description: food delivery app</text><rect x="380" y="204" width="820" height="22" fill="#e6ffed"/><text x="400" y="220" fill="#28a745" font-size="12" font-family="Consolas, monospace">+ version: 4.1.0+1</text><rect x="380" y="226" width="820" height="22" fill="#e6ffed"/><text x="400" y="242" fill="#28a745" font-size="12" font-family="Consolas, monospace">+ environment:</text><rect x="380" y="248" width="820" height="22" fill="#e6ffed"/><text x="400" y="264" fill="#28a745" font-size="12" font-family="Consolas, monospace">+   sdk: ^3.4.0</text><rect x="380" y="270" width="820" height="22" fill="#e6ffed"/><text x="400" y="286" fill="#28a745" font-size="12" font-family="Consolas, monospace">+ dependencies:</text><rect x="380" y="292" width="820" height="22" fill="#e6ffed"/><text x="400" y="308" fill="#28a745" font-size="12" font-family="Consolas, monospace">+   flutter:</text><rect x="380" y="314" width="820" height="22" fill="#e6ffed"/><text x="400" y="330" fill="#28a745" font-size="12" font-family="Consolas, monospace">+     sdk: flutter</text><rect x="380" y="336" width="820" height="22" fill="#e6ffed"/><text x="400" y="352" fill="#28a745" font-size="12" font-family="Consolas, monospace">+   firebase_core: ^2.32.0</text><rect x="380" y="358" width="820" height="22" fill="#e6ffed"/><text x="400" y="374" fill="#28a745" font-size="12" font-family="Consolas, monospace">+   firebase_auth: ^4.20.0</text><rect x="380" y="380" width="820" height="22" fill="#e6ffed"/><text x="400" y="396" fill="#28a745" font-size="12" font-family="Consolas, monospace">+   cloud_firestore: ^4.17.0</text><rect x="380" y="402" width="820" height="22" fill="#e6ffed"/><text x="400" y="418" fill="#28a745" font-size="12" font-family="Consolas, monospace">+   get: ^4.6.6</text>
+  <rect x="40" y="660" width="1120" height="32" rx="4" fill="#e7000b"/>
+  <text x="600" y="681" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle">&#9654; Type the summary, then click Commit to main</text>
+</svg>

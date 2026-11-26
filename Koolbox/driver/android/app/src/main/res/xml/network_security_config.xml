@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cleartext HTTP is disabled — the app only talks to Firebase + payment
+  gateway HTTPS endpoints. Permissive cleartext flags Play Store warnings
+  and is a man-in-the-middle risk. If a specific test/dev domain ever
+  needs HTTP, add a narrow <domain-config cleartextTrafficPermitted="true">
+  entry below for ONLY that host.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

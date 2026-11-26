@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Privacy Policy — Go 4 Food" />
+    <title>Privacy Policy — Go 4 Food</title>
+
+    <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body>
+    <!-- =================== HEADER =================== -->
+    <header class="site-header">
+      <div class="container nav">
+        <a href="index.html" class="brand">
+          <img id="brand-logo" class="brand-logo" src="assets/logo.svg" alt="Go 4 Food" />
+          <span class="brand-text" data-field="brandName">Go 4 Food</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="index.html#home">Home</a>
+          <a href="index.html#about">About Us</a>
+          <a href="index.html#features">Features</a>
+          <a href="index.html#contact">Contact</a>
+        </nav>
+        <a class="btn btn-primary btn-pill btn-sm" href="index.html#download">Buy Now</a>
+        <button class="nav-toggle" aria-label="Toggle navigation" onclick="document.body.classList.toggle('nav-open')">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =================== HERO =================== -->
+    <section class="legal-hero">
+      <div class="container">
+        <nav class="legal-crumbs" aria-label="Breadcrumb">
+          <a href="index.html">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Privacy Policy</span>
+        </nav>
+        <h1>Privacy <span class="text-brand">Policy</span></h1>
+        <p>How we collect, use, and protect your information.</p>
+      </div>
+    </section>
+
+    <!-- =================== CONTENT =================== -->
+    <section class="legal-body">
+      <article id="legal-article" class="legal-article">
+        <!-- Skeleton while loading from Firestore -->
+        <div class="legal-skeleton" aria-hidden="true">
+          <div></div><div></div><div></div><div></div><div></div><div></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- =================== FOOTER =================== -->
+    <footer id="contact" class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="brand">
+            <img id="footer-logo" src="assets/logo.svg" alt="Go 4 Food" class="brand-logo" />
+            <span class="brand-text" data-field="brandName">Go 4 Food</span>
+          </a>
+          <p class="footer-tagline" data-field="tagline" hidden></p>
+          <p data-field="footerAbout">
+            Smart Food Delivery System — built for Customers, Restaurants &amp;
+            Drivers. Delivering convenience, speed, and satisfaction.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="index.html#home">Home</a></li>
+            <li><a href="index.html#about">About Us</a></li>
+            <li><a href="index.html#features">Features</a></li>
+            <li><a href="index.html#contact">Contact</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Connect with us</h4>
+          <ul class="contact-list">
+            <li>
+              <span class="ico ico-pin" aria-hidden="true"></span>
+              <span data-field="contactAddress"></span>
+            </li>
+            <li>
+              <span class="ico ico-mail" aria-hidden="true"></span>
+              <a id="contact-email" href="mailto:"><span data-field="contactEmail"></span></a>
+            </li>
+            <li>
+              <span class="ico ico-phone" aria-hidden="true"></span>
+              <a id="contact-phone" href="tel:"><span data-field="contactPhone"></span></a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="container footer-bottom-inner">
+          <small data-field="footerText">© Go 4 Food. All rights reserved.</small>
+          <small class="legal">
+            <a href="privacy-policy.html">Privacy Policy</a>
+            <span>·</span>
+            <a href="terms.html">Terms &amp; Conditions</a>
+          </small>
+        </div>
+      </div>
+    </footer>
+
+    <!--
+      Firebase "compat" SDK via plain <script> tags so this page works
+      when opened directly from disk (file://) as well as over HTTP.
+    -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="./legal.js"></script>
+    <script>
+      // legal.js exposes hydrateLegal on window.
+      window.hydrateLegal({ field: "privacyPolicy", title: "Privacy Policy" });
+    </script>
+  </body>
+</html>
