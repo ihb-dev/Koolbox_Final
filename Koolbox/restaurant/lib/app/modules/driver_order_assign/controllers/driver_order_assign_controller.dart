@@ -103,9 +103,9 @@ class DriverOrderAssignController extends GetxController {
   Future<void> selectedDriverOrderAssign(String orderId, String driverId) async {
     try {
       ShowToastDialog.showLoader("Please Wait..".tr);
-      driver.value.activeOrderIds = [orderModel.value.id.toString()];
-      driver.value.status = "busy";
-      await FireStoreUtils.updateDriver(driver.value);
+      // Server-authoritative assignment: the assign_driver transition sets
+      // order.driverId and the driver's activeOrderIds atomically on the
+      // server. No client-side driver document writes.
       orderModel.value.driverId = driverId;
       orderModel.value.orderStatus = OrderStatus.driverAssigned;
       orderModel.value.assignedAt = Timestamp.now();
@@ -237,10 +237,11 @@ class DriverOrderAssignController extends GetxController {
         ..estimatedDeliveryAt = Timestamp.fromDate(estimatedAt)
         ..lastUpdated = Timestamp.now();
 
-      FireStoreUtils.updateOrder(order);
+      // ETA stays a local display estimate: server-authoritative order
+      // documents are never written from the restaurant client.
 
       if (kDebugMode) {
-        print('computeAndSaveEtaLocalFallback: wrote ETA for order ${order.id} -> '
+        print('computeAndSaveEtaLocalFallback: local ETA for order ${order.id} -> '
             'prep=$prepMinutes, d2v=$driverToVendorMin, v2c=$vendorToCustomerMin, total=$total, eta=$estimatedAt');
       }
     } catch (e, st) {

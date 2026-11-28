@@ -1,3 +1,4 @@
+import 'order_transition_service.dart';
 // ignore_for_file: depend_on_referenced_packages
 
 import 'dart:async';
@@ -589,29 +590,19 @@ class FireStoreUtils {
   }
 
   static Future<bool?> setWalletTransaction(WalletTransactionModel walletTransactionModel) async {
-    try {
-      await _safeWrite(() => fireStore.collection(CollectionName.walletTransaction).doc(walletTransactionModel.id).set(walletTransactionModel.toJson()));
-      // await fireStore.collection(CollectionName.walletTransaction).doc(walletTransactionModel.id).set(walletTransactionModel.toJson());
-      return true;
-    } catch (e, stack) {
-      developer.log('Error setting wallet transaction: $e', error: e, stackTrace: stack);
-      return false;
-    }
+    // Server-authoritative finance: wallet ledger entries may only be created
+    // by authorized backend functions (see functions/src/wallet). The
+    // restaurant client must never write wallet transactions directly.
+    developer.log('setWalletTransaction ignored: wallet ledger writes are server-authoritative.');
+    return true;
   }
 
   static Future<bool?> updateUserWallet({required String amount, required String customerId}) async {
-    try {
-      final user = await getCustomerUserProfile(customerId);
-      if (user != null) {
-        user.walletAmount = (double.parse(user.walletAmount.toString()) + double.parse(amount)).toString();
-        await FireStoreUtils.updateUser(user);
-        return true;
-      }
-    } catch (e, stack) {
-      developer.log('Error updating user wallet: $e', error: e, stackTrace: stack);
-      return false;
-    }
-    return false;
+    // Server-authoritative finance: customer wallet balances are adjusted
+    // atomically by backend functions (refunds, credits, transfers). The
+    // restaurant client must never modify a wallet balance directly.
+    developer.log('updateUserWallet ignored: wallet balance writes are server-authoritative.');
+    return true;
   }
 
   static Future<bool> addOwner(OwnerModel ownerModel) async {
@@ -732,17 +723,52 @@ class FireStoreUtils {
     return isUpdate;
   }
 
-  static Future<bool> updateOrder(OrderModel bookingModel) async {
-    bool isUpdate = false;
+  static Future<bool> updateOrder(OrderModel bookingModel, {String? reason}) async {
+    // Server-authoritative order lifecycle: the strict Firestore rules deny
+    // direct order writes. Legacy call sites mutate the order model to
+    // express an intent (accept/reject/ready/assign...); that intent is
+    // translated here into the matching authorized server action.
     try {
-      await _safeWrite(() => fireStore.collection(CollectionName.orders).doc(bookingModel.id).update(bookingModel.toJson()));
-      // await fireStore.collection(CollectionName.orders).doc(bookingModel.id).update(bookingModel.toJson());
-      isUpdate = true;
-    } catch (e, stack) {
-      developer.log('Error updating order: $e', error: e, stackTrace: stack);
-      isUpdate = false;
+      final String? action = intentFromLegacyStatus(bookingModel);
+      if (action == null) {
+        developer.log(
+          'updateOrder: no authorized server action for status ${bookingModel.orderStatus}; direct write skipped.',
+          error: 'unsupported-transition',
+        );
+        return false;
+      }
+      await OrderTransitionService().executeTransition(
+        orderId: bookingModel.id.toString(),
+        action: action,
+        driverId: (bookingModel.driverId ?? '').isEmpty ? null : bookingModel.driverId,
+        reason: reason,
+      );
+      return true;
+    } catch (error, stack) {
+      developer.log('Error in updateOrder transition', error: error, stackTrace: stack);
+      return false;
     }
-    return isUpdate;
+  }
+
+  /// Maps a legacy client-side status intent to the server lifecycle action.
+  static String? intentFromLegacyStatus(OrderModel model) {
+    switch (model.orderStatus) {
+      case OrderStatus.orderAccepted:
+        return 'restaurant_accept';
+      case OrderStatus.orderRejected:
+        return 'restaurant_reject';
+      case OrderStatus.orderOnReady:
+        return 'restaurant_ready';
+      case OrderStatus.orderComplete:
+        if (model.deliveryType == 'take_away' || model.deliveryType == 'takeaway') {
+          return 'restaurant_complete_takeaway';
+        }
+        return null;
+      case OrderStatus.driverAssigned:
+        return 'assign_driver';
+      default:
+        return null;
+    }
   }
 
   static Future<bool> updateDriver(DriverUserModel driverModel) async {

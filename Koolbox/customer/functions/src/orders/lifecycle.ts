@@ -10,6 +10,7 @@ export type OrderAction =
   | "restaurant_accept"
   | "restaurant_reject"
   | "restaurant_ready"
+  | "restaurant_complete_takeaway"
   | "assign_driver"
   | "driver_accept"
   | "driver_reject"
@@ -124,6 +125,25 @@ export function applyOrderAction(
     patch.foodReady = true;
     patch.foodReadyAt = input.now;
     break;
+  case "restaurant_complete_takeaway":
+    assert(actor.role === "restaurant", "permission-denied");
+    assert(order.deliveryType === "take_away" || order.deliveryType === "takeaway",
+      "failed-precondition");
+    assert(status === "preparing" && order.foodReady === true, "failed-precondition");
+    if (isPaid(order)) {
+      patch.orderStatus = "completed";
+      patch.customerStatus = "completed";
+      patch.internalStatus = "completed";
+      patch.completedAt = input.now;
+    } else {
+      // Cash at the counter: the restaurant reports collection and an
+      // operator confirms it afterwards (audited cash path).
+      patch.cashCollectionStatus = "reported";
+      patch.cashCollectionReportedBy = actor.uid;
+      patch.cashCollectionReportedAt = input.now;
+      patch.internalStatus = "awaiting_cash_confirmation";
+    }
+    break;
   case "assign_driver":
     // Operators may assign any verified online driver; restaurant owners may
     // assign their own (self-delivery) drivers. The server verifies both the
@@ -237,6 +257,13 @@ export function applyOrderAction(
     patch.cashCollectedAt = input.now;
     patch.cashCollectedBy = actor.uid;
     if (order.customerReceiptConfirmed === true && order.driverDeliveryReported === true) {
+      patch.orderStatus = "completed";
+      patch.customerStatus = "completed";
+      patch.internalStatus = "completed";
+      patch.completedAt = input.now;
+    } else if (order.deliveryType === "take_away" || order.deliveryType === "takeaway") {
+      // Takeaway orders have no driver leg: once the operator confirms the
+      // counter cash collection the order is complete.
       patch.orderStatus = "completed";
       patch.customerStatus = "completed";
       patch.internalStatus = "completed";

@@ -17,6 +17,15 @@ class OrderStatus {
   static const String driverRejected = "driver_rejected";
   static const String driverPickup = "driver_picked";
 
+  // Server-authoritative lifecycle statuses written by Cloud Functions
+  // (functions/src/orders). Kept alongside the legacy strings so orders
+  // from both the old and new pipelines display correctly.
+  static const String lifecyclePending = "pending";
+  static const String lifecyclePreparing = "preparing";
+  static const String lifecycleOnTheWay = "on_the_way";
+  static const String lifecycleCompleted = "completed";
+  static const String lifecycleCancelled = "cancelled";
+
   static String getOrderStatusTitle(String status) {
     try {
       String bookingStatus = '';
@@ -39,6 +48,16 @@ class OrderStatus {
         bookingStatus = 'Picked';
       } else if (status == driverRejected) {
         bookingStatus = 'Driver Rejected';
+      } else if (status == lifecyclePending) {
+        bookingStatus = 'Pending';
+      } else if (status == lifecyclePreparing) {
+        bookingStatus = 'Preparing';
+      } else if (status == lifecycleOnTheWay) {
+        bookingStatus = 'On the way';
+      } else if (status == lifecycleCompleted) {
+        bookingStatus = 'Completed';
+      } else if (status == lifecycleCancelled) {
+        bookingStatus = 'Cancelled';
       }
 
       return bookingStatus;

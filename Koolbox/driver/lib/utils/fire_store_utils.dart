@@ -1,3 +1,4 @@
+import 'order_transition_service.dart';
 // ignore_for_file: unnecessary_null_comparison, depend_on_referenced_packages
 
 import 'dart:async';
@@ -712,18 +713,47 @@ class FireStoreUtils {
     return isAdded;
   }
 
-  static Future<bool> updateOrder(OrderModel bookingModel) async {
-    bool isUpdate = false;
-
+  static Future<bool> updateOrder(OrderModel bookingModel, {String? reason}) async {
+    // Server-authoritative order lifecycle: the strict Firestore rules deny
+    // direct order writes. Legacy call sites mutate the order model to
+    // express an intent (accept/reject/pickup/...); that intent is
+    // translated here into the matching authorized server action.
     try {
-      await _safeWrite(() => fireStore.collection(CollectionName.orders).doc(bookingModel.id).update(bookingModel.toJson()));
-      // await fireStore.collection(CollectionName.orders).doc(bookingModel.id).update(bookingModel.toJson());
-      isUpdate = true;
+      final String? action = intentFromLegacyStatus(bookingModel);
+      if (action == null) {
+        developer.log(
+          'updateOrder: no authorized server action for status ${bookingModel.orderStatus}; direct write skipped.',
+          error: 'unsupported-transition',
+        );
+        return false;
+      }
+      await OrderTransitionService().executeTransition(
+        orderId: bookingModel.id.toString(),
+        action: action,
+        driverId: (bookingModel.driverId ?? '').isEmpty ? null : bookingModel.driverId,
+        reason: reason,
+      );
+      return true;
     } catch (error, stack) {
-      developer.log("Error in updateOrder", error: error, stackTrace: stack);
-      isUpdate = false;
+      developer.log('Error in updateOrder transition', error: error, stackTrace: stack);
+      return false;
     }
-    return isUpdate;
+  }
+
+  /// Maps a legacy client-side status intent to the server lifecycle action.
+  static String? intentFromLegacyStatus(OrderModel model) {
+    switch (model.orderStatus) {
+      case OrderStatus.driverAccepted:
+        return 'driver_accept';
+      case OrderStatus.driverRejected:
+        return 'driver_reject';
+      case OrderStatus.driverPickup:
+        return 'driver_pickup';
+      case OrderStatus.orderComplete:
+        return 'driver_report_delivery';
+      default:
+        return null;
+    }
   }
 
   static Future<VendorModel?> getRestaurant(String uuid) async {

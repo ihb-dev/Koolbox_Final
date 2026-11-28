@@ -345,24 +345,16 @@ class OrdersScreenController extends GetxController {
       final orderDoc = await FireStoreUtils.fireStore.collection(CollectionName.orders).doc(orderId).get();
       if (!orderDoc.exists) return;
       final order = OrderModel.fromJson(orderDoc.data()!);
-      if (order.orderStatus != OrderStatus.orderPending && order.orderStatus != OrderStatus.driverAssigned) return;
       if (order.driverId != FireStoreUtils.getCurrentUid()) return;
 
-      final driverDoc = await FireStoreUtils.fireStore.collection(CollectionName.driver).doc(FireStoreUtils.getCurrentUid()).get();
-      if (!driverDoc.exists) return;
-      final driver = DriverUserModel.fromJson(driverDoc.data()!);
-
+      // Server-authoritative rejection: the driver_reject transition clears
+      // the assignment, records the rejection and updates the driver's
+      // active order list atomically. No direct order or driver writes.
       order.orderStatus = OrderStatus.driverRejected;
-      order.driverId = '';
-      order.rejectedDriverIds ??= [];
-      order.rejectedDriverIds!.add(FireStoreUtils.getCurrentUid());
-      await FireStoreUtils.fireStore.collection(CollectionName.orders).doc(order.id).update(order.toJson());
-
-      driver.activeOrderIds = (driver.activeOrderIds ?? []).where((id) => id != order.id).toList();
-      if (driver.activeOrderIds!.isEmpty) {
-        driver.status = 'free';
-      }
-      await FireStoreUtils.fireStore.collection(CollectionName.driver).doc(driver.driverId).update(driver.toJson());
+      await FireStoreUtils.updateOrder(
+        order,
+        reason: 'Assignment not accepted in time (auto-reject)',
+      );
 
       stopTimer();
       orderModel.value = OrderModel();

@@ -115,7 +115,7 @@ class HomeController extends GetxController with GetTickerProviderStateMixin {
       _newOrderSub = FireStoreUtils.fireStore
           .collection(CollectionName.orders)
           .where('vendorId', isEqualTo: Constant.ownerModel!.vendorId)
-          .where('orderStatus', isEqualTo: OrderStatus.orderPending)
+          .where('orderStatus', whereIn: [OrderStatus.orderPending, OrderStatus.lifecyclePending])
           .orderBy('createdAt', descending: true)
           .snapshots()
           .listen(
@@ -153,6 +153,8 @@ class HomeController extends GetxController with GetTickerProviderStateMixin {
             OrderStatus.driverRejected,
             OrderStatus.orderOnReady,
             OrderStatus.driverPickup,
+            OrderStatus.lifecyclePreparing,
+            OrderStatus.lifecycleOnTheWay,
           ])
           .orderBy('createdAt', descending: true)
           .snapshots()
@@ -514,7 +516,8 @@ class HomeController extends GetxController with GetTickerProviderStateMixin {
         ..estimatedDeliveryAt = Timestamp.fromDate(estimatedAt)
         ..lastUpdated = Timestamp.now();
 
-      FireStoreUtils.updateOrder(order);
+      // ETA stays a local display estimate: server-authoritative order
+      // documents are never written from the restaurant client.
 
       if (kDebugMode) {
         print('computeAndSaveEtaLocalFallback: wrote ETA for order ${order.id} -> '

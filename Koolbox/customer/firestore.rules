@@ -68,12 +68,33 @@ service cloud.firestore {
 
     match /vendors/{vendorId} {
       allow read: if true;
-      allow write: if false;
+      // A restaurant owner creates and updates their own vendor (restaurant)
+      // profile and availability. Verification/suspension (active) and public
+      // reputation fields stay server-managed.
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.active != true;
+      allow update: if signedIn()
+        && exists(/databases/$(database)/documents/vendors/$(vendorId))
+        && get(/databases/$(database)/documents/vendors/$(vendorId)).data.ownerId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+             ['vendorName', 'ownerFullName', 'logoImage', 'coverImage', 'cuisineId',
+              'cuisineName', 'vendorType', 'openingHoursList', 'isOnline', 'isSelfDelivery',
+              'address', 'packagingFee', 'searchKeywords', 'createdAt', 'position',
+              'isOpen', 'openingHours', 'closingHours', 'day']);
+      allow delete: if false;
     }
 
     match /product/{productId} {
       allow read: if true;
-      allow write: if false;
+      // Menu items belong to a vendor: only that vendor's owner (or an
+      // authorized operator claim) may manage them.
+      allow create: if signedIn()
+        && request.resource.data.vendorId is string
+        && get(/databases/$(database)/documents/vendors/$(request.resource.data.vendorId)).data.ownerId == request.auth.uid;
+      allow update, delete: if signedIn()
+        && resource.data.vendorId is string
+        && get(/databases/$(database)/documents/vendors/$(resource.data.vendorId)).data.ownerId == request.auth.uid;
     }
 
     match /category/{documentId} {
@@ -224,6 +245,65 @@ service cloud.firestore {
       allow update: if ownsNotification(resource.data)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead'])
         && request.resource.data.isRead is bool;
+    }
+
+    // ------------------------------------------------------------
+    // Operator/admin claim helpers. Claims are granted server-side only
+    // (scripts/set-wallet-admin.js); they are never derived from client data.
+    // ------------------------------------------------------------
+    function isOrderOperatorOrAdmin() {
+      return signedIn() && (
+        request.auth.token.orderAdmin == true
+        || request.auth.token.orderOperator == true
+      );
+    }
+
+    // ------------------------------------------------------------
+    // Driver self-service: availability, live location, device token and
+    // profile text only. Wallet balance, verification state, assignment
+    // (activeOrderIds/rotation/vendorId) are server-managed and protected.
+    // ------------------------------------------------------------
+    match /driver/{driverId} {
+      allow read: if signedIn() && (
+        request.auth.uid == driverId
+        || (request.auth.token.orderAdmin == true
+          || request.auth.token.orderOperator == true
+          || request.auth.token.walletAdmin == true)
+        || (resource.data.vendorId is string
+          && get(/databases/$(database)/documents/vendors/$(resource.data.vendorId)).data.ownerId == request.auth.uid)
+      );
+      allow create: if signedIn() && request.auth.uid == driverId
+        && request.resource.data.userType == 'driver'
+        && request.resource.data.walletAmount in ['0', '0.0', '0.00', null]
+        && request.resource.data.active != true
+        && request.resource.data.isVerified != true;
+      allow update: if signedIn() && request.auth.uid == driverId
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasAny(['walletAmount', 'active', 'isVerified', 'activeOrderIds',
+                   'rotation', 'reviewSum', 'reviewCount', 'vendorId',
+                   'driverId', 'userType']) == false;
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------
+    // Restaurant owner account. Own-doc profile updates allowed; wallet
+    // balance and the subscription order quota are server-managed.
+    // ------------------------------------------------------------
+    match /owner/{ownerId} {
+      allow read: if signedIn() && (
+        request.auth.uid == ownerId
+        || (request.auth.token.orderAdmin == true
+          || request.auth.token.orderOperator == true
+          || request.auth.token.walletAdmin == true)
+      );
+      allow create: if signedIn() && request.auth.uid == ownerId
+        && request.resource.data.userType == 'owner'
+        && request.resource.data.walletAmount in ['0', '0.0', '0.00', null];
+      allow update: if signedIn() && request.auth.uid == ownerId
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasAny(['walletAmount', 'remainingOrders', 'active', 'isVerified',
+                   'userType']) == false;
+      allow delete: if false;
     }
 
     match /{document=**} {

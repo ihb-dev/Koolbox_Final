@@ -322,3 +322,55 @@ test("driver_pickup works both directly after assignment and after confirmation"
   };
   assert.equal(action(confirmed, "driver_pickup", driver).patch.internalStatus, "picked_up");
 });
+
+test("restaurant completes paid takeaway orders once the food is marked ready", () => {
+  const current = {
+    ...order("wallet"),
+    deliveryType: "take_away",
+    orderStatus: "preparing",
+    internalStatus: "driver_assigned",
+    foodReady: true,
+  };
+  const completed = action(current, "restaurant_complete_takeaway", restaurant).patch;
+  assert.equal(completed.orderStatus, "completed");
+  assert.equal(completed.internalStatus, "completed");
+  assertCode("failed-precondition", () => action(
+    {...current, foodReady: false},
+    "restaurant_complete_takeaway",
+    restaurant,
+  ));
+  // A driver attempting a restaurant-only action is denied at the role layer.
+  assertCode("permission-denied", () => action(current, "restaurant_complete_takeaway", driver));
+});
+
+test("cash takeaway completions report collection and await operator confirmation", () => {
+  const current = {
+    ...order(),
+    deliveryType: "takeaway",
+    orderStatus: "preparing",
+    internalStatus: "food_ready",
+    foodReady: true,
+  };
+  const reported = action(current, "restaurant_complete_takeaway", restaurant).patch;
+  assert.equal(reported.orderStatus, undefined);
+  assert.equal(reported.cashCollectionStatus, "reported");
+  assert.equal(reported.internalStatus, "awaiting_cash_confirmation");
+  const delivered = {...current, orderStatus: "on_the_way"};
+  assertCode("failed-precondition",
+    () => action(delivered, "restaurant_complete_takeaway", restaurant));
+});
+
+test("operator cash confirmation completes takeaway orders", () => {
+  const current = {
+    ...order(),
+    deliveryType: "take_away",
+    orderStatus: "preparing",
+    internalStatus: "awaiting_cash_confirmation",
+    cashCollectionStatus: "reported",
+    foodReady: true,
+  };
+  const confirmed = action(current, "operator_confirm_cash", operator).patch;
+  assert.equal(confirmed.paymentStatus, "paid");
+  assert.equal(confirmed.orderStatus, "completed");
+  assert.equal(confirmed.internalStatus, "completed");
+});

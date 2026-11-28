@@ -426,7 +426,9 @@ class InPrepareOrderWidget extends StatelessWidget {
                 controller.orderModel.value.paymentStatus = true;
 
                 await controller.updateOrder(bookingModel);
-                await controller.addPaymentInWalletForRestaurant(bookingModel);
+                // Restaurant earnings settlement is performed server-side;
+                // the restaurant client must never write wallet balances.
+                // await controller.addPaymentInWalletForRestaurant(bookingModel);
 
                 UserModel? userModel = await FireStoreUtils.getCustomerUserProfile(bookingModel.customerId.toString());
 
