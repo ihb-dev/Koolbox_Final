@@ -7,6 +7,9 @@ import 'package:customer/firebase_options.dart';
 import 'package:customer/utils/fire_store_utils.dart';
 import 'package:customer/utils/notification_service.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
+import "package:firebase_auth/firebase_auth.dart";
+import "package:firebase_storage/firebase_storage.dart";
+import "package:cloud_functions/cloud_functions.dart";
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
@@ -30,6 +33,34 @@ Future<void> main() async {
     rethrow;
   }
 
+  // ============================================================
+  // EMULATOR MODE: pass --dart-define=USE_EMULATORS=true to flutter run
+  // Android emulator (AVD): host defaults to 10.0.2.2
+  // Physical device: --dart-define=EMULATOR_HOST=192.168.1.100 (your PC IP)
+  // ============================================================
+  const useEmulators = bool.fromEnvironment('USE_EMULATORS', defaultValue: false);
+  if (useEmulators) {
+    const String host = String.fromEnvironment('EMULATOR_HOST', defaultValue: '10.0.2.2');
+    const int authPort = 9099;
+    const int firestorePort = 8180;
+    const int functionsPort = 5001;
+    const int storagePort = 9199;
+    debugPrint('==========================================================');
+    debugPrint('  KOOLBOX EMULATOR MODE ACTIVE');
+    try {
+      await FirebaseAuth.instance.useAuthEmulator(host, authPort);
+      FirebaseFirestore.instance.useFirestoreEmulator(host, firestorePort);
+      FirebaseFunctions.instanceFor(region: 'us-central1').useFunctionsEmulator(host, functionsPort);
+      FirebaseStorage.instance.useStorageEmulator(host, storagePort);
+      debugPrint('  Auth      => $host:$authPort');
+      debugPrint('  Firestore => $host:$firestorePort');
+      debugPrint('  Functions => $host:$functionsPort');
+      debugPrint('  Storage   => $host:$storagePort');
+    } catch (e) {
+      debugPrint('EMULATOR CONNECTION FAILED: $e');
+    }
+    debugPrint('==========================================================');
+  }
   // Enable persistence in both debug and release modes for better performance
   FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: true, cacheSizeBytes: 104857600);
 

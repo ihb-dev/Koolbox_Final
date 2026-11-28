@@ -6,6 +6,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 
+import "package:firebase_auth/firebase_auth.dart";
+import "package:firebase_storage/firebase_storage.dart";
+import "package:cloud_functions/cloud_functions.dart";
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'package:restaurant/app/modules/splash_screen/views/splash_screen_view.dart';
@@ -27,6 +30,27 @@ Future<void> main() async {
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   } catch (_) {
     // Native SDK already initialized via google-services.json — use existing instance
+  }
+
+  // ============================================================
+  // EMULATOR MODE: pass --dart-define=USE_EMULATORS=true
+  // ============================================================
+  const useEmulators = bool.fromEnvironment('USE_EMULATORS', defaultValue: false);
+  if (useEmulators) {
+    const String host = String.fromEnvironment('EMULATOR_HOST', defaultValue: '10.0.2.2');
+    const int authPort = 9099;
+    const int firestorePort = 8180;
+    const int functionsPort = 5001;
+    const int storagePort = 9199;
+    debugPrint('KOOLBOX EMULATOR MODE: $host');
+    try {
+      await FirebaseAuth.instance.useAuthEmulator(host, authPort);
+      FirebaseFirestore.instance.useFirestoreEmulator(host, firestorePort);
+      FirebaseFunctions.instanceFor(region: 'us-central1').useFunctionsEmulator(host, functionsPort);
+      FirebaseStorage.instance.useStorageEmulator(host, storagePort);
+    } catch (e) {
+      debugPrint('EMULATOR CONNECTION FAILED: $e');
+    }
   }
 
   // Enable persistence in both debug and release modes for better performance
