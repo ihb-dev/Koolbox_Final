@@ -140,6 +140,7 @@ const Map<String, String> enUS = {
   "About": "About",
   "Support": "Support",
   "Privacy Policy": "Privacy Policy",
+  "legal_content_fallback": "This section\u2019s content is currently being prepared. For immediate assistance, please contact our support team.",
   "App Settings": "App Settings",
   "Language": "Language",
   "Light Mode": "Light Mode",

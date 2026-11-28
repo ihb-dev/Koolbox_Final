@@ -81,7 +81,7 @@ class ProfileScreenView extends StatelessWidget {
                   ],
                 ),
               ),
-              body: controller.isLoading.value
+              body: controller.isLoading.value || Constant.userModel == null
                   ? Constant.loader()
                   : SingleChildScrollView(
                       child: Padding(

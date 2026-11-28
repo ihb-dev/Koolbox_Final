@@ -37,12 +37,12 @@ class IntroScreenPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final themeChange = Provider.of<DarkThemeProvider>(context);
-    return GetX(
-        init: IntroScreenController(),
+    return GetBuilder<IntroScreenController>(
         builder: (controller) {
           int index = controller.currentPage.value;
 
-          return Container(
+          return SafeArea(
+            child: Container(
             width: Responsive.width(100, context),
             height: Responsive.height(100, context),
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
@@ -168,6 +168,7 @@ class IntroScreenPage extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
             ),
           );
         });

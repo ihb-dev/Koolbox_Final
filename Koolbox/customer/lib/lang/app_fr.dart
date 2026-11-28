@@ -139,6 +139,7 @@ const Map<String, String> frFR = {
   "About": "À propos",
   "Support": "Support",
   "Privacy Policy": "Politique de confidentialité",
+  "legal_content_fallback": "Le contenu de cette section est en cours de pr\u00e9paration. Pour une assistance imm\u00e9diate, veuillez contacter notre \u00e9quipe d\u2019assistance.",
   "App Settings": "Paramètres de l'application",
   "Language": "Langue",
   "Light Mode": "Mode clair",

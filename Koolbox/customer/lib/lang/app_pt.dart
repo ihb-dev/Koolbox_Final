@@ -140,6 +140,7 @@ const Map<String, String> ptBR = {
   "About": "Sobre",
   "Support": "Suporte",
   "Privacy Policy": "Privacidade e Política",
+  "legal_content_fallback": "O conte\u00fado desta se\u00e7\u00e3o est\u00e1 sendo preparado. Para assist\u00eancia imediata, entre em contato com nossa equipe de suporte.",
   "App Settings": "Configurações do App",
   "Language": "Idioma",
   "Light Mode": "Modo Claro",

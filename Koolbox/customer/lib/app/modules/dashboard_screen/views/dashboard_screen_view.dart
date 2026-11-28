@@ -4,8 +4,8 @@ import 'package:customer/app/modules/dashboard_screen/controllers/dashboard_scre
 import 'package:customer/app/modules/order_detail_screen/views/order_detail_screen_view.dart';
 import 'package:customer/app/widget/global_widgets.dart';
 import 'package:customer/app/widget/network_image_widget.dart';
+import 'package:customer/app/widget/skeleton_loaders.dart';
 import 'package:customer/app/widget/text_widget.dart';
-import 'package:customer/constant/constant.dart';
 import 'package:customer/constant/order_status.dart';
 import 'package:customer/constant_widgets/login_dialog.dart';
 import 'package:customer/themes/app_fonts.dart';
@@ -14,7 +14,6 @@ import 'package:customer/themes/responsive.dart';
 import 'package:customer/utils/dark_theme_provider.dart';
 import 'package:customer/utils/fire_store_utils.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
@@ -28,7 +27,9 @@ class DashboardScreenView extends GetView<DashboardScreenController> {
       init: DashboardScreenController(),
       builder: (controller) {
         return Scaffold(
-            body: controller.isLoading.value ? Constant.loader() : controller.pageList[controller.selectedIndex.value],
+            body: controller.isLoading.value
+                ? const HomeSkeleton()
+                : controller.pageList[controller.selectedIndex.value],
             floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
             bottomNavigationBar: Obx(
               () => Column(
@@ -170,39 +171,19 @@ class DashboardScreenView extends GetView<DashboardScreenController> {
                       unselectedLabelStyle: TextStyle(fontSize: 12, fontFamily: FontFamily.regular),
                       items: [
                         BottomNavigationBarItem(
-                          icon: SvgPicture.asset(
-                            "assets/icons/ic_home.svg",
-                            color: controller.selectedIndex.value == 0 ? AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()) : AppThemeData.grey500,
-                            height: 20,
-                            width: 20,
-                          ),
+                          icon: Icon(Icons.home_rounded, size: 26),
                           label: "Home".tr,
                         ),
                         BottomNavigationBarItem(
-                          icon: SvgPicture.asset(
-                            "assets/icons/ic_order.svg",
-                            color: controller.selectedIndex.value == 1 ? AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()) : AppThemeData.grey500,
-                            height: 20,
-                            width: 20,
-                          ),
+                          icon: Icon(Icons.receipt_long_rounded, size: 26),
                           label: "Orders".tr,
                         ),
                         BottomNavigationBarItem(
-                          icon: SvgPicture.asset(
-                            "assets/icons/ic_wallet2.svg",
-                            color: controller.selectedIndex.value == 2 ? AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()) : AppThemeData.grey500,
-                            height: 20,
-                            width: 20,
-                          ),
+                          icon: Icon(Icons.account_balance_wallet_rounded, size: 26),
                           label: "Wallet".tr,
                         ),
                         BottomNavigationBarItem(
-                          icon: SvgPicture.asset(
-                            "assets/icons/ic_profile.svg",
-                            color: controller.selectedIndex.value == 3 ? AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()) : AppThemeData.grey500,
-                            height: 20,
-                            width: 20,
-                          ),
+                          icon: Icon(Icons.person_rounded, size: 26),
                           label: "Profile".tr,
                         )
                       ]),

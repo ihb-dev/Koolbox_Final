@@ -16,7 +16,12 @@ class IntroScreenView extends StatelessWidget {
           return Obx(
             () => Scaffold(
                 backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-                body: PageView.builder(
+                body: controller.onboardingList.isEmpty
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                            color: Color(0xFFFF790F)),
+                      )
+                    : PageView.builder(
                     controller: controller.pageController,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: controller.onboardingList.length,

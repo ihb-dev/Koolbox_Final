@@ -17,6 +17,11 @@ class PrivacyPolicyScreenView extends GetView {
   @override
   Widget build(BuildContext context) {
     final themeChange = Provider.of<DarkThemeProvider>(context);
+    // Built-in localized fallback so About / Terms / Privacy are never blank
+    // when the Firestore-backed settings fields are empty or null.
+    final String resolvedHtml = htmlData.trim().isNotEmpty
+        ? htmlData.toString()
+        : '<h3>$title</h3><p>${"legal_content_fallback".tr}</p>';
     return Container(
       width: Responsive.width(100, context),
       height: Responsive.height(100, context),
@@ -37,7 +42,7 @@ class PrivacyPolicyScreenView extends GetView {
             child: Padding(
               padding: const EdgeInsets.all(12),
               child: HtmlWidget(
-                htmlData.toString(),
+                resolvedHtml,
                 textStyle: DefaultTextStyle.of(context).style,
                 key: const Key('uniqueKey'),
               ),

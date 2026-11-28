@@ -19,6 +19,7 @@ import 'package:customer/app/modules/top_rated_food/views/top_rated_food_view.da
 import 'package:customer/app/widget/global_widgets.dart';
 import 'package:customer/app/widget/network_image_widget.dart';
 import 'package:customer/app/widget/search_field.dart';
+import 'package:customer/app/widget/skeleton_loaders.dart';
 import 'package:customer/app/widget/text_widget.dart';
 import 'package:customer/constant/constant.dart';
 import 'package:customer/constant_widgets/login_dialog.dart';
@@ -190,7 +191,7 @@ class HomeView extends GetView<HomeController> {
                         children: [
                           TextCustom(
                             title:
-                                "${"Hey,".tr} ${FireStoreUtils.getCurrentUid() == null ? "" : Constant.userModel!.firstName} 👋",
+                                "${"Hey,".tr} ${FireStoreUtils.getCurrentUid() == null ? "" : (Constant.userModel?.firstName ?? "")} 👋",
                             fontSize: 20,
                             fontFamily: FontFamily.bold,
                           ),
@@ -253,7 +254,15 @@ class HomeView extends GetView<HomeController> {
                                 padding:
                                     const EdgeInsets.symmetric(horizontal: 16),
                                 child: controller.isLoading.value
-                                    ? Constant.loader()
+                                    ? const Row(
+                                        children: [
+                                          Expanded(child: SkeletonBox(height: 110)),
+                                          SizedBox(width: 8),
+                                          Expanded(child: SkeletonBox(height: 110)),
+                                          SizedBox(width: 8),
+                                          Expanded(child: SkeletonBox(height: 110)),
+                                        ],
+                                      )
                                     : SizedBox(
                                         height: 130,
                                         child: GridView.builder(
@@ -1061,6 +1070,10 @@ class HomeView extends GetView<HomeController> {
                                   ],
                                 ),
                               spaceH(height: 24),
+                              if (controller.restaurantList.isEmpty &&
+                                  controller.top5RestaurantList.isEmpty &&
+                                  !controller.isLoading.value)
+                                _buildNoRestaurantCard(context, themeChange),
                               if (controller.restaurantList.isNotEmpty)
                                 Padding(
                                   padding: const EdgeInsets.symmetric(
@@ -1485,6 +1498,81 @@ class HomeView extends GetView<HomeController> {
       },
     );
   }
+  Widget _buildNoRestaurantCard(
+      BuildContext context, DarkThemeProvider themeChange) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: themeChange.isDarkTheme()
+              ? AppThemeData.darkSurface
+              : AppThemeData.lightSurface,
+          borderRadius: BorderRadius.circular(AppThemeData.radiusLarge),
+          border: Border.all(
+            color: themeChange.isDarkTheme()
+                ? AppThemeData.darkBorder
+                : AppThemeData.lightBorder,
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.storefront_rounded,
+                size: 48, color: AppThemeData.orange300),
+            spaceH(height: 12),
+            TextCustom(
+              title: "No restaurants in this area yet".tr,
+              fontSize: 18,
+              fontFamily: FontFamily.bold,
+              textAlign: TextAlign.center,
+            ),
+            spaceH(height: 8),
+            TextCustom(
+              title:
+                  "Try another Wilaya or commune to discover restaurants near you."
+                      .tr,
+              fontSize: 14,
+              fontFamily: FontFamily.regular,
+              textAlign: TextAlign.center,
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.darkSecondaryText
+                  : AppThemeData.lightSecondaryText,
+            ),
+            spaceH(height: 16),
+            InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () async {
+                dynamic result = FireStoreUtils.getCurrentUid() != null
+                    ? await Get.to(() => SelectAddressView())
+                    : await Get.to(() =>
+                        EnterLocationView(isRedirectDashboard: false));
+                if (result == true) {
+                  Get.find<HomeController>().getData();
+                }
+              },
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                decoration: BoxDecoration(
+                  color: AppThemeData.orange300,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: TextCustom(
+                  title: "Change Location / Select Wilaya".tr,
+                  fontSize: 15,
+                  fontFamily: FontFamily.medium,
+                  color: AppThemeData.primaryWhite,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
 }
 
 class CategoryItem extends StatelessWidget {
