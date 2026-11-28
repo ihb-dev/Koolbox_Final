@@ -53,8 +53,13 @@ dependencies:
   geolocator: ^14.0.3
   geocoding: ^4.0.0
 
-  # OpenStreetMap
+  # OpenStreetMap (default provider — renders tiles from OSM)
   flutter_map: ^8.3.0
+
+  # Google Maps (ready for future switching; not used by default.
+  # To switch: set selectedMap = "Google Map" from admin panel settings
+  # and the dual-provider screens will route to Google Maps automatically.)
+  google_maps_flutter: ^2.17.1
 
   # --------------------------------------------------
   # Storage / Local Database

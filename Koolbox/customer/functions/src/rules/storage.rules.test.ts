@@ -17,6 +17,17 @@ before(async () => {
     storage: {
       rules: readFileSync("../storage.rules", "utf8"),
     },
+    firestore: {
+      rules: readFileSync("../firestore.rules", "utf8"),
+    },
+  });
+  // Seed the one Firestore document the storage rules consult: the vendor
+  // ownership record used to authorize restaurantImages/{vendorId} writes.
+  await environment.withSecurityRulesDisabled(async (context) => {
+    await context.firestore()
+      .collection("vendors")
+      .doc("vendor-7")
+      .set({id: "vendor-7", ownerId: "owner-1", active: true});
   });
 });
 
@@ -24,9 +35,10 @@ after(async () => {
   await environment.cleanup();
 });
 
-test("user image paths are private to the authenticated owner", async () => {
+test("profile avatars are readable by signed-in users but writable only by the owner", async () => {
   const ownerStorage = environment.authenticatedContext("customer-1").storage();
   const otherStorage = environment.authenticatedContext("customer-2").storage();
+  const anonymousStorage = environment.unauthenticatedContext().storage();
   const file = new Uint8Array([137, 80, 78, 71]);
 
   await assertSucceeds(uploadBytes(
@@ -34,10 +46,93 @@ test("user image paths are private to the authenticated owner", async () => {
     file,
     {contentType: "image/png"},
   ));
-  await assertSucceeds(getBytes(ref(ownerStorage, "profileImage/customer-1/avatar.png")));
-  await assertFails(getBytes(ref(otherStorage, "profileImage/customer-1/avatar.png")));
+  // Avatars render app-wide: any signed-in user may read them.
+  await assertSucceeds(getBytes(ref(otherStorage, "profileImage/customer-1/avatar.png")));
+  // Anonymous access stays denied.
+  await assertFails(getBytes(ref(anonymousStorage, "profileImage/customer-1/avatar.png")));
+  // Only the owner can write into the folder.
   await assertFails(uploadBytes(
     ref(otherStorage, "profileImage/customer-1/other.png"),
+    file,
+    {contentType: "image/png"},
+  ));
+});
+
+test("help-support attachments stay private to the owner and staff", async () => {
+  const ownerStorage = environment.authenticatedContext("customer-1").storage();
+  const otherStorage = environment.authenticatedContext("customer-2").storage();
+  const staffStorage = environment.authenticatedContext("staff-1", {supportOperator: true}).storage();
+  const file = new Uint8Array([137, 80, 78, 71]);
+
+  await assertSucceeds(uploadBytes(
+    ref(ownerStorage, "helpSupportImages/customer-1/receipt.png"),
+    file,
+    {contentType: "image/png"},
+  ));
+  await assertFails(getBytes(ref(otherStorage, "helpSupportImages/customer-1/receipt.png")));
+  await assertSucceeds(getBytes(ref(staffStorage, "helpSupportImages/customer-1/receipt.png")));
+  await assertFails(uploadBytes(
+    ref(otherStorage, "helpSupportImages/customer-1/x.png"),
+    file,
+    {contentType: "image/png"},
+  ));
+});
+
+test("driver verification documents are private to the driver and staff", async () => {
+  const driverStorage = environment.authenticatedContext("driver-1").storage();
+  const otherStorage = environment.authenticatedContext("customer-2").storage();
+  const staffStorage = environment.authenticatedContext("staff-1", {orderOperator: true}).storage();
+  const file = new Uint8Array([137, 80, 78, 71]);
+
+  await assertSucceeds(uploadBytes(
+    ref(driverStorage, "driver_documents/license/driver-1/licence.png"),
+    file,
+    {contentType: "image/png"},
+  ));
+  await assertFails(getBytes(ref(otherStorage, "driver_documents/license/driver-1/licence.png")));
+  await assertSucceeds(getBytes(ref(staffStorage, "driver_documents/license/driver-1/licence.png")));
+  await assertFails(uploadBytes(
+    ref(otherStorage, "driver_documents/license/driver-1/x.png"),
+    file,
+    {contentType: "image/png"},
+  ));
+});
+
+test("product images are publicly readable but managed only by the owning restaurant owner", async () => {
+  const ownerStorage = environment.authenticatedContext("owner-1").storage();
+  const otherStorage = environment.authenticatedContext("customer-2").storage();
+  const anonymousStorage = environment.unauthenticatedContext().storage();
+  const file = new Uint8Array([137, 80, 78, 71]);
+
+  await assertSucceeds(uploadBytes(
+    ref(ownerStorage, "productImages/owner-1/burger.png"),
+    file,
+    {contentType: "image/png"},
+  ));
+  await assertSucceeds(getBytes(ref(otherStorage, "productImages/owner-1/burger.png")));
+  await assertSucceeds(getBytes(ref(anonymousStorage, "productImages/owner-1/burger.png")));
+  await assertFails(uploadBytes(
+    ref(otherStorage, "productImages/owner-1/x.png"),
+    file,
+    {contentType: "image/png"},
+  ));
+});
+
+test("restaurant images require owning the vendor document in Firestore", async () => {
+  const ownerStorage = environment.authenticatedContext("owner-1").storage();
+  const strangerStorage = environment.authenticatedContext("owner-2").storage();
+  const anonymousStorage = environment.unauthenticatedContext().storage();
+  const file = new Uint8Array([137, 80, 78, 71]);
+
+  // vendor-7 belongs to owner-1 (see the seed in before()).
+  await assertSucceeds(uploadBytes(
+    ref(ownerStorage, "restaurantImages/vendor-7/cover.png"),
+    file,
+    {contentType: "image/png"},
+  ));
+  await assertSucceeds(getBytes(ref(anonymousStorage, "restaurantImages/vendor-7/cover.png")));
+  await assertFails(uploadBytes(
+    ref(strangerStorage, "restaurantImages/vendor-7/x.png"),
     file,
     {contentType: "image/png"},
   ));

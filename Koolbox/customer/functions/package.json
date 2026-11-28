@@ -9,7 +9,8 @@
     "build": "tsc",
     "test": "npm run build && node --test lib/wallet/validation.test.js lib/orders/lifecycle.test.js lib/public_settings.test.js",
     "test:rules": "npm run build && firebase emulators:exec --only firestore,storage --project demo-koolbox \"node --test lib/rules/firestore.rules.test.js lib/rules/storage.rules.test.js\"",
-    "set-wallet-role": "node scripts/set-wallet-admin.js"
+    "set-wallet-role": "node scripts/set-wallet-admin.js",
+    "test:e2e": "npm run build && firebase emulators:exec --only functions,firestore,auth --project demo-koolbox \"node scripts/emulator-e2e-order.test.js\""
   },
   "dependencies": {
     "firebase-admin": "^13.4.0",

@@ -196,11 +196,14 @@ test("customers can submit reviews only for their own orders", async () => {
     customerId: "customer-1",
     orderId: "order-1",
     rating: "5",
+    type: "restaurant",
+    vendorId: "vendor-1",
   }));
   await assertFails(setDoc(doc(otherDb, "review_customer/forged-review"), {
     customerId: "customer-2",
     orderId: "order-1",
     rating: "5",
+    type: "restaurant",
   }));
 });
 

@@ -1,673 +1,279 @@
-// ignore_for_file: depend_on_referenced_packages, deprecated_member_use
+// ignore_for_file: depend_on_referenced_packages
 
 import 'dart:async';
 import 'dart:developer' as developer;
-import 'dart:math' as math;
-import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart' hide Constant;
 import 'package:customer/app/models/order_model.dart';
 import 'package:customer/app/models/driver_user_model.dart';
-import 'package:customer/app/models/location_lat_lng.dart';
 import 'package:customer/app/models/owner_model.dart';
 import 'package:customer/app/models/vendor_model.dart';
 import 'package:customer/constant/collection_name.dart';
 import 'package:customer/constant/constant.dart';
 import 'package:customer/constant/order_status.dart';
-import 'package:customer/constant/show_toast_dialog.dart';
-import 'package:customer/themes/app_theme_data.dart';
 import 'package:customer/utils/fire_store_utils.dart';
-import 'package:customer/utils/polyline_decoder.dart';
 import 'package:customer/services/wallet_service.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:get/get.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 class TrackOrderController extends GetxController {
-  /// -------------------- STATE --------------------
   RxBool isLoading = true.obs;
   Rx<OrderModel> orderModel = OrderModel().obs;
-  Rx<DriverUserModel> driverUserModel = DriverUserModel().obs;
-  Rx<VendorModel> restaurantModel = VendorModel().obs;
-  Rx<OwnerModel> ownerModel = OwnerModel().obs;
 
-  GoogleMapController? mapController;
-
-  /// -------------------- MAP --------------------
-  BitmapDescriptor? dropIcon;
-  BitmapDescriptor? bikeIcon;
-  BitmapDescriptor? customerIcon;
-
-  RxMap<String, Marker> markers = <String, Marker>{}.obs;
-  RxMap<PolylineId, Polyline> polyLines = <PolylineId, Polyline>{}.obs;
-
-  List<LatLng> _activeRoutePoints = [];
-
-  /// -------------------- ROUTE OPTIMIZATION --------------------
-  DateTime _lastRerouteTime = DateTime.fromMillisecondsSinceEpoch(0);
-  final Duration rerouteCooldown = const Duration(minutes: 2);
-  final double deviationDistance = 120;
-
-  /// Marker animation
-  int _markerAnimId = 0;
-  LatLng? _lastDriverPos;
-
-  /// ETA
   RxString estimatedDeliveryTiming = "".obs;
   Timer? estimateDeliveryTimer;
 
-  ///Cancel Order
+  Rx<TextEditingController> otherReasonController = TextEditingController().obs;
   RxInt selectedIndex = 0.obs;
   List<dynamic> cancelReason = Constant.cancellationReason;
-  Rx<TextEditingController> otherReasonController = TextEditingController().obs;
 
-  final Duration minDirectionGap = const Duration(seconds: 40);
+  Rx<OwnerModel> ownerModel = OwnerModel().obs;
+  Rx<VendorModel> restaurantModel = VendorModel().obs;
+  Rx<DriverUserModel> driverUserModel = DriverUserModel().obs;
 
-  String? _cachedRouteHash;
-  DateTime? _cachedRouteTime;
-  List<LatLng>? _cachedPolylineCoordinates;
-  final Duration cachedRouteTTL = const Duration(minutes: 20);
+  final MapController mapController = MapController();
 
-  DateTime _lastCameraFollow = DateTime.fromMillisecondsSinceEpoch(0);
-  final Duration cameraFollowThrottle = const Duration(milliseconds: 200);
+  RxList<Marker> markers = <Marker>[].obs;
+  RxList<LatLng> polyline = <LatLng>[].obs;
+
+  /// Public route points consumed by the map view PolylineLayer.
+  List<LatLng> get polylineCoordinates => polyline;
+  List<LatLng> _activeOSMRoutePoints = [];
+
+  DateTime _lastOSMReroute = DateTime.fromMillisecondsSinceEpoch(0);
+  final Duration osmRerouteCooldown = const Duration(seconds: 20);
+  final double osmDeviationDistance = 120;
+
+  DateTime _lastCameraMove = DateTime.fromMillisecondsSinceEpoch(0);
+  final Duration cameraThrottle = const Duration(milliseconds: 300);
+  RxString packageName = "".obs;
+
 
   @override
   void onInit() {
-    _init();
     super.onInit();
-  }
-
-  Future<void> _init() async {
-    await addMarkerSetup();
     getArguments();
   }
-
-  StreamSubscription<DocumentSnapshot>? _bookingSub;
-  StreamSubscription<DocumentSnapshot>? _driverSub;
-
-  String? _lastBookingStatus;
-
-  Future<void> getArguments() async {
-    try {
-      final args = Get.arguments;
-      if (args == null) return;
-
-      orderModel.value = args["bookingModel"];
-      if (orderModel.value.id == null) return;
-
-      await getRestaurantAndOwnerData(orderModel.value.vendorId!);
-
-      _bookingSub?.cancel();
-      _bookingSub = FirebaseFirestore.instance.collection(CollectionName.orders).doc(orderModel.value.id).snapshots().listen((bookingSnap) {
-        if (!bookingSnap.exists) return;
-
-        orderModel.value = OrderModel.fromJson(bookingSnap.data()!);
-
-        // ---------- STATUS CHANGE HANDLING ----------
-        final bool statusChanged = _lastBookingStatus != orderModel.value.orderStatus;
-
-        if (statusChanged) {
-          _lastBookingStatus = orderModel.value.orderStatus;
-
-          _activeGoogleRoutePoints.clear();
-          polyLines.clear();
-          update();
-        }
-
-        if (orderModel.value.orderStatus == OrderStatus.orderComplete) {
-          _driverSub?.cancel();
-          Get.back();
-          return;
-        }
-
-        final driverId = orderModel.value.driverId;
-        if (driverId == null || driverId.isEmpty) return;
-
-        _driverSub?.cancel();
-        _driverSub = FirebaseFirestore.instance.collection(CollectionName.driver).doc(driverId).snapshots().listen(_onDriverUpdate);
-        // 🚀 FORCE FIRST ROUTE BUILD (fix: polyline not visible on first load)
-      });
-      isLoading.value = false;
-    } catch (e, stack) {
-      developer.log("getArguments error", error: e, stackTrace: stack);
-      isLoading.value = false;
-    }
+  getPackageInfo() async {
+    packageName.value = await Constant.getPackageName();
   }
 
-  Future<void> _onDriverUpdate(DocumentSnapshot driverSnap) async {
-    if (!driverSnap.exists) return;
-
-    driverUserModel.value = DriverUserModel.fromJson(driverSnap.data() as Map<String, dynamic>);
-
-    final loc = driverUserModel.value.location;
-    if (loc == null) return;
-
-    final driverLatLng = LatLng(loc.latitude!, loc.longitude!);
-
-    // ✅ ALWAYS update marker first
-    updateGoogleDriverMarker(driverLatLng);
-
-    // 🚨 IMPORTANT — ALWAYS attempt trim when route exists
-    if (_isRouteReady && _activeGoogleRoutePoints.length > 2) {
-      trimGooglePolylineByDriver(driverLatLng);
-    }
-
-    // ✅ build first route only once
-    if (_activeGoogleRoutePoints.isEmpty) {
-      await getDirections(forceReroute: true);
-    }
-  }
-
-  bool hasDriverMovedSignificantly(LatLng newPos) {
-    if (_lastDriverPos == null) return true;
-
-    final dist = calculateDistanceMeters(
-      _lastDriverPos!.latitude,
-      _lastDriverPos!.longitude,
-      newPos.latitude,
-      newPos.longitude,
-    );
-
-    return dist > 25; // ✅ ignore GPS jitter
-  }
 
   Future<void> getRestaurantAndOwnerData(String restaurantID) async {
     try {
       restaurantModel.value = (await FireStoreUtils.getRestaurant(restaurantID))!;
       final owner = await FireStoreUtils.getOwnerProfile(restaurantModel.value.ownerId.toString());
-      if (owner != null) {
-        ownerModel.value = owner;
-      }
+      if (owner != null) ownerModel.value = owner;
     } catch (e, stack) {
-      developer.log(
-        'Error getting restaurant and owner data: ',
-        error: e,
-        stackTrace: stack,
-      );
+      developer.log('Error getting restaurant and owner data', error: e, stackTrace: stack);
     }
   }
 
-  // -------------------- DIRECTIONS --------------------
-  bool _isFetchingRoute = false;
-  bool _isRouteReady = false;
+  String? _lastOrderStatus;
 
-  Future<void> getDirections({bool forceReroute = false}) async {
+  Future<void> getArguments() async {
     try {
-      if (_isFetchingRoute && !forceReroute) return;
+      dynamic arguments = Get.arguments;
+      if (arguments != null) {
+        orderModel.value = arguments["bookingModel"];
 
-      _isFetchingRoute = true;
-      if (orderModel.value.id == null) return;
+        if (orderModel.value.id != null && orderModel.value.id!.isNotEmpty) {
+          await getRestaurantAndOwnerData(orderModel.value.vendorId!);
 
+          FireStoreUtils.fireStore.collection(CollectionName.orders).doc(orderModel.value.id).snapshots().listen((orderEvent) {
+            if (!orderEvent.exists) return;
+
+            final newOrder = OrderModel.fromJson(orderEvent.data()!);
+
+// 🔥 STATUS CHANGE DETECTED
+            if (_lastOrderStatus != newOrder.orderStatus) {
+              _lastOrderStatus = newOrder.orderStatus;
+
+              // 🔥 CLEAR STALE STATE
+              markers.clear(); // ✅ FIX MARKER ISSUE
+              polyline.clear();
+              _activeOSMRoutePoints.clear();
+
+              _lastOSMReroute = DateTime.fromMillisecondsSinceEpoch(0);
+            }
+
+            orderModel.value = newOrder;
+
+            /// ✅ ORDER COMPLETED → GO BACK
+            if (orderModel.value.orderStatus == OrderStatus.orderComplete) {
+              Get.back(); // or Get.offAllNamed(Routes.HOME)
+              return;
+            }
+
+            /// 🚴 DRIVER LIVE UPDATE
+            if (orderModel.value.driverId != null && orderModel.value.driverId!.isNotEmpty) {
+              FireStoreUtils.fireStore.collection(CollectionName.driver).doc(orderModel.value.driverId).snapshots().listen((driverEvent) {
+                if (driverEvent.exists) {
+                  driverUserModel.value = DriverUserModel.fromJson(driverEvent.data()!);
+                  getOSMDirection();
+                }
+              });
+            }
+            onOrderUpdated();
+          });
+        } else {
+          isLoading.value = false;
+        }
+      }
+    } catch (e, stack) {
+      developer.log('Error getting arguments', error: e, stackTrace: stack);
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> getOSMDirection() async {
+    try {
       final driverLoc = driverUserModel.value.location;
       final restaurantLoc = orderModel.value.vendorAddress?.location;
       final customerLoc = orderModel.value.customerAddress?.location;
+      getPackageInfo();
+      if (driverLoc == null || restaurantLoc == null || customerLoc == null) return;
 
-      if (driverLoc == null || restaurantLoc == null || customerLoc == null) {
+      final driverLatLng = LatLng(driverLoc.latitude!, driverLoc.longitude!);
+      final restaurantLatLng = LatLng(restaurantLoc.latitude!, restaurantLoc.longitude!);
+      final customerLatLng = LatLng(customerLoc.latitude!, customerLoc.longitude!);
+
+      late LatLng origin;
+      late LatLng destination;
+
+      if (orderModel.value.orderStatus == OrderStatus.driverAssigned) {
+        origin = restaurantLatLng;
+        destination = customerLatLng;
+      } else if (orderModel.value.orderStatus == OrderStatus.driverAccepted || orderModel.value.orderStatus == OrderStatus.orderOnReady) {
+        origin = driverLatLng;
+        destination = restaurantLatLng;
+      } else if (orderModel.value.orderStatus == OrderStatus.driverPickup) {
+        origin = driverLatLng;
+        destination = customerLatLng;
+      } else {
         return;
       }
 
-      // =========================================================
-      // 🚀 SMART CACHE GUARD (allow reroute if driver moved far)
-      // =========================================================
-      if (!forceReroute && _cachedRouteTime != null && DateTime.now().difference(_cachedRouteTime!) < const Duration(minutes: 3)) {
-        if (_cachedPolylineCoordinates != null && _cachedPolylineCoordinates!.isNotEmpty) {
-          final firstPoint = _cachedPolylineCoordinates!.first;
+      _updateMarkers(driverLatLng, restaurantLatLng, customerLatLng);
 
-          final distFromRouteStart = calculateDistanceMeters(
-            driverLoc.latitude!,
-            driverLoc.longitude!,
-            firstPoint.latitude,
-            firstPoint.longitude,
-          );
+      if (_activeOSMRoutePoints.isNotEmpty) {
+        final deviated = isDriverDeviatedFromOSMRoute(driverLatLng);
 
-          // 🚨 driver still near start → skip API
-          if (distFromRouteStart < 120) {
-            return;
-          }
+        if (deviated && DateTime.now().difference(_lastOSMReroute) > osmRerouteCooldown) {
+          _lastOSMReroute = DateTime.now();
+          await getRoute(origin, destination);
         } else {
-          return;
+          trimOSMPolylineByDriver(driverLatLng);
         }
+      } else {
+        await getRoute(origin, destination);
       }
 
-      // =========================================================
-      // 🎯 DETERMINE ROUTE
-      // =========================================================
-      late PointLatLng origin;
-      late PointLatLng destination;
-
-      switch (orderModel.value.orderStatus) {
-        case OrderStatus.driverAssigned:
-          origin = PointLatLng(restaurantLoc.latitude!, restaurantLoc.longitude!);
-          destination = PointLatLng(customerLoc.latitude!, customerLoc.longitude!);
-          break;
-
-        case OrderStatus.driverAccepted:
-        case OrderStatus.orderOnReady:
-          origin = PointLatLng(driverLoc.latitude!, driverLoc.longitude!);
-          destination = PointLatLng(restaurantLoc.latitude!, restaurantLoc.longitude!);
-          break;
-
-        case OrderStatus.driverPickup:
-          origin = PointLatLng(driverLoc.latitude!, driverLoc.longitude!);
-          destination = PointLatLng(customerLoc.latitude!, customerLoc.longitude!);
-          break;
-
-        default:
-          return;
+      if (DateTime.now().difference(_lastCameraMove) > cameraThrottle) {
+        _lastCameraMove = DateTime.now();
+        mapController.move(origin, mapController.camera.zoom);
       }
-
-      String round6(double v) => v.toStringAsFixed(4);
-
-      final routeHash = '${round6(origin.latitude)},${round6(origin.longitude)}-'
-          '${round6(destination.latitude)},${round6(destination.longitude)}';
-      // =========================================================
-      // 🚀 SERVE FROM CACHE
-      // =========================================================
-      if (!forceReroute &&
-          _cachedRouteHash == routeHash &&
-          _cachedPolylineCoordinates != null &&
-          _cachedRouteTime != null &&
-          DateTime.now().difference(_cachedRouteTime!) < cachedRouteTTL) {
-        _activeGoogleRoutePoints = List.from(_cachedPolylineCoordinates!);
-        addPolyLine(_activeGoogleRoutePoints);
-        return;
-      }
-
-      // =========================================================
-      // 🌐 NETWORK CALL (only when required)
-      // =========================================================
-      _lastRerouteTime = DateTime.now();
-
-      final polylineCoordinates = await Constant.fetchOsmRoute(origin, destination, forceReroute, waypoints: []);
-
-      if (polylineCoordinates.isEmpty) return;
-
-      // 🔥 Uber smoothing pipeline
-      final simplified = _rdpSimplify(polylineCoordinates, 6.0);
-      final densified = _densify(simplified, 12.0);
-
-      // =========================================================
-      // 💾 CACHE UPDATE
-      // =========================================================
-      _cachedRouteHash = routeHash;
-      _cachedRouteTime = DateTime.now();
-      _cachedPolylineCoordinates = List.from(densified);
-
-      // =========================================================
-      // 🗺️ APPLY ROUTE
-      // =========================================================
-      _activeGoogleRoutePoints = List.from(densified);
-      _lastNearestIndex = 0;
-      _isRouteReady = true; // 🔥 IMPORTANT
-      addPolyLine(_activeGoogleRoutePoints);
-
-      _updateGoogleMarkers(
-        restaurantLoc,
-        customerLoc,
-        LocationLatLng(
-          latitude: driverLoc.latitude!,
-          longitude: driverLoc.longitude!,
-        ),
-      );
-    } catch (e, stack) {
-      developer.log("getDirections error", error: e, stackTrace: stack);
-    } finally {
-      _isFetchingRoute = false;
+    } catch (e, s) {
+      developer.log("getOSMDirection error", error: e, stackTrace: s);
     }
   }
 
-  void addPolyLine(List<LatLng> polylineCoordinates) {
-    if (polylineCoordinates.length < 2) return;
-
-    const id = PolylineId("poly");
-
-    // 🔥 REMOVE first (forces repaint)
-    polyLines.remove(id);
-
-    polyLines[id] = Polyline(
-      polylineId: id,
-      color: AppThemeData.orange300,
-      width: 5,
-      geodesic: true,
-      points: List<LatLng>.from(polylineCoordinates),
+  void _updateMarkers(LatLng driver, LatLng restaurant, LatLng customer) {
+    _setOSMMarker(
+      key: const ValueKey('driver'),
+      point: driver,
+      size: 50,
+      child: Image.asset("assets/icons/ic_bike.png"),
     );
 
-    update();
-  }
-
-  int _lastNearestIndex = 0;
-
-  static const double _rerouteThreshold = 70;
-  List<LatLng> _activeGoogleRoutePoints = [];
-
-  void trimGooglePolylineByDriver(LatLng driverPos) {
-    if (!_isRouteReady || _activeGoogleRoutePoints.length < 2) return;
-
-    // 🛡️ SAFETY: recompute nearest index
-    int nearestIndex = _findNearestRouteIndex(driverPos);
-
-    // 🛡️ HARD CLAMP (CRITICAL FIX)
-    if (nearestIndex >= _activeGoogleRoutePoints.length) {
-      nearestIndex = _activeGoogleRoutePoints.length - 1;
-    }
-    if (nearestIndex < 0) {
-      nearestIndex = 0;
-    }
-
-    // 🛡️ prevent backward movement
-    if (nearestIndex < _lastNearestIndex) {
-      nearestIndex = _lastNearestIndex;
+    if (orderModel.value.orderStatus != OrderStatus.driverPickup) {
+      _setOSMMarker(
+        key: const ValueKey('restaurant'),
+        point: restaurant,
+        child: Image.asset("assets/icons/ic_drop_in_map.png"),
+      );
     } else {
-      _lastNearestIndex = nearestIndex;
+      markers.removeWhere((m) => m.key == const ValueKey('restaurant'));
     }
 
-    // 🛡️ FINAL SAFETY BEFORE ACCESS
-    if (_activeGoogleRoutePoints.isEmpty || nearestIndex >= _activeGoogleRoutePoints.length) {
-      return;
-    }
-
-    final routePoint = _activeGoogleRoutePoints[nearestIndex];
-
-    final distFromRoute = calculateDistanceMeters(
-      driverPos.latitude,
-      driverPos.longitude,
-      routePoint.latitude,
-      routePoint.longitude,
-    );
-
-    // 🏁 destination reached
-    if (_activeGoogleRoutePoints.length <= 3 && distFromRoute < 25) {
-      debugPrint("🏁 Driver reached destination — clearing route");
-
-      _activeGoogleRoutePoints.clear();
-      _lastNearestIndex = 0;
-      _isRouteReady = false;
-      polyLines.clear();
-      update();
-      return;
-    }
-
-    // 🚨 reroute if far away
-    if (distFromRoute > _rerouteThreshold) {
-      if (DateTime.now().difference(_lastRerouteTime) > const Duration(seconds: 25)) {
-        _lastRerouteTime = DateTime.now();
-        getDirections(forceReroute: true);
-      }
-      return;
-    }
-
-    // ✂️ trim safely
-    if (nearestIndex > 0 && nearestIndex < _activeGoogleRoutePoints.length) {
-      _activeGoogleRoutePoints = _activeGoogleRoutePoints.sublist(nearestIndex);
-
-      // 🔥 RESET index after trim (VERY IMPORTANT)
-      _lastNearestIndex = 0;
-
-      addPolyLine(_activeGoogleRoutePoints);
+    if (orderModel.value.orderStatus == OrderStatus.driverPickup) {
+      _setOSMMarker(
+        key: const ValueKey('customer'),
+        point: customer,
+        child: Image.asset("assets/icons/ic_customer.png"),
+      );
+    } else {
+      markers.removeWhere((m) => m.key == const ValueKey('customer'));
     }
   }
 
-  int _findNearestRouteIndex(LatLng driverPos) {
-    if (_activeGoogleRoutePoints.isEmpty) return 0;
-
+  bool isDriverDeviatedFromOSMRoute(LatLng driverPos) {
     double minDist = double.infinity;
+    for (final p in _activeOSMRoutePoints) {
+      final d = const Distance().as(LengthUnit.Meter, driverPos, p);
+      if (d < minDist) minDist = d;
+    }
+    return minDist > osmDeviationDistance;
+  }
+
+  void trimOSMPolylineByDriver(LatLng driverPos) {
+    if (_activeOSMRoutePoints.length < 2) return;
+
     int nearestIndex = 0;
+    double minDist = double.infinity;
 
-    // 🔥 FULL SCAN (fixes stuck polyline)
-    for (int i = 0; i < _activeGoogleRoutePoints.length; i++) {
-      final p = _activeGoogleRoutePoints[i];
-
-      final dist = calculateDistanceMeters(
-        driverPos.latitude,
-        driverPos.longitude,
-        p.latitude,
-        p.longitude,
-      );
-
-      if (dist < minDist) {
-        minDist = dist;
+    for (int i = 0; i < _activeOSMRoutePoints.length; i++) {
+      final d = const Distance().as(LengthUnit.Meter, driverPos, _activeOSMRoutePoints[i]);
+      if (d < minDist) {
+        minDist = d;
         nearestIndex = i;
       }
     }
 
-    return nearestIndex;
-  }
-
-  double _deg2rad(double deg) => deg * (math.pi / 180);
-
-  double calculateDistanceMeters(double lat1, double lon1, double lat2, double lon2) {
-    const double R = 6371000; // meters
-    final dLat = _deg2rad(lat2 - lat1);
-    final dLon = _deg2rad(lon2 - lon1);
-
-    final a = sin(dLat / 2) * sin(dLat / 2) + cos(_deg2rad(lat1)) * cos(_deg2rad(lat2)) * sin(dLon / 2) * sin(dLon / 2);
-
-    final c = 2 * atan2(sqrt(a), sqrt(1 - a));
-    return R * c;
-  }
-
-  void _updateGoogleMarkers(LocationLatLng restaurantLoc, LocationLatLng customerLoc, LocationLatLng driverLoc) {
-    markers.clear();
-
-    markers['driver'] = Marker(
-      markerId: const MarkerId('driver'),
-      position: LatLng(driverLoc.latitude!, driverLoc.longitude!),
-      icon: bikeIcon ?? BitmapDescriptor.defaultMarker,
-      anchor: const Offset(0.5, 0.5),
-    );
-
-    if (orderModel.value.orderStatus == OrderStatus.driverAssigned ||
-        orderModel.value.orderStatus == OrderStatus.driverAccepted ||
-        orderModel.value.orderStatus == OrderStatus.orderOnReady) {
-      markers['restaurant'] = Marker(
-        markerId: const MarkerId('restaurant'),
-        position: LatLng(restaurantLoc.latitude!, restaurantLoc.longitude!),
-        icon: dropIcon ?? BitmapDescriptor.defaultMarker,
-      );
+    if (nearestIndex > 0 && minDist < 70) {
+      _activeOSMRoutePoints = _activeOSMRoutePoints.sublist(nearestIndex);
+      polyline.value = List.from(_activeOSMRoutePoints);
     }
-
-    if (orderModel.value.orderStatus == OrderStatus.driverAssigned ||
-        orderModel.value.orderStatus == OrderStatus.driverPickup ||
-        orderModel.value.orderStatus == OrderStatus.orderPending) {
-      markers['customer'] = Marker(
-        markerId: const MarkerId('customer'),
-        position: LatLng(customerLoc.latitude!, customerLoc.longitude!),
-        icon: customerIcon ?? BitmapDescriptor.defaultMarker,
-      );
-    }
-
-    update();
   }
 
-  void updateGoogleDriverMarker(LatLng pos) {
-    final LatLng from = _lastDriverPos ?? pos;
-    if (_lastDriverPos == null) {
-      markers['driver'] = Marker(
-        markerId: const MarkerId('driver'),
-        position: pos,
-        icon: bikeIcon ?? BitmapDescriptor.defaultMarker,
-        anchor: const Offset(0.5, 0.5),
-      );
-      _lastDriverPos = pos;
-      update();
+  void _setOSMMarker({required ValueKey key, required LatLng point, required Widget child, double size = 30}) {
+    final index = markers.indexWhere((m) => m.key == key);
+    final marker = Marker(key: key, point: point, width: size, height: size, child: child);
+    if (index == -1) {
+      markers.add(marker);
     } else {
-      final distance = _calculateDistanceMeters(from.latitude, from.longitude, pos.latitude, pos.longitude);
-      if (distance < 2.0) {
-        markers['driver'] = Marker(markerId: const MarkerId('driver'), position: pos, icon: bikeIcon ?? BitmapDescriptor.defaultMarker, anchor: const Offset(0.5, 0.5));
-        _lastDriverPos = pos;
-        update();
-      } else {
-        _animateDriverMarker(from, pos, steps: (distance > 50 ? 20 : 8), duration: const Duration(milliseconds: 600));
-      }
-    }
-
-    if (DateTime.now().difference(_lastCameraFollow) > cameraFollowThrottle) {
-      _lastCameraFollow = DateTime.now();
-      final zoom = _calculateZoomForRoute(pos);
-      mapController?.animateCamera(CameraUpdate.newLatLngZoom(pos, zoom));
+      markers[index] = marker;
     }
   }
 
-  Future<void> _animateDriverMarker(LatLng from, LatLng to, {int steps = 8, Duration duration = const Duration(milliseconds: 600)}) async {
-    _markerAnimId++;
-    final int animId = _markerAnimId;
-    final double latStep = (to.latitude - from.latitude) / steps;
-    final double lngStep = (to.longitude - from.longitude) / steps;
-    final int stepDelay = (duration.inMilliseconds / steps).round();
-
-    for (int i = 1; i <= steps; i++) {
-      if (animId != _markerAnimId) return;
-      final LatLng pos = LatLng(from.latitude + latStep * i, from.longitude + lngStep * i);
-      markers['driver'] = Marker(markerId: const MarkerId('driver'), position: pos, icon: bikeIcon ?? BitmapDescriptor.defaultMarker, anchor: const Offset(0.5, 0.5));
-      update();
-      await Future.delayed(Duration(milliseconds: stepDelay));
-    }
-
-    _lastDriverPos = to;
-  }
-
-  double _calculateZoomForRoute(LatLng center) {
-    if (_activeRoutePoints.length < 2) return 16.0;
-    final first = _activeRoutePoints.first;
-    final last = _activeRoutePoints.last;
-    final dist = _calculateDistanceMeters(first.latitude, first.longitude, last.latitude, last.longitude);
-
-    if (dist > 50000) return 8.5;
-    if (dist > 20000) return 10.5;
-    if (dist > 10000) return 11.5;
-    if (dist > 5000) return 12.5;
-    if (dist > 2000) return 13.5;
-    if (dist > 1000) return 14.5;
-    if (dist > 500) return 15.5;
-    return 16.5;
-  }
-
-  // -------------------- Smoothing helpers (RDP + densify) --------------------
-  double _perpendicularDistanceMeters(LatLng p, LatLng a, LatLng b) {
-    if (a.latitude == b.latitude && a.longitude == b.longitude) {
-      return _calculateDistanceMeters(p.latitude, p.longitude, a.latitude, a.longitude);
-    }
-
-    final double A = p.latitude - a.latitude;
-    final double B = p.longitude - a.longitude;
-    final double C = b.latitude - a.latitude;
-    final double D = b.longitude - a.longitude;
-
-    final double dot = A * C + B * D;
-    final double lenSq = C * C + D * D;
-    final double param = lenSq != 0 ? (dot / lenSq) : -1.0;
-
-    double xx, yy;
-
-    if (param < 0) {
-      xx = a.latitude;
-      yy = a.longitude;
-    } else if (param > 1) {
-      xx = b.latitude;
-      yy = b.longitude;
-    } else {
-      xx = a.latitude + param * C;
-      yy = a.longitude + param * D;
-    }
-
-    return _calculateDistanceMeters(p.latitude, p.longitude, xx, yy);
-  }
-
-  List<LatLng> _rdpSimplify(List<LatLng> points, double epsilonMeters) {
-    if (points.length < 3) return points;
-
-    int index = -1;
-    double maxDist = 0.0;
-
-    for (int i = 1; i < points.length - 1; i++) {
-      final d = _perpendicularDistanceMeters(points[i], points.first, points.last);
-      if (d > maxDist) {
-        index = i;
-        maxDist = d;
-      }
-    }
-
-    if (maxDist > epsilonMeters) {
-      final List<LatLng> res1 = _rdpSimplify(points.sublist(0, index + 1), epsilonMeters);
-      final List<LatLng> res2 = _rdpSimplify(points.sublist(index, points.length), epsilonMeters);
-      return [...res1.sublist(0, res1.length - 1), ...res2];
-    } else {
-      return [points.first, points.last];
-    }
-  }
-
-  List<LatLng> _densify(List<LatLng> points, double maxSegmentLengthMeters) {
-    if (points.length < 2) return points;
-    final List<LatLng> out = [];
-
-    for (int i = 0; i < points.length - 1; i++) {
-      final a = points[i];
-      final b = points[i + 1];
-      out.add(a);
-      final dist = _calculateDistanceMeters(a.latitude, a.longitude, b.latitude, b.longitude);
-      if (dist > maxSegmentLengthMeters) {
-        final int steps = (dist / maxSegmentLengthMeters).ceil();
-        for (int s = 1; s < steps; s++) {
-          final double t = s / steps;
-          final double lat = a.latitude + (b.latitude - a.latitude) * t;
-          final double lng = a.longitude + (b.longitude - a.longitude) * t;
-          out.add(LatLng(lat, lng));
-        }
-      }
-    }
-    out.add(points.last);
-    return out;
-  }
-
-  double _calculateDistanceMeters(double lat1, double lon1, double lat2, double lon2) {
-    const double R = 6371000;
-    final double dLat = _deg2rad(lat2 - lat1);
-    final double dLon = _deg2rad(lon2 - lon1);
-    final double a = math.sin(dLat / 2) * math.sin(dLat / 2) + math.cos(_deg2rad(lat1)) * math.cos(_deg2rad(lat2)) * math.sin(dLon / 2) * math.sin(dLon / 2);
-    final double c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
-    final double d = R * c;
-    return d;
-  }
-
-  Future<void> addMarkerSetup() async {
+  Future<void> getRoute(LatLng start, LatLng end) async {
     try {
-      final Uint8List dropUint8List = await Constant().getBytesFromAsset('assets/icons/ic_drop_in_map.png', 80);
-      final Uint8List bikeUint8List = await Constant().getBytesFromAsset('assets/icons/ic_bike.png', 80);
-      final Uint8List customerUint8List = await Constant().getBytesFromAsset('assets/icons/ic_customer.png', 80);
-
-      dropIcon = BitmapDescriptor.fromBytes(dropUint8List);
-      bikeIcon = BitmapDescriptor.fromBytes(bikeUint8List);
-      customerIcon = BitmapDescriptor.fromBytes(customerUint8List);
-    } catch (e, stack) {
-      developer.log("Error in addMarkerSetup", error: e, stackTrace: stack);
-      ShowToastDialog.showToast("${"Failed to load marker icons:".tr} $e");
-    }
-  }
-
-  Future<void> updateCameraLocation(LatLng source, GoogleMapController? mapController) async {
-    if (mapController == null) return;
-    try {
-      await mapController.animateCamera(
-        CameraUpdate.newCameraPosition(
-          CameraPosition(
-            target: LatLng(driverUserModel.value.location!.latitude ?? 0.0, driverUserModel.value.location!.longitude ?? 0.0),
-            zoom: 16,
-            bearing: double.parse('${driverUserModel.value.rotation ?? '0.0'}'),
-          ),
-        ),
+      final url = Uri.parse(
+        'https://router.project-osrm.org/route/v1/driving/'
+        '${start.longitude},${start.latitude};'
+        '${end.longitude},${end.latitude}?geometries=geojson',
       );
+
+      final response = await http.get(url);
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        final coords = data['routes'][0]['geometry']['coordinates'];
+
+        polyline.value = coords.map<LatLng>((c) => LatLng(c[1], c[0])).toList();
+      }
     } catch (e) {
-      if (kDebugMode) {
-        print("updateCameraLocation error: $e");
-      }
+      developer.log("getRoute error: $e");
+      polyline.clear();
     }
   }
 
   void onOrderUpdated() {
-    if (orderModel.value.orderStatus == OrderStatus.orderComplete) {
-      polyLines.clear();
-    }
-
     updateEstimateDeliveryValues();
 
     final estimatedDelivery = orderModel.value.estimatedDeliveryTime?.estimatedDeliveryAt;
@@ -772,42 +378,26 @@ class TrackOrderController extends GetxController {
     return int.tryParse(value.toString()) ?? 0;
   }
 
-  Future<bool> cancelBooking(OrderModel bookingModels) async {
+  Future<bool> cancelBooking(OrderModel booking) async {
     try {
       final reason = cancelReason[selectedIndex.value] != "Other"
           ? cancelReason[selectedIndex.value].toString()
-          : "${cancelReason[selectedIndex.value].toString()} : ${otherReasonController.value.text}";
+          : "${cancelReason[selectedIndex.value]} : ${otherReasonController.value.text}";
       await WalletService().transitionOrder(
-        orderId: bookingModels.id!,
+        orderId: booking.id!,
         action: 'customer_cancel',
-        idempotencyKey: 'customer_cancel_${bookingModels.id}',
+        idempotencyKey: 'customer_cancel_${booking.id}',
         reason: reason,
       );
-      bookingModels
+      booking
         ..orderStatus = OrderStatus.orderCancel
         ..customerStatus = 'cancelled'
         ..cancelledBy = FireStoreUtils.getCurrentUid()
         ..cancelledReason = reason;
       return true;
     } catch (e, stack) {
-      developer.log(
-        'Error cancelling booking: ',
-        error: e,
-        stackTrace: stack,
-      );
+      developer.log('Error cancelling booking', error: e, stackTrace: stack);
       return false;
     }
-  }
-
-  @override
-  void dispose() {
-    if (_bookingSub != null) {
-      _bookingSub!.cancel();
-    }
-    if (_driverSub != null) {
-      _driverSub!.cancel();
-    }
-
-    super.dispose();
   }
 }

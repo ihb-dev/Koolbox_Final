@@ -1,8 +1,17 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    function ownsUserFiles(userId) {
-      return request.auth != null && request.auth.uid == userId;
+    function authed() {
+      return request.auth != null;
+    }
+
+    function isStaff() {
+      return request.auth != null && (
+        request.auth.token.orderAdmin == true
+        || request.auth.token.orderOperator == true
+        || request.auth.token.walletAdmin == true
+        || request.auth.token.supportOperator == true
+      );
     }
 
     function validImageUpload(fileName) {
@@ -12,16 +21,65 @@ service firebase.storage {
         && fileName.matches('.*[.](jpg|jpeg|png|webp)$');
     }
 
-    match /profileImage/{userId}/{fileName} {
-      allow read: if ownsUserFiles(userId);
-      allow create, update: if ownsUserFiles(userId) && validImageUpload(fileName);
-      allow delete: if ownsUserFiles(userId);
+    function ownsFolder(userId) {
+      return request.auth != null && request.auth.uid == userId;
     }
 
+    function ownsVendor(vendorId) {
+      return request.auth != null
+        && firestore.get(/databases/(default)/documents/vendors/$(vendorId)).data.ownerId == request.auth.uid;
+    }
+
+    // Avatars are rendered on cross-facing screens in all four apps:
+    // any signed-in user may read, only the owner may upload or replace.
+    match /profileImage/{userId}/{fileName} {
+      allow read: if authed();
+      allow create, update: if ownsFolder(userId) && validImageUpload(fileName);
+      allow delete: if ownsFolder(userId);
+    }
+
+    // Support chat attachments: owner and staff only.
     match /helpSupportImages/{userId}/{fileName} {
-      allow read: if ownsUserFiles(userId);
-      allow create, update: if ownsUserFiles(userId) && validImageUpload(fileName);
-      allow delete: if ownsUserFiles(userId);
+      allow read: if ownsFolder(userId) || isStaff();
+      allow create, update: if ownsFolder(userId) && validImageUpload(fileName);
+      allow delete: if false;
+    }
+
+    match /serviceImages/{userId}/{fileName} {
+      allow read: if ownsFolder(userId) || isStaff();
+      allow create, update: if ownsFolder(userId) && validImageUpload(fileName);
+      allow delete: if false;
+    }
+
+    // Verification documents (drivers + restaurants) are sensitive:
+    // only the uploading account and staff may read them.
+    match /driver_documents/{documentId}/{userId}/{fileName} {
+      allow read: if ownsFolder(userId) || isStaff();
+      allow create, update: if ownsFolder(userId) && validImageUpload(fileName);
+      allow delete: if false;
+    }
+
+    match /documentImage/{documentId}/{userId}/{fileName} {
+      allow read: if ownsFolder(userId) || isStaff();
+      allow create, update: if ownsFolder(userId) && validImageUpload(fileName);
+      allow delete: if false;
+    }
+
+    // Menu product images (productImages/$ownerUid): public read so every
+    // customer menu renders; managed only by the owning restaurant owner.
+    match /productImages/{ownerId}/{fileName} {
+      allow read: if true;
+      allow create, update: if ownsFolder(ownerId) && validImageUpload(fileName);
+      allow delete: if ownsFolder(ownerId);
+    }
+
+    // Restaurant profile/decor images (restaurantImages/$vendorId): public
+    // read; managed only by the owner of that vendor document (verified
+    // against Firestore, never against client-supplied data).
+    match /restaurantImages/{vendorId}/{fileName} {
+      allow read: if true;
+      allow create, update: if ownsVendor(vendorId) && validImageUpload(fileName);
+      allow delete: if ownsVendor(vendorId);
     }
 
     match /{allPaths=**} {
@@ -29,3 +87,4 @@ service firebase.storage {
     }
   }
 }
+
