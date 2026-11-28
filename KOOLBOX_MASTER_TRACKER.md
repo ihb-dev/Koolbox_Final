@@ -76,6 +76,11 @@ git ✓ · gh 2.102 (push ✓ verified, createRepository ✗ 403) · node v24.15
 - Maps + payments production credentials; Android signing; iOS steps (macOS-only) documented.
 
 ## 10. Worklog
-- [P0–1] Workspace inspected; gitlink resolved via owner commit 36b7145; backups verified. VERIFIED
+- [P0–1] Workspace inspected; gitlink resolved via owner commit 36b7145; backups verified (×2, diff-clean). VERIFIED
 - [P2] Root .gitignore; junk untracked; Database extracted+tracked; staged list reviewed. VERIFIED
 - [P3] Master tracker created. VERIFIED
+- [P2] Published to existing repo on branch `main` (owner decision): commits 953ac86 → 3283d89 → 87f4528 → a98a7db; remote tree verified via GitHub API (all 8 ecosystem dirs incl. customer/functions/src). Default-branch switch to `main` = optional one-click owner step (API 403). VERIFIED
+- [P12/16] Backend npm ci reproducible (both sources, zero errors); dead draft wallet.ts/orders.ts removed (they shadowed real impls, broke build); tsc clean build (13 outputs); **21/21 unit tests PASS** (lifecycle role enforcement, wallet validation, settings sanitization). Legacy JS `node --check` OK. VERIFIED
+- [P5/6] Go4Food→Koolbox sweep completed: ~40 files (admin strings/langs, landing copy/legal, docs SVGs, legacy emails, seed vendor name, docs CSS); official Koolbox vector logo propagated to landing+docs; admin FCM topics go4food-*→koolbox-* (production bug fix — apps subscribe koolbox-*); remaining go4food references = 0. VERIFIED
+- [P6/19] customer google-services.json reconstructed (client config, mirrors restaurant/driver values) + tracked; MainActivity.kt moved to com/koolbox/customer. VERIFIED
+- [Env] Flutter 3.50.1 (exact owner version, Dart 3.14.0) tarball downloaded 1.5GB; extraction in progress. VERIFIED(download)

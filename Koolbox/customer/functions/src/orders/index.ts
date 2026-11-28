@@ -145,7 +145,10 @@ async function performOrderAction(request: {
   const supportedActions: OrderAction[] = [
     "restaurant_accept",
     "restaurant_reject",
+    "restaurant_ready",
     "assign_driver",
+    "driver_accept",
+    "driver_reject",
     "driver_pickup",
     "driver_report_delivery",
     "driver_report_failed",
@@ -208,7 +211,10 @@ async function performOrderAction(request: {
     const roleByAction: Record<OrderAction, OrderActor["role"]> = {
       restaurant_accept: "restaurant",
       restaurant_reject: "restaurant",
+      restaurant_ready: "restaurant",
       assign_driver: "operator",
+      driver_accept: "driver",
+      driver_reject: "driver",
       driver_pickup: "driver",
       driver_report_delivery: "driver",
       driver_report_failed: "driver",
@@ -219,7 +225,12 @@ async function performOrderAction(request: {
       operator_confirm_cash: "operator",
       operator_resolve_dispute: "operator",
     };
-    const role = roleByAction[actionName];
+    let role = roleByAction[actionName];
+    if (actionName === "assign_driver") {
+      // Operators may assign any verified online driver; restaurant owners may
+      // assign only their own (self-delivery) drivers, verified below.
+      role = actorIsOperator ? "operator" : "restaurant";
+    }
     if (role === "operator" && !actorIsOperator) {
       throw new HttpsError("permission-denied", "Authorized operator permission is required.");
     }
@@ -267,6 +278,9 @@ async function performOrderAction(request: {
       if (!assignedDriver.exists || assignedDriver.get("active") !== true ||
         assignedDriver.get("isVerified") !== true || assignedDriver.get("isOnline") !== true) {
         throw new HttpsError("failed-precondition", "The selected driver is not available.");
+      }
+      if (role === "restaurant" && assignedDriver.get("vendorId") !== order.vendorId) {
+        throw new HttpsError("permission-denied", "You can only assign drivers from your restaurant.");
       }
     }
 
@@ -316,6 +330,15 @@ async function performOrderAction(request: {
       });
     }
 
+    if (actionName === "assign_driver" && typeof request.data.driverId === "string") {
+      transaction.update(db.collection("driver").doc(request.data.driverId), {
+        activeOrderIds: FieldValue.arrayUnion(orderId),
+      });
+    } else if (actionName === "driver_reject") {
+      transaction.update(db.collection("driver").doc(actorId), {
+        activeOrderIds: FieldValue.arrayRemove(orderId),
+      });
+    }
     transaction.update(orderRef, transition.patch);
     transaction.create(eventRef, {
       id: operationId,

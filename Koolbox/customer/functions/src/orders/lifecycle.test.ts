@@ -237,3 +237,88 @@ test("customer, restaurant, and driver cannot perform operator cash resolution",
   assertCode("permission-denied", () => action(current, "operator_confirm_cash", restaurant));
   assertCode("permission-denied", () => action(current, "operator_confirm_cash", driver));
 });
+
+test("restaurant marks food ready with an additive flag, keeping assignment state intact", () => {
+  const current = {
+    ...order(),
+    orderStatus: "preparing",
+    internalStatus: "driver_assigned",
+    driverId: driver.uid,
+  };
+  const ready = action(current, "restaurant_ready", restaurant).patch;
+  assert.equal(ready.foodReady, true);
+  assert.equal(ready.internalStatus, undefined);
+  assertCode("permission-denied", () => action(current, "restaurant_ready", driver));
+  assertCode("failed-precondition", () => action(order(), "restaurant_ready", restaurant));
+});
+
+test("driver accepts an assignment into a confirmed internal state", () => {
+  const current = {
+    ...order(),
+    orderStatus: "preparing",
+    internalStatus: "driver_assigned",
+    driverId: driver.uid,
+  };
+  const confirmed = action(current, "driver_accept", driver).patch;
+  assert.equal(confirmed.internalStatus, "driver_confirmed");
+  assertCode("failed-precondition",
+    () => action({...current, internalStatus: "driver_confirmed"}, "driver_accept", driver));
+  assertCode("permission-denied",
+    () => action(current, "driver_accept", {uid: "driver-2", role: "driver"}));
+});
+
+test("driver rejects an assignment, clearing the driver and recording the rejection", () => {
+  const current = {
+    ...order(),
+    orderStatus: "preparing",
+    internalStatus: "driver_assigned",
+    driverId: driver.uid,
+  };
+  const rejected = action(current, "driver_reject", driver, {reason: "Vehicle issues"}).patch;
+  assert.equal(rejected.driverId, "");
+  assert.equal(rejected.internalStatus, "driver_assign_rejected");
+  const list = rejected.rejectedDriverIds as Array<{driverId: string; reason: string}>;
+  assert.equal(list.length, 1);
+  assert.equal(list[0].driverId, driver.uid);
+  assert.equal(list[0].reason, "Vehicle issues");
+  // After the rejection clears the driverId, the same driver attempting pickup
+  // is denied at the permission layer (no longer the assigned driver).
+  assertCode("permission-denied", () => action({...current, ...rejected}, "driver_pickup", driver));
+  assertCode("permission-denied",
+    () => action(current, "driver_reject", {uid: "driver-2", role: "driver"}));
+});
+
+test("assign_driver permits restaurant or operator actors, including after a driver rejection", () => {
+  const preparing = {...order(), orderStatus: "preparing", internalStatus: "preparing"};
+  assert.doesNotThrow(() => applyOrderAction(preparing, "assign_driver", restaurant, {
+    now, reason: "Assign own self-delivery driver", driverId: "driver-9",
+  }));
+  const reassigned = {...order(), orderStatus: "preparing", internalStatus: "driver_assign_rejected"};
+  assert.doesNotThrow(() => applyOrderAction(reassigned, "assign_driver", operator, {
+    now, reason: "Reassign after rejection", driverId: "driver-10",
+  }));
+  assertCode("permission-denied", () => applyOrderAction(preparing, "assign_driver", driver, {
+    now, reason: "Drivers cannot assign", driverId: "driver-9",
+  }));
+  assertCode("failed-precondition", () => applyOrderAction(
+    {...order(), orderStatus: "pending", internalStatus: "awaiting_restaurant"},
+    "assign_driver", operator, {now, reason: "Too early", driverId: "driver-9"},
+  ));
+});
+
+test("driver_pickup works both directly after assignment and after confirmation", () => {
+  const assigned = {
+    ...order(),
+    orderStatus: "preparing",
+    internalStatus: "driver_assigned",
+    driverId: driver.uid,
+  };
+  assert.equal(action(assigned, "driver_pickup", driver).patch.customerStatus, "on_the_way");
+  const confirmed = {
+    ...order(),
+    orderStatus: "preparing",
+    internalStatus: "driver_confirmed",
+    driverId: driver.uid,
+  };
+  assert.equal(action(confirmed, "driver_pickup", driver).patch.internalStatus, "picked_up");
+});

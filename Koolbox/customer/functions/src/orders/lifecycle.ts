@@ -9,7 +9,10 @@ export type OrderActorRole = "customer" | "restaurant" | "driver" | "operator";
 export type OrderAction =
   | "restaurant_accept"
   | "restaurant_reject"
+  | "restaurant_ready"
   | "assign_driver"
+  | "driver_accept"
+  | "driver_reject"
   | "driver_pickup"
   | "driver_report_delivery"
   | "driver_report_failed"
@@ -111,17 +114,51 @@ export function applyOrderAction(
     refundWallet = order.paymentType === "wallet" && isPaid(order);
     if (refundWallet) patch.refundStatus = "refunded";
     break;
+  case "restaurant_ready":
+    assert(actor.role === "restaurant", "permission-denied");
+    assert(status === "preparing" &&
+      (internal === "preparing" || internal === "driver_assigned" ||
+        internal === "driver_confirmed"), "failed-precondition");
+    // Additive flag: records that the food is prepared without disturbing the
+    // assignment/lifecycle internal state.
+    patch.foodReady = true;
+    patch.foodReadyAt = input.now;
+    break;
   case "assign_driver":
-    assert(actor.role === "operator", "permission-denied");
-    assert(status === "preparing" && internal === "preparing", "failed-precondition");
+    // Operators may assign any verified online driver; restaurant owners may
+    // assign their own (self-delivery) drivers. The server verifies both the
+    // actor's identity and the driver document (see orders/index.ts).
+    assert(actor.role === "operator" || actor.role === "restaurant", "permission-denied");
+    assert(status === "preparing" &&
+      (internal === "preparing" || internal === "driver_assign_rejected"), "failed-precondition");
     assert(typeof input.driverId === "string" && input.driverId.length > 0, "invalid-argument");
     patch.driverId = input.driverId;
     patch.internalStatus = "driver_assigned";
     patch.driverAssignedAt = input.now;
     break;
-  case "driver_pickup":
+  case "driver_accept":
     assert(actor.role === "driver" && order.driverId === actor.uid, "permission-denied");
     assert(status === "preparing" && internal === "driver_assigned", "failed-precondition");
+    patch.internalStatus = "driver_confirmed";
+    patch.driverAcceptedAt = input.now;
+    break;
+  case "driver_reject":
+    assert(actor.role === "driver" && order.driverId === actor.uid, "permission-denied");
+    assert(status === "preparing" &&
+      (internal === "driver_assigned" || internal === "driver_confirmed"), "failed-precondition");
+    patch.driverId = "";
+    patch.internalStatus = "driver_assign_rejected";
+    patch.driverRejectedAt = input.now;
+    const rejectedDrivers = Array.isArray(order.rejectedDriverIds)
+      ? [...order.rejectedDriverIds as unknown[]]
+      : [];
+    rejectedDrivers.push({driverId: actor.uid, reason: input.reason});
+    patch.rejectedDriverIds = rejectedDrivers;
+    break;
+  case "driver_pickup":
+    assert(actor.role === "driver" && order.driverId === actor.uid, "permission-denied");
+    assert(status === "preparing" &&
+      (internal === "driver_assigned" || internal === "driver_confirmed"), "failed-precondition");
     patch.orderStatus = "on_the_way";
     patch.customerStatus = "on_the_way";
     patch.internalStatus = "picked_up";
