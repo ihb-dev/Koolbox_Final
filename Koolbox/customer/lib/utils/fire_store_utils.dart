@@ -509,11 +509,13 @@ class FireStoreUtils {
 
   static Future<bool> updateUser(UserModel userModel) async {
     try {
+      // merge: true preserves fields not present in the payload (e.g. wallet
+      // balance, reward points, addresses) and avoids a full-document overwrite
+      // that the strict firestore.rules would otherwise deny.
       await _safeWrite(() => fireStore
           .collection(CollectionName.customers)
           .doc(userModel.id)
-          .set(userModel.toJson()));
-      // await fireStore.collection(CollectionName.customers).doc(userModel.id).set(userModel.toJson());
+          .set(userModel.toJson(), SetOptions(merge: true)));
       Constant.userModel = userModel;
       return true;
     } catch (e) {
