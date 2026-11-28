@@ -126,12 +126,13 @@ class LoginScreenView extends GetView<LoginScreenController> {
                         ],
                       ),
                       spaceH(height: 20),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: RoundShapeButton(
-                              titleWidget: TextCustom(
-                                  title: "Continue with mobile number".tr,
+                      if (Constant.showPhoneLogin)
+                        Row(
+                          children: [
+                            Expanded(
+                              child: RoundShapeButton(
+                                titleWidget: TextCustom(
+                                    title: "Continue with mobile number".tr,
                                   fontFamily: FontFamily.medium,
                                   color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
                                   fontSize: 18),

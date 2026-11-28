@@ -67,7 +67,13 @@ class Constant {
   static String employee = 'employee';
   static const String displayName = 'Koolbox';
   static RxString appName = displayName.obs;
-  static String? countryCode = '+91';
+  static String? countryCode = '+213';
+  static const String defaultCountryCode = 'DZ';
+
+  /// Feature flag: phone (SMS OTP) login is temporarily hidden. The phone
+  /// authentication code, controllers and screens remain fully intact —
+  /// set this back to `true` whenever phone login is re-enabled.
+  static const bool showPhoneLogin = false;
   static String? appColor;
   static String appMinVersion = "1.0.0";
   static String? selectedMap;

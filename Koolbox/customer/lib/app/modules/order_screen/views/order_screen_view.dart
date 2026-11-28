@@ -14,6 +14,7 @@ import 'package:customer/app/modules/track_order/views/track_order_view.dart';
 import 'package:customer/app/modules/track_order/views/widget/cancel_reason_bottom_sheet.dart';
 import 'package:customer/app/modules/track_order/views/widget/order_cancelled_view.dart';
 import 'package:customer/app/widget/global_widgets.dart';
+import 'package:customer/app/widget/brand_logo.dart';
 import 'package:customer/app/widget/text_widget.dart';
 import 'package:customer/constant/order_status.dart';
 import 'package:customer/constant/constant.dart';
@@ -68,11 +69,7 @@ class OrderScreenView extends GetView<OrderScreenController> {
                 forceMaterialTransparency: true,
                 title: Row(
                   children: [
-                    Image.asset(
-                      "assets/images/koolbox_symbol.png",
-                      width: 32,
-                      height: 32,
-                    ),
+                    const KoolboxBrandLogo(),
                     spaceW(),
                     TextCustom(
                       title: Constant.displayName.tr,

@@ -3,6 +3,7 @@
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:customer/app/widget/global_widgets.dart';
 import 'package:customer/app/widget/text_widget.dart';
+import 'package:customer/constant/constant.dart';
 import 'package:customer/themes/app_fonts.dart';
 import 'package:customer/themes/app_theme_data.dart';
 import 'package:customer/utils/dark_theme_provider.dart';
@@ -280,6 +281,9 @@ class MobileNumberTextField extends StatelessWidget {
             validator: (value) => validateMobile(value, countryCode),
             keyboardType:
                 TextInputType.numberWithOptions(decimal: true, signed: true),
+            // Phone numbers always render left-to-right (e.g. +213 5XX ...),
+            // regardless of the app's Arabic RTL locale.
+            textDirection: TextDirection.ltr,
             inputFormatters: <TextInputFormatter>[
               FilteringTextInputFormatter.allow(RegExp("[0-9]")),
               PhoneNumberInputFormatter(
@@ -331,7 +335,11 @@ class MobileNumberTextField extends StatelessWidget {
                       dialogBackgroundColor: themeChange.isDarkTheme()
                           ? AppThemeData.grey900
                           : AppThemeData.grey100,
-                      initialSelection: countryCode,
+                      initialSelection: countryCode.isEmpty
+                          ? Constant.defaultCountryCode
+                          : countryCode,
+                      // Algeria-first: surface DZ at the top of the picker.
+                      favorite: const ['DZ'],
                       comparator: (a, b) =>
                           b.name!.compareTo(a.name.toString()),
                       backgroundColor: themeChange.isDarkTheme()

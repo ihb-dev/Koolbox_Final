@@ -3,6 +3,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart' hide Constant;
 import 'package:customer/app/models/wallet_transaction_model.dart';
 import 'package:customer/app/widget/global_widgets.dart';
+import 'package:customer/app/widget/brand_logo.dart';
 import 'package:customer/app/widget/text_widget.dart';
 import 'package:customer/constant/constant.dart';
 import 'package:customer/constant_widgets/login_dialog.dart';
@@ -58,11 +59,7 @@ class MyWalletView extends StatelessWidget {
                 forceMaterialTransparency: true,
                 title: Row(
                   children: [
-                    Image.asset(
-                      "assets/images/koolbox_symbol.png",
-                      width: 32,
-                      height: 32,
-                    ),
+                    const KoolboxBrandLogo(),
                     spaceW(width: 4),
                     TextCustom(
                       title: Constant.displayName.tr,

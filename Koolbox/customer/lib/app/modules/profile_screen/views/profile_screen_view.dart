@@ -13,6 +13,7 @@ import 'package:customer/app/modules/my_rewards/views/my_rewards_view.dart';
 import 'package:customer/app/modules/referral_screen/views/referral_screen_view.dart';
 import 'package:customer/app/routes/app_pages.dart';
 import 'package:customer/app/widget/global_widgets.dart';
+import 'package:customer/app/widget/brand_logo.dart';
 import 'package:customer/app/widget/network_image_widget.dart';
 import 'package:customer/app/widget/text_widget.dart';
 import 'package:customer/constant/constant.dart';
@@ -68,11 +69,7 @@ class ProfileScreenView extends StatelessWidget {
                 forceMaterialTransparency: true,
                 title: Row(
                   children: [
-                    Image.asset(
-                      "assets/images/koolbox_symbol.png",
-                      width: 32,
-                      height: 32,
-                    ),
+                    const KoolboxBrandLogo(),
                     spaceW(width: 4),
                     TextCustom(
                       title: Constant.displayName.tr,
@@ -270,31 +267,31 @@ class ProfileScreenView extends StatelessWidget {
                             GestureDetector(
                               onTap: () {
                                 Get.to(PrivacyPolicyScreenView(
-                                    title: "Privacy & Policy".tr,
+                                    title: "Privacy Policy".tr,
                                     htmlData: Constant.privacyPolicy));
                               },
                               child: rowWidget(
-                                  name: "Privacy & Policy",
+                                  name: "Privacy Policy",
                                   icon: "assets/icons/ic_privacy_policy.svg"),
                             ),
                             GestureDetector(
                               onTap: () {
                                 Get.to(PrivacyPolicyScreenView(
-                                    title: "AboutApp".tr,
+                                    title: "About App".tr,
                                     htmlData: Constant.aboutApp));
                               },
                               child: rowWidget(
-                                  name: "AboutApp".tr,
+                                  name: "About App".tr,
                                   icon: "assets/icons/ic_about_app.svg"),
                             ),
                             GestureDetector(
                               onTap: () {
                                 Get.to(PrivacyPolicyScreenView(
-                                    title: "Terms & Condition".tr,
+                                    title: "Terms & Conditions".tr,
                                     htmlData: Constant.termsAndConditions));
                               },
                               child: rowWidget(
-                                  name: "Terms & Condition".tr,
+                                  name: "Terms & Conditions".tr,
                                   icon: "assets/icons/ic_support.svg"),
                             ),
                             GestureDetector(
