@@ -88,3 +88,4 @@ service-account*.json
 /Koolbox/firestore_index.zip
 /Koolbox/Database.zip
 __MACOSX/
+.toolchain/
