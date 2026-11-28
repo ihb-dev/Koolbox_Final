@@ -23,7 +23,7 @@
   <text x="600" y="380" fill="#586069" font-size="32" text-anchor="middle">&#10142;</text>
   <rect x="620" y="60" width="560" height="620" rx="6" fill="#ffffff" stroke="#d1d5da"/>
   <rect x="620" y="60" width="560" height="40" fill="#fafbfc" stroke="#d1d5da"/>
-  <text x="636" y="86" fill="#24292e" font-size="13" font-weight="600">go4food-customised  (your project)</text>
+  <text x="636" y="86" fill="#24292e" font-size="13" font-weight="600">koolbox-customised  (your project)</text>
   <g font-size="13" fill="#24292e">
     <text x="640" y="140">customer/</text>
     <text x="660" y="166">lib  &#8592; <tspan fill="#e7000b" font-weight="600">replace</tspan></text>

@@ -25,13 +25,13 @@
     <line x1="360" y1="180" x2="840" y2="180" stroke="#e1e4e8"/>
     <text x="360" y="214" fill="#24292e" font-size="13" font-weight="600">Name</text>
     <rect x="360" y="224" width="480" height="38" rx="4" fill="#fafbfc" stroke="#3068FF" stroke-width="2"/>
-    <text x="374" y="248" fill="#24292e" font-size="14">go4food-customised</text>
+    <text x="374" y="248" fill="#24292e" font-size="14">koolbox-customised</text>
     <text x="360" y="286" fill="#24292e" font-size="13" font-weight="600">Description</text>
     <rect x="360" y="296" width="480" height="38" rx="4" fill="#fafbfc" stroke="#d1d5da"/>
-    <text x="374" y="320" fill="#959da5" font-size="13">My customised Go4Food build</text>
+    <text x="374" y="320" fill="#959da5" font-size="13">My customised Koolbox build</text>
     <text x="360" y="358" fill="#24292e" font-size="13" font-weight="600">Local path</text>
     <rect x="360" y="368" width="380" height="38" rx="4" fill="#fafbfc" stroke="#d1d5da"/>
-    <text x="374" y="392" fill="#24292e" font-size="13">D:\\Projects\\Go4Food</text>
+    <text x="374" y="392" fill="#24292e" font-size="13">D:\\Projects\\Koolbox</text>
     <rect x="748" y="368" width="92" height="38" rx="4" fill="#ffffff" stroke="#d1d5da"/>
     <text x="794" y="392" fill="#24292e" font-size="13" text-anchor="middle">Choose&#8230;</text>
     <rect x="360" y="424" width="16" height="16" rx="2" fill="#ffffff" stroke="#d1d5da"/>

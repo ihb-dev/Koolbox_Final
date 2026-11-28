@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Stylised phone mockup for the Go4Food hero.
+<!-- Stylised phone mockup for the Koolbox hero.
      Intentionally generic so the admin can override with a real screenshot
      by setting `heroImageUrl` in settings/landing_page. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 560" fill="none" aria-hidden="true">

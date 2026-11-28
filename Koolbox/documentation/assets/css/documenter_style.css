@@ -1,5 +1,5 @@
 /*!
- * Go4Food Documentation - Modern UI
+ * Koolbox Documentation - Modern UI
  * Enhanced styling with gradients, animations, and responsive design
  */
 
@@ -1292,7 +1292,7 @@ body.lightbox-open {
 /* ===================================================================
    Upgrade Guide — each step rendered as a card
    Wraps every <h4> + ol.gh-steps (or .gh-row) pair into a single
-   bordered card with a Go4Food-orange header strip.
+   bordered card with a Koolbox-orange header strip.
    =================================================================== */
 #upgrade-guide > h4 {
     margin: 28px 0 0;

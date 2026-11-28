@@ -8,7 +8,7 @@
   <rect x="0" y="32" width="1200" height="56" fill="#fafbfc" stroke="#d1d5da"/>
   <rect x="12" y="42" width="380" height="36" rx="3" fill="#ffffff" stroke="#d1d5da"/>
   <text x="28" y="58" fill="#586069" font-size="10">Current repository</text>
-  <text x="28" y="72" fill="#24292e" font-size="13" font-weight="600">go4food-customised</text>
+  <text x="28" y="72" fill="#24292e" font-size="13" font-weight="600">koolbox-customised</text>
   <polyline points="376,62 382,68 388,62" fill="none" stroke="#586069" stroke-width="1.5"/>
   <rect x="404" y="42" width="380" height="36" rx="3" fill="#ffffff" stroke="#d1d5da"/>
   <text x="420" y="58" fill="#586069" font-size="10">Current branch</text>

@@ -13,7 +13,7 @@ page load — no redeploy required.
 | `index.html`        | Markup + fallback copy (renders instantly on a slow network)            |
 | `styles.css`        | Peach / orange theme, all-CSS no-framework                              |
 | `app.js`            | Hydrates the page from Firestore using the Firebase Web SDK (ESM CDN)   |
-| `assets/logo.svg`   | Built-in Go 4 Food mascot used when no `logoUrl` is configured          |
+| `assets/logo.svg`   | Built-in Koolbox mascot used when no `logoUrl` is configured          |
 | `assets/hero-phone.svg` | Default hero/CTA phone mockup (override via `heroImageUrl`)         |
 | `assets/illu-*.svg` | Feature-section illustrations (Best Deals, Folder, Language, etc.)      |
 | `assets/step-*.svg` | Default "How it works" illustrations                                    |
