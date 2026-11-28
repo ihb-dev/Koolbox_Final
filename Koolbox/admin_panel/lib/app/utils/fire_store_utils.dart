@@ -2176,7 +2176,7 @@ class FireStoreUtils {
   // Stored at: settings/landing_page
   // Consumed by:
   //   1. Admin panel LandingPageController (read/write)
-  //   2. Static HTML landing page at Go4Food/landing_page/ (read only, via
+  //   2. Static HTML landing page at Koolbox/landing_page/ (read only, via
   //      Firebase Web SDK) — changes the admin makes here are reflected on
   //      the marketing site automatically.
   // ---------------------------------------------------------------

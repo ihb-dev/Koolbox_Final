@@ -136,7 +136,7 @@ class LandingPageView extends GetView<LandingPageController> {
                                   _sectionTitle("About section".tr),
                                   CustomTextFormField(
                                     title: "About Title".tr,
-                                    hintText: "e.g. Why Go4Food",
+                                    hintText: "e.g. Why Koolbox",
                                     controller: controller.aboutTitleController,
                                   ),
                                   spaceH(height: 16),
@@ -165,7 +165,7 @@ class LandingPageView extends GetView<LandingPageController> {
                                   _sectionTitle("App download".tr),
                                   CustomTextFormField(
                                     title: "Section Title".tr,
-                                    hintText: "e.g. Get the Go4Food app".tr,
+                                    hintText: "e.g. Get the Koolbox app".tr,
                                     controller: controller.appDownloadTitleController,
                                   ),
                                   spaceH(height: 16),

@@ -1,5 +1,5 @@
 // ==========================================================================
-// Go4Food — legal page hydration (Firebase compat, no ES modules)
+// Koolbox — legal page hydration (Firebase compat, no ES modules)
 // --------------------------------------------------------------------------
 // Shared script for privacy-policy.html and terms.html. Each page calls
 // `window.hydrateLegal({ field, title })` once with the Firestore field it
@@ -158,13 +158,13 @@
         mount.innerHTML = html;
 
         console.log(
-          "%c[Go4Food] " + (title || field) + " rendered ✔ (" + html.length + " chars)",
+          "%c[Koolbox] " + (title || field) + " rendered ✔ (" + html.length + " chars)",
           "color:#2ca344;font-weight:700;"
         );
       })
       .catch(function (err) {
         console.error(
-          "%c[Go4Food] Failed to load " + field + " from settings/constant:",
+          "%c[Koolbox] Failed to load " + field + " from settings/constant:",
           "color:#d93025;font-weight:700;",
           err
         );
@@ -211,8 +211,8 @@
     var field = opts && opts.field;
     var title = opts && opts.title;
     console.log(
-      "%c[Go4Food] Loading " + (title || field) + " from settings/constant." + field + "…",
-      "color:#ff7a28;font-weight:700;"
+      "%c[Koolbox] Loading " + (title || field) + " from settings/constant." + field + "…",
+      "color:#FF790F;font-weight:700;"
     );
     // Fire in parallel — they hit different documents.
     hydrateBrandAndFooter();

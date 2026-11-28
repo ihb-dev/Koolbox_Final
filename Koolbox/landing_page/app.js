@@ -1,5 +1,5 @@
 // ==========================================================================
-// Go4Food — landing page hydration (Firebase compat, no ES modules)
+// Koolbox — landing page hydration (Firebase compat, no ES modules)
 // --------------------------------------------------------------------------
 // This file runs fine when the page is opened via `http://` OR directly
 // from disk via `file://` (no local server required).
@@ -46,7 +46,7 @@
       firestoreReady = true;
     }
   } catch (e) {
-    console.warn("[Go4Food] Firebase SDK failed to initialize:", e);
+    console.warn("[Koolbox] Firebase SDK failed to initialize:", e);
   }
 
   // ------------------------------------------------------------------------
@@ -469,11 +469,11 @@
   renderTestimonials(null);
   renderSocials({});
 
-  console.log("%c[Go4Food] Landing page hydrate starting…", "color:#ff7a28;font-weight:700;");
+  console.log("%c[Koolbox] Landing page hydrate starting…", "color:#FF790F;font-weight:700;");
 
   if (window.location.protocol === "file:") {
     console.info(
-      "%c[Go4Food] Page loaded via file://. Firestore may still work in most browsers, " +
+      "%c[Koolbox] Page loaded via file://. Firestore may still work in most browsers, " +
       "but if it's blocked the static fallback copy will be shown instead.",
       "color:#b84a00;"
     );
@@ -481,7 +481,7 @@
 
   if (!firestoreReady || !db) {
     console.warn(
-      "%c[Go4Food] Firebase SDK not available — showing static fallback content.",
+      "%c[Koolbox] Firebase SDK not available — showing static fallback content.",
       "color:#b84a00;font-weight:700;"
     );
     return; // leave HTML fallbacks in place
@@ -493,7 +493,7 @@
     .then(function (snap) {
       if (!snap.exists) {
         console.warn(
-          "%c[Go4Food] settings/landing_page does NOT exist in Firestore. " +
+          "%c[Koolbox] settings/landing_page does NOT exist in Firestore. " +
           "Save the Landing Page form in the admin panel to create it.",
           "color:#b84a00;font-weight:700;"
         );
@@ -501,7 +501,7 @@
       }
 
       var data = snap.data();
-      console.groupCollapsed("%c[Go4Food] Loaded document", "color:#ff7a28;font-weight:700;");
+      console.groupCollapsed("%c[Koolbox] Loaded document", "color:#FF790F;font-weight:700;");
       console.log("brandName    :", data.brandName);
       console.log("logoUrl      :", data.logoUrl);
       console.log("faviconUrl   :", data.faviconUrl);
@@ -533,11 +533,11 @@
       renderCta(data);
       renderFooter(data);
 
-      console.log("%c[Go4Food] Hydration complete ✔", "color:#2ca344;font-weight:700;");
+      console.log("%c[Koolbox] Hydration complete ✔", "color:#2ca344;font-weight:700;");
     })
     .catch(function (err) {
       console.error(
-        "%c[Go4Food] Failed to read settings/landing_page from Firestore:",
+        "%c[Koolbox] Failed to read settings/landing_page from Firestore:",
         "color:#d93025;font-weight:700;",
         err
       );

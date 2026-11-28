@@ -67,7 +67,7 @@ class Constant {
   static String user = 'user';
   static String driver = 'driver';
   static String jsonFileURL = "";
-  static String? appName = "Go4Food".tr;
+  static String? appName = "Koolbox".tr;
   static String googleMapKey = "";
   static String distanceType = "KM";
   static String notificationServerKey = "";

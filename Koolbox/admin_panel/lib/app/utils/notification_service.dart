@@ -33,7 +33,7 @@ class NotificationService {
 
       final data = message.data;
 
-      final String title = data['title'] ?? 'Go4Food';
+      final String title = data['title'] ?? 'Koolbox';
       final String body = data['body'] ?? '';
 
       _showWebNotification(title: title, body: body, payload: data);

@@ -1191,16 +1191,16 @@ exports.sendSmtpTestEmail = onCall(
 
             // Step 2: actually send a tiny test email.
             const info = await transporter.sendMail({
-                from: `"Go4Food Admin" <${data.username}>`,
+                from: `"Koolbox Admin" <${data.username}>`,
                 to: data.to,
-                subject: "Go4Food — SMTP test successful ✅",
+                subject: "Koolbox — SMTP test successful ✅",
                 text:
-                    "This is a test message sent from the Go4Food Admin Panel. " +
+                    "This is a test message sent from the Koolbox Admin Panel. " +
                     "If you're reading this, your SMTP credentials are configured correctly.",
                 html:
                     "<div style=\"font-family:Arial,sans-serif;color:#1b1b1f;\">" +
                     "<h2 style=\"color:#FF7A28;\">SMTP test successful ✅</h2>" +
-                    "<p>This is a test message sent from the <strong>Go4Food Admin Panel</strong>.</p>" +
+                    "<p>This is a test message sent from the <strong>Koolbox Admin Panel</strong>.</p>" +
                     "<p>If you're reading this, your SMTP credentials are configured correctly " +
                     "and the panel can send transactional emails through this server.</p>" +
                     "<hr style=\"border:none;border-top:1px solid #eee;margin:24px 0;\"/>" +
@@ -1294,7 +1294,7 @@ exports.sendTransactionalEmail = onCall(
 
             // 5️⃣ SEND
             const info = await transporter.sendMail({
-                from: `"Go4Food" <${smtp.username}>`,
+                from: `"Koolbox" <${smtp.username}>`,
                 to: to,
                 subject: subject,
                 html: body,

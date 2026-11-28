@@ -5,7 +5,7 @@
 
     <head>
         <meta charset="utf-8">
-        <title>Go4Food - Documentation</title>
+        <title>Koolbox - Documentation</title>
         <meta name="description" content="Author: Elaynetech, Support: info@elaynetech.com">
         <meta name="author" content="Elaynetech">
         <meta name="copyright" content="Elaynetech">
@@ -30,8 +30,8 @@
     <!-- ===== SIDEBAR ===== -->
     <div id="documenter_sidebar">
         <a href="#documenter_cover" id="documenter_logo">
-            <img src="./assets/images/logo.svg" height="50" width="50" alt="Go4Food Logo" />
-            <span class="logo-title">Go4Food</span>
+            <img src="./assets/images/logo.svg" height="50" width="50" alt="Koolbox Logo" />
+            <span class="logo-title">Koolbox</span>
         </a>
         <ul id="documenter_nav">
             <li><a class="current" href="#introduction" title="Home">Home</a></li>
@@ -100,7 +100,7 @@
             </li>
             <li><a href="#changelog" title="Changelog">Changelog</a></li>
         </ul>
-        <div id="documenter_copyright">&copy; Go4Food by Elaynetech. All Rights Reserved.</div>
+        <div id="documenter_copyright">&copy; Koolbox by Elaynetech. All Rights Reserved.</div>
     </div>
 
     <!-- ===== MAIN CONTENT ===== -->
@@ -109,7 +109,7 @@
         <!-- ===== INTRODUCTION ===== -->
         <section id="introduction">
             <div class="hero-banner">
-                <h1>Go4Food Documentation</h1>
+                <h1>Koolbox Documentation</h1>
                 <p>Setup and deployment guide for your multi-platform food delivery app.</p>
                 <span class="version-badge">v4.2.0 - Flutter + Firebase</span>
             </div>
@@ -411,7 +411,7 @@ sudo xcodebuild -runFirstLaunch</code></pre>
                 <h2>Enabling Authentication (Firebase Console)</h2>
                 <hr class="notop">
             </div>
-            <p>Go4Food supports three sign-in methods. Enable each one in the Firebase Console.</p>
+            <p>Koolbox supports three sign-in methods. Enable each one in the Firebase Console.</p>
 
             <div class="auth-cards">
                 <div class="auth-card">
@@ -590,7 +590,7 @@ npm -v</code></pre>
             <h5>Step C: Choose Firebase Project</h5>
             <ul>
                 <li>Pick <span class="green">Use an existing project</span>.</li>
-                <li>Select your Go4Food project from the list and press <span class="green">Enter</span>.</li>
+                <li>Select your Koolbox project from the list and press <span class="green">Enter</span>.</li>
             </ul>
 
             <h5>Step D: Set Up Firestore Rules and Indexes</h5>
@@ -934,7 +934,7 @@ Use 'gcloud config set project [PROJECT_ID]' to change to a different project.</
             </ul>
             <pre><code>gsutil cors set cors-config.json gs://YOUR_BUCKET_NAME</code></pre>
             <ul>
-                <li>Swap in your real bucket name (e.g. <span class="green">go4food-7fd09.appspot.com</span>).</li>
+                <li>Swap in your real bucket name (e.g. <span class="green">koolbox-ae390.appspot.com</span>).</li>
             </ul>
 
             <div class="warning-box info-box">
@@ -1037,24 +1037,24 @@ i  Using project your-project-id
 
             <div class="step-card">
                 <strong>Expected Deployment Output:</strong>
-                <pre><code>=== Deploying to 'go4food-7fd09'...
+                <pre><code>=== Deploying to 'koolbox-ae390'...
 
 i  deploying firestore, hosting
-i  hosting[go4food-7fd09]: beginning deploy...
-i  hosting[go4food-7fd09]: found 516 files in build/web
-+  hosting[go4food-7fd09]: file upload complete
-+  hosting[go4food-7fd09]: version finalized
-+  hosting[go4food-7fd09]: release complete
+i  hosting[koolbox-ae390]: beginning deploy...
+i  hosting[koolbox-ae390]: found 516 files in build/web
++  hosting[koolbox-ae390]: file upload complete
++  hosting[koolbox-ae390]: version finalized
++  hosting[koolbox-ae390]: release complete
 
 +  Deploy complete!
 
-Project Console: https://console.firebase.google.com/project/go4food-7fd09/overview
-Hosting URL: https://go4food-7fd09.web.app</code></pre>
+Project Console: https://console.firebase.google.com/project/koolbox-ae390/overview
+Hosting URL: https://koolbox-ae390.web.app</code></pre>
             </div>
 
             <div class="success-box">
                 <h5>Success:</h5>
-                <p>Your Admin Panel is live. Copy the <span>Hosting URL</span> from the output (e.g. <span class="green">https://go4food-7fd09.web.app</span>) to open it.</p>
+                <p>Your Admin Panel is live. Copy the <span>Hosting URL</span> from the output (e.g. <span class="green">https://koolbox-ae390.web.app</span>) to open it.</p>
             </div>
         </section>
 
@@ -1487,9 +1487,9 @@ Re-enter new password:    ********
 What is your first and last name?
   [Unknown]:  Your Name
 What is the name of your organizational unit?
-  [Unknown]:  Go4Food
+  [Unknown]:  Koolbox
 ...
-Is CN=Your Name, OU=Go4Food, ... correct?
+Is CN=Your Name, OU=Koolbox, ... correct?
   [no]:  yes
 
 Enter key password for &lt;(Project_name)&gt;
@@ -1915,7 +1915,7 @@ npx serve .</code></pre>
                 </li>
             </ol>
             <p>
-                Open <strong>DevTools &rarr; Console</strong>. A <span class="green">[Go4Food] Loaded document</span>
+                Open <strong>DevTools &rarr; Console</strong>. A <span class="green">[Koolbox] Loaded document</span>
                 log lists every field that was read &mdash; use it to verify your Firestore data loaded.
             </p>
 
@@ -1944,7 +1944,7 @@ firebase deploy --only hosting</code></pre>
 
             <h5>Footer or contact info shows default values instead of mine</h5>
             <ul>
-                <li>Open DevTools Console and check the first orange <span class="green">[Go4Food]</span> line.</li>
+                <li>Open DevTools Console and check the first orange <span class="green">[Koolbox]</span> line.</li>
                 <li>If you see <strong>"settings/landing_page does NOT exist"</strong>, open the admin's Landing Page screen, fill the form, and save.</li>
                 <li>Otherwise it's a browser cache &mdash; hard refresh with <strong>Ctrl + Shift + R</strong>.</li>
             </ul>
@@ -2415,7 +2415,7 @@ Future&lt;void&gt; redirectScreen() async {
             <p>Use the <strong>Blaze plan</strong> (pay-as-you-go). Cloud Functions and phone auth don't work on the free Spark plan. Blaze still has a free tier.</p>
 
             <h5>Q: Can I use my own backend instead of Firebase?</h5>
-            <p>Go4Food is built for Firebase. Swapping the backend takes major code changes.</p>
+            <p>Koolbox is built for Firebase. Swapping the backend takes major code changes.</p>
 
             <h5>Q: How do I update the app after making changes?</h5>
             <p>Rebuild with the right command (<span class="green">flutter build apk</span>, <span class="green">flutter build web</span>, etc.) and redeploy.</p>
@@ -2441,7 +2441,7 @@ Future&lt;void&gt; redirectScreen() async {
                 <h2>Bringing Your Customised Build to the Latest Version</h2>
                 <hr class="notop">
             </div>
-            <p>Want to pull future Go4Food releases into your own customised project without losing the changes you've made? The cleanest path is to keep your project under Git and treat each new release as another branch you merge in. The notes below cover what to prepare, what to expect, and where our support scope ends.</p>
+            <p>Want to pull future Koolbox releases into your own customised project without losing the changes you've made? The cleanest path is to keep your project under Git and treat each new release as another branch you merge in. The notes below cover what to prepare, what to expect, and where our support scope ends.</p>
 
             <div class="note-box info-box">
                 <h5>Note</h5>
@@ -2454,7 +2454,7 @@ Future&lt;void&gt; redirectScreen() async {
 
             <div class="warning-box info-box">
                 <h5>Warning</h5>
-                <p style="margin: 0;">Manual updates to Go4Food require working knowledge of <strong>Flutter</strong> and <strong>Firebase</strong>. Always back up your project and validate every change in a staging Firebase environment before deploying to production. We can't be held responsible for issues or data loss caused by manual updates &mdash; refer to the official Flutter and Firebase documentation when in doubt.</p>
+                <p style="margin: 0;">Manual updates to Koolbox require working knowledge of <strong>Flutter</strong> and <strong>Firebase</strong>. Always back up your project and validate every change in a staging Firebase environment before deploying to production. We can't be held responsible for issues or data loss caused by manual updates &mdash; refer to the official Flutter and Firebase documentation when in doubt.</p>
             </div>
 
             <div class="policy-box info-box">
@@ -2465,7 +2465,7 @@ Future&lt;void&gt; redirectScreen() async {
             </div>
 
             <h3 id="upgrade-github-desktop" class="anchor-offset">Upgrade via GitHub Desktop &mdash; Step by Step</h3>
-            <p>Use GitHub Desktop to keep your customised project on a private branch and merge each new Go4Food release into it without losing your changes. Follow the steps below in order.</p>
+            <p>Use GitHub Desktop to keep your customised project on a private branch and merge each new Koolbox release into it without losing your changes. Follow the steps below in order.</p>
 
             <h4>Step 1 &mdash; Download and install GitHub Desktop</h4>
             <ol class="gh-steps">
@@ -2497,8 +2497,8 @@ Future&lt;void&gt; redirectScreen() async {
 
             <h4>Step 5 &mdash; Fill in the repository form</h4>
             <ol class="gh-steps">
-                <li><strong>Name:</strong> e.g. <span class="green">go4food-customised</span>.</li>
-                <li><strong>Local path:</strong> browse to the folder that contains your existing Go4Food project.</li>
+                <li><strong>Name:</strong> e.g. <span class="green">koolbox-customised</span>.</li>
+                <li><strong>Local path:</strong> browse to the folder that contains your existing Koolbox project.</li>
                 <li>Leave the other options at their defaults and click <strong>Create repository</strong>.</li>
                 <div class="step-image"><img onerror="this.style.display='none';this.parentElement.classList.add('step-image-placeholder');" src="assets/images/upgrade/step-05.svg" alt="Create a new repository form filled in"></div>
             </ol>
@@ -2527,17 +2527,17 @@ Future&lt;void&gt; redirectScreen() async {
                 <div class="step-image"><img onerror="this.style.display='none';this.parentElement.classList.add('step-image-placeholder');" src="assets/images/upgrade/step-08.svg" alt="Create branch dialog with v4.2.0"></div>
             </ol>
 
-            <h4>Step 9 &mdash; Download the latest Go4Food release</h4>
+            <h4>Step 9 &mdash; Download the latest Koolbox release</h4>
             <div class="gh-row">
                 <div class="gh-row-card">
                     <div class="gh-row-num">1</div>
                     <h5>Open CodeCanyon Downloads</h5>
-                    <p>Go to your <a href="https://codecanyon.net/downloads" target="_blank">CodeCanyon Downloads</a> page and find the Go4Food item.</p>
+                    <p>Go to your <a href="https://codecanyon.net/downloads" target="_blank">CodeCanyon Downloads</a> page and find the Koolbox item.</p>
                 </div>
                 <div class="gh-row-card">
                     <div class="gh-row-num">2</div>
                     <h5>Download &amp; extract v4.2.0</h5>
-                    <p>Pull the Go4Food <strong>v4.2.0</strong> package and unzip it to a <strong>temporary folder</strong> &mdash; do <strong>not</strong> extract it over your existing project.</p>
+                    <p>Pull the Koolbox <strong>v4.2.0</strong> package and unzip it to a <strong>temporary folder</strong> &mdash; do <strong>not</strong> extract it over your existing project.</p>
                 </div>
             </div>
 
@@ -2618,7 +2618,7 @@ Future&lt;void&gt; redirectScreen() async {
 
             <ol class="gh-steps">
                 <li>Take a complete backup of your existing project folder (zip the whole thing).</li>
-                <li>Open your <a href="https://codecanyon.net/downloads" target="_blank">CodeCanyon Downloads</a> page and download the latest Go4Food package. Extract it to a temporary folder &mdash; <strong>do not</strong> extract it over your existing project.</li>
+                <li>Open your <a href="https://codecanyon.net/downloads" target="_blank">CodeCanyon Downloads</a> page and download the latest Koolbox package. Extract it to a temporary folder &mdash; <strong>do not</strong> extract it over your existing project.</li>
                 <li>In the extracted package, locate the <span class="green">lib/</span> folder inside each app:
                     <ul>
                         <li><span class="green">customer/lib/</span></li>

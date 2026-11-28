@@ -1,7 +1,7 @@
-# Go4Food — Landing Page
+# Koolbox — Landing Page
 
 Static HTML + CSS marketing site. All copy and imagery on this page is pulled
-at runtime from the shared Go4Food Firestore database
+at runtime from the shared Koolbox Firestore database
 (`settings/landing_page`), so admins edit content from the admin panel
 (**Service Management → Landing Page**) and changes appear here on the next
 page load — no redeploy required.
@@ -25,7 +25,7 @@ that screen maps to a field on this page:
 
 - **Brand** → header logo, brand name, tagline
 - **Hero section** → big headline, subtitle, image, primary/secondary CTAs
-- **About section** → "Why Go4Food" block
+- **About section** → "Why Koolbox" block
 - **Feature cards** → the five circular "Why Choose" cards (repeatable). Icons can be any of the built-in keys (`price`, `variety`, `truck`, `support`, `secure`) or an emoji / character.
 - **How it works** → three step cards with dashed-arrow flow (repeatable). Each step accepts an optional image URL.
 - **Testimonials** → repeatable cards with avatar/initials, star rating, quote
@@ -46,7 +46,7 @@ tags, so you can open `index.html` in two ways:
 2. **Via any static server** — best for development because it matches
    production behavior and avoids browser quirks. Example:
    ```
-   cd D:/GitHub/Go4Food/landing_page
+   cd D:/GitHub/Koolbox/landing_page
    python -m http.server 8000
    # or
    npx serve .
@@ -64,7 +64,7 @@ Collection `settings`, document `landing_page`:
 
 ```json
 {
-  "brandName": "Go4Food",
+  "brandName": "Koolbox",
   "tagline": "Good food, fast delivery.",
   "logoUrl": "https://...",
   "heroTitle": "...",

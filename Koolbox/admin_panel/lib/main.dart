@@ -168,7 +168,7 @@ class _MyAppState extends State<MyApp> {
                   locale: Get.locale ?? LocalizationService.locale,
                   fallbackLocale: LocalizationService.locale,
                   translations: LocalizationService(),
-                  title: "Go4Food",
+                  title: "Koolbox",
                   builder: EasyLoading.init(),
                   initialRoute: AppPages.INITIAL,
                   getPages: AppPages.routes,

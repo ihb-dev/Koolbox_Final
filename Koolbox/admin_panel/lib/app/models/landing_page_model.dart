@@ -2,7 +2,7 @@
 //
 // Stored at Firestore: `settings/landing_page` (single document).
 //
-// The public landing page (static HTML+CSS at `Go4Food/landing_page/`) reads
+// The public landing page (static HTML+CSS at `Koolbox/landing_page/`) reads
 // this doc directly via the Firebase Web SDK, so any changes made from the
 // admin panel reflect on the marketing site without a redeploy.
 

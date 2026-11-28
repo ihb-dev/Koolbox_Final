@@ -71,10 +71,10 @@ class AddNotificationController extends GetxController {
         ShowToastDialog.successToast("Notification Send Successfully.".tr);
         await SendNotification.sendTopicNotification(
           topic: selectedUserType.value == "Customer"
-              ? "go4food-customer"
+              ? "koolbox-customer"
               : selectedUserType.value == "Driver"
-                  ? "go4food-driver"
-                  : "go4food-restaurant",
+                  ? "koolbox-driver"
+                  : "koolbox-restaurant",
           title: titleController.value.text,
           body: descriptionController.value.text,
         );
@@ -92,10 +92,10 @@ class AddNotificationController extends GetxController {
     try {
       await SendNotification.sendTopicNotification(
         topic: notification.type == "customer"
-            ? "go4food-customer"
+            ? "koolbox-customer"
             : notification.type == "driver"
-                ? "go4food-driver"
-                : "go4food-restaurant",
+                ? "koolbox-driver"
+                : "koolbox-restaurant",
         title: notification.title ?? "",
         body: notification.description ?? "",
       );

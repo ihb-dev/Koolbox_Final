@@ -16,7 +16,7 @@ import 'package:get/get.dart';
 ///
 /// All fields live inside a single Firestore document
 /// (`settings/landing_page`). On save we write the whole document back so the
-/// public marketing site (static HTML under `Go4Food/landing_page/`) picks up
+/// public marketing site (static HTML under `Koolbox/landing_page/`) picks up
 /// the change on its next load — no deploy required.
 class LandingPageController extends GetxController {
   RxString title = "Landing Page".tr.obs;
@@ -489,7 +489,7 @@ class LandingPageController extends GetxController {
   // Sensible defaults so the admin never sees empty fields on first open.
   LandingPageModel _defaultModel() {
     return LandingPageModel(
-      brandName: "Go4Food",
+      brandName: "Koolbox",
       tagline: "Good food, fast delivery.",
       logoUrl: "",
       heroTitle: "Delicious food delivered to your door.",
@@ -499,8 +499,8 @@ class LandingPageController extends GetxController {
       heroPrimaryCtaLink: "#download",
       heroSecondaryCtaText: "Become a partner",
       heroSecondaryCtaLink: "#contact",
-      aboutTitle: "Why Go4Food",
-      aboutText: "Go4Food connects you with the best local restaurants. Fresh, fast and reliable — every order, every time.",
+      aboutTitle: "Why Koolbox",
+      aboutText: "Koolbox connects you with the best local restaurants. Fresh, fast and reliable — every order, every time.",
       aboutImageUrl: "",
       features: [
         LandingFeatureItem(icon: "🍔", title: "Wide selection", description: "Thousands of dishes from top local restaurants."),
@@ -522,7 +522,7 @@ class LandingPageController extends GetxController {
           quote: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
         ),
       ],
-      appDownloadTitle: "Get the Go4Food app",
+      appDownloadTitle: "Get the Koolbox app",
       appDownloadText: "Available on Android and iOS. Faster ordering, exclusive offers.",
       playStoreUrl: "",
       appStoreUrl: "",
@@ -535,7 +535,7 @@ class LandingPageController extends GetxController {
       twitterUrl: "",
       linkedinUrl: "",
       youtubeUrl: "",
-      footerText: "© Go4Food. All rights reserved.",
+      footerText: "© Koolbox. All rights reserved.",
       isPublished: true,
     );
   }
