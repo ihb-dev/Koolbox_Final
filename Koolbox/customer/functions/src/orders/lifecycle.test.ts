@@ -1,0 +1,239 @@
+import * as assert from "node:assert/strict";
+import {test} from "node:test";
+
+import {
+  applyOrderAction,
+  assertActionIdempotencyReplay,
+  initialOrderLifecycle,
+  OrderLifecycleError,
+  type OrderActor,
+} from "./lifecycle";
+
+const now = new Date("2026-11-24T12:00:00.000Z");
+const customer: OrderActor = {uid: "customer-1", role: "customer"};
+const restaurant: OrderActor = {uid: "restaurant-1", role: "restaurant"};
+const driver: OrderActor = {uid: "driver-1", role: "driver"};
+const operator: OrderActor = {uid: "operator-1", role: "operator"};
+
+function order(paymentType: "wallet" | "cash_on_delivery" = "cash_on_delivery") {
+  return {
+    customerId: customer.uid,
+    paymentType,
+    ...initialOrderLifecycle(paymentType),
+  } as Record<string, unknown>;
+}
+
+function action(
+  current: Record<string, unknown>,
+  name: Parameters<typeof applyOrderAction>[1],
+  actor: OrderActor,
+  input: Partial<Parameters<typeof applyOrderAction>[3]> = {},
+) {
+  return applyOrderAction(current, name, actor, {
+    now,
+    reason: "Test reason",
+    ...input,
+  });
+}
+
+function assertCode(code: string, callback: () => unknown) {
+  assert.throws(callback, (error: unknown) =>
+    error instanceof OrderLifecycleError && error.code === code);
+}
+
+test("COD creation begins pending and unpaid", () => {
+  assert.deepEqual(initialOrderLifecycle("cash_on_delivery"), {
+    orderStatus: "pending",
+    customerStatus: "pending",
+    internalStatus: "awaiting_restaurant",
+    paymentStatus: "unpaid",
+    paymentState: "unpaid",
+    paymentCollected: false,
+    cashCollectionStatus: "not_reported",
+    customerReceiptConfirmed: false,
+    driverDeliveryReported: false,
+  });
+});
+
+test("wallet creation begins paid while delivery remains pending", () => {
+  const state = initialOrderLifecycle("wallet");
+  assert.equal(state.orderStatus, "pending");
+  assert.equal(state.paymentStatus, "paid");
+  assert.equal(state.paymentCollected, true);
+});
+
+test("restaurant accepts into preparing and rejects into cancelled", () => {
+  const accepted = action(order(), "restaurant_accept", restaurant).patch;
+  assert.equal(accepted.customerStatus, "preparing");
+  const rejected = action(order("wallet"), "restaurant_reject", restaurant).patch;
+  assert.equal(rejected.customerStatus, "cancelled");
+  assert.equal(action(order("wallet"), "restaurant_reject", restaurant).refundWallet, true);
+});
+
+test("restaurant cannot act on another stage", () => {
+  const current = {...order(), orderStatus: "preparing", internalStatus: "preparing"};
+  assertCode("failed-precondition", () => action(current, "restaurant_accept", restaurant));
+});
+
+test("replaying a completed state transition with a new request is rejected", () => {
+  const accepted = action(order(), "restaurant_accept", restaurant).patch;
+  assertCode("failed-precondition", () => action(
+    {...order(), ...accepted},
+    "restaurant_accept",
+    restaurant,
+  ));
+});
+
+test("duplicate action keys replay only for the same actor, order, and request", () => {
+  const existing = {
+    actorId: customer.uid,
+    orderId: "order-1",
+    fingerprint: "request-fingerprint",
+  };
+  assert.doesNotThrow(() => assertActionIdempotencyReplay(existing, {
+    actorId: customer.uid,
+    orderId: "order-1",
+    fingerprint: "request-fingerprint",
+  }));
+  assertCode("already-exists", () => assertActionIdempotencyReplay(existing, {
+    actorId: customer.uid,
+    orderId: "order-1",
+    fingerprint: "different-request",
+  }));
+  assertCode("already-exists", () => assertActionIdempotencyReplay(existing, {
+    actorId: "another-user",
+    orderId: "order-1",
+    fingerprint: "request-fingerprint",
+  }));
+});
+
+test("operator assigns a driver and the assigned driver records pickup", () => {
+  const current = {...order(), orderStatus: "preparing", internalStatus: "preparing"};
+  const assigned = action(current, "assign_driver", operator, {driverId: driver.uid}).patch;
+  const pickedUp = action(
+    {...current, ...assigned},
+    "driver_pickup",
+    driver,
+  ).patch;
+  assert.equal(assigned.driverId, driver.uid);
+  assert.equal(pickedUp.customerStatus, "on_the_way");
+  assert.equal(pickedUp.internalStatus, "picked_up");
+});
+
+test("unassigned driver cannot pick up an order", () => {
+  const current = {...order(), orderStatus: "preparing", internalStatus: "driver_assigned", driverId: "other"};
+  assertCode("permission-denied", () => action(current, "driver_pickup", driver));
+});
+
+test("driver delivery report is separate from customer confirmation", () => {
+  const current = {
+    ...order("wallet"),
+    orderStatus: "on_the_way",
+    internalStatus: "picked_up",
+    driverId: driver.uid,
+  };
+  const reported = action(current, "driver_report_delivery", driver).patch;
+  assert.equal(reported.driverDeliveryReported, true);
+  assert.equal(reported.customerStatus, undefined);
+  const complete = action({...current, ...reported}, "customer_confirm_receipt", customer).patch;
+  assert.equal(complete.customerStatus, "completed");
+});
+
+test("COD payment cannot be confirmed until driver cash is reported", () => {
+  const current = {...order(), internalStatus: "delivery_reported"};
+  assertCode("failed-precondition", () => action(current, "operator_confirm_cash", operator));
+});
+
+test("driver cash report and operator confirmation remain separate", () => {
+  const current = {
+    ...order(),
+    orderStatus: "on_the_way",
+    internalStatus: "delivery_reported",
+    driverDeliveryReported: true,
+    driverId: driver.uid,
+  };
+  const receipt = action(current, "customer_confirm_receipt", customer).patch;
+  const report = action({...current, ...receipt}, "driver_report_cash", driver).patch;
+  assert.equal(report.paymentStatus, undefined);
+  const paid = action({...current, ...receipt, ...report}, "operator_confirm_cash", operator).patch;
+  assert.equal(paid.paymentStatus, "paid");
+  const complete = paid;
+  assert.equal(complete.customerStatus, "completed");
+});
+
+test("operator cash dispute resolution confirms collection before payment becomes paid", () => {
+  const current = {
+    ...order(),
+    orderStatus: "on_the_way",
+    internalStatus: "cash_reported",
+    cashCollectionStatus: "reported",
+    customerReceiptConfirmed: true,
+    driverDeliveryReported: true,
+  };
+  const disputed = action(current, "operator_dispute_cash", operator, {
+    reason: "Cash amount needs verification",
+  }).patch;
+  assert.equal(disputed.paymentStatus, undefined);
+  const resolved = action({...current, ...disputed}, "operator_resolve_dispute", operator, {
+    resolution: "confirm_cash",
+    reason: "Cash verified against order total",
+  }).patch;
+  assert.equal(resolved.paymentStatus, "paid");
+  assert.equal(resolved.customerStatus, "completed");
+});
+
+test("customer cannot confirm delivery before driver reports delivery", () => {
+  assertCode("failed-precondition", () => action(order("wallet"), "customer_confirm_receipt", customer));
+});
+
+test("customer cancellation only applies before restaurant acceptance", () => {
+  const cancelled = action(order("wallet"), "customer_cancel", customer);
+  assert.equal(cancelled.patch.customerStatus, "cancelled");
+  assert.equal(cancelled.refundWallet, true);
+  const accepted = {...order(), orderStatus: "preparing", internalStatus: "preparing"};
+  assertCode("failed-precondition", () => action(accepted, "customer_cancel", customer));
+  assertCode("permission-denied", () => action(
+    order(),
+    "customer_cancel",
+    {uid: "another-customer", role: "customer"},
+  ));
+});
+
+test("delivery failures enter internal dispute without exposing a new public status", () => {
+  const current = {
+    ...order(),
+    orderStatus: "on_the_way",
+    internalStatus: "picked_up",
+    driverId: driver.uid,
+  };
+  const failed = action(current, "driver_report_failed", driver, {
+    failureReason: "customer_unavailable",
+  }).patch;
+  assert.equal(failed.internalStatus, "delivery_disputed");
+  assert.equal(failed.deliveryFailureReason, "customer_unavailable");
+  assert.equal(failed.customerStatus, undefined);
+});
+
+test("operator can resolve delivery disputes and refunds paid wallet orders atomically", () => {
+  const current = {
+    ...order("wallet"),
+    orderStatus: "on_the_way",
+    internalStatus: "delivery_disputed",
+  };
+  const resolved = action(current, "operator_resolve_dispute", operator, {
+    resolution: "mark_not_delivered",
+  });
+  assert.equal(resolved.patch.customerStatus, "cancelled");
+  assert.equal(resolved.refundWallet, true);
+});
+
+test("customer, restaurant, and driver cannot perform operator cash resolution", () => {
+  const current = {
+    ...order(),
+    internalStatus: "cash_reported",
+    cashCollectionStatus: "reported",
+  };
+  assertCode("permission-denied", () => action(current, "operator_confirm_cash", customer));
+  assertCode("permission-denied", () => action(current, "operator_confirm_cash", restaurant));
+  assertCode("permission-denied", () => action(current, "operator_confirm_cash", driver));
+});

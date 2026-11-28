@@ -1,0 +1,900 @@
+import {createHash} from "node:crypto";
+
+import {getApps, initializeApp} from "firebase-admin/app";
+import {FieldValue, getFirestore} from "firebase-admin/firestore";
+import {getMessaging} from "firebase-admin/messaging";
+import {logger} from "firebase-functions";
+import {HttpsError, onCall} from "firebase-functions/v2/https";
+
+import {formatMinorAmount, parseBalanceMinor, requireIdempotencyKey} from "../wallet/validation";
+import {
+  applyOrderAction,
+  assertActionIdempotencyReplay,
+  initialOrderLifecycle,
+  OrderAction,
+  OrderActor,
+  OrderLifecycleError,
+} from "./lifecycle";
+
+if (getApps().length === 0) initializeApp();
+
+const db = getFirestore();
+
+function moneyMinor(value: unknown): number {
+  if (typeof value !== "string" && typeof value !== "number") throw new Error("invalid-amount");
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed < 0) throw new Error("invalid-amount");
+  const minor = Math.round(parsed * 100);
+  if (!Number.isSafeInteger(minor) || Math.abs(parsed * 100 - minor) > 0.000001) {
+    throw new Error("invalid-amount");
+  }
+  return minor;
+}
+
+function safeList(value: unknown): Array<Record<string, unknown>> {
+  return Array.isArray(value) ? value.filter((item): item is Record<string, unknown> =>
+    item !== null && typeof item === "object") : [];
+}
+
+function haversineMinor(from: unknown, to: unknown): number {
+  if (!from || typeof from !== "object" || !to || typeof to !== "object") {
+    throw new HttpsError("failed-precondition", "Delivery location is not configured.");
+  }
+  const a = from as Record<string, unknown>;
+  const b = to as Record<string, unknown>;
+  const lat1 = Number(a.latitude);
+  const lon1 = Number(a.longitude);
+  const lat2 = Number(b.latitude);
+  const lon2 = Number(b.longitude);
+  if (![lat1, lon1, lat2, lon2].every(Number.isFinite) ||
+    Math.abs(lat1) > 90 || Math.abs(lat2) > 90 ||
+    Math.abs(lon1) > 180 || Math.abs(lon2) > 180) {
+    throw new HttpsError("failed-precondition", "Delivery location is invalid.");
+  }
+  const radians = (value: number) => value * Math.PI / 180;
+  const dLat = radians(lat2 - lat1);
+  const dLon = radians(lon2 - lon1);
+  const h = Math.sin(dLat / 2) ** 2 +
+    Math.cos(radians(lat1)) * Math.cos(radians(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h)) * 1000;
+}
+
+function coordinates(value: unknown): {latitude: number; longitude: number} | null {
+  if (!value || typeof value !== "object") return null;
+  const location = value as Record<string, unknown>;
+  const latitude = Number(location.latitude);
+  const longitude = Number(location.longitude);
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude) ||
+    Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
+  return {latitude, longitude};
+}
+
+function isInsideZone(
+  location: {latitude: number; longitude: number},
+  area: unknown,
+): boolean {
+  if (!Array.isArray(area) || area.length < 3) return false;
+  const polygon = area.map(coordinates);
+  if (polygon.some((point) => point === null)) return false;
+  let crossings = 0;
+  for (let index = 0; index < polygon.length; index++) {
+    const current = polygon[index]!;
+    const next = polygon[(index + 1) % polygon.length]!;
+    if ((current.latitude <= location.latitude && next.latitude > location.latitude) ||
+      (current.latitude > location.latitude && next.latitude <= location.latitude)) {
+      const intersection = current.longitude +
+        ((location.latitude - current.latitude) * (next.longitude - current.longitude)) /
+        (next.latitude - current.latitude);
+      if (location.longitude < intersection) crossings++;
+    }
+  }
+  return crossings % 2 === 1;
+}
+
+function actionReason(action: OrderAction, value: unknown): string {
+  const needsReason = action === "restaurant_reject" || action === "driver_report_failed" ||
+    action === "customer_cancel" || action === "operator_dispute_cash" ||
+    action === "operator_resolve_dispute";
+  if (needsReason) {
+    if (typeof value !== "string" || value.trim().length < 5 || value.trim().length > 500) {
+      throw new HttpsError("invalid-argument", "A reason of 5 to 500 characters is required.");
+    }
+    return value.trim();
+  }
+  return typeof value === "string" && value.trim().length > 0
+    ? value.trim().slice(0, 500)
+    : action.replaceAll("_", " ");
+}
+
+function isOperator(token: Record<string, unknown> | undefined): boolean {
+  return token?.orderAdmin === true ||
+    token?.orderOperator === true ||
+    token?.walletAdmin === true;
+}
+
+function actionFingerprint(data: Record<string, unknown>): string {
+  return createHash("sha256").update(JSON.stringify({
+    orderId: data.orderId,
+    action: data.action,
+    driverId: data.driverId ?? null,
+    failureReason: data.failureReason ?? null,
+    resolution: data.resolution ?? null,
+    reason: data.reason ?? null,
+  })).digest("hex");
+}
+
+function lifecycleHttpsError(error: unknown): never {
+  if (error instanceof HttpsError) throw error;
+  if (error instanceof OrderLifecycleError) {
+    throw new HttpsError(error.code as "permission-denied", error.message);
+  }
+  throw error;
+}
+
+async function performOrderAction(request: {
+  auth: {uid: string; token: Record<string, unknown>} | null;
+  data: Record<string, unknown>;
+}) {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Sign in to continue.");
+  const orderId = request.data.orderId;
+  const action = request.data.action;
+  if (typeof orderId !== "string" || orderId.length < 1 || orderId.length > 128 ||
+    typeof action !== "string") {
+    throw new HttpsError("invalid-argument", "Invalid order action.");
+  }
+  const supportedActions: OrderAction[] = [
+    "restaurant_accept",
+    "restaurant_reject",
+    "assign_driver",
+    "driver_pickup",
+    "driver_report_delivery",
+    "driver_report_failed",
+    "driver_report_cash",
+    "customer_confirm_receipt",
+    "customer_cancel",
+    "operator_dispute_cash",
+    "operator_confirm_cash",
+    "operator_resolve_dispute",
+  ];
+  if (!supportedActions.includes(action as OrderAction)) {
+    throw new HttpsError("invalid-argument", "Unsupported order action.");
+  }
+  if (action === "driver_report_failed" &&
+    !["failed_delivery", "customer_unavailable", "customer_refused"].includes(String(request.data.failureReason))) {
+    throw new HttpsError("invalid-argument", "A supported delivery failure reason is required.");
+  }
+  if (action === "operator_resolve_dispute" &&
+    !["confirm_delivery", "confirm_cash", "mark_not_delivered"].includes(String(request.data.resolution))) {
+    throw new HttpsError("invalid-argument", "A supported dispute resolution is required.");
+  }
+
+  let operationId: string;
+  try {
+    operationId = requireIdempotencyKey(request.data.idempotencyKey);
+  } catch {
+    throw new HttpsError("invalid-argument", "A valid idempotency key is required.");
+  }
+  const actorId = request.auth.uid;
+  const actionName = action as OrderAction;
+  const reason = actionReason(actionName, request.data.reason);
+  const fingerprint = actionFingerprint(request.data);
+  const orderRef = db.collection("orders").doc(orderId);
+  const operationRef = db.collection("order_action_operations").doc(operationId);
+  const eventRef = orderRef.collection("events").doc(operationId);
+  const actorIsOperator = isOperator(request.auth.token);
+
+  const result = await db.runTransaction(async (transaction) => {
+    const [existing, orderSnapshot] = await Promise.all([
+      transaction.get(operationRef),
+      transaction.get(orderRef),
+    ]);
+    if (existing.exists) {
+      try {
+        assertActionIdempotencyReplay(existing.data() ?? {}, {
+          actorId,
+          orderId,
+          fingerprint,
+        });
+      } catch {
+        throw new HttpsError("already-exists", "Idempotency key was reused with different action details.");
+      }
+      return {
+        duplicate: true,
+        customerId: orderSnapshot.get("customerId") as string,
+      };
+    }
+    if (!orderSnapshot.exists) throw new HttpsError("not-found", "Order was not found.");
+    const order = orderSnapshot.data() ?? {};
+    const roleByAction: Record<OrderAction, OrderActor["role"]> = {
+      restaurant_accept: "restaurant",
+      restaurant_reject: "restaurant",
+      assign_driver: "operator",
+      driver_pickup: "driver",
+      driver_report_delivery: "driver",
+      driver_report_failed: "driver",
+      driver_report_cash: "driver",
+      customer_confirm_receipt: "customer",
+      customer_cancel: "customer",
+      operator_dispute_cash: "operator",
+      operator_confirm_cash: "operator",
+      operator_resolve_dispute: "operator",
+    };
+    const role = roleByAction[actionName];
+    if (role === "operator" && !actorIsOperator) {
+      throw new HttpsError("permission-denied", "Authorized operator permission is required.");
+    }
+    const actor: OrderActor = {uid: actorId, role};
+
+    let vendorSnapshot: FirebaseFirestore.DocumentSnapshot | undefined;
+    let driverSnapshot: FirebaseFirestore.DocumentSnapshot | undefined;
+    if (role === "restaurant") {
+      if (typeof order.vendorId !== "string") throw new HttpsError("failed-precondition", "Order restaurant is invalid.");
+      vendorSnapshot = await transaction.get(db.collection("vendors").doc(order.vendorId));
+      if (!vendorSnapshot.exists || vendorSnapshot.get("ownerId") !== actorId) {
+        throw new HttpsError("permission-denied", "Only the restaurant owner can update this order.");
+      }
+      const owner = await transaction.get(db.collection("owner").doc(actorId));
+      if (!owner.exists || owner.get("active") !== true || owner.get("isVerified") !== true ||
+        (typeof owner.get("vendorId") === "string" && owner.get("vendorId") !== order.vendorId)) {
+        throw new HttpsError("permission-denied", "An active verified restaurant account is required.");
+      }
+    } else if (role === "driver") {
+      if (order.driverId !== actorId) throw new HttpsError("permission-denied", "This order is not assigned to you.");
+      driverSnapshot = await transaction.get(db.collection("driver").doc(actorId));
+      if (!driverSnapshot.exists || driverSnapshot.get("active") !== true ||
+        driverSnapshot.get("isVerified") !== true) {
+        throw new HttpsError("permission-denied", "An active verified driver account is required.");
+      }
+    }
+
+    let assignedDriver: FirebaseFirestore.DocumentSnapshot | undefined;
+    let customerSnapshot: FirebaseFirestore.DocumentSnapshot | undefined;
+    const customerId = order.customerId;
+    if (typeof customerId !== "string") throw new HttpsError("failed-precondition", "Order customer is invalid.");
+    if (actionName === "assign_driver" || actionName === "customer_cancel" ||
+      actionName === "restaurant_reject" || actionName === "operator_resolve_dispute") {
+      customerSnapshot = await transaction.get(db.collection("customers").doc(customerId));
+    }
+    if (actionName === "customer_cancel" && order.customerId !== actorId) {
+      throw new HttpsError("permission-denied", "Only the customer can cancel this order.");
+    }
+    if (actionName === "assign_driver") {
+      const driverId = request.data.driverId;
+      if (typeof driverId !== "string" || driverId.length < 1 || driverId.length > 128) {
+        throw new HttpsError("invalid-argument", "A valid driver is required.");
+      }
+      assignedDriver = await transaction.get(db.collection("driver").doc(driverId));
+      if (!assignedDriver.exists || assignedDriver.get("active") !== true ||
+        assignedDriver.get("isVerified") !== true || assignedDriver.get("isOnline") !== true) {
+        throw new HttpsError("failed-precondition", "The selected driver is not available.");
+      }
+    }
+
+    let transition;
+    try {
+      transition = applyOrderAction(order, actionName, actor, {
+        now: new Date(),
+        reason,
+        driverId: typeof request.data.driverId === "string" ? request.data.driverId : undefined,
+        failureReason: request.data.failureReason as
+          "failed_delivery" | "customer_unavailable" | "customer_refused" | undefined,
+        resolution: request.data.resolution as
+          "confirm_delivery" | "confirm_cash" | "mark_not_delivered" | undefined,
+      });
+    } catch (error) {
+      lifecycleHttpsError(error);
+    }
+
+    if (transition.refundWallet) {
+      if (!customerSnapshot) customerSnapshot = await transaction.get(db.collection("customers").doc(customerId));
+      if (!customerSnapshot.exists) throw new HttpsError("not-found", "Customer wallet was not found.");
+      const refundMinor = moneyMinor(order.totalAmount);
+      let balanceMinor: number;
+      try {
+        balanceMinor = parseBalanceMinor(customerSnapshot.get("walletAmount") ?? "0");
+      } catch {
+        throw new HttpsError("failed-precondition", "Customer wallet balance is invalid.");
+      }
+      const nextBalance = balanceMinor + refundMinor;
+      if (!Number.isSafeInteger(nextBalance)) {
+        throw new HttpsError("failed-precondition", "Customer wallet balance is too large.");
+      }
+      transaction.update(customerSnapshot.ref, {walletAmount: formatMinorAmount(nextBalance)});
+      transaction.create(db.collection("wallet_transaction").doc(`${operationId}_refund`), {
+        id: `${operationId}_refund`,
+        transactionId: operationId,
+        orderId,
+        userId: customerId,
+        amount: formatMinorAmount(refundMinor),
+        amountMinor: refundMinor,
+        isCredit: true,
+        type: "user",
+        paymentType: "wallet_order_refund",
+        note: `Wallet refund for order ${orderId}`,
+        createdDate: FieldValue.serverTimestamp(),
+        balanceAfterMinor: nextBalance,
+      });
+    }
+
+    transaction.update(orderRef, transition.patch);
+    transaction.create(eventRef, {
+      id: operationId,
+      actorId,
+      actorRole: role,
+      action: actionName,
+      reason,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    const notificationRef = db.collection("notification").doc(
+      createHash("sha256").update(`${operationId}:${customerId}`).digest("hex"),
+    );
+    const notificationTitle = actionName.startsWith("operator_") ||
+      actionName === "restaurant_reject" || actionName === "customer_cancel"
+      ? "Order status updated"
+      : "Order progress updated";
+    transaction.create(notificationRef, {
+      id: notificationRef.id,
+      type: "order",
+      userType: "user",
+      customerId,
+      title: notificationTitle,
+      description: "Your order information has been updated.",
+      isRead: false,
+      transactionId: orderId,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    transaction.create(operationRef, {
+      id: operationId,
+      orderId,
+      actorId,
+      action: actionName,
+      fingerprint,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    return {duplicate: false, customerId};
+  });
+
+  if (!result.duplicate) {
+    const status = actionName.startsWith("operator_") || actionName === "restaurant_reject" ||
+      actionName === "customer_cancel" ? "Order status updated" : "Order progress updated";
+    await sendOrderNotification(result.customerId, status, "Your order information has been updated.", orderId);
+  }
+  return {orderId, duplicate: result.duplicate};
+}
+
+async function sendOrderNotification(userId: string, title: string, body: string, orderId: string): Promise<void> {
+  try {
+    const user = await db.collection("customers").doc(userId).get();
+    const token = user.get("fcmToken");
+    if (typeof token !== "string" || token.length === 0) return;
+    await getMessaging().send({
+      token,
+      notification: {title, body},
+      data: {type: "order", transactionId: orderId, userType: "user"},
+    });
+  } catch (error) {
+    logger.warn("Order notification failed.", {orderId, error: error instanceof Error ? error.message : String(error)});
+  }
+}
+
+export const createOrder = onCall({enforceAppCheck: true}, async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Sign in to place an order.");
+
+  const paymentType = request.data?.paymentType;
+  if (paymentType !== "cash_on_delivery" && paymentType !== "wallet") {
+    throw new HttpsError("invalid-argument", "Unsupported payment method.");
+  }
+  let operationId: string;
+  let deliveryType: string;
+  let tipMinor = 0;
+  let couponCode = "";
+  let deliveryInstruction = "";
+  let cookingInstruction = "";
+  try {
+    operationId = requireIdempotencyKey(request.data?.idempotencyKey);
+    deliveryType = request.data?.deliveryType;
+    if (deliveryType !== "take_away" && deliveryType !== "home_delivery") {
+      throw new Error("invalid-delivery-type");
+    }
+    if (deliveryType === "home_delivery" && (!request.data?.customerAddress ||
+      typeof request.data.customerAddress !== "object")) {
+      throw new Error("invalid-argument");
+    }
+    const rawTipMinor = request.data?.tipMinor ?? 0;
+    if (!Number.isSafeInteger(rawTipMinor) || rawTipMinor < 0 || rawTipMinor > 50_000) {
+      throw new Error("invalid-amount");
+    }
+    tipMinor = rawTipMinor;
+    const rawCouponCode = request.data?.couponCode;
+    if (rawCouponCode !== undefined && rawCouponCode !== null &&
+      (typeof rawCouponCode !== "string" || rawCouponCode.trim().length > 64)) {
+      throw new Error("invalid-coupon");
+    }
+    couponCode = typeof rawCouponCode === "string" ? rawCouponCode.trim() : "";
+    const rawDeliveryInstruction = request.data?.deliveryInstruction ?? "";
+    const rawCookingInstruction = request.data?.cookingInstruction ?? "";
+    if (typeof rawDeliveryInstruction !== "string" || rawDeliveryInstruction.length > 500 ||
+      typeof rawCookingInstruction !== "string" || rawCookingInstruction.length > 500) {
+      throw new Error("invalid-instruction");
+    }
+    deliveryInstruction = rawDeliveryInstruction;
+    cookingInstruction = rawCookingInstruction;
+  } catch (error) {
+    if (error instanceof HttpsError) throw error;
+    throw new HttpsError("invalid-argument", error instanceof Error ? error.message : "Invalid order.");
+  }
+  const items = safeList(request.data?.items);
+  if (items.length === 0 || items.length > 100) {
+    throw new HttpsError("invalid-argument", "The cart is empty or too large.");
+  }
+
+  const customerId = request.auth.uid;
+  const operationRef = db.collection("order_operations").doc(operationId);
+  const customerRef = db.collection("customers").doc(customerId);
+  const requestFingerprint = createHash("sha256").update(JSON.stringify({
+    paymentType,
+    deliveryType,
+    items,
+    addressId: request.data?.customerAddress?.id ?? null,
+    couponCode,
+    tipMinor,
+    deliveryInstruction,
+    cookingInstruction,
+  })).digest("hex");
+
+  const result = await db.runTransaction(async (transaction) => {
+    const [existing, customer] = await Promise.all([
+      transaction.get(operationRef),
+      transaction.get(customerRef),
+    ]);
+    if (existing.exists) {
+      if (existing.get("customerId") !== customerId) {
+        throw new HttpsError("already-exists", "Idempotency key has already been used.");
+      }
+      if (existing.get("requestFingerprint") !== requestFingerprint) {
+        throw new HttpsError("already-exists", "Idempotency key was reused with different order details.");
+      }
+      return {
+        duplicate: true,
+        orderId: existing.get("orderId") as string,
+        amountMinor: existing.get("amountMinor") as number,
+        paymentState: paymentType === "wallet" ? "paid" : "unpaid",
+        customerId,
+      };
+    }
+    if (!customer.exists || customer.get("isActive") === false) {
+      throw new HttpsError("permission-denied", "An active customer account is required.");
+    }
+
+    const vendorId = items[0].vendorId;
+    if (typeof vendorId !== "string" || vendorId.length === 0) {
+      throw new HttpsError("invalid-argument", "Missing restaurant.");
+    }
+    if (items.some((item) => item.vendorId !== vendorId)) {
+      throw new HttpsError("invalid-argument", "The cart contains multiple restaurants.");
+    }
+
+    const vendorRef = db.collection("vendors").doc(vendorId);
+    const vendor = await transaction.get(vendorRef);
+    if (!vendor.exists || vendor.get("active") !== true) {
+      throw new HttpsError("failed-precondition", "Restaurant is unavailable.");
+    }
+
+    let customerAddress: Record<string, unknown> | null = null;
+    let orderZoneId: string | null = null;
+    if (deliveryType === "home_delivery") {
+      const requestedAddressId = request.data?.customerAddress?.id;
+      const savedAddresses = customer.get("customerAddresses");
+      if (typeof requestedAddressId !== "string" || !Array.isArray(savedAddresses)) {
+        throw new HttpsError("failed-precondition", "Select a saved delivery address.");
+      }
+      const savedAddress = savedAddresses.find((address) =>
+        address !== null && typeof address === "object" &&
+        (address as Record<string, unknown>).id === requestedAddressId);
+      if (!savedAddress || typeof savedAddress !== "object") {
+        throw new HttpsError("permission-denied", "The delivery address does not belong to this customer.");
+      }
+      customerAddress = savedAddress as Record<string, unknown>;
+      const customerLocation = coordinates(customerAddress.location);
+      const vendorLocation = coordinates(vendor.get("address")?.location);
+      if (!customerLocation || !vendorLocation) {
+        throw new HttpsError("failed-precondition", "Delivery location is invalid.");
+      }
+      const zones = await transaction.get(db.collection("zones").where("status", "==", true));
+      const matchingZone = zones.docs.find((zone) =>
+        isInsideZone(customerLocation, zone.get("area")) &&
+        isInsideZone(vendorLocation, zone.get("area")));
+      if (!matchingZone) {
+        throw new HttpsError("failed-precondition", "The restaurant does not deliver to this address.");
+      }
+      orderZoneId = matchingZone.id;
+    }
+
+    const productRefs = items.map((item) => {
+      if (typeof item.productId !== "string") throw new HttpsError("invalid-argument", "Invalid product.");
+      return db.collection("product").doc(item.productId);
+    });
+    const productDocs = await Promise.all(productRefs.map((ref) => transaction.get(ref)));
+
+    let subtotalMinor = 0;
+    let productTaxMinor = 0;
+    const snapshots: Array<Record<string, unknown>> = [];
+    for (let index = 0; index < items.length; index++) {
+      const item = items[index];
+      const product = productDocs[index];
+      if (!product.exists || product.get("vendorId") !== vendorId || product.get("inStock") !== true) {
+        throw new HttpsError("failed-precondition", "An item is unavailable.");
+      }
+      const quantity = item.quantity;
+      if (!Number.isSafeInteger(quantity) || (quantity as number) < 1 || (quantity as number) > 100) {
+        throw new HttpsError("invalid-argument", "Invalid item quantity.");
+      }
+      const maxQuantity = Number(product.get("maxQuantity"));
+      if (Number.isFinite(maxQuantity) && maxQuantity > 0 && (quantity as number) > maxQuantity) {
+        throw new HttpsError("failed-precondition", "An item exceeds its available quantity.");
+      }
+      const baseMinor = moneyMinor(product.get("price"));
+      const discount = Number(product.get("discount") ?? 0);
+      const discountType = product.get("discountType");
+      let discountedBaseMinor = baseMinor;
+      if (Number.isFinite(discount) && discount > 0) {
+        if (discountType === "Fixed") discountedBaseMinor = Math.max(0, baseMinor - moneyMinor(discount));
+        else {
+          if (discount > 100) throw new HttpsError("failed-precondition", "Product discount is invalid.");
+          discountedBaseMinor = Math.max(0, Math.round(baseMinor * (100 - discount) / 100));
+        }
+      } else if (Number.isFinite(discount) && discount < 0) {
+        throw new HttpsError("failed-precondition", "Product discount is invalid.");
+      }
+      let itemMinor = discountedBaseMinor;
+      let variationSnapshot: Record<string, unknown> | null = null;
+
+      const variation = item.variation as Record<string, unknown> | undefined;
+      if (variation) {
+        if (typeof variation.name !== "string") {
+          throw new HttpsError("invalid-argument", "Invalid product variation.");
+        }
+        const group = safeList(product.get("variationList")).find((entry) => entry.name === variation.name);
+        const selectedOptions = safeList(variation.optionList);
+        if (!group || group.inStock === false || selectedOptions.length !== 1) {
+          throw new HttpsError("invalid-argument", "Invalid product variation selection.");
+        }
+        const selectedName = selectedOptions[0].name;
+        const selectedOption = safeList(group.optionList).find((option) => option.name === selectedName);
+        if (!selectedOption || selectedOption.inStock === false) {
+          throw new HttpsError("failed-precondition", "A selected product variation is unavailable.");
+        }
+        itemMinor = moneyMinor(selectedOption.price);
+        variationSnapshot = {
+          name: variation.name,
+          optionList: [{name: selectedOption.name, price: formatMinorAmount(itemMinor)}],
+          inStock: true,
+        };
+      }
+      const selectedAddons = safeList(item.addOns);
+      const selectedAddonNames = selectedAddons.map((addon) => addon.name);
+      if (selectedAddonNames.some((name) => typeof name !== "string") ||
+        new Set(selectedAddonNames).size !== selectedAddonNames.length) {
+        throw new HttpsError("invalid-argument", "Invalid product add-ons.");
+      }
+      const availableAddons = safeList(product.get("addonsList"));
+      const addonSnapshots: Array<Record<string, unknown>> = [];
+      for (const addonName of selectedAddonNames) {
+        const addon = availableAddons.find((entry) => entry.name === addonName);
+        if (!addon || addon.inStock === false) {
+          throw new HttpsError("failed-precondition", "A selected product add-on is unavailable.");
+        }
+        const addonMinor = moneyMinor(addon.price);
+        itemMinor += addonMinor;
+        addonSnapshots.push({
+          name: addon.name,
+          price: formatMinorAmount(addonMinor),
+          inStock: true,
+        });
+      }
+      const totalMinor = itemMinor * (quantity as number);
+      subtotalMinor += totalMinor;
+      if (!Number.isSafeInteger(subtotalMinor)) {
+        throw new HttpsError("failed-precondition", "Order subtotal is outside the supported range.");
+      }
+      const productTaxes = safeList(product.get("taxes"));
+      for (const tax of productTaxes) {
+        if (tax.active === false) continue;
+        const taxValue = moneyMinor(tax.value);
+        productTaxMinor += (tax.isFix === true ? taxValue : Math.round(totalMinor * taxValue / 10_000));
+      }
+      snapshots.push({
+        productId: product.id,
+        productName: product.get("productName") ?? "",
+        quantity,
+        itemPrice: formatMinorAmount(itemMinor),
+        totalAmount: formatMinorAmount(totalMinor),
+        vendorId,
+        taxes: productTaxes,
+        variation: variationSnapshot,
+        addOns: addonSnapshots,
+      });
+    }
+
+    const platformSetting = await transaction.get(db.collection("settings").doc("platform_fee_settings"));
+    let platformMinor = 0;
+    if (platformSetting.get("platformFeeActive") === true) platformMinor = moneyMinor(platformSetting.get("platformFee"));
+
+    let deliveryMinor = 0;
+    let packagingMinor = 0;
+    let deliveryTaxMinor = 0;
+    let packagingTaxMinor = 0;
+    let restaurantTaxMinor = 0;
+    const taxList: Array<Record<string, unknown>> = [];
+    const packagingTaxList: Array<Record<string, unknown>> = [];
+    const deliveryTaxList: Array<Record<string, unknown>> = [];
+    const taxSettings = await transaction.get(db.collection("settings").doc("globalValue"));
+    const taxMode = taxSettings.get("taxMode") === "product_wise" ? "product_wise" : "order_wise";
+    const activeTaxes = await transaction.get(
+      db.collection("country_tax").where("active", "==", true),
+    );
+    const taxCountries = [...new Set(activeTaxes.docs
+      .map((tax) => tax.get("country"))
+      .filter((country): country is string => typeof country === "string"))];
+    const taxCountry = vendor.get("country") ?? taxSettings.get("taxCountry") ??
+      (taxCountries.length === 1 ? taxCountries[0] : undefined);
+    if (!taxCountry && activeTaxes.docs.length > 0) {
+      throw new HttpsError("failed-precondition", "Restaurant tax region is not configured.");
+    }
+    const taxesForCountry = activeTaxes.docs.filter((tax) => tax.get("country") === taxCountry);
+    if (deliveryType === "home_delivery") {
+      const deliveryEnabledSetting = await transaction.get(db.collection("settings").doc("constant"));
+      const selfDelivery = deliveryEnabledSetting.get("isSelfDelivery") === true &&
+        vendor.get("isSelfDelivery") === true;
+      if (deliveryEnabledSetting.get("isDeliveryCharge") === true && !selfDelivery) {
+        const charge = taxSettings.get("deliveryCharge") as Record<string, unknown> | undefined;
+        if (!charge) throw new HttpsError("failed-precondition", "Delivery pricing is not configured.");
+        const vendorLocation = vendor.get("address")?.location;
+        const customerLocation = customerAddress?.location;
+        const meters = haversineMinor(vendorLocation, customerLocation);
+        const kilometers = meters / 1000;
+        const minimumKm = Number(charge.minimumChargeWithinKm);
+        if (!Number.isFinite(minimumKm) || minimumKm < 0) {
+          throw new HttpsError("failed-precondition", "Delivery pricing is invalid.");
+        }
+        const perKmMinor = kilometers <= minimumKm
+          ? moneyMinor(charge.fareMinimumCharge)
+          : moneyMinor(charge.farPerKm);
+        deliveryMinor = Math.round(perKmMinor * kilometers);
+      }
+    }
+
+    const packaging = vendor.get("packagingFee") as Record<string, unknown> | undefined;
+    if (platformSetting.get("packagingFeeActive") === true && packaging?.active === true) {
+      packagingMinor = moneyMinor(packaging.price);
+    }
+
+    let discountMinor = 0;
+    let couponSnapshot: Record<string, unknown> | null = null;
+    if (couponCode) {
+      const coupons = await transaction.get(db.collection("coupon").where("code", "==", couponCode).limit(2));
+      if (coupons.size > 1) {
+        throw new HttpsError("failed-precondition", "Coupon configuration is ambiguous.");
+      }
+      if (!coupons.empty) {
+        const coupon = coupons.docs[0];
+        if (coupon.get("active") === true && coupon.get("vendorId") === vendorId) {
+          const expiresAt = coupon.get("expireAt");
+          if (expiresAt != null && typeof expiresAt.toDate !== "function") {
+            throw new HttpsError("failed-precondition", "Coupon expiry is invalid.");
+          }
+          const eligibleCustomerIds = coupon.get("customerIds");
+          const privateEligible = coupon.get("isPrivate") !== true ||
+            coupon.get("customerId") === customerId ||
+            (Array.isArray(eligibleCustomerIds) && eligibleCustomerIds.includes(customerId));
+          if (!privateEligible || (expiresAt && typeof expiresAt.toDate === "function" &&
+            expiresAt.toDate().getTime() <= Date.now())) {
+            throw new HttpsError("failed-precondition", "Coupon is not available for this order.");
+          }
+          const minimumMinor = moneyMinor(coupon.get("minAmount"));
+          if (subtotalMinor >= minimumMinor) {
+            if (coupon.get("isFix") === true) {
+              discountMinor = Math.min(subtotalMinor, moneyMinor(coupon.get("amount")));
+            } else {
+              const percentage = Number(coupon.get("amount"));
+              if (!Number.isFinite(percentage) || percentage < 0 || percentage > 100) {
+                throw new HttpsError("failed-precondition", "Coupon discount is invalid.");
+              }
+              discountMinor = Math.round(subtotalMinor * percentage / 100);
+            }
+          } else {
+            throw new HttpsError("failed-precondition", "Coupon is not available for this restaurant.");
+          }
+          couponSnapshot = {
+            id: coupon.id,
+            title: coupon.get("title") ?? "",
+            code: coupon.get("code"),
+            vendorId,
+            active: true,
+            amount: coupon.get("amount"),
+            minAmount: coupon.get("minAmount"),
+            expireAt: expiresAt ?? null,
+            isFix: coupon.get("isFix") === true,
+            isPrivate: coupon.get("isPrivate") === true,
+            isVendorOffer: coupon.get("isVendorOffer") === true,
+          };
+        } else {
+          throw new HttpsError("not-found", "Coupon was not found.");
+        }
+      } else {
+        throw new HttpsError("not-found", "Coupon was not found.");
+      }
+    }
+
+    if (taxMode === "product_wise") {
+      restaurantTaxMinor = productTaxMinor;
+    } else {
+      const restaurantTaxes = taxesForCountry.filter((tax) => tax.get("type") === "restaurant");
+      if (!taxCountry && activeTaxes.docs.some((tax) => tax.get("type") === "restaurant")) {
+        throw new HttpsError("failed-precondition", "Restaurant tax region is not configured.");
+      }
+      for (const tax of restaurantTaxes) {
+        const value = moneyMinor(tax.get("value"));
+        restaurantTaxMinor += tax.get("isFix") === true
+          ? value
+          : Math.round(Math.max(0, subtotalMinor - discountMinor) * value / 10_000);
+      }
+    }
+    for (const tax of taxesForCountry) {
+      const type = tax.get("type");
+      if (type !== "delivery" && type !== "packaging") continue;
+      const value = moneyMinor(tax.get("value"));
+      if (type === "delivery") {
+        deliveryTaxMinor += tax.get("isFix") === true ? value : Math.round(deliveryMinor * value / 10_000);
+        deliveryTaxList.push(tax.data());
+      } else {
+        packagingTaxMinor += tax.get("isFix") === true ? value : Math.round(packagingMinor * value / 10_000);
+        packagingTaxList.push(tax.data());
+      }
+    }
+    if (restaurantTaxMinor > 0) {
+      taxList.push({name: "Restaurant Tax", isFix: true, value: formatMinorAmount(restaurantTaxMinor)});
+    }
+
+    const totalMinor = Math.max(0, subtotalMinor - discountMinor + restaurantTaxMinor +
+      packagingMinor + packagingTaxMinor + platformMinor + deliveryMinor + deliveryTaxMinor + tipMinor);
+    if (!Number.isSafeInteger(totalMinor)) {
+      throw new HttpsError("failed-precondition", "Order total is outside the supported range.");
+    }
+    const orderId = createHash("sha256").update(operationId).digest("hex").slice(0, 24);
+    const orderRef = db.collection("orders").doc(orderId);
+    const lifecycle = initialOrderLifecycle(paymentType);
+
+    if (paymentType === "wallet") {
+      const balance = parseBalanceMinor(customer.data()?.walletAmount ?? "0");
+      if (balance < totalMinor) throw new HttpsError("failed-precondition", "Insufficient wallet balance.");
+      transaction.update(customerRef, {walletAmount: formatMinorAmount(balance - totalMinor)});
+      const walletLedgerRef = db.collection("wallet_transaction").doc(`${operationId}_order`);
+      transaction.create(walletLedgerRef, {
+        id: `${operationId}_order`,
+        transactionId: operationId,
+        orderId,
+        userId: customerId,
+        amount: formatMinorAmount(totalMinor),
+        amountMinor: totalMinor,
+        isCredit: false,
+        type: "user",
+        paymentType: "wallet",
+        note: "Order payment",
+        createdDate: FieldValue.serverTimestamp(),
+        balanceAfterMinor: balance - totalMinor,
+      });
+    }
+
+    transaction.create(operationRef, {
+      id: operationId,
+      kind: "order",
+      customerId,
+      orderId,
+      paymentType,
+      amountMinor: totalMinor,
+      requestFingerprint,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    const notificationRef = db.collection("notification").doc(
+      createHash("sha256").update(`${operationId}:${customerId}`).digest("hex"),
+    );
+    transaction.create(notificationRef, {
+      id: notificationRef.id,
+      type: "order",
+      userType: "user",
+      customerId,
+      title: "Order placed",
+      description: "Your Koolbox order was placed successfully.",
+      isRead: false,
+      transactionId: orderId,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    transaction.set(orderRef, {
+      id: orderId,
+      customerId,
+      vendorId,
+      cartItems: snapshots,
+      ...lifecycle,
+      orderStatus: "pending",
+      customerStatus: "pending",
+      paymentType,
+      paymentStatus: lifecycle.paymentStatus,
+      paymentState: lifecycle.paymentState,
+      transactionPaymentId: paymentType === "wallet" ? operationId : "",
+      subTotal: formatMinorAmount(subtotalMinor),
+      totalAmount: formatMinorAmount(totalMinor),
+      discount: formatMinorAmount(discountMinor),
+      deliveryCharge: formatMinorAmount(deliveryMinor),
+      platFormFee: formatMinorAmount(platformMinor),
+      packagingFee: formatMinorAmount(packagingMinor),
+      taxList,
+      packagingTaxList,
+      deliveryTaxList,
+      taxMode,
+      restaurantTaxAmount: formatMinorAmount(restaurantTaxMinor),
+      packagingTaxAmount: formatMinorAmount(packagingTaxMinor),
+      deliveryTaxAmount: formatMinorAmount(deliveryTaxMinor),
+      deliveryTip: formatMinorAmount(tipMinor),
+      deliveryType,
+      customerAddress,
+      deliveryInstruction,
+      cookingInstruction,
+      zoneId: orderZoneId,
+      coupon: couponSnapshot,
+      otp: `${Math.floor(1000 + Math.random() * 9000)}`,
+      createdAt: FieldValue.serverTimestamp(),
+      orderOperationId: operationId,
+    });
+    transaction.create(orderRef.collection("events").doc("created"), {
+      id: "created",
+      actorId: customerId,
+      actorRole: "customer",
+      action: "order_created",
+      reason: "Customer placed order",
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    return {
+      duplicate: false,
+      orderId,
+      amountMinor: totalMinor,
+      paymentState: paymentType === "wallet" ? "paid" : "unpaid",
+    };
+  });
+
+  if (!result.duplicate) {
+    await sendOrderNotification(customerId, "Order placed", "Your Koolbox order was placed successfully.", result.orderId);
+  }
+  return {
+    ...result,
+    totalAmount: formatMinorAmount(result.amountMinor),
+  };
+});
+
+export const transitionOrder = onCall({enforceAppCheck: true}, async (request) => {
+  try {
+    return await performOrderAction(request as {
+      auth: {uid: string; token: Record<string, unknown>} | null;
+      data: Record<string, unknown>;
+    });
+  } catch (error) {
+    lifecycleHttpsError(error);
+  }
+});
+
+export const confirmCashCollected = onCall({enforceAppCheck: true}, async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Sign in to continue.");
+  if (!isOperator(request.auth.token)) {
+    throw new HttpsError("permission-denied", "Authorized operator permission is required.");
+  }
+  const {orderId, idempotencyKey, reason} = request.data ?? {};
+  return performOrderAction({
+    auth: {uid: request.auth.uid, token: request.auth.token},
+    data: {
+      orderId,
+      action: "operator_confirm_cash",
+      idempotencyKey,
+      reason,
+    },
+  });
+});

@@ -1,0 +1,159 @@
+name: customer
+description: Koolbox customer application
+publish_to: "none"
+
+version: 1.1.0+2
+
+environment:
+  sdk: '>=3.2.6 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # --------------------------------------------------
+  # UI / Design / Components
+  # --------------------------------------------------
+  flutter_svg: ^2.3.0
+  flutter_slidable: ^4.0.3
+  timelines_plus: ^2.0.0
+  flutter_widget_from_html: ^0.17.2
+  coupon_uikit: ^0.3.0
+
+  # State Management
+  get: ^4.7.3
+  provider: ^6.1.5+1
+  flutter_bloc: ^9.1.1
+
+  # --------------------------------------------------
+  # Firebase Services
+  # --------------------------------------------------
+  firebase_core: ^4.11.0
+  firebase_auth: ^6.5.3
+  cloud_firestore: ^6.6.0
+  firebase_database: ^12.4.3
+  firebase_storage: ^13.4.3
+  firebase_messaging: ^16.4.0
+  firebase_app_check: ^0.4.5
+  cloud_functions: ^6.5.1
+
+  # Notifications
+  flutter_local_notifications: ^22.0.1
+
+  # Authentication
+  google_sign_in: ^7.2.0
+  sign_in_with_apple: ^8.1.0
+  flutter_otp_text_field: ^1.5.1+1
+  country_code_picker: ^3.4.1
+  crypto: ^3.0.7
+
+  # --------------------------------------------------
+  # Maps / Location
+  # --------------------------------------------------
+  geolocator: ^14.0.3
+  geocoding: ^4.0.0
+
+  # OpenStreetMap
+  flutter_map: ^8.3.0
+
+  # --------------------------------------------------
+  # Storage / Local Database
+  # --------------------------------------------------
+  shared_preferences: ^2.5.5
+  sqflite: ^2.4.3
+  path_provider: ^2.1.6
+  device_info_plus: ^13.1.0
+
+  # --------------------------------------------------
+  # Media / Images
+  # --------------------------------------------------
+  image_picker: ^1.2.2
+  cached_network_image: ^3.4.1
+
+  # --------------------------------------------------
+  # Networking / APIs
+  # --------------------------------------------------
+  http: ^1.6.0
+  googleapis_auth: ^2.3.2
+  mailer: ^7.1.0
+
+  # --------------------------------------------------
+  # Web / Browser
+  # --------------------------------------------------
+  webview_flutter: ^4.14.0
+  url_launcher: ^6.3.2
+
+  # --------------------------------------------------
+  # Utilities
+  # --------------------------------------------------
+  intl: ^0.20.2
+  flutter_easyloading: ^3.0.5
+  share_plus: ^13.1.0
+  uuid: ^4.6.0
+  permission_handler: ^12.0.3
+  open_file: ^4.0.0
+
+  # --------------------------------------------------
+  # Date / Excel
+  # --------------------------------------------------
+  syncfusion_flutter_datepicker: ^33.2.13+1
+  syncfusion_flutter_xlsio: ^33.2.13+1
+
+dependency_overrides:
+  package_info_plus: ^10.1.0
+  latlong2: ^0.10.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/icons/
+    - assets/images/
+    - assets/animation/
+
+  fonts:
+    - family: Satoshi-Black
+      fonts:
+        - asset: assets/fonts/Satoshi-Black.otf
+
+    - family: Satoshi-BlackItalic
+      fonts:
+        - asset: assets/fonts/Satoshi-BlackItalic.otf
+
+    - family: Satoshi-Bold
+      fonts:
+        - asset: assets/fonts/Satoshi-Bold.otf
+
+    - family: Satoshi-BoldItalic
+      fonts:
+        - asset: assets/fonts/Satoshi-BoldItalic.otf
+
+    - family: Satoshi-Italic
+      fonts:
+        - asset: assets/fonts/Satoshi-Italic.otf
+
+    - family: Satoshi-Light
+      fonts:
+        - asset: assets/fonts/Satoshi-Light.otf
+
+    - family: Satoshi-LightItalic
+      fonts:
+        - asset: assets/fonts/Satoshi-LightItalic.otf
+
+    - family: Satoshi-Medium
+      fonts:
+        - asset: assets/fonts/Satoshi-Medium.otf
+
+    - family: Satoshi-MediumItalic
+      fonts:
+        - asset: assets/fonts/Satoshi-MediumItalic.otf
+
+    - family: Satoshi-Regular
+      fonts:
+        - asset: assets/fonts/Satoshi-Regular.otf

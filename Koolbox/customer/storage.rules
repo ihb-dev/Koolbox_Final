@@ -1,0 +1,31 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function ownsUserFiles(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function validImageUpload(fileName) {
+      return request.resource != null
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)')
+        && fileName.matches('.*[.](jpg|jpeg|png|webp)$');
+    }
+
+    match /profileImage/{userId}/{fileName} {
+      allow read: if ownsUserFiles(userId);
+      allow create, update: if ownsUserFiles(userId) && validImageUpload(fileName);
+      allow delete: if ownsUserFiles(userId);
+    }
+
+    match /helpSupportImages/{userId}/{fileName} {
+      allow read: if ownsUserFiles(userId);
+      allow create, update: if ownsUserFiles(userId) && validImageUpload(fileName);
+      allow delete: if ownsUserFiles(userId);
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

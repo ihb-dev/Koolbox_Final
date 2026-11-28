@@ -1,0 +1,233 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function ownsCustomer(customerId) {
+      return signedIn() && request.auth.uid == customerId;
+    }
+
+    function orderAdministrator() {
+      return signedIn() && (
+        request.auth.token.orderAdmin == true
+        || request.auth.token.orderOperator == true
+        || request.auth.token.walletAdmin == true
+      );
+    }
+
+    function supportAgent() {
+      return signedIn() && (
+        request.auth.token.supportOperator == true
+        || (exists(/databases/$(database)/documents/employee/$(request.auth.uid))
+          && get(/databases/$(database)/documents/employee/$(request.auth.uid)).data.isActive == true)
+      );
+    }
+
+    function ownsOrderRestaurant(orderData) {
+      return signedIn()
+        && orderData.vendorId is string
+        && get(/databases/$(database)/documents/vendors/$(orderData.vendorId)).data.ownerId == request.auth.uid;
+    }
+
+    function ownsNotification(notificationData) {
+      return signedIn() && (
+        notificationData.customerId == request.auth.uid
+        || notificationData.ownerId == request.auth.uid
+        || notificationData.driverId == request.auth.uid
+        || notificationData.employeeId == request.auth.uid
+      );
+    }
+
+    match /customers/{customerId} {
+      allow read: if ownsCustomer(customerId);
+      allow create: if ownsCustomer(customerId)
+        && request.resource.data.userType == 'user'
+        && request.resource.data.walletAmount in ['0', '0.0', '0.00', null];
+      allow update: if ownsCustomer(customerId)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasAny(['walletAmount', 'userType', 'isActive', 'rewardPoints']) == false;
+      allow delete: if false;
+    }
+
+    match /orders/{orderId} {
+      allow read: if signedIn() && (
+        resource.data.customerId == request.auth.uid
+        || orderAdministrator()
+        || ownsOrderRestaurant(resource.data)
+        || (resource.data.driverId is string && resource.data.driverId == request.auth.uid)
+      );
+      allow create, update, delete: if false;
+
+      match /events/{eventId} {
+        allow read: if orderAdministrator();
+        allow create, update, delete: if false;
+      }
+    }
+
+    match /vendors/{vendorId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /product/{productId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /category/{documentId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /sub_category/{documentId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /cuisine/{documentId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /settings/{documentId} {
+      allow read: if documentId in [
+        'admin_commission',
+        'batching_setting',
+        'cancelling_reason',
+        'globalValue',
+        'help_support',
+        'platform_fee_settings',
+        'reward_setting'
+      ];
+      allow write: if false;
+    }
+
+    match /languages/{documentId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /currencies/{documentId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /country_tax/{documentId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /coupon/{couponId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /banner/{documentId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /onboarding_screen/{documentId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /zones/{zoneId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /reward_transaction/{transactionId} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /referral/{referralId} {
+      allow read: if signedIn()
+        && (referralId == request.auth.uid
+          || resource.data.referralBy == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /review_customer/{reviewId} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.customerId == request.auth.uid
+        && request.resource.data.type in ['restaurant', 'driver']
+        && request.resource.data.orderId is string
+        && exists(/databases/$(database)/documents/orders/$(request.resource.data.orderId))
+        && get(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.customerId == request.auth.uid;
+      allow update, delete: if signedIn()
+        && resource.data.customerId == request.auth.uid
+        && resource.data.type in ['restaurant', 'driver']
+        && resource.data.orderId is string
+        && exists(/databases/$(database)/documents/orders/$(resource.data.orderId))
+        && get(/databases/$(database)/documents/orders/$(resource.data.orderId)).data.customerId == request.auth.uid;
+    }
+
+    match /help_support_chat/{chatId} {
+      allow read: if signedIn()
+        && (resource.data.userId == request.auth.uid
+          || resource.data.customerId == request.auth.uid
+          || supportAgent());
+      allow create: if ownsCustomer(request.resource.data.userId);
+      allow update: if supportAgent();
+      allow delete: if false;
+      match /chats/{messageId} {
+        allow read: if signedIn() && (
+          get(/databases/$(database)/documents/help_support_chat/$(chatId)).data.userId == request.auth.uid
+          || supportAgent()
+        );
+        allow create: if signedIn() && (
+          (get(/databases/$(database)/documents/help_support_chat/$(chatId)).data.userId == request.auth.uid
+            && request.resource.data.senderId == request.auth.uid)
+          || (supportAgent() && request.resource.data.senderId == request.auth.uid)
+        ) && request.resource.data.message is string
+          && request.resource.data.message.size() <= 5000;
+        allow update, delete: if false;
+      }
+    }
+
+    match /wallet_transaction/{transactionId} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /wallet_operations/{operationId} {
+      allow read: if signedIn()
+        && (resource.data.senderId == request.auth.uid
+          || resource.data.recipientId == request.auth.uid
+          || resource.data.administratorId == request.auth.uid
+          || resource.data.customerId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /order_operations/{operationId} {
+      allow read: if signedIn() && resource.data.customerId == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /order_action_operations/{operationId} {
+      allow read, write: if false;
+    }
+
+    match /wallet_transfer_limits/{limitId} {
+      allow read, write: if false;
+    }
+
+    match /notification/{notificationId} {
+      allow read: if ownsNotification(resource.data);
+      allow create: if false;
+      allow delete: if ownsNotification(resource.data);
+      allow update: if ownsNotification(resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead'])
+        && request.resource.data.isRead is bool;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

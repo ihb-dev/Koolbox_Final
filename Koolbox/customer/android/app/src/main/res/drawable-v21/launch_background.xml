@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Native splash removed — see styles.xml LaunchTheme.
+     A transparent drawable is kept instead of deleting the file because the
+     Flutter Android embedding still references launch_background by name. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@android:color/transparent" />
+</layer-list>

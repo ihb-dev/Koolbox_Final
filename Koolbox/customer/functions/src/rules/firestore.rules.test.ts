@@ -1,0 +1,229 @@
+import * as assert from "node:assert/strict";
+import {after, before, test} from "node:test";
+
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+  RulesTestEnvironment,
+} from "@firebase/rules-unit-testing";
+import {
+  doc,
+  deleteDoc,
+  getDoc,
+  setDoc,
+  updateDoc,
+} from "firebase/firestore";
+import {readFileSync} from "node:fs";
+
+let environment!: RulesTestEnvironment;
+
+before(async () => {
+  environment = await initializeTestEnvironment({
+    projectId: "demo-koolbox",
+    firestore: {
+      rules: readFileSync("../firestore.rules", "utf8"),
+    },
+  });
+  await environment.withSecurityRulesDisabled(async (context) => {
+    const firestore = context.firestore();
+    await setDoc(doc(firestore, "customers/customer-1"), {
+      id: "customer-1",
+      userType: "user",
+      walletAmount: "20.00",
+      isActive: true,
+    });
+    await setDoc(doc(firestore, "customers/customer-2"), {
+      id: "customer-2",
+      userType: "user",
+      walletAmount: "5.00",
+      isActive: true,
+    });
+    await setDoc(doc(firestore, "vendors/vendor-1"), {
+      ownerId: "restaurant-owner",
+    });
+    await setDoc(doc(firestore, "orders/order-1"), {
+      id: "order-1",
+      customerId: "customer-1",
+      vendorId: "vendor-1",
+      driverId: "driver-1",
+      orderStatus: "pending",
+      paymentStatus: "unpaid",
+    });
+    await setDoc(doc(firestore, "wallet_transaction/ledger-1"), {
+      userId: "customer-1",
+      amount: "5.00",
+    });
+    await setDoc(doc(firestore, "employee/support-agent"), {
+      id: "support-agent",
+      isActive: true,
+    });
+    await setDoc(doc(firestore, "help_support_chat/ticket-1"), {
+      id: "ticket-1",
+      userId: "customer-1",
+      status: "active",
+    });
+    await setDoc(doc(firestore, "settings/constant"), {
+      jsonFileURL: "service-account-url",
+      smtpPassword: "smtp-password",
+    });
+    await setDoc(doc(firestore, "settings/smtp_settings"), {
+      password: "smtp-password",
+    });
+    await setDoc(doc(firestore, "settings/help_support"), {
+      reasons: [],
+    });
+    await setDoc(doc(firestore, "settings/reward_setting"), {
+      isEnabled: true,
+    });
+    await setDoc(doc(firestore, "email_template/signup"), {
+      body: "private email template",
+    });
+    await setDoc(doc(firestore, "notification/customer-notice"), {
+      id: "customer-notice",
+      customerId: "customer-1",
+      ownerId: "",
+      driverId: "",
+      employeeId: "",
+      senderId: "customer-2",
+      isRead: false,
+    });
+    await setDoc(doc(firestore, "notification/owner-notice"), {
+      id: "owner-notice",
+      customerId: "",
+      ownerId: "restaurant-owner",
+      driverId: "",
+      employeeId: "",
+      senderId: "customer-1",
+      isRead: false,
+    });
+  });
+});
+
+after(async () => {
+  await environment.cleanup();
+});
+
+test("customers cannot change their wallet or identity-controlled fields", async () => {
+  const firestore = environment.authenticatedContext("customer-1").firestore();
+  await assertSucceeds(updateDoc(doc(firestore, "customers/customer-1"), {
+    firstName: "Updated",
+  }));
+  await assertFails(updateDoc(doc(firestore, "customers/customer-1"), {
+    walletAmount: "1000.00",
+  }));
+  await assertFails(updateDoc(doc(firestore, "customers/customer-1"), {
+    userType: "admin",
+  }));
+});
+
+test("order and wallet ledger writes remain server-only", async () => {
+  const firestore = environment.authenticatedContext("customer-1").firestore();
+  await assertFails(setDoc(doc(firestore, "orders/fake-order"), {
+    customerId: "customer-1",
+    orderStatus: "completed",
+    paymentStatus: "paid",
+  }));
+  await assertFails(updateDoc(doc(firestore, "orders/order-1"), {
+    orderStatus: "completed",
+    paymentStatus: "paid",
+  }));
+  await assertFails(setDoc(doc(firestore, "wallet_transaction/fake-ledger"), {
+    userId: "customer-1",
+    amount: "1000.00",
+  }));
+});
+
+test("order reads are scoped to customer, assigned driver, restaurant owner, and authorized operators", async () => {
+  const customerDb = environment.authenticatedContext("customer-1").firestore();
+  const otherCustomerDb = environment.authenticatedContext("customer-2").firestore();
+  const driverDb = environment.authenticatedContext("driver-1").firestore();
+  const restaurantDb = environment.authenticatedContext("restaurant-owner").firestore();
+  const operatorDb = environment.authenticatedContext("operator-1", {
+    orderOperator: true,
+  }).firestore();
+
+  await assertSucceeds(getDoc(doc(customerDb, "orders/order-1")));
+  await assertFails(getDoc(doc(otherCustomerDb, "orders/order-1")));
+  await assertSucceeds(getDoc(doc(driverDb, "orders/order-1")));
+  await assertSucceeds(getDoc(doc(restaurantDb, "orders/order-1")));
+  await assertSucceeds(getDoc(doc(operatorDb, "orders/order-1")));
+});
+
+test("wallet ledger reads are restricted to its owner", async () => {
+  const ownerDb = environment.authenticatedContext("customer-1").firestore();
+  const otherDb = environment.authenticatedContext("customer-2").firestore();
+  assert.equal((await assertSucceeds(getDoc(doc(ownerDb, "wallet_transaction/ledger-1")))).exists(), true);
+  await assertFails(getDoc(doc(otherDb, "wallet_transaction/ledger-1")));
+});
+
+test("settings expose only explicitly public documents", async () => {
+  const anonymousDb = environment.unauthenticatedContext().firestore();
+  const customerDb = environment.authenticatedContext("customer-1").firestore();
+
+  await assertSucceeds(getDoc(doc(anonymousDb, "settings/help_support")));
+  await assertSucceeds(getDoc(doc(customerDb, "settings/reward_setting")));
+  await assertFails(getDoc(doc(anonymousDb, "settings/constant")));
+  await assertFails(getDoc(doc(customerDb, "settings/smtp_settings")));
+  await assertFails(getDoc(doc(customerDb, "email_template/signup")));
+});
+
+test("notifications are readable and updateable only by their recipient", async () => {
+  const customerDb = environment.authenticatedContext("customer-1").firestore();
+  const otherDb = environment.authenticatedContext("customer-2").firestore();
+  const ownerDb = environment.authenticatedContext("restaurant-owner").firestore();
+
+  await assertSucceeds(getDoc(doc(customerDb, "notification/customer-notice")));
+  await assertFails(getDoc(doc(otherDb, "notification/customer-notice")));
+  await assertSucceeds(getDoc(doc(ownerDb, "notification/owner-notice")));
+  await assertFails(updateDoc(doc(otherDb, "notification/customer-notice"), {
+    isRead: true,
+  }));
+  await assertSucceeds(updateDoc(doc(customerDb, "notification/customer-notice"), {
+    isRead: true,
+  }));
+  await assertFails(updateDoc(doc(customerDb, "notification/customer-notice"), {
+    title: "Tampered",
+  }));
+  await assertSucceeds(deleteDoc(doc(customerDb, "notification/customer-notice")));
+});
+
+test("customers can submit reviews only for their own orders", async () => {
+  const customerDb = environment.authenticatedContext("customer-1").firestore();
+  const otherDb = environment.authenticatedContext("customer-2").firestore();
+
+  await assertSucceeds(setDoc(doc(customerDb, "review_customer/order-1"), {
+    customerId: "customer-1",
+    orderId: "order-1",
+    rating: "5",
+  }));
+  await assertFails(setDoc(doc(otherDb, "review_customer/forged-review"), {
+    customerId: "customer-2",
+    orderId: "order-1",
+    rating: "5",
+  }));
+});
+
+test("support messages are limited to the ticket owner and active support employees", async () => {
+  const customerDb = environment.authenticatedContext("customer-1").firestore();
+  const otherDb = environment.authenticatedContext("customer-2").firestore();
+  const supportDb = environment.authenticatedContext("support-agent").firestore();
+  const customerMessage = doc(customerDb, "help_support_chat/ticket-1/chats/customer-message");
+  await assertSucceeds(setDoc(customerMessage, {
+    message: "I need assistance.",
+    senderId: "customer-1",
+    type: "text",
+  }));
+  await assertFails(getDoc(doc(otherDb, "help_support_chat/ticket-1/chats/customer-message")));
+  await assertSucceeds(getDoc(doc(supportDb, "help_support_chat/ticket-1/chats/customer-message")));
+  await assertSucceeds(setDoc(doc(supportDb, "help_support_chat/ticket-1/chats/support-message"), {
+    message: "How can I help?",
+    senderId: "support-agent",
+    type: "text",
+  }));
+  await assertFails(setDoc(doc(otherDb, "help_support_chat/ticket-1/chats/impersonated-message"), {
+    message: "Private message",
+    senderId: "customer-1",
+    type: "text",
+  }));
+});
