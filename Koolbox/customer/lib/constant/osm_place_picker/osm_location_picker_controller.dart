@@ -29,7 +29,8 @@ class OsmLocationPickerController extends GetxController {
   RxString selectedAddress = ''.obs;
   TextEditingController searchController = TextEditingController();
   Timer? _debounce;
-  final int debounceDurationMs = 300;
+  final int debounceDurationMs = 400;
+  int _searchRequestId = 0;
 
   RxString packageName = "".obs;
   @override
@@ -62,16 +63,23 @@ class OsmLocationPickerController extends GetxController {
   }
 
   Future<void> fetchLocationSuggestions(String query) async {
+    final int requestId = ++_searchRequestId;
     suggestions.clear();
     query = query.trim();
 
     // Ensures a query of at least 2 characters is made
     if (query.isEmpty || query.length < 2) return;
 
-    final url = Uri.parse('https://nominatim.openstreetmap.org/search?q=$query&format=json&addressdetails=1&limit=10&dedupe=1');
+    // Algeria-restricted search: countrycodes=dz keeps results within Algeria;
+    // accept-language returns Arabic/French/English display names when available.
+    final url = Uri.parse(
+        'https://nominatim.openstreetmap.org/search?q=$query&format=json&addressdetails=1&limit=10&dedupe=1&countrycodes=dz&accept-language=ar,fr,en');
 
     try {
-      final response = await http.get(url, headers: {'User-Agent': 'FlutterOSMApp/1.0 (example@app.com)'});
+      final response = await http.get(url, headers: {'User-Agent': 'KoolboxApp/1.1 (contact@koolbox.app)'});
+
+      // A newer request superseded this one — ignore its stale response.
+      if (requestId != _searchRequestId) return;
 
       if (response.statusCode == 200) {
         final List data = json.decode(response.body);
@@ -192,10 +200,12 @@ class OsmLocationPickerController extends GetxController {
   }
 
   Future<void> fetchCoordinatesPoints(String location) async {
-    final url = Uri.parse('https://nominatim.openstreetmap.org/search?q=$location&format=json&limit=1');
+    // Algeria-restricted geocoding for the manual address entry path.
+    final url = Uri.parse(
+        'https://nominatim.openstreetmap.org/search?q=$location&format=json&limit=1&countrycodes=dz&accept-language=ar,fr,en');
 
     try {
-      final response = await http.get(url, headers: {'User-Agent': 'FlutterOSMApp/1.0 (myemail@example.com)'});
+      final response = await http.get(url, headers: {'User-Agent': 'KoolboxApp/1.1 (contact@koolbox.app)'});
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
