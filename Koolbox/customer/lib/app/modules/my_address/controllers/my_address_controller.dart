@@ -41,15 +41,19 @@ class MyAddressController extends GetxController {
 
   Future<void> deleteAddress(int index) async {
     try {
-      final address = Constant.userModel!.addAddresses![index];
+      final user = Constant.userModel;
+      if (user == null || user.addAddresses == null || index >= user.addAddresses!.length) {
+        return;
+      }
+      final address = user.addAddresses![index];
 
       if (address.isDefault == true) {
         ShowToastDialog.showToast("Cannot delete default address.".tr);
         return;
       }
 
-      Constant.userModel!.addAddresses!.removeAt(index);
-      final result = await FireStoreUtils.updateUser(Constant.userModel!);
+      user.addAddresses!.removeAt(index);
+      final result = await FireStoreUtils.updateUser(user);
 
       if (result == true) {
         ShowToastDialog.showToast("Address deleted successfully.".tr);

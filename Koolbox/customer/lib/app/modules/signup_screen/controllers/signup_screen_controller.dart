@@ -315,8 +315,11 @@ class SignupScreenController extends GetxController {
 
   Future<void> saveAddress() async {
     try {
-      Constant.userModel!.addAddresses!.add(addAddressModel.value);
-      bool? success = await FireStoreUtils.updateUser(Constant.userModel!);
+      final user = Constant.userModel;
+      if (user == null) return;
+      user.addAddresses ??= [];
+      user.addAddresses!.add(addAddressModel.value);
+      bool? success = await FireStoreUtils.updateUser(user);
       ShowToastDialog.closeLoader();
 
       if (success == true) {

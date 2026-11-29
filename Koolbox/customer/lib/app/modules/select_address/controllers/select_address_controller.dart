@@ -60,14 +60,20 @@ class SelectAddressController extends GetxController {
     try {
       addressModel.id ??= Constant.getUuid();
 
-      Constant.userModel!.addAddresses ??= [];
+      final user = Constant.userModel;
+      if (user == null) {
+        isLoading.value = false;
+        return;
+      }
+
+      user.addAddresses ??= [];
 
       // ✅ Prevent duplicate (same id)
-      Constant.userModel!.addAddresses!.removeWhere((e) => e.id == addressModel.id);
+      user.addAddresses!.removeWhere((e) => e.id == addressModel.id);
 
-      Constant.userModel!.addAddresses!.add(addressModel);
+      user.addAddresses!.add(addressModel);
 
-      bool? updated = await FireStoreUtils.updateUser(Constant.userModel!);
+      bool? updated = await FireStoreUtils.updateUser(user);
 
       if (updated == true) {
         Constant.userModel = await FireStoreUtils.getUserProfile(
@@ -85,7 +91,9 @@ class SelectAddressController extends GetxController {
 
   Future<void> updateAddress(String addressId, AddAddressModel addressModel) async {
     try {
-      final list = Constant.userModel!.addAddresses ?? [];
+      final user = Constant.userModel;
+      if (user == null) return;
+      final list = user.addAddresses ?? [];
 
       for (int i = 0; i < list.length; i++) {
         if (list[i].id == addressId) {
@@ -101,7 +109,7 @@ class SelectAddressController extends GetxController {
         }
       }
 
-      await FireStoreUtils.updateUser(Constant.userModel!);
+      await FireStoreUtils.updateUser(user);
       Constant.userModel = await FireStoreUtils.getUserProfile(
         FireStoreUtils.getCurrentUid()!,
       );

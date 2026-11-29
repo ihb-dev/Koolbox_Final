@@ -68,7 +68,7 @@ class ChatScreenSupportView extends GetView<ChatScreenSupportController> {
                                 message: controller
                                     .helpSupportChatModel.value.issue!,
                                 timestamp: Timestamp.now(),
-                                senderId: Constant.userModel!.id.toString(),
+                                senderId: (Constant.userModel?.id ?? "").toString(),
                               );
                             } else {
                               chatModel = ChatModel.fromJson(
@@ -80,7 +80,7 @@ class ChatScreenSupportView extends GetView<ChatScreenSupportController> {
                                   horizontal: 14, vertical: 6),
                               child: chatBubbles(
                                 chatModel.senderId ==
-                                        Constant.userModel!.id.toString()
+                                        (Constant.userModel?.id ?? "").toString()
                                     ? true
                                     : false,
                                 chatModel,

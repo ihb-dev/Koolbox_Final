@@ -73,7 +73,7 @@ class SelectAddressView extends GetView<SelectAddressController> {
                                 controller.addAddressModel.value.address = controller.addressController.value.text;
                                 controller.addAddressModel.value.id = Constant.getUuid();
                                 controller.addAddressModel.value.isDefault = false;
-                                controller.addAddressModel.value.name = Constant.userModel!.fullNameString();
+                                controller.addAddressModel.value.name = Constant.userModel?.fullNameString();
 
                                 final value = await Get.bottomSheet(
                                     isScrollControlled: true,
@@ -496,7 +496,7 @@ class AddAddressBottomSheet extends StatelessWidget {
                                           controller.addAddressModel.value.address = addressController.text;
                                           controller.addAddressModel.value.id = Constant.getUuid();
                                           controller.addAddressModel.value.isDefault = false;
-                                          controller.addAddressModel.value.name = Constant.userModel!.fullNameString();
+                                          controller.addAddressModel.value.name = Constant.userModel?.fullNameString();
                                         },
                                       );
                                     }
@@ -515,7 +515,7 @@ class AddAddressBottomSheet extends StatelessWidget {
                                         ..address = "${locationController.text.trim()}, ${addressController.text.trim()}"
                                         ..id = addressModel!.id ?? Constant.getUuid()
                                         ..isDefault = false
-                                        ..name = Constant.userModel!.fullNameString()
+                                        ..name = Constant.userModel?.fullNameString()
                                         ..locality = controller.addAddressModel.value.locality ?? addressModel!.locality
                                         ..landmark = controller.addAddressModel.value.landmark ?? addressModel!.landmark
                                         ..location = controller.addAddressModel.value.location ?? addressModel!.location;

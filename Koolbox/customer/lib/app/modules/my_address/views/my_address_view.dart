@@ -114,7 +114,7 @@ class MyAddressView extends GetView<MyAddressController> {
                                     controller.addressModel.value.isDefault =
                                         false;
                                     controller.addressModel.value.name =
-                                        Constant.userModel!.fullNameString();
+                                        Constant.userModel?.fullNameString();
 
                                     final value = await Get.bottomSheet(
                                         isScrollControlled: true,
@@ -434,8 +434,13 @@ class MyAddressView extends GetView<MyAddressController> {
                                                                         .userModel
                                                                         ?.addAddresses;
 
+                                                                final profile =
+                                                                    Constant
+                                                                        .userModel;
                                                                 if (userAddresses !=
-                                                                    null) {
+                                                                    null &&
+                                                                    profile !=
+                                                                        null) {
                                                                   for (var element
                                                                       in userAddresses) {
                                                                     element
@@ -447,8 +452,7 @@ class MyAddressView extends GetView<MyAddressController> {
 
                                                                   await FireStoreUtils
                                                                       .updateUser(
-                                                                          Constant
-                                                                              .userModel!);
+                                                                          profile);
                                                                 }
 
                                                                 Constant.currentLocation

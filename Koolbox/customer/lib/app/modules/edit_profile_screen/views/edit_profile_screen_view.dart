@@ -163,7 +163,7 @@ class EditProfileScreenView extends StatelessWidget {
                           validator: (value) => Constant.validateEmail(value),
                           controller: controller.emailController.value,
                           onPress: () {},
-                          readOnly: Constant.userModel!.loginType !=
+                          readOnly: Constant.userModel?.loginType !=
                                   Constant.phoneLoginType
                               ? true
                               : false,
@@ -178,7 +178,7 @@ class EditProfileScreenView extends StatelessWidget {
                             controller.mobileNumberController.value.clear();
                           },
                           title: "Mobile Number".tr,
-                          readOnly: Constant.userModel!.loginType ==
+                          readOnly: Constant.userModel?.loginType ==
                                   Constant.phoneLoginType
                               ? true
                               : false,

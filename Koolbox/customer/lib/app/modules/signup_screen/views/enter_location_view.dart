@@ -114,7 +114,7 @@ class EnterLocationView extends GetView<EnterLocationController> {
                             controller.addAddressModel.value.id = Constant.getUuid();
                             controller.addAddressModel.value.isDefault = true;
                             controller.addAddressModel.value.addressAs = "Home";
-                            controller.addAddressModel.value.name = FireStoreUtils.getCurrentUid() != null ? Constant.userModel!.fullNameString() : "";
+                            controller.addAddressModel.value.name = Constant.userModel?.fullNameString();
 
                             Constant.currentLocation.value = controller.addAddressModel.value;
 

@@ -82,10 +82,12 @@ class EnterLocationController extends GetxController {
 
   Future<void> saveAddress() async {
     try {
-      Constant.userModel!.addAddresses ??= [];
-      Constant.userModel!.addAddresses!.add(addAddressModel.value);
+      final user = Constant.userModel;
+      if (user == null) return;
+      user.addAddresses ??= [];
+      user.addAddresses!.add(addAddressModel.value);
 
-      final result = await FireStoreUtils.updateUser(Constant.userModel!);
+      final result = await FireStoreUtils.updateUser(user);
 
       ShowToastDialog.closeLoader();
 

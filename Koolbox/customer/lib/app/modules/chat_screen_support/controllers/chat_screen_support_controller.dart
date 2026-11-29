@@ -70,7 +70,7 @@ class ChatScreenSupportController extends GetxController {
 
     await chatRef.add({
       "message": issue.value,
-      "senderId": Constant.userModel!.id,
+      "senderId": Constant.userModel?.id,
       "receiverId": "support",
       "type": "issue",
       "timestamp": Timestamp.now(),
@@ -87,7 +87,7 @@ class ChatScreenSupportController extends GetxController {
 
     final data = {
       "message": text,
-      "senderId": Constant.userModel!.id,
+      "senderId": Constant.userModel?.id,
       "receiverId": receiverUserModel.value.id,
       "type": "text",
       "timestamp": Timestamp.now(),

@@ -27,12 +27,14 @@ class EditProfileScreenController extends GetxController {
   }
 
   Future<void> getData() async {
-    firstNameController.value.text = Constant.userModel!.firstName.toString();
-    lastNameController.value.text = Constant.userModel!.lastName.toString();
-    emailController.value.text = Constant.userModel!.email.toString();
-    mobileNumberController.value.text = Constant.userModel!.phoneNumber.toString();
-    countryCode.value = Constant.userModel!.countryCode.toString();
-    profileImage.value = Constant.userModel!.profilePic.toString();
+    final user = Constant.userModel;
+    if (user == null) return;
+    firstNameController.value.text = user.firstName ?? "";
+    lastNameController.value.text = user.lastName ?? "";
+    emailController.value.text = user.email ?? "";
+    mobileNumberController.value.text = user.phoneNumber ?? "";
+    countryCode.value = user.countryCode ?? "";
+    profileImage.value = user.profilePic ?? "";
   }
 
   Future<void> updateProfile() async {
@@ -46,17 +48,22 @@ class EditProfileScreenController extends GetxController {
     }
 
     // await upLoadImageToFireStore();
-    Constant.userModel!.profilePic = profileImage.value;
-    Constant.userModel!.firstName = firstNameController.value.text;
-    Constant.userModel!.lastName = lastNameController.value.text;
-    Constant.userModel!.email = emailController.value.text;
-    Constant.userModel!.countryCode = countryCode.value;
-    Constant.userModel!.phoneNumber = mobileNumberController.value.text;
-    Constant.userModel!.slug = Constant.fullNameString(firstNameController.value.text, lastNameController.value.text).toSlug(delimiter: "-");
-    Constant.userModel!.searchNameKeywords = Constant.generateKeywords(Constant.userModel!.fullNameString());
-    Constant.userModel!.searchEmailKeywords = Constant.generateKeywords(emailController.value.text);
+    final user = Constant.userModel;
+    if (user == null) {
+      ShowToastDialog.closeLoader();
+      return;
+    }
+    user.profilePic = profileImage.value;
+    user.firstName = firstNameController.value.text;
+    user.lastName = lastNameController.value.text;
+    user.email = emailController.value.text;
+    user.countryCode = countryCode.value;
+    user.phoneNumber = mobileNumberController.value.text;
+    user.slug = Constant.fullNameString(firstNameController.value.text, lastNameController.value.text).toSlug(delimiter: "-");
+    user.searchNameKeywords = Constant.generateKeywords(user.fullNameString());
+    user.searchEmailKeywords = Constant.generateKeywords(emailController.value.text);
 
-    final updatedUser = await FireStoreUtils.updateUser(Constant.userModel!);
+    final updatedUser = await FireStoreUtils.updateUser(user);
     if (updatedUser) {
       firstNameController.value.clear();
       lastNameController.value.clear();
