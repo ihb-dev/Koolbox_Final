@@ -77,7 +77,7 @@ jobs:
       - run: flutter test test/admin_session_guard_test.dart
 
   android-debug:
-    name: Android emulator test APK
+    name: Android phone test APK (live Firebase)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     defaults:
@@ -95,12 +95,29 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get --enforce-lockfile
-      # Emulator services require adb reverse on a USB-connected device.
-      # App Check and FCM are not covered by the emulator switch.
-      - run: flutter build apk --debug --dart-define=USE_EMULATORS=true --dart-define=EMULATOR_HOST=127.0.0.1
+      # This variant reaches the configured live Firebase project. It is not
+      # an emulator build and must not be used with real customer data.
+      - name: Build debug APK
+        shell: bash
+        run: |
+          set +e
+          flutter build apk --debug > "$RUNNER_TEMP/android-build.log" 2>&1
+          result=$?
+          cat "$RUNNER_TEMP/android-build.log"
+          if [ "$result" -ne 0 ]; then
+            tail -n 25 "$RUNNER_TEMP/android-build.log" | while IFS= read -r line; do
+              printf '::warning::%s\n' "$line"
+            done
+            echo '::error::Android APK build failed; see job log.'
+          fi
+          exit "$result"
+      - name: Report debug certificate fingerprints
+        run: |
+          keytool -list -v -keystore "$HOME/.android/debug.keystore" -alias androiddebugkey -storepass android -keypass android | grep -E 'SHA1:|SHA256:' | tee "$RUNNER_TEMP/debug-fingerprints.txt"
+          cat "$RUNNER_TEMP/debug-fingerprints.txt" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: customer-debug-emulator-apk
+          name: customer-debug-live-firebase-apk
           path: Koolbox/customer/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 7
