@@ -61,6 +61,14 @@ before(async () => {
       userId: "customer-1",
       amount: "5.00",
     });
+    await setDoc(doc(firestore, "admin/admin-1"), {
+      id: "admin-1", isActive: true, roleId: "admin-role",
+    });
+    await setDoc(doc(firestore, "admin/inactive-admin"), {
+      id: "inactive-admin", isActive: false, roleId: "admin-role",
+    });
+    await setDoc(doc(firestore, "role_permissions/admin-role"), {name: "admin"});
+    await setDoc(doc(firestore, "role_permissions/other-role"), {name: "other"});
     await setDoc(doc(firestore, "employee/support-agent"), {
       id: "support-agent",
       isActive: true,
@@ -109,6 +117,27 @@ before(async () => {
 
 after(async () => {
   await environment.cleanup();
+});
+
+test("admin login can read only the caller's account and active assigned role", async () => {
+  const adminDb = environment.authenticatedContext("admin-1").firestore();
+  const inactiveDb = environment.authenticatedContext("inactive-admin").firestore();
+  const strangerDb = environment.authenticatedContext("customer-1").firestore();
+  const anonymousDb = environment.unauthenticatedContext().firestore();
+
+  await assertSucceeds(getDoc(doc(adminDb, "admin/admin-1")));
+  await assertSucceeds(getDoc(doc(adminDb, "role_permissions/admin-role")));
+  await assertFails(getDoc(doc(adminDb, "admin/inactive-admin")));
+  await assertFails(getDoc(doc(adminDb, "role_permissions/other-role")));
+  await assertFails(getDoc(doc(inactiveDb, "role_permissions/admin-role")));
+  await assertFails(getDoc(doc(strangerDb, "admin/admin-1")));
+  await assertFails(getDoc(doc(strangerDb, "role_permissions/admin-role")));
+  await assertFails(getDoc(doc(anonymousDb, "admin/admin-1")));
+  await assertFails(setDoc(doc(strangerDb, "admin/customer-1"), {
+    isActive: true, roleId: "admin-role",
+  }));
+  await assertFails(updateDoc(doc(adminDb, "admin/admin-1"), {roleId: "other-role"}));
+  await assertFails(updateDoc(doc(adminDb, "role_permissions/admin-role"), {name: "changed"}));
 });
 
 test("customers cannot change their wallet or identity-controlled fields", async () => {

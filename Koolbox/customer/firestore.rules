@@ -40,6 +40,22 @@ service cloud.firestore {
       );
     }
 
+    // The admin client must first read its own server-provisioned account and
+    // role to authenticate its UI. This does not grant operational access;
+    // role records and admin accounts remain server-managed.
+    match /admin/{adminId} {
+      allow get: if signedIn() && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+
+    match /role_permissions/{roleId} {
+      allow get: if signedIn()
+        && exists(/databases/$(database)/documents/admin/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admin/$(request.auth.uid)).data.isActive == true
+        && get(/databases/$(database)/documents/admin/$(request.auth.uid)).data.roleId == roleId;
+      allow list, create, update, delete: if false;
+    }
+
     match /customers/{customerId} {
       allow read: if ownsCustomer(customerId);
       allow create: if ownsCustomer(customerId)

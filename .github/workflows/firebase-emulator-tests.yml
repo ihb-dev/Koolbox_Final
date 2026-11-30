@@ -56,4 +56,24 @@ jobs:
           java-version: '21'
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm install --global firebase-tools@15.37.0 --ignore-scripts --no-audit --no-fund
-      - run: npm run test:e2e
+      - name: Run isolated backend journey
+        shell: bash
+        run: |
+          set +e
+          npm run test:e2e > "$RUNNER_TEMP/e2e.log" 2>&1
+          result=$?
+          cat "$RUNNER_TEMP/e2e.log"
+          if [ "$result" -ne 0 ]; then
+            if grep -q 'FUNCTIONS_EMULATOR_HOST must point' "$RUNNER_TEMP/e2e.log"; then
+              echo '::error::Functions emulator host was not provided to the test.'
+            elif grep -q 'FIREBASE_AUTH_EMULATOR_HOST must point' "$RUNNER_TEMP/e2e.log"; then
+              echo '::error::Auth emulator host was not provided to the test.'
+            elif grep -q 'FIRESTORE_EMULATOR_HOST must point' "$RUNNER_TEMP/e2e.log"; then
+              echo '::error::Firestore emulator host was not provided to the test.'
+            elif grep -q 'expected success' "$RUNNER_TEMP/e2e.log"; then
+              echo '::error::A backend E2E operation did not succeed; inspect the job log.'
+            else
+              echo '::error::Backend E2E failed; inspect the job log.'
+            fi
+          fi
+          exit "$result"
