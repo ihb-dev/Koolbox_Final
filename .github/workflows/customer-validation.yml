@@ -58,6 +58,10 @@ jobs:
                     for c in config['client'] if c['client_info']['android_client_info']['package_name'] == 'com.koolbox.customer'
                     for x in c.get('oauth_client', []) if x.get('client_type') == 1 and x.get('android_info', {}).get('package_name') == 'com.koolbox.customer' and x['android_info'].get('certificate_hash')}
           if len(found) != 1:
+              print('Signer digest match count: ' + str(len(found)))
+              for line in result.stdout.splitlines():
+                  if 'signer' in line.lower():
+                      print('Output label: ' + line.split(':', 1)[0][:100])
               print('::error::Expected one Android APK signer.')
               raise SystemExit(1)
           matched = found[0].replace(':', '').lower() in hashes
