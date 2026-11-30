@@ -24,11 +24,17 @@ for (const [name, host] of Object.entries({
 admin.initializeApp({projectId: PROJECT});
 const db = admin.firestore();
 const fnBase = `http://${FN_HOST}/${PROJECT}/us-central1`;
+// The Functions emulator accepts an unsigned mock App Check JWT when its
+// emulator-only token verification bypass is enabled. This tests business
+// logic, not real App Check verification. Never use this token in production.
+const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+const emulatorAppCheckToken = `${encode({alg: "none", typ: "JWT"})}.${encode({sub: "demo-app"})}.`;
 
 function call(name, token, data) {
   return fetch(`${fnBase}/${name}`, {
     method: "POST",
-    headers: {"Content-Type": "application/json", "Authorization": `Bearer ${token}`},
+    headers: {"Content-Type": "application/json", "Authorization": `Bearer ${token}`,
+      "X-Firebase-AppCheck": emulatorAppCheckToken},
     body: JSON.stringify({data}),
   });
 }
