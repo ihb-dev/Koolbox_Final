@@ -8,6 +8,7 @@ import 'package:crypto/crypto.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' hide Constant;
 import 'package:customer/constant/collection_name.dart';
 import 'package:customer/services/google_sign_in_error.dart';
+import 'package:customer/services/google_customer_profile.dart';
 import 'package:customer/app/models/user_model.dart';
 import 'package:customer/app/modules/account_disabled_screen.dart';
 import 'package:customer/app/modules/dashboard_screen/views/dashboard_screen_view.dart';
@@ -164,41 +165,24 @@ class LoginScreenController extends GetxController {
       final user = credential.user;
       if (user == null) throw StateError('Firebase did not return a user.');
 
-      // An unavailable Firestore must not be mistaken for a missing profile.
-      final snapshot = await FireStoreUtils.fireStore
-          .collection(CollectionName.customers)
-          .doc(user.uid)
-          .get(const GetOptions(source: Source.server));
-      final data = snapshot.data();
-      final fcmToken = await NotificationService.getToken();
-      ShowToastDialog.closeLoader();
-
-      if (!snapshot.exists) {
-        final profile = UserModel(
-          id: user.uid,
-          email: user.email,
-          firstName: user.displayName,
-          profilePic: user.photoURL,
-          loginType: Constant.googleLoginType,
-          fcmToken: fcmToken,
-        );
-        Get.to(() => const SignupScreenView(), arguments: {'userModel': profile});
-        return;
-      }
-      if (data == null) throw StateError('Customer profile is empty.');
+      // A server transaction prevents concurrent first logins from replacing
+      // an existing profile. Firestore errors must not be treated as absence.
+      final data = await GoogleCustomerProfile(FireStoreUtils.fireStore).ensure(user);
       final profile = UserModel.fromJson(data);
       Constant.userModel = profile;
       if (profile.isActive != true) {
         Get.offAll(() => const AccountDisabledScreen());
         return;
       }
-      if (fcmToken.isNotEmpty) {
-        try {
-          await snapshot.reference.update({'fcmToken': fcmToken});
+      try {
+        final fcmToken = await NotificationService.getToken();
+        if (fcmToken.isNotEmpty && fcmToken != profile.fcmToken) {
+          await FireStoreUtils.fireStore.collection(CollectionName.customers)
+              .doc(user.uid).update({'fcmToken': fcmToken});
           profile.fcmToken = fcmToken;
-        } catch (e) {
-          developer.log('Unable to update notification token', error: e);
         }
+      } catch (e) {
+        developer.log('Unable to update notification token', error: e);
       }
       await Constant.getAddress();
       Get.offAll(() => const DashboardScreenView());

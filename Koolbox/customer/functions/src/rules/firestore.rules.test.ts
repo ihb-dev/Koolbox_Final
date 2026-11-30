@@ -11,6 +11,7 @@ import {
   doc,
   deleteDoc,
   getDoc,
+  runTransaction,
   setDoc,
   updateDoc,
 } from "firebase/firestore";
@@ -152,6 +153,32 @@ test("new customers cannot seed their own wallet or reward points", async () => 
   await assertFails(setDoc(profile, {...base, rewardPoints: "5000"}));
   await assertSucceeds(setDoc(profile, {...base, rewardPoints: null}));
   await assertFails(updateDoc(profile, {rewardPoints: "5000"}));
+});
+
+test("Google profile transaction creates once and preserves existing details", async () => {
+  const db = environment.authenticatedContext("google-profile-test", {
+    firebase: {sign_in_provider: "google.com"},
+  }).firestore();
+  const ref = doc(db, "customers/google-profile-test");
+  const initial = {
+    id: "google-profile-test", uid: "google-profile-test",
+    email: "test@example.invalid", displayName: "Google Test", photoURL: "",
+    firstName: "Google Test", lastName: "", profilePic: "", loginType: "google",
+    userType: "user", isActive: true, walletAmount: "0.0", rewardPoints: "0",
+  };
+  const ensure = () => runTransaction(db, async (tx) => {
+    const snapshot = await tx.get(ref);
+    if (!snapshot.exists()) tx.set(ref, initial);
+  });
+  await assertSucceeds(ensure());
+  await assertSucceeds(updateDoc(ref, {firstName: "Custom name"}));
+  await assertSucceeds(ensure());
+  const saved = (await assertSucceeds(getDoc(ref))).data();
+  assert.equal(saved?.firstName, "Custom name");
+  assert.equal(saved?.uid, "google-profile-test");
+  assert.equal(saved?.walletAmount, "0.0");
+  const other = environment.authenticatedContext("other-google-user").firestore();
+  await assertFails(getDoc(doc(other, "customers/google-profile-test")));
 });
 
 test("customers cannot change their wallet or identity-controlled fields", async () => {
