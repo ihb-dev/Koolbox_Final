@@ -60,7 +60,8 @@ service cloud.firestore {
       allow read: if ownsCustomer(customerId);
       allow create: if ownsCustomer(customerId)
         && request.resource.data.userType == 'user'
-        && request.resource.data.walletAmount in ['0', '0.0', '0.00', null];
+        && request.resource.data.walletAmount in ['0', '0.0', '0.00', null]
+        && request.resource.data.get('rewardPoints', null) in [null, '0', '0.0', 0];
       allow update: if ownsCustomer(customerId)
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasAny(['walletAmount', 'userType', 'isActive', 'rewardPoints']) == false;

@@ -144,6 +144,16 @@ test("admin login can read only the caller's account and active assigned role", 
   await assertFails(updateDoc(doc(adminDb, "role_permissions/admin-role"), {name: "changed"}));
 });
 
+test("new customers cannot seed their own wallet or reward points", async () => {
+  const newDb = environment.authenticatedContext("new-customer").firestore();
+  const profile = doc(newDb, "customers/new-customer");
+  const base = {id: "new-customer", userType: "user", walletAmount: "0.0"};
+  await assertFails(setDoc(profile, {...base, walletAmount: "1000.00"}));
+  await assertFails(setDoc(profile, {...base, rewardPoints: "5000"}));
+  await assertSucceeds(setDoc(profile, {...base, rewardPoints: null}));
+  await assertFails(updateDoc(profile, {rewardPoints: "5000"}));
+});
+
 test("customers cannot change their wallet or identity-controlled fields", async () => {
   const firestore = environment.authenticatedContext("customer-1").firestore();
   await assertSucceeds(updateDoc(doc(firestore, "customers/customer-1"), {

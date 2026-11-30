@@ -188,6 +188,8 @@ async function main() {
   assert.equal(orderB.paymentState, "paid");
 
   console.log("[6/8] JOURNEY C — restaurant rejection of a paid wallet order refunds atomically");
+  const beforeOrderC = (await doc(`customers/${customer.uid}`)).walletAmount;
+  assert.equal(beforeOrderC, "159.00", "COD journey must not alter the wallet");
   const c = await expectOk("createOrder", customer.token, {
     paymentType: "wallet", idempotencyKey: "e2e-c-create-key-cccccccc",
     deliveryType: "home_delivery", items: [cartItem], tipMinor: 0,
@@ -198,7 +200,8 @@ async function main() {
   const beforeReject = (await doc(`customers/${customer.uid}`)).walletAmount;
   await expectOk("transitionOrder", owner.token, {orderId: orderIdC, action: "restaurant_reject", idempotencyKey: "e2e-c-reject-key-cccccccc", reason: "Out of stock for e2e test"});
   const afterReject = (await doc(`customers/${customer.uid}`)).walletAmount;
-  assert.equal(afterReject, "250.00", `wallet must be fully refunded, was ${beforeReject} -> ${afterReject}`);
+  assert.equal(beforeReject, "68.00", "the third order should debit 91.00");
+  assert.equal(afterReject, beforeOrderC, `wallet must be fully refunded, was ${beforeReject} -> ${afterReject}`);
   const orderC = await doc(`orders/${orderIdC}`);
   assert.equal(orderC.orderStatus, "cancelled");
   assert.equal(orderC.refundStatus, "refunded");
@@ -207,7 +210,7 @@ async function main() {
   await expectOk("transferWallet", customer.token, {recipientId: customer2.uid, amountMinor: 1000, idempotencyKey: "e2e-transfer-key-dddddddd"});
   const t1 = await doc(`customers/${customer.uid}`);
   const t2 = await doc(`customers/${customer2.uid}`);
-  assert.equal(t1.walletAmount, "240.00", "sender 250.00 - 10.00");
+  assert.equal(t1.walletAmount, "149.00", "sender 159.00 - 10.00");
   assert.equal(t2.walletAmount, "110.00", "recipient 100.00 + 10.00");
   await expectFail("transferWallet", owner.token, {recipientId: customer2.uid, amountMinor: 500, idempotencyKey: "e2e-transfer-key-eeeeeeee"}, "failed-precondition");
   await expectFail("transferWallet", driver.token, {recipientId: customer2.uid, amountMinor: 500, idempotencyKey: "e2e-transfer-key-ffffffff"}, "failed-precondition");
