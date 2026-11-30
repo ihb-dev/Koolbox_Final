@@ -105,6 +105,7 @@ jobs:
       # This variant reaches the configured live Firebase project. It is not
       # an emulator build and must not be used with real customer data.
       - name: Build debug APK
+        id: build_apk
         shell: bash
         run: |
           set +e
@@ -122,17 +123,23 @@ jobs:
         shell: bash
         run: |
           python3 - <<'PY'
-          import glob, json, os, re, subprocess
+          import glob, json, os, re, subprocess, sys
           from pathlib import Path
 
+          # Only surface exception types, never configuration values.
+          sys.excepthook = lambda kind, value, tb: print(
+              '::error::Certificate comparison failed: ' + kind.__name__, file=sys.stderr)
           apk = 'build/app/outputs/flutter-apk/app-debug.apk'
           candidates = sorted(glob.glob(os.environ['ANDROID_HOME'] + '/build-tools/*/apksigner'))
           if not candidates:
-              raise SystemExit('Android apksigner was not found; certificate comparison could not run.')
-          result = subprocess.run([candidates[-1], 'verify', '--print-certs', apk],
-                                  capture_output=True, text=True)
+              print('::error::Android apksigner was not found; certificate comparison could not run.')
+              raise SystemExit(1)
+          # Set the minimum SDK explicitly for signature verification.
+          result = subprocess.run([candidates[-1], 'verify', '--min-sdk-version', '23',
+                                   '--print-certs', apk], capture_output=True, text=True)
           if result.returncode:
-              raise SystemExit('APK signature verification failed; certificate comparison could not run.')
+              print('::error::APK signature verification failed; certificate comparison could not run.')
+              raise SystemExit(1)
           signatures = re.findall(r'Signer #\d+ certificate SHA-1 digest:\s*([0-9a-fA-F:]+)', result.stdout)
           with open('android/app/google-services.json', encoding='utf-8') as config:
               data = json.load(config)
@@ -146,7 +153,8 @@ jobs:
               and x['android_info'].get('certificate_hash')
           }
           if len(signatures) != 1:
-              raise SystemExit('Expected one APK signer; certificate comparison could not run.')
+              print('::error::Expected one APK signer; certificate comparison could not run.')
+              raise SystemExit(1)
           matches = signatures[0].replace(':', '').lower() in hashes
           message = ('APK SHA-1 matches an Android OAuth client in google-services.json.' if matches else
                      'APK SHA-1 does NOT match any Android OAuth client in google-services.json; Google sign-in is not verified.')
@@ -157,6 +165,7 @@ jobs:
               summary.write(message + '\n')
           PY
       - uses: actions/upload-artifact@v4
+        if: ${{ always() && steps.build_apk.outcome == 'success' }}
         with:
           name: customer-debug-live-firebase-apk
           path: Koolbox/customer/build/app/outputs/flutter-apk/app-debug.apk
