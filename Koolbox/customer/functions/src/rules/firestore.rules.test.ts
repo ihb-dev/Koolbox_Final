@@ -49,6 +49,10 @@ before(async () => {
       vendorId: "vendor-1",
       productName: "Test product",
     });
+    await setDoc(doc(firestore, "driver/driver-1"), {
+      driverId: "driver-1", vendorId: "vendor-1", walletAmount: "0.00",
+      location: {latitude: 24.7, longitude: 46.7},
+    });
     await setDoc(doc(firestore, "orders/order-1"), {
       id: "order-1",
       customerId: "customer-1",
@@ -163,6 +167,14 @@ test("product owners cannot reassign a product to another vendor", async () => {
   await assertFails(updateDoc(doc(otherDb, "product/product-1"), {
     productName: "Unauthorized update",
   }));
+  await assertFails(deleteDoc(doc(otherDb, "product/product-1")));
+  await assertFails(setDoc(doc(otherDb, "product/forged-product"), {
+    vendorId: "vendor-1", productName: "Forged",
+  }));
+  await assertSucceeds(setDoc(doc(ownerDb, "product/own-product"), {
+    vendorId: "vendor-1", productName: "Owned",
+  }));
+  await assertSucceeds(deleteDoc(doc(ownerDb, "product/own-product")));
 });
 
 test("order and wallet ledger writes remain server-only", async () => {
@@ -196,6 +208,34 @@ test("order reads are scoped to customer, assigned driver, restaurant owner, and
   await assertSucceeds(getDoc(doc(driverDb, "orders/order-1")));
   await assertSucceeds(getDoc(doc(restaurantDb, "orders/order-1")));
   await assertSucceeds(getDoc(doc(operatorDb, "orders/order-1")));
+});
+
+test("customer tracking must not expose the driver's private document", async () => {
+  const customerDb = environment.authenticatedContext("customer-1").firestore();
+  const otherDb = environment.authenticatedContext("customer-2").firestore();
+  const driverDb = environment.authenticatedContext("driver-1").firestore();
+  const ownerDb = environment.authenticatedContext("restaurant-owner").firestore();
+  await assertFails(getDoc(doc(customerDb, "driver/driver-1")));
+  await assertFails(getDoc(doc(otherDb, "driver/driver-1")));
+  await assertSucceeds(getDoc(doc(driverDb, "driver/driver-1")));
+  await assertSucceeds(getDoc(doc(ownerDb, "driver/driver-1")));
+});
+
+test("referrals cannot grant credit or create server-managed records", async () => {
+  const customerDb = environment.authenticatedContext("customer-1").firestore();
+  const otherDb = environment.authenticatedContext("customer-2").firestore();
+  await assertFails(setDoc(doc(customerDb, "referral/customer-1"), {
+    userId: "customer-1", referralBy: "customer-2", referralCode: "fake",
+  }));
+  await assertFails(updateDoc(doc(customerDb, "customers/customer-1"), {
+    walletAmount: "1000.00",
+  }));
+  await assertFails(updateDoc(doc(customerDb, "customers/customer-2"), {
+    walletAmount: "1000.00",
+  }));
+  await assertFails(setDoc(doc(otherDb, "wallet_transaction/fake-referral"), {
+    userId: "customer-2", amount: "1000.00", type: "referral",
+  }));
 });
 
 test("wallet ledger reads are restricted to its owner", async () => {

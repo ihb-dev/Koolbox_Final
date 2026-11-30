@@ -7,7 +7,9 @@ const assert = require("node:assert");
 const admin = require("firebase-admin");
 
 const PROJECT = process.env.GCLOUD_PROJECT || "demo-koolbox";
-const FN_HOST = process.env.FUNCTIONS_EMULATOR_HOST;
+// Firebase CLI supplies the Auth and Firestore emulator hosts to exec, but
+// does not currently export the Functions host. Its configured default is local.
+const FN_HOST = process.env.FUNCTIONS_EMULATOR_HOST || "127.0.0.1:5001";
 const AUTH_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST;
 const FIRESTORE_HOST = process.env.FIRESTORE_EMULATOR_HOST;
 assert.equal(PROJECT, "demo-koolbox", "E2E tests must use the demo-koolbox project");
