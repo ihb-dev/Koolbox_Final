@@ -70,8 +70,9 @@ jobs:
               echo '::error::Auth emulator host was not provided to the test.'
             elif grep -q 'FIRESTORE_EMULATOR_HOST must point' "$RUNNER_TEMP/e2e.log"; then
               echo '::error::Firestore emulator host was not provided to the test.'
-            elif grep -q 'expected success' "$RUNNER_TEMP/e2e.log"; then
-              echo '::error::A backend E2E operation did not succeed; inspect the job log.'
+            elif grep -q 'E2E_FAILURE' "$RUNNER_TEMP/e2e.log"; then
+              detail=$(grep 'E2E_FAILURE' "$RUNNER_TEMP/e2e.log" | head -1 | cut -c 1-300)
+              echo "::error::$detail"
             else
               echo '::error::Backend E2E failed; inspect the job log.'
             fi

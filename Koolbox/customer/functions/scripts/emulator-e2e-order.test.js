@@ -35,6 +35,9 @@ function call(name, token, data) {
 async function expectOk(name, token, data) {
   const res = await call(name, token, data);
   const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    console.error("E2E_FAILURE", name, res.status, body.error?.status || "unknown", body.error?.message || "no message");
+  }
   assert.ok(res.ok, `${name} expected success, got ${res.status}: ${JSON.stringify(body)}`);
   return body;
 }
