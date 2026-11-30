@@ -206,14 +206,14 @@ async function main() {
   assert.equal(orderC.orderStatus, "cancelled");
   assert.equal(orderC.refundStatus, "refunded");
 
-  console.log("[7/8] wallet transfers — customer authorized, restaurant + driver denied");
+  console.log("[7/8] wallet transfers — customer authorized; accounts without a customer wallet denied");
   await expectOk("transferWallet", customer.token, {recipientId: customer2.uid, amountMinor: 1000, idempotencyKey: "e2e-transfer-key-dddddddd"});
   const t1 = await doc(`customers/${customer.uid}`);
   const t2 = await doc(`customers/${customer2.uid}`);
   assert.equal(t1.walletAmount, "149.00", "sender 159.00 - 10.00");
   assert.equal(t2.walletAmount, "110.00", "recipient 100.00 + 10.00");
-  await expectFail("transferWallet", owner.token, {recipientId: customer2.uid, amountMinor: 500, idempotencyKey: "e2e-transfer-key-eeeeeeee"}, "failed-precondition");
-  await expectFail("transferWallet", driver.token, {recipientId: customer2.uid, amountMinor: 500, idempotencyKey: "e2e-transfer-key-ffffffff"}, "failed-precondition");
+  await expectFail("transferWallet", owner.token, {recipientId: customer2.uid, amountMinor: 500, idempotencyKey: "e2e-transfer-key-eeeeeeee"}, "not-found");
+  await expectFail("transferWallet", driver.token, {recipientId: customer2.uid, amountMinor: 500, idempotencyKey: "e2e-transfer-key-ffffffff"}, "not-found");
 
   await expectOk("adminCreditWallet", operator.token, {recipientId: customer2.uid, amountMinor: 2500, idempotencyKey: "e2e-credit-key-gggggggg", reason: "E2E customer goodwill credit"});
   assert.equal((await doc(`customers/${customer2.uid}`)).walletAmount, "135.00", "operator credit 110.00 + 25.00");
