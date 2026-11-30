@@ -118,10 +118,44 @@ jobs:
             echo '::error::Android APK build failed; see job log.'
           fi
           exit "$result"
-      - name: Report debug certificate fingerprints
+      - name: Compare APK signing certificate with Android OAuth
+        shell: bash
         run: |
-          keytool -list -v -keystore "$HOME/.android/debug.keystore" -alias androiddebugkey -storepass android -keypass android | grep -E 'SHA1:|SHA256:' | tee "$RUNNER_TEMP/debug-fingerprints.txt"
-          cat "$RUNNER_TEMP/debug-fingerprints.txt" >> "$GITHUB_STEP_SUMMARY"
+          python3 - <<'PY'
+          import glob, json, os, re, subprocess
+          from pathlib import Path
+
+          apk = 'build/app/outputs/flutter-apk/app-debug.apk'
+          candidates = sorted(glob.glob(os.environ['ANDROID_HOME'] + '/build-tools/*/apksigner'))
+          if not candidates:
+              raise SystemExit('Android apksigner was not found; certificate comparison could not run.')
+          result = subprocess.run([candidates[-1], 'verify', '--print-certs', apk],
+                                  capture_output=True, text=True)
+          if result.returncode:
+              raise SystemExit('APK signature verification failed; certificate comparison could not run.')
+          signatures = re.findall(r'Signer #\d+ certificate SHA-1 digest:\s*([0-9a-fA-F:]+)', result.stdout)
+          with open('android/app/google-services.json', encoding='utf-8') as config:
+              data = json.load(config)
+          hashes = {
+              x['android_info']['certificate_hash'].replace(':', '').lower()
+              for client in data['client']
+              if client['client_info']['android_client_info']['package_name'] == 'com.koolbox.customer'
+              for x in client.get('oauth_client', [])
+              if x.get('client_type') == 1
+              and x.get('android_info', {}).get('package_name') == 'com.koolbox.customer'
+              and x['android_info'].get('certificate_hash')
+          }
+          if len(signatures) != 1:
+              raise SystemExit('Expected one APK signer; certificate comparison could not run.')
+          matches = signatures[0].replace(':', '').lower() in hashes
+          message = ('APK SHA-1 matches an Android OAuth client in google-services.json.' if matches else
+                     'APK SHA-1 does NOT match any Android OAuth client in google-services.json; Google sign-in is not verified.')
+          print(message)
+          if not matches:
+              print('::warning::' + message)
+          with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a', encoding='utf-8') as summary:
+              summary.write(message + '\n')
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: customer-debug-live-firebase-apk
