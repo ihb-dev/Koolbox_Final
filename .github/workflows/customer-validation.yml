@@ -53,7 +53,7 @@ jobs:
               print('::error::Android signature verification failed.')
               raise SystemExit(1)
           found = list({m.group(0).replace(':', '').lower() for line in result.stdout.splitlines()
-                        if 'sha-1' in line.lower() and (m := re.search(r'(?i)\b(?:[0-9a-f]{2}:){19}[0-9a-f]{2}\b|\b[0-9a-f]{40}\b', line))})
+                        if 'sha-1' in line.lower() and 'certificate' in line.lower() and (m := re.search(r'(?i)\b(?:[0-9a-f]{2}:){19}[0-9a-f]{2}\b|\b[0-9a-f]{40}\b', line))})
           config = json.load(open('Koolbox/customer/android/app/google-services.json', encoding='utf-8'))
           hashes = {x['android_info']['certificate_hash'].replace(':', '').lower()
                     for c in config['client'] if c['client_info']['android_client_info']['package_name'] == 'com.koolbox.customer'
@@ -201,7 +201,7 @@ jobs:
               print('::error::APK signature verification failed; certificate comparison could not run.')
               raise SystemExit(1)
           signatures = list({m.group(0).replace(':', '').lower() for line in result.stdout.splitlines()
-                             if 'sha-1' in line.lower() and (m := re.search(r'(?i)\b(?:[0-9a-f]{2}:){19}[0-9a-f]{2}\b|\b[0-9a-f]{40}\b', line))})
+                             if 'sha-1' in line.lower() and 'certificate' in line.lower() and (m := re.search(r'(?i)\b(?:[0-9a-f]{2}:){19}[0-9a-f]{2}\b|\b[0-9a-f]{40}\b', line))})
           with open('android/app/google-services.json', encoding='utf-8') as config:
               data = json.load(config)
           hashes = {
