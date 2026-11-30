@@ -123,24 +123,31 @@ jobs:
         shell: bash
         run: |
           python3 - <<'PY'
-          import glob, json, os, re, subprocess, sys
+          import json, os, re, subprocess, sys, zipfile
           from pathlib import Path
 
           # Only surface exception types, never configuration values.
           sys.excepthook = lambda kind, value, tb: print(
               '::error::Certificate comparison failed: ' + kind.__name__, file=sys.stderr)
           apk = 'build/app/outputs/flutter-apk/app-debug.apk'
-          candidates = sorted(glob.glob(os.environ['ANDROID_HOME'] + '/build-tools/*/apksigner'))
-          if not candidates:
-              print('::error::Android apksigner was not found; certificate comparison could not run.')
+          # Read the v1 signer directly from the APK and verify its JAR signature.
+          # This avoids depending on a particular SDK build-tools revision.
+          verified = subprocess.run(['jarsigner', '-verify', apk], capture_output=True)
+          if verified.returncode:
+              print('::error::APK JAR signature verification failed; certificate comparison could not run.')
               raise SystemExit(1)
-          # Set the minimum SDK explicitly for signature verification.
-          result = subprocess.run([candidates[-1], 'verify', '--min-sdk-version', '23',
-                                   '--print-certs', apk], capture_output=True, text=True)
-          if result.returncode:
-              print('::error::APK signature verification failed; certificate comparison could not run.')
-              raise SystemExit(1)
-          signatures = re.findall(r'Signer #\d+ certificate SHA-1 digest:\s*([0-9a-fA-F:]+)', result.stdout)
+          with zipfile.ZipFile(apk) as archive:
+              blocks = [n for n in archive.namelist()
+                        if re.fullmatch(r'META-INF/[^/]+\.(RSA|DSA|EC)', n, re.I)]
+              if len(blocks) != 1:
+                  print('::error::Expected one APK JAR signer; certificate comparison could not run.')
+                  raise SystemExit(1)
+              block = archive.read(blocks[0])
+          cert = subprocess.run(['openssl', 'pkcs7', '-inform', 'DER', '-print_certs'],
+                                input=block, capture_output=True, check=True)
+          digest = subprocess.run(['openssl', 'x509', '-noout', '-fingerprint', '-sha1'],
+                                  input=cert.stdout, capture_output=True, text=False, check=True)
+          signatures = re.findall(r'=([0-9a-fA-F:]+)', digest.stdout.decode())
           with open('android/app/google-services.json', encoding='utf-8') as config:
               data = json.load(config)
           hashes = {
