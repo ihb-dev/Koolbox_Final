@@ -5,6 +5,9 @@ import 'dart:convert';
 import 'dart:developer' as developer;
 import 'dart:math';
 import 'package:crypto/crypto.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' hide Constant;
+import 'package:customer/constant/collection_name.dart';
+import 'package:customer/services/google_sign_in_error.dart';
 import 'package:customer/app/models/user_model.dart';
 import 'package:customer/app/modules/account_disabled_screen.dart';
 import 'package:customer/app/modules/dashboard_screen/views/dashboard_screen_view.dart';
@@ -14,7 +17,6 @@ import 'package:customer/constant/show_toast_dialog.dart';
 import 'package:customer/utils/fire_store_utils.dart';
 import 'package:customer/utils/notification_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -134,92 +136,81 @@ class LoginScreenController extends GetxController {
     }
   }
 
-  Future<UserCredential?> signInWithGoogle() async {
-    try {
-      await initializeGoogleSignIn();
-      if (!googleSignIn.supportsAuthenticate()) {
-        if (kDebugMode) {
-          print('This platform does not support authenticate().');
-        }
-        return null;
-      }
-
-      // Obtain the auth details from the request
-      GoogleSignInAccount? googleSignInAccount = await googleSignIn.authenticate();
-      final GoogleSignInAuthentication googleAuth = googleSignInAccount.authentication;
-
-      // Create a new credential
-      final credential = GoogleAuthProvider.credential(
-        idToken: googleAuth.idToken,
-      );
-
-      // Once signed in, return the UserCredential
-      return await FirebaseAuth.instance.signInWithCredential(credential);
-    } catch (e, stack) {
-      developer.log("Error in signInWithGoogle", error: e, stackTrace: stack);
+  Future<UserCredential> signInWithGoogle() async {
+    await initializeGoogleSignIn();
+    if (!googleSignIn.supportsAuthenticate()) {
+      throw UnsupportedError('Google authentication is not supported on this platform.');
     }
-    return null;
+    final account = await googleSignIn.authenticate();
+    final idToken = account.authentication.idToken;
+    if (idToken == null || idToken.isEmpty) {
+      throw StateError('Google did not return an ID token.');
+    }
+    return FirebaseAuth.instance.signInWithCredential(
+      GoogleAuthProvider.credential(idToken: idToken),
+    );
   }
 
+  bool _googleSignInInProgress = false;
+
   Future<void> loginWithGoogle() async {
+    if (_googleSignInInProgress) return;
+    _googleSignInInProgress = true;
     ShowToastDialog.showLoader("Please Wait..".tr);
+    String? errorMessage;
 
     try {
-      final value = await signInWithGoogle();
+      final credential = await signInWithGoogle();
+      final user = credential.user;
+      if (user == null) throw StateError('Firebase did not return a user.');
 
+      // An unavailable Firestore must not be mistaken for a missing profile.
+      final snapshot = await FireStoreUtils.fireStore
+          .collection(CollectionName.customers)
+          .doc(user.uid)
+          .get(const GetOptions(source: Source.server));
+      final data = snapshot.data();
+      final fcmToken = await NotificationService.getToken();
       ShowToastDialog.closeLoader();
 
-      if (value == null) {
-        ShowToastDialog.showToast("Google sign-in failed.".tr);
-        return;
-      }
-
-      final fcmToken = await NotificationService.getToken();
-
-      if (value.additionalUserInfo?.isNewUser == true) {
-        UserModel userModel = UserModel(
-          id: value.user?.uid,
-          email: value.user?.email,
-          firstName: value.user!.displayName,
-          profilePic: value.user?.photoURL,
+      if (!snapshot.exists) {
+        final profile = UserModel(
+          id: user.uid,
+          email: user.email,
+          firstName: user.displayName,
+          profilePic: user.photoURL,
           loginType: Constant.googleLoginType,
           fcmToken: fcmToken,
         );
-
-        Get.to(SignupScreenView(), arguments: {'userModel': userModel});
-      } else {
-        bool userExist = await FireStoreUtils.userExistOrNot(value.user!.uid);
-        ShowToastDialog.closeLoader();
-
-        if (userExist) {
-          UserModel? userModel = await FireStoreUtils.getUserProfile(value.user!.uid);
-
-          if (userModel != null) {
-            userModel.fcmToken = fcmToken;
-            await FireStoreUtils.updateUser(userModel);
-            if (userModel.isActive == true) {
-              Get.offAll(const DashboardScreenView());
-            } else {
-              Get.offAll(const AccountDisabledScreen());
-            }
-          } else {
-            ShowToastDialog.showToast("This account is not valid for this app.".tr);
-          }
-        } else {
-          UserModel userModel = UserModel(
-            id: value.user?.uid,
-            email: value.user?.email,
-            firstName: value.user?.displayName,
-            profilePic: value.user?.photoURL,
-            loginType: Constant.googleLoginType,
-            fcmToken: fcmToken,
-          );
-
-          Get.to(SignupScreenView(), arguments: {'userModel': userModel});
+        Get.to(() => const SignupScreenView(), arguments: {'userModel': profile});
+        return;
+      }
+      if (data == null) throw StateError('Customer profile is empty.');
+      final profile = UserModel.fromJson(data);
+      Constant.userModel = profile;
+      if (profile.isActive != true) {
+        Get.offAll(() => const AccountDisabledScreen());
+        return;
+      }
+      if (fcmToken.isNotEmpty) {
+        try {
+          await snapshot.reference.update({'fcmToken': fcmToken});
+          profile.fcmToken = fcmToken;
+        } catch (e) {
+          developer.log('Unable to update notification token', error: e);
         }
       }
-    } catch (e, stackTrace) {
-      developer.log("Error in loginWithGoogle: $e", stackTrace: stackTrace);
+      await Constant.getAddress();
+      Get.offAll(() => const DashboardScreenView());
+    } catch (e, stack) {
+      developer.log('Google sign-in failed', error: e, stackTrace: stack);
+      errorMessage = e is FirebaseException && e.plugin == 'cloud_firestore'
+          ? 'Unable to check your profile. Please check your connection and try again.'
+          : googleSignInErrorMessage(e);
+    } finally {
+      ShowToastDialog.closeLoader();
+      _googleSignInInProgress = false;
+      if (errorMessage != null) ShowToastDialog.showToast(errorMessage.tr);
     }
   }
 
