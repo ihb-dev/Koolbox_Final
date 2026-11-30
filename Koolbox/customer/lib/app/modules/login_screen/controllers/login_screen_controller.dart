@@ -117,16 +117,26 @@ class LoginScreenController extends GetxController {
   }
 
   final GoogleSignIn googleSignIn = GoogleSignIn.instance;
+  static Future<void>? _googleSignInInitialization;
 
   Future<void> initializeGoogleSignIn() async {
-    await googleSignIn.initialize(
-      serverClientId: Constant.clientIdForGoogleLogin,
+    final clientId = Constant.clientIdForGoogleLogin.trim();
+    final initialization = _googleSignInInitialization ??= googleSignIn.initialize(
+      serverClientId: clientId.isEmpty ? null : clientId,
     );
+    try {
+      await initialization;
+    } catch (_) {
+      if (identical(_googleSignInInitialization, initialization)) {
+        _googleSignInInitialization = null;
+      }
+      rethrow;
+    }
   }
 
   Future<UserCredential?> signInWithGoogle() async {
     try {
-      initializeGoogleSignIn();
+      await initializeGoogleSignIn();
       if (!googleSignIn.supportsAuthenticate()) {
         if (kDebugMode) {
           print('This platform does not support authenticate().');
