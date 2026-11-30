@@ -52,7 +52,8 @@ jobs:
                       print('Diagnostic category: ' + phrase)
               print('::error::Android signature verification failed.')
               raise SystemExit(1)
-          found = re.findall(r'Signer #\d+ certificate SHA-1 digest:\s*([0-9a-fA-F:]+)', result.stdout)
+          found = list({m.group(0).replace(':', '').lower() for line in result.stdout.splitlines()
+                        if 'sha-1' in line.lower() and (m := re.search(r'(?i)\b(?:[0-9a-f]{2}:){19}[0-9a-f]{2}\b|\b[0-9a-f]{40}\b', line))})
           config = json.load(open('Koolbox/customer/android/app/google-services.json', encoding='utf-8'))
           hashes = {x['android_info']['certificate_hash'].replace(':', '').lower()
                     for c in config['client'] if c['client_info']['android_client_info']['package_name'] == 'com.koolbox.customer'
@@ -66,7 +67,7 @@ jobs:
               raise SystemExit(1)
           matched = found[0].replace(':', '').lower() in hashes
           message = 'APK SHA-1 ' + ('matches' if matched else 'does NOT match') + ' the configured Android OAuth client.'
-          print(message)
+          print(('::notice::' if matched else '::warning::') + message)
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
               summary.write(message + '\n')
           if not matched:
@@ -184,31 +185,23 @@ jobs:
         shell: bash
         run: |
           python3 - <<'PY'
-          import json, os, re, subprocess, sys, zipfile
+          import glob, json, os, re, subprocess, sys
           from pathlib import Path
 
-          # Only surface exception types, never configuration values.
           sys.excepthook = lambda kind, value, tb: print(
               '::error::Certificate comparison failed: ' + kind.__name__, file=sys.stderr)
           apk = 'build/app/outputs/flutter-apk/app-debug.apk'
-          # Read the v1 signer directly from the APK and verify its JAR signature.
-          # This avoids depending on a particular SDK build-tools revision.
-          verified = subprocess.run(['jarsigner', '-verify', apk], capture_output=True)
-          if verified.returncode:
-              print('::error::APK JAR signature verification failed; certificate comparison could not run.')
+          candidates = sorted(glob.glob(os.environ['ANDROID_HOME'] + '/build-tools/*/apksigner'))
+          if not candidates:
+              print('::error::Android apksigner was not found; certificate comparison could not run.')
               raise SystemExit(1)
-          with zipfile.ZipFile(apk) as archive:
-              blocks = [n for n in archive.namelist()
-                        if re.fullmatch(r'META-INF/[^/]+\.(RSA|DSA|EC)', n, re.I)]
-              if len(blocks) != 1:
-                  print('::error::Expected one APK JAR signer; certificate comparison could not run.')
-                  raise SystemExit(1)
-              block = archive.read(blocks[0])
-          cert = subprocess.run(['openssl', 'pkcs7', '-inform', 'DER', '-print_certs'],
-                                input=block, capture_output=True, check=True)
-          digest = subprocess.run(['openssl', 'x509', '-noout', '-fingerprint', '-sha1'],
-                                  input=cert.stdout, capture_output=True, text=False, check=True)
-          signatures = re.findall(r'=([0-9a-fA-F:]+)', digest.stdout.decode())
+          result = subprocess.run([candidates[-1], 'verify', '--verbose', '--print-certs', apk],
+                                  capture_output=True, text=True)
+          if result.returncode:
+              print('::error::APK signature verification failed; certificate comparison could not run.')
+              raise SystemExit(1)
+          signatures = list({m.group(0).replace(':', '').lower() for line in result.stdout.splitlines()
+                             if 'sha-1' in line.lower() and (m := re.search(r'(?i)\b(?:[0-9a-f]{2}:){19}[0-9a-f]{2}\b|\b[0-9a-f]{40}\b', line))})
           with open('android/app/google-services.json', encoding='utf-8') as config:
               data = json.load(config)
           hashes = {
