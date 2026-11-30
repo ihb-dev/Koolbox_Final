@@ -74,7 +74,8 @@ jobs:
               detail=$(grep 'E2E_FAILURE' "$RUNNER_TEMP/e2e.log" | head -1 | cut -c 1-300)
               echo "::error::$detail"
             else
-              echo '::error::Backend E2E failed; inspect the job log.'
+              detail=$(grep -m1 -E 'AssertionError|^Error:|expected failure|expected error|must not|wallet must|wallet should' "$RUNNER_TEMP/e2e.log" | cut -c 1-300)
+              echo "::error::Backend E2E failed: ${detail:-inspect the job log}"
             fi
           fi
           exit "$result"

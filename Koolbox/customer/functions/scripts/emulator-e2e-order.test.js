@@ -52,7 +52,10 @@ async function expectFail(name, token, data, codePart) {
   const body = await res.json().catch(() => ({}));
   const detail = JSON.stringify(body);
   assert.ok(!res.ok, `${name} expected failure (${codePart}), got success ${detail}`);
-  assert.ok(detail.includes(codePart), `${name} expected error containing '${codePart}', got ${detail}`);
+  // Callable wire status names use uppercase underscores (PERMISSION_DENIED),
+  // while the SDK uses lowercase hyphens (permission-denied).
+  const actualCode = String(body.error?.status || "").toLowerCase().replaceAll("_", "-");
+  assert.equal(actualCode, codePart, `${name} expected ${codePart}, got ${detail}`);
   return body;
 }
 async function signUp(email) {
