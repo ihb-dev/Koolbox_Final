@@ -85,6 +85,13 @@ jobs:
         working-directory: Koolbox/customer
     steps:
       - uses: actions/checkout@v4
+      # The Android native build exhausted disk on the hosted runner. Remove
+      # only unrelated preinstalled toolchains, never workspace or SDK files.
+      - name: Free runner disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          df -h /
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
