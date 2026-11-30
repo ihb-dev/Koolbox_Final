@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'Koolbox/customer/**'
+      - 'Koolbox/admin_panel/**'
       - '.github/workflows/customer-validation.yml'
   workflow_dispatch:
 
@@ -43,7 +44,35 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get --enforce-lockfile
-      - run: flutter analyze
+      - name: Analyze Flutter source
+        shell: bash
+        run: |
+          set +e
+          flutter analyze --machine > "$RUNNER_TEMP/analysis.log" 2>&1
+          result=$?
+          cat "$RUNNER_TEMP/analysis.log"
+          if [ "$result" -ne 0 ]; then
+            awk -F '|' '/^(ERROR|WARNING)\|/ {print "::error::" $1 " " $3 " " $4 ":" $5 " " $8; count++; if (count == 12) exit}' "$RUNNER_TEMP/analysis.log"
+            echo '::error::Flutter analysis reported issues; inspect the job log for the complete list.'
+          fi
+          exit "$result"
+
+  admin-session:
+    name: Admin session guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: Koolbox/admin_panel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter test test/admin_session_guard_test.dart
 
   android-debug:
     name: Android emulator test APK
