@@ -92,7 +92,11 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.vendorId is string
         && get(/databases/$(database)/documents/vendors/$(request.resource.data.vendorId)).data.ownerId == request.auth.uid;
-      allow update, delete: if signedIn()
+      allow update: if signedIn()
+        && resource.data.vendorId is string
+        && request.resource.data.vendorId == resource.data.vendorId
+        && get(/databases/$(database)/documents/vendors/$(resource.data.vendorId)).data.ownerId == request.auth.uid;
+      allow delete: if signedIn()
         && resource.data.vendorId is string
         && get(/databases/$(database)/documents/vendors/$(resource.data.vendorId)).data.ownerId == request.auth.uid;
     }

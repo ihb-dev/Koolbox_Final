@@ -42,6 +42,13 @@ before(async () => {
     await setDoc(doc(firestore, "vendors/vendor-1"), {
       ownerId: "restaurant-owner",
     });
+    await setDoc(doc(firestore, "vendors/vendor-2"), {
+      ownerId: "other-owner",
+    });
+    await setDoc(doc(firestore, "product/product-1"), {
+      vendorId: "vendor-1",
+      productName: "Test product",
+    });
     await setDoc(doc(firestore, "orders/order-1"), {
       id: "order-1",
       customerId: "customer-1",
@@ -114,6 +121,18 @@ test("customers cannot change their wallet or identity-controlled fields", async
   }));
   await assertFails(updateDoc(doc(firestore, "customers/customer-1"), {
     userType: "admin",
+  }));
+});
+
+test("product owners cannot reassign a product to another vendor", async () => {
+  const ownerDb = environment.authenticatedContext("restaurant-owner").firestore();
+  const otherDb = environment.authenticatedContext("other-owner").firestore();
+  const product = doc(ownerDb, "product/product-1");
+
+  await assertSucceeds(updateDoc(product, {productName: "Updated product"}));
+  await assertFails(updateDoc(product, {vendorId: "vendor-2"}));
+  await assertFails(updateDoc(doc(otherDb, "product/product-1"), {
+    productName: "Unauthorized update",
   }));
 });
 

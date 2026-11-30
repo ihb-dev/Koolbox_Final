@@ -9,7 +9,16 @@ const admin = require("firebase-admin");
 const PROJECT = process.env.GCLOUD_PROJECT || "demo-koolbox";
 const FN_HOST = process.env.FUNCTIONS_EMULATOR_HOST;
 const AUTH_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST;
-assert.ok(FN_HOST && AUTH_HOST, "This script must run inside 'firebase emulators:exec'");
+const FIRESTORE_HOST = process.env.FIRESTORE_EMULATOR_HOST;
+assert.equal(PROJECT, "demo-koolbox", "E2E tests must use the demo-koolbox project");
+for (const [name, host] of Object.entries({
+  FUNCTIONS_EMULATOR_HOST: FN_HOST,
+  FIREBASE_AUTH_EMULATOR_HOST: AUTH_HOST,
+  FIRESTORE_EMULATOR_HOST: FIRESTORE_HOST,
+})) {
+  assert.ok(host && /^(127\.0\.0\.1|localhost):\d+$/.test(host),
+    `${name} must point to a local emulator; refusing to run`);
+}
 admin.initializeApp({projectId: PROJECT});
 const db = admin.firestore();
 const fnBase = `http://${FN_HOST}/${PROJECT}/us-central1`;
@@ -55,6 +64,16 @@ async function main() {
   const driver = await signUp("driver@koolbox.test");
   const operator = await signUp("operator@koolbox.test");
   await admin.auth().setCustomUserClaims(operator.uid, {orderOperator: true, walletAdmin: true, orderAdmin: true});
+  // Claims are embedded in ID tokens. The token issued before the claim update
+  // cannot authorize operator actions, so sign in again to obtain a fresh one.
+  const operatorLogin = await fetch(`http://${AUTH_HOST}/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo`, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({email: "operator@koolbox.test", password: "KoolboxTest!101", returnSecureToken: true}),
+  });
+  const operatorLoginBody = await operatorLogin.json();
+  assert.ok(operatorLogin.ok && operatorLoginBody.idToken, "operator token refresh failed");
+  operator.token = operatorLoginBody.idToken;
 
   console.log("[2/8] seeding shared deterministic test data");
   const area = [
