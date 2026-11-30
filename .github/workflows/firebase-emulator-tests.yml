@@ -1,0 +1,59 @@
+name: Firebase emulator tests
+
+on:
+  pull_request:
+    paths:
+      - 'Koolbox/customer/functions/**'
+      - 'Koolbox/customer/firestore.rules'
+      - 'Koolbox/customer/storage.rules'
+      - 'Koolbox/customer/firebase.json'
+      - '.github/workflows/firebase-emulator-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    name: Firestore and Storage rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: Koolbox/customer/functions
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.12.0'
+          cache: npm
+          cache-dependency-path: Koolbox/customer/functions/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm install --global firebase-tools@15.37.0 --ignore-scripts --no-audit --no-fund
+      - run: npm run test:rules
+
+  order-e2e:
+    name: Backend order journey (emulators)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: Koolbox/customer/functions
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.12.0'
+          cache: npm
+          cache-dependency-path: Koolbox/customer/functions/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm install --global firebase-tools@15.37.0 --ignore-scripts --no-audit --no-fund
+      - run: npm run test:e2e
