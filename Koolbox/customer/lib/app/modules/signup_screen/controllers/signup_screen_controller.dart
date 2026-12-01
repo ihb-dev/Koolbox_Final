@@ -35,7 +35,7 @@ class SignupScreenController extends GetxController {
   Rx<TextEditingController> addressController = TextEditingController().obs;
   Rx<TextEditingController> referralCodeController =
       TextEditingController().obs;
-  Rx<String?> countryCode = Constant.countryCode.obs;
+  Rx<String?> countryCode = (Constant.countryCode ?? '+213').obs;
   RxBool isPasswordVisible = true.obs;
   RxString loginType = "".obs;
   RxBool isFirstButtonEnabled = false.obs;
@@ -73,7 +73,7 @@ class SignupScreenController extends GetxController {
         if (argumentData['type'] != null) {
           loginType.value = argumentData['type'];
         } else if (argumentData['userModel'] != null) {
-          userModel.value = await argumentData['userModel'];
+          userModel.value = argumentData['userModel'] as UserModel;
           loginType.value = userModel.value.loginType!;
         }
         if (loginType.value == Constant.phoneLoginType) {
@@ -82,8 +82,8 @@ class SignupScreenController extends GetxController {
           countryCode.value = userModel.value.countryCode.toString();
         } else if (loginType.value == Constant.googleLoginType ||
             loginType.value == Constant.appleLoginType) {
-          emailController.value.text = userModel.value.email.toString();
-          countryCode.value = Constant.countryCode;
+          emailController.value.text = userModel.value.email ?? '';
+          countryCode.value = Constant.countryCode ?? '+213';
         }
       }
       update();
@@ -103,8 +103,8 @@ class SignupScreenController extends GetxController {
   Future<void> saveData() async {
     ShowToastDialog.showLoader("Please Wait..".tr);
     try {
-      String firstTwoChar =
-          firstNameController.value.text.substring(0, 2).toUpperCase();
+      String firstTwoChar = String.fromCharCodes(
+          firstNameController.value.text.trim().runes.take(2)).toUpperCase();
 
       userModel.value.firstName = firstNameController.value.text.trim();
       userModel.value.lastName = lastNameController.value.text.trim();
@@ -115,7 +115,7 @@ class SignupScreenController extends GetxController {
       userModel.value.password = passwordController.value.text;
       userModel.value.countryCode = countryCode.value;
       userModel.value.phoneNumber = mobileNumberController.value.text;
-      userModel.value.profilePic = '';
+      userModel.value.profilePic ??= '';
       userModel.value.createdAt = Timestamp.now();
       userModel.value.isActive = true;
       userModel.value.walletAmount = "0.0";
@@ -204,8 +204,8 @@ class SignupScreenController extends GetxController {
       }
 
       String fcmToken = await NotificationService.getToken();
-      String firstTwoChar =
-          firstNameController.value.text.substring(0, 2).toUpperCase();
+      String firstTwoChar = String.fromCharCodes(
+          firstNameController.value.text.trim().runes.take(2)).toUpperCase();
 
       userModel.value.id = value!.user!.uid;
       userModel.value.firstName = firstNameController.value.text.trim();

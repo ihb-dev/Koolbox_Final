@@ -97,7 +97,7 @@ class LoginPageController extends GetxController {
       }
       Constant.currentUserRole = RolePermissionModel.fromJson(
         roleDoc.data() as Map<String, dynamic>,
-      );
+      )..id = roleDoc.id;
       await AppSharedPreference.setString(
         AppSharedPreference.storedRoleId,
         roleId,

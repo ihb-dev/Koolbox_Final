@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The adaptive foreground already contains the logo. A solid backdrop
+         avoids drawing a second, oversized logo underneath it. -->
+    <color name="koolbox_launcher_background">#101010</color>
+</resources>

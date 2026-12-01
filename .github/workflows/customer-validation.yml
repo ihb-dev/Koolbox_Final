@@ -1,0 +1,243 @@
+name: Customer validation
+
+on:
+  pull_request:
+    paths:
+      - 'Koolbox/customer/**'
+      - 'Koolbox/admin_panel/**'
+      - '.github/workflows/customer-validation.yml'
+  workflow_dispatch:
+    inputs:
+      inspect_run_id:
+        description: Optional Customer validation run ID to inspect (leave empty to build normally)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  inspect-prior-apk:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.inspect_run_id != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@v4
+        with:
+          name: customer-debug-live-firebase-apk
+          path: apk
+          run-id: ${{ inputs.inspect_run_id }}
+          github-token: ${{ github.token }}
+      - name: Verify signature and compare OAuth certificate
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import glob, json, os, re, subprocess
+          tools = sorted(glob.glob(os.environ['ANDROID_HOME'] + '/build-tools/*/apksigner'))
+          if not tools:
+              print('::error::Android apksigner is unavailable.')
+              raise SystemExit(1)
+          result = subprocess.run([tools[-1], 'verify', '--verbose', '--print-certs', 'apk/app-debug.apk'], capture_output=True, text=True)
+          if result.returncode:
+              # Do not print raw command output: diagnostics can contain config data.
+              output = (result.stdout + result.stderr).lower()
+              for phrase in ['does not verify', 'missing', 'no signatures', 'no signers', 'unsigned', 'exception', 'invalid', 'malformed', 'not found']:
+                  if phrase in output:
+                      print('Diagnostic category: ' + phrase)
+              print('::error::Android signature verification failed.')
+              raise SystemExit(1)
+          found = list({m.group(0).replace(':', '').lower() for line in result.stdout.splitlines()
+                        if 'sha-1' in line.lower() and 'certificate' in line.lower() and (m := re.search(r'(?i)\b(?:[0-9a-f]{2}:){19}[0-9a-f]{2}\b|\b[0-9a-f]{40}\b', line))})
+          config = json.load(open('Koolbox/customer/android/app/google-services.json', encoding='utf-8'))
+          hashes = {x['android_info']['certificate_hash'].replace(':', '').lower()
+                    for c in config['client'] if c['client_info']['android_client_info']['package_name'] == 'com.koolbox.customer'
+                    for x in c.get('oauth_client', []) if x.get('client_type') == 1 and x.get('android_info', {}).get('package_name') == 'com.koolbox.customer' and x['android_info'].get('certificate_hash')}
+          if len(found) != 1:
+              print('::warning::Signer digest match count: ' + str(len(found)))
+              for line in result.stdout.splitlines():
+                  if 'signer' in line.lower() and ':' in line:
+                      print('::warning::Output label: ' + line.split(':', 1)[0][:100])
+              print('::error::Expected one Android APK signer.')
+              raise SystemExit(1)
+          matched = found[0].replace(':', '').lower() in hashes
+          message = 'APK SHA-1 ' + ('matches' if matched else 'does NOT match') + ' the configured Android OAuth client.'
+          print(('::notice::' if matched else '::warning::') + message)
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+              summary.write(message + '\n')
+          if not matched:
+              print('::warning::' + message)
+          PY
+
+  flutter-test:
+    name: Flutter tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: Koolbox/customer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter test
+
+  flutter-analyze:
+    name: Flutter analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: Koolbox/customer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Analyze Flutter source
+        shell: bash
+        run: |
+          set +e
+          flutter analyze --machine > "$RUNNER_TEMP/analysis.log" 2>&1
+          result=$?
+          cat "$RUNNER_TEMP/analysis.log"
+          if [ "$result" -ne 0 ]; then
+            head -n 12 "$RUNNER_TEMP/analysis.log" | while IFS= read -r line; do
+              printf '::warning::%s\n' "$line"
+            done
+            echo '::error::Flutter analysis reported issues; inspect the job log for the complete list.'
+          fi
+          exit "$result"
+
+  admin-session:
+    name: Admin session guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: Koolbox/admin_panel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter test test/admin_session_guard_test.dart
+
+  android-debug:
+    name: Android phone test APK (live Firebase)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: Koolbox/customer
+    steps:
+      - uses: actions/checkout@v4
+      # The Android native build exhausted disk on the hosted runner. Remove
+      # only unrelated preinstalled toolchains, never workspace or SDK files.
+      - name: Free runner disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          df -h /
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      # This variant reaches the configured live Firebase project. It is not
+      # an emulator build and must not be used with real customer data.
+      - name: Build debug APK
+        id: build_apk
+        shell: bash
+        run: |
+          set +e
+          flutter build apk --debug > "$RUNNER_TEMP/android-build.log" 2>&1
+          result=$?
+          cat "$RUNNER_TEMP/android-build.log"
+          if [ "$result" -ne 0 ]; then
+            if grep -Fq 'Existing debug keystore not found at the user .android/debug.keystore path' "$RUNNER_TEMP/android-build.log"; then
+              echo '::error::Gradle stopped: the existing debug keystore is absent. No replacement was generated.'
+            fi
+            if grep -q 'No space left on device' "$RUNNER_TEMP/android-build.log"; then
+              echo '::error::Android build ran out of runner disk space.'
+            fi
+            if grep -q '^e: .*\.gradle\.kts:' "$RUNNER_TEMP/android-build.log"; then
+              echo '::error::Gradle Kotlin configuration has a compilation error; see the full job log.'
+            fi
+            if grep -q '^.*Error: ' "$RUNNER_TEMP/android-build.log"; then
+              echo '::error::A build compiler error was reported; see the full job log.'
+            fi
+            echo '::error::Android APK build failed; see the full job log.'
+          fi
+          exit "$result"
+      - name: Compare APK signing certificate with Android OAuth
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import glob, json, os, re, subprocess, sys
+          from pathlib import Path
+
+          sys.excepthook = lambda kind, value, tb: print(
+              '::error::Certificate comparison failed: ' + kind.__name__, file=sys.stderr)
+          apk = 'build/app/outputs/flutter-apk/app-debug.apk'
+          candidates = sorted(glob.glob(os.environ['ANDROID_HOME'] + '/build-tools/*/apksigner'))
+          if not candidates:
+              print('::error::Android apksigner was not found; certificate comparison could not run.')
+              raise SystemExit(1)
+          result = subprocess.run([candidates[-1], 'verify', '--verbose', '--print-certs', apk],
+                                  capture_output=True, text=True)
+          if result.returncode:
+              print('::error::APK signature verification failed; certificate comparison could not run.')
+              raise SystemExit(1)
+          signatures = list({m.group(0).replace(':', '').lower() for line in result.stdout.splitlines()
+                             if 'sha-1' in line.lower() and 'certificate' in line.lower() and (m := re.search(r'(?i)\b(?:[0-9a-f]{2}:){19}[0-9a-f]{2}\b|\b[0-9a-f]{40}\b', line))})
+          with open('android/app/google-services.json', encoding='utf-8') as config:
+              data = json.load(config)
+          hashes = {
+              x['android_info']['certificate_hash'].replace(':', '').lower()
+              for client in data['client']
+              if client['client_info']['android_client_info']['package_name'] == 'com.koolbox.customer'
+              for x in client.get('oauth_client', [])
+              if x.get('client_type') == 1
+              and x.get('android_info', {}).get('package_name') == 'com.koolbox.customer'
+              and x['android_info'].get('certificate_hash')
+          }
+          if len(signatures) != 1:
+              print('::error::Expected one APK signer; certificate comparison could not run.')
+              raise SystemExit(1)
+          matches = signatures[0].replace(':', '').lower() in hashes
+          message = ('APK SHA-1 matches an Android OAuth client in google-services.json.' if matches else
+                     'APK SHA-1 does NOT match any Android OAuth client in google-services.json; Google sign-in is not verified.')
+          print(message)
+          if not matches:
+              print('::warning::' + message)
+          with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a', encoding='utf-8') as summary:
+              summary.write(message + '\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && steps.build_apk.outcome == 'success' }}
+        with:
+          name: customer-debug-live-firebase-apk
+          path: Koolbox/customer/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7

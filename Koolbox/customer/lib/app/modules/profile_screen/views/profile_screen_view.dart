@@ -81,8 +81,19 @@ class ProfileScreenView extends StatelessWidget {
                   ],
                 ),
               ),
-              body: controller.isLoading.value || Constant.userModel == null
+              body: controller.isLoading.value
                   ? Constant.loader()
+                  : !controller.hasProfile.value
+                      ? Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text('Unable to load your profile. Please try again.'.tr,
+                                  textAlign: TextAlign.center),
+                              TextButton(onPressed: controller.getData, child: Text('Retry'.tr)),
+                            ],
+                          ),
+                        )
                   : SingleChildScrollView(
                       child: Padding(
                         padding: paddingEdgeInsets(),
@@ -115,12 +126,9 @@ class ProfileScreenView extends StatelessWidget {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        if (Constant.userModel != null ||
-                                            Constant.userModel!.firstName!
-                                                .isNotEmpty)
+                                        if (controller.userModel.value.fullNameString() != 'N/A')
                                           TextCustom(
-                                            title: Constant.userModel!
-                                                .fullNameString(),
+                                            title: controller.userModel.value.fullNameString(),
                                             fontFamily: FontFamily.bold,
                                             fontSize: 18,
                                             maxLine: 1,
@@ -129,20 +137,9 @@ class ProfileScreenView extends StatelessWidget {
                                                 ? AppThemeData.grey100
                                                 : AppThemeData.grey900,
                                           ),
-                                        if (Constant.userModel!.phoneNumber !=
-                                                null ||
-                                            Constant.userModel!.phoneNumber!
-                                                .isNotEmpty ||
-                                            Constant.userModel!.countryCode!
-                                                .isNotEmpty ||
-                                            Constant.userModel!.countryCode !=
-                                                null)
+                                        if ((controller.userModel.value.phoneNumber ?? '').isNotEmpty)
                                           TextCustom(
-                                            title: Constant
-                                                    .userModel!.countryCode
-                                                    .toString() +
-                                                Constant.userModel!.phoneNumber
-                                                    .toString(),
+                                            title: '${controller.userModel.value.countryCode ?? ''}${controller.userModel.value.phoneNumber ?? ''}',
                                             fontSize: 14,
                                             fontFamily: FontFamily.light,
                                             maxLine: 1,

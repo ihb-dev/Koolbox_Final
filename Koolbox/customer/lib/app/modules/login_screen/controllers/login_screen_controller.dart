@@ -5,6 +5,10 @@ import 'dart:convert';
 import 'dart:developer' as developer;
 import 'dart:math';
 import 'package:crypto/crypto.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' hide Constant;
+import 'package:customer/constant/collection_name.dart';
+import 'package:customer/services/google_sign_in_error.dart';
+import 'package:customer/services/google_customer_profile.dart';
 import 'package:customer/app/models/user_model.dart';
 import 'package:customer/app/modules/account_disabled_screen.dart';
 import 'package:customer/app/modules/dashboard_screen/views/dashboard_screen_view.dart';
@@ -14,7 +18,6 @@ import 'package:customer/constant/show_toast_dialog.dart';
 import 'package:customer/utils/fire_store_utils.dart';
 import 'package:customer/utils/notification_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -117,99 +120,98 @@ class LoginScreenController extends GetxController {
   }
 
   final GoogleSignIn googleSignIn = GoogleSignIn.instance;
+  static Future<void>? _googleSignInInitialization;
 
   Future<void> initializeGoogleSignIn() async {
-    await googleSignIn.initialize(
-      serverClientId: Constant.clientIdForGoogleLogin,
+    final clientId = Constant.clientIdForGoogleLogin.trim();
+    final initialization = _googleSignInInitialization ??= googleSignIn.initialize(
+      serverClientId: clientId.isEmpty ? null : clientId,
     );
-  }
-
-  Future<UserCredential?> signInWithGoogle() async {
     try {
-      initializeGoogleSignIn();
-      if (!googleSignIn.supportsAuthenticate()) {
-        if (kDebugMode) {
-          print('This platform does not support authenticate().');
-        }
-        return null;
+      await initialization;
+    } catch (_) {
+      if (identical(_googleSignInInitialization, initialization)) {
+        _googleSignInInitialization = null;
       }
-
-      // Obtain the auth details from the request
-      GoogleSignInAccount? googleSignInAccount = await googleSignIn.authenticate();
-      final GoogleSignInAuthentication googleAuth = googleSignInAccount.authentication;
-
-      // Create a new credential
-      final credential = GoogleAuthProvider.credential(
-        idToken: googleAuth.idToken,
-      );
-
-      // Once signed in, return the UserCredential
-      return await FirebaseAuth.instance.signInWithCredential(credential);
-    } catch (e, stack) {
-      developer.log("Error in signInWithGoogle", error: e, stackTrace: stack);
+      rethrow;
     }
-    return null;
   }
+
+  Future<UserCredential> signInWithGoogle() async {
+    await initializeGoogleSignIn();
+    if (!googleSignIn.supportsAuthenticate()) {
+      throw UnsupportedError('Google authentication is not supported on this platform.');
+    }
+    final account = await googleSignIn.authenticate();
+    final idToken = account.authentication.idToken;
+    if (idToken == null || idToken.isEmpty) {
+      throw StateError('Google did not return an ID token.');
+    }
+    return FirebaseAuth.instance.signInWithCredential(
+      GoogleAuthProvider.credential(idToken: idToken),
+    ).timeout(const Duration(seconds: 20));
+  }
+
+  bool _googleSignInInProgress = false;
 
   Future<void> loginWithGoogle() async {
+    if (_googleSignInInProgress) return;
+    _googleSignInInProgress = true;
     ShowToastDialog.showLoader("Please Wait..".tr);
+    String? errorMessage;
+    var authenticated = false;
 
     try {
-      final value = await signInWithGoogle();
+      final credential = await signInWithGoogle();
+      final user = credential.user;
+      if (user == null) throw StateError('Firebase did not return a user.');
+      authenticated = true;
 
-      ShowToastDialog.closeLoader();
-
-      if (value == null) {
-        ShowToastDialog.showToast("Google sign-in failed.".tr);
+      // A server transaction prevents concurrent first logins from replacing
+      // an existing profile. Firestore errors must not be treated as absence.
+      final data = await GoogleCustomerProfile(FireStoreUtils.fireStore)
+          .ensure(user).timeout(const Duration(seconds: 20));
+      final profile = UserModel.fromJson(data);
+      Constant.userModel = profile;
+      if (profile.isActive != true) {
+        Get.offAll(() => const AccountDisabledScreen());
         return;
       }
-
-      final fcmToken = await NotificationService.getToken();
-
-      if (value.additionalUserInfo?.isNewUser == true) {
-        UserModel userModel = UserModel(
-          id: value.user?.uid,
-          email: value.user?.email,
-          firstName: value.user!.displayName,
-          profilePic: value.user?.photoURL,
-          loginType: Constant.googleLoginType,
-          fcmToken: fcmToken,
-        );
-
-        Get.to(SignupScreenView(), arguments: {'userModel': userModel});
-      } else {
-        bool userExist = await FireStoreUtils.userExistOrNot(value.user!.uid);
-        ShowToastDialog.closeLoader();
-
-        if (userExist) {
-          UserModel? userModel = await FireStoreUtils.getUserProfile(value.user!.uid);
-
-          if (userModel != null) {
-            userModel.fcmToken = fcmToken;
-            await FireStoreUtils.updateUser(userModel);
-            if (userModel.isActive == true) {
-              Get.offAll(const DashboardScreenView());
-            } else {
-              Get.offAll(const AccountDisabledScreen());
-            }
-          } else {
-            ShowToastDialog.showToast("This account is not valid for this app.".tr);
-          }
-        } else {
-          UserModel userModel = UserModel(
-            id: value.user?.uid,
-            email: value.user?.email,
-            firstName: value.user?.displayName,
-            profilePic: value.user?.photoURL,
-            loginType: Constant.googleLoginType,
-            fcmToken: fcmToken,
-          );
-
-          Get.to(SignupScreenView(), arguments: {'userModel': userModel});
+      try {
+        final fcmToken = await NotificationService.getToken()
+            .timeout(const Duration(seconds: 5));
+        if (fcmToken.isNotEmpty && fcmToken != profile.fcmToken) {
+          await FireStoreUtils.fireStore.collection(CollectionName.customers)
+              .doc(user.uid).update({'fcmToken': fcmToken})
+              .timeout(const Duration(seconds: 5));
+          profile.fcmToken = fcmToken;
         }
+      } catch (e) {
+        developer.log('Unable to update notification token', error: e);
       }
-    } catch (e, stackTrace) {
-      developer.log("Error in loginWithGoogle: $e", stackTrace: stackTrace);
+      // New Google users may not have saved an address yet. Address loading
+      // must not turn a successful authentication into a silent login failure.
+      try {
+        await (Constant.getAddress() as Future<dynamic>)
+            .timeout(const Duration(seconds: 5));
+      } catch (e) {
+        developer.log('Unable to restore selected address', error: e);
+      }
+      Get.offAll(() => const DashboardScreenView());
+    } catch (e, stack) {
+      developer.log('Google sign-in failed', error: e, stackTrace: stack);
+      if (e is TimeoutException && !authenticated) {
+        errorMessage = 'Network error. Please check your connection.';
+      } else if (e is TimeoutException ||
+          (e is FirebaseException && e.plugin == 'cloud_firestore')) {
+        errorMessage = 'Unable to check your profile. Please check your connection and try again.';
+      } else {
+        errorMessage = googleSignInErrorMessage(e);
+      }
+    } finally {
+      ShowToastDialog.closeLoader();
+      _googleSignInInProgress = false;
+      if (errorMessage != null) ShowToastDialog.showToast(errorMessage.tr);
     }
   }
 

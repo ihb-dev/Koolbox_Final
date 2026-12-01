@@ -57,7 +57,9 @@ Future<void> main() async {
       debugPrint('  Functions => $host:$functionsPort');
       debugPrint('  Storage   => $host:$storagePort');
     } catch (e) {
-      debugPrint('EMULATOR CONNECTION FAILED: $e');
+      debugPrint('EMULATOR CONFIGURATION FAILED: $e');
+      // Never continue with a partially configured set of Firebase services.
+      rethrow;
     }
     debugPrint('==========================================================');
   }

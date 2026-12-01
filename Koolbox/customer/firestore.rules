@@ -40,11 +40,28 @@ service cloud.firestore {
       );
     }
 
+    // The admin client must first read its own server-provisioned account and
+    // role to authenticate its UI. This does not grant operational access;
+    // role records and admin accounts remain server-managed.
+    match /admin/{adminId} {
+      allow get: if signedIn() && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+
+    match /role_permissions/{roleId} {
+      allow get: if signedIn()
+        && exists(/databases/$(database)/documents/admin/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admin/$(request.auth.uid)).data.isActive == true
+        && get(/databases/$(database)/documents/admin/$(request.auth.uid)).data.roleId == roleId;
+      allow list, create, update, delete: if false;
+    }
+
     match /customers/{customerId} {
       allow read: if ownsCustomer(customerId);
       allow create: if ownsCustomer(customerId)
         && request.resource.data.userType == 'user'
-        && request.resource.data.walletAmount in ['0', '0.0', '0.00', null];
+        && request.resource.data.walletAmount in ['0', '0.0', '0.00', null]
+        && request.resource.data.get('rewardPoints', null) in [null, '0', '0.0', 0];
       allow update: if ownsCustomer(customerId)
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasAny(['walletAmount', 'userType', 'isActive', 'rewardPoints']) == false;
@@ -92,7 +109,11 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.vendorId is string
         && get(/databases/$(database)/documents/vendors/$(request.resource.data.vendorId)).data.ownerId == request.auth.uid;
-      allow update, delete: if signedIn()
+      allow update: if signedIn()
+        && resource.data.vendorId is string
+        && request.resource.data.vendorId == resource.data.vendorId
+        && get(/databases/$(database)/documents/vendors/$(resource.data.vendorId)).data.ownerId == request.auth.uid;
+      allow delete: if signedIn()
         && resource.data.vendorId is string
         && get(/databases/$(database)/documents/vendors/$(resource.data.vendorId)).data.ownerId == request.auth.uid;
     }

@@ -1,0 +1,81 @@
+name: Firebase emulator tests
+
+on:
+  pull_request:
+    paths:
+      - 'Koolbox/customer/functions/**'
+      - 'Koolbox/customer/firestore.rules'
+      - 'Koolbox/customer/storage.rules'
+      - 'Koolbox/customer/firebase.json'
+      - '.github/workflows/firebase-emulator-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    name: Firestore and Storage rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: Koolbox/customer/functions
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.12.0'
+          cache: npm
+          cache-dependency-path: Koolbox/customer/functions/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm install --global firebase-tools@15.37.0 --ignore-scripts --no-audit --no-fund
+      - run: npm run test:rules
+
+  order-e2e:
+    name: Backend order journey (emulators)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: Koolbox/customer/functions
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.12.0'
+          cache: npm
+          cache-dependency-path: Koolbox/customer/functions/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm install --global firebase-tools@15.37.0 --ignore-scripts --no-audit --no-fund
+      - name: Run isolated backend journey
+        shell: bash
+        run: |
+          set +e
+          npm run test:e2e > "$RUNNER_TEMP/e2e.log" 2>&1
+          result=$?
+          cat "$RUNNER_TEMP/e2e.log"
+          if [ "$result" -ne 0 ]; then
+            if grep -q 'FUNCTIONS_EMULATOR_HOST must point' "$RUNNER_TEMP/e2e.log"; then
+              echo '::error::Functions emulator host was not provided to the test.'
+            elif grep -q 'FIREBASE_AUTH_EMULATOR_HOST must point' "$RUNNER_TEMP/e2e.log"; then
+              echo '::error::Auth emulator host was not provided to the test.'
+            elif grep -q 'FIRESTORE_EMULATOR_HOST must point' "$RUNNER_TEMP/e2e.log"; then
+              echo '::error::Firestore emulator host was not provided to the test.'
+            elif grep -q 'E2E_FAILURE' "$RUNNER_TEMP/e2e.log"; then
+              detail=$(grep 'E2E_FAILURE' "$RUNNER_TEMP/e2e.log" | head -1 | cut -c 1-300)
+              echo "::error::$detail"
+            else
+              detail=$(grep -m1 -E 'E2E FAILURE:|AssertionError|^Error:|expected failure|expected error|must not|wallet must|wallet should' "$RUNNER_TEMP/e2e.log" | cut -c 1-300)
+              echo "::error::Backend E2E failed: ${detail:-inspect the job log}"
+            fi
+          fi
+          exit "$result"
