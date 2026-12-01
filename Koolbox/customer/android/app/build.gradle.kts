@@ -9,6 +9,15 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Debug must use the existing user key; never silently create a replacement.
+// On Windows this is %USERPROFILE%\.android\debug.keystore.
+val userHome = if (System.getProperty("os.name").startsWith("Windows", ignoreCase = true)) {
+    System.getenv("USERPROFILE") ?: System.getProperty("user.home")
+} else {
+    System.getProperty("user.home")
+}
+val existingDebugKeystore = file("$userHome/.android/debug.keystore")
+
 val keystorePropertiesFile = rootProject.file("key.properties")
 val keystoreProperties = Properties()
 if (keystorePropertiesFile.exists()) {
@@ -20,6 +29,14 @@ val hasReleaseSigning = requiredSigningProperties.all {
 }
 
 gradle.taskGraph.whenReady {
+    // Check before any task executes, including AGP's ValidateSigning task,
+    // which otherwise creates a missing default debug keystore.
+    val buildingDebug = allTasks.any {
+        it.path.startsWith(":app:") && it.name.contains("debug", ignoreCase = true)
+    }
+    if (buildingDebug && !existingDebugKeystore.isFile) {
+        throw GradleException("Existing debug keystore not found at the user .android/debug.keystore path. No replacement will be generated.")
+    }
     val buildingRelease = allTasks.any {
         it.path == ":app:assembleRelease" || it.path == ":app:bundleRelease"
     }
@@ -53,6 +70,11 @@ android {
     }
 
     signingConfigs {
+        // Keep Android's standard debug alias/password defaults; select only
+        // the existing user's keystore rather than changing release signing.
+        getByName("debug") {
+            storeFile = existingDebugKeystore
+        }
         if (hasReleaseSigning) {
             create("release") {
                 storeFile = file(keystoreProperties.getProperty("storeFile"))
