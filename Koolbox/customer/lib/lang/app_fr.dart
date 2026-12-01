@@ -19,6 +19,8 @@ const Map<String, String> frFR = {
   "Google sign-in is not configured. Please contact support.": "La connexion Google n’est pas configurée. Contactez le support.",
   "An account already exists with a different sign-in method.": "Un compte existe déjà avec une autre méthode de connexion.",
   "Unable to check your profile. Please check your connection and try again.": "Impossible de vérifier votre profil. Vérifiez votre connexion et réessayez.",
+  "Unable to load your profile. Please try again.": "Impossible de charger votre profil. Veuillez réessayer.",
+  "Retry": "Réessayer",
   "Continue with Google": "Continuer avec Google",
   "Continue with Apple": "Continuer avec Apple",
   "Continue": "Continuer",

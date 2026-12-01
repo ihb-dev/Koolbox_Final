@@ -149,7 +149,7 @@ class LoginScreenController extends GetxController {
     }
     return FirebaseAuth.instance.signInWithCredential(
       GoogleAuthProvider.credential(idToken: idToken),
-    );
+    ).timeout(const Duration(seconds: 20));
   }
 
   bool _googleSignInInProgress = false;
@@ -159,15 +159,18 @@ class LoginScreenController extends GetxController {
     _googleSignInInProgress = true;
     ShowToastDialog.showLoader("Please Wait..".tr);
     String? errorMessage;
+    var authenticated = false;
 
     try {
       final credential = await signInWithGoogle();
       final user = credential.user;
       if (user == null) throw StateError('Firebase did not return a user.');
+      authenticated = true;
 
       // A server transaction prevents concurrent first logins from replacing
       // an existing profile. Firestore errors must not be treated as absence.
-      final data = await GoogleCustomerProfile(FireStoreUtils.fireStore).ensure(user);
+      final data = await GoogleCustomerProfile(FireStoreUtils.fireStore)
+          .ensure(user).timeout(const Duration(seconds: 20));
       final profile = UserModel.fromJson(data);
       Constant.userModel = profile;
       if (profile.isActive != true) {
@@ -175,22 +178,36 @@ class LoginScreenController extends GetxController {
         return;
       }
       try {
-        final fcmToken = await NotificationService.getToken();
+        final fcmToken = await NotificationService.getToken()
+            .timeout(const Duration(seconds: 5));
         if (fcmToken.isNotEmpty && fcmToken != profile.fcmToken) {
           await FireStoreUtils.fireStore.collection(CollectionName.customers)
-              .doc(user.uid).update({'fcmToken': fcmToken});
+              .doc(user.uid).update({'fcmToken': fcmToken})
+              .timeout(const Duration(seconds: 5));
           profile.fcmToken = fcmToken;
         }
       } catch (e) {
         developer.log('Unable to update notification token', error: e);
       }
-      await Constant.getAddress();
+      // New Google users may not have saved an address yet. Address loading
+      // must not turn a successful authentication into a silent login failure.
+      try {
+        await (Constant.getAddress() as Future<dynamic>)
+            .timeout(const Duration(seconds: 5));
+      } catch (e) {
+        developer.log('Unable to restore selected address', error: e);
+      }
       Get.offAll(() => const DashboardScreenView());
     } catch (e, stack) {
       developer.log('Google sign-in failed', error: e, stackTrace: stack);
-      errorMessage = e is FirebaseException && e.plugin == 'cloud_firestore'
-          ? 'Unable to check your profile. Please check your connection and try again.'
-          : googleSignInErrorMessage(e);
+      if (e is TimeoutException && !authenticated) {
+        errorMessage = 'Network error. Please check your connection.';
+      } else if (e is TimeoutException ||
+          (e is FirebaseException && e.plugin == 'cloud_firestore')) {
+        errorMessage = 'Unable to check your profile. Please check your connection and try again.';
+      } else {
+        errorMessage = googleSignInErrorMessage(e);
+      }
     } finally {
       ShowToastDialog.closeLoader();
       _googleSignInInProgress = false;

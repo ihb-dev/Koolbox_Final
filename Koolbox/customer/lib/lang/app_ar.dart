@@ -21,6 +21,8 @@ const Map<String, String> lnAr = {
   "Google sign-in is not configured. Please contact support.": "تعذر إعداد تسجيل الدخول باستخدام Google. يرجى التواصل مع الدعم.",
   "An account already exists with a different sign-in method.": "يوجد حساب مسبقاً باستخدام طريقة تسجيل دخول أخرى.",
   "Unable to check your profile. Please check your connection and try again.": "تعذر التحقق من ملفك. يرجى التحقق من الاتصال والمحاولة مجدداً.",
+  "Unable to load your profile. Please try again.": "تعذر تحميل ملفك الشخصي. يرجى المحاولة مرة أخرى.",
+  "Retry": "إعادة المحاولة",
   "Continue with Google": "متابعة باستخدام جوجل",
   "Continue with Apple": "متابعة باستخدام آبل",
   "Continue": "متابعة",
