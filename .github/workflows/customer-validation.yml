@@ -175,10 +175,19 @@ jobs:
           result=$?
           cat "$RUNNER_TEMP/android-build.log"
           if [ "$result" -ne 0 ]; then
-            tail -n 25 "$RUNNER_TEMP/android-build.log" | while IFS= read -r line; do
-              printf '::warning::%s\n' "$line"
-            done
-            echo '::error::Android APK build failed; see job log.'
+            if grep -Fq 'Existing debug keystore not found at the user .android/debug.keystore path' "$RUNNER_TEMP/android-build.log"; then
+              echo '::error::Gradle stopped: the existing debug keystore is absent. No replacement was generated.'
+            fi
+            if grep -q 'No space left on device' "$RUNNER_TEMP/android-build.log"; then
+              echo '::error::Android build ran out of runner disk space.'
+            fi
+            if grep -q '^e: .*\.gradle\.kts:' "$RUNNER_TEMP/android-build.log"; then
+              echo '::error::Gradle Kotlin configuration has a compilation error; see the full job log.'
+            fi
+            if grep -q '^.*Error: ' "$RUNNER_TEMP/android-build.log"; then
+              echo '::error::A build compiler error was reported; see the full job log.'
+            fi
+            echo '::error::Android APK build failed; see the full job log.'
           fi
           exit "$result"
       - name: Compare APK signing certificate with Android OAuth
