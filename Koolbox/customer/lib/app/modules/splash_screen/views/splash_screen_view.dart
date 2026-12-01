@@ -35,14 +35,14 @@ class SplashScreenView extends GetView<SplashScreenController> {
                   width: 80,
                 ),
                 spaceH(height: 16),
-                Obx(() => TextCustom(
-                      title: Constant.displayName,
-                      fontSize: 20,
-                      fontFamily: FontFamily.bold,
-                      color: themeChange.isDarkTheme()
-                          ? AppThemeData.lightSurface
-                          : AppThemeData.lightText,
-                    )),
+                TextCustom(
+                  title: Constant.displayName,
+                  fontSize: 20,
+                  fontFamily: FontFamily.bold,
+                  color: themeChange.isDarkTheme()
+                      ? AppThemeData.lightSurface
+                      : AppThemeData.lightText,
+                ),
                 TextCustom(
                   title: "Quick Bites, Big Delights".tr,
                   fontSize: 14,

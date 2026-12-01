@@ -35,11 +35,11 @@ Future<void> getCurrentCurrency() async {
     } else {
       Constant.currencyModel = CurrencyModel(
         id: "",
-        code: "USD",
+        code: "DZD",
         decimalDigits: 2,
         enable: true,
-        name: "US Dollar",
-        symbol: "\$",
+        name: "Algerian Dinar",
+        symbol: "د.ج",
         symbolAtRight: false,
       );
     }
@@ -47,11 +47,11 @@ Future<void> getCurrentCurrency() async {
     developer.log("Error fetching currency: $e");
     Constant.currencyModel = CurrencyModel(
       id: "",
-      code: "USD",
+      code: "DZD",
       decimalDigits: 2,
       enable: true,
-      name: "US Dollar",
-      symbol: "\$",
+      name: "Algerian Dinar",
+      symbol: "د.ج",
       symbolAtRight: false,
     );
   }

@@ -1,5 +1,6 @@
 // ignore_for_file: invalid_return_type_for_catch_error, depend_on_referenced_packages
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' as developer;
 import 'dart:math';
@@ -14,6 +15,7 @@ import 'package:customer/constant/constant.dart';
 import 'package:customer/constant/show_toast_dialog.dart';
 import 'package:customer/extension/string_extensions.dart';
 import 'package:customer/services/email_template_service.dart';
+import 'package:customer/services/email_customer_profile.dart';
 import 'package:customer/utils/fire_store_utils.dart';
 import 'package:customer/utils/notification_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -35,7 +37,7 @@ class SignupScreenController extends GetxController {
   Rx<TextEditingController> addressController = TextEditingController().obs;
   Rx<TextEditingController> referralCodeController =
       TextEditingController().obs;
-  Rx<String?> countryCode = Constant.countryCode.obs;
+  Rx<String?> countryCode = (Constant.countryCode ?? '+213').obs;
   RxBool isPasswordVisible = true.obs;
   RxString loginType = "".obs;
   RxBool isFirstButtonEnabled = false.obs;
@@ -72,8 +74,10 @@ class SignupScreenController extends GetxController {
       if (argumentData != null) {
         if (argumentData['type'] != null) {
           loginType.value = argumentData['type'];
+          final email = argumentData['email'];
+          if (email is String) emailController.value.text = email;
         } else if (argumentData['userModel'] != null) {
-          userModel.value = await argumentData['userModel'];
+          userModel.value = argumentData['userModel'] as UserModel;
           loginType.value = userModel.value.loginType!;
         }
         if (loginType.value == Constant.phoneLoginType) {
@@ -82,8 +86,8 @@ class SignupScreenController extends GetxController {
           countryCode.value = userModel.value.countryCode.toString();
         } else if (loginType.value == Constant.googleLoginType ||
             loginType.value == Constant.appleLoginType) {
-          emailController.value.text = userModel.value.email.toString();
-          countryCode.value = Constant.countryCode;
+          emailController.value.text = userModel.value.email ?? '';
+          countryCode.value = Constant.countryCode ?? '+213';
         }
       }
       update();
@@ -103,8 +107,8 @@ class SignupScreenController extends GetxController {
   Future<void> saveData() async {
     ShowToastDialog.showLoader("Please Wait..".tr);
     try {
-      String firstTwoChar =
-          firstNameController.value.text.substring(0, 2).toUpperCase();
+      String firstTwoChar = String.fromCharCodes(
+          firstNameController.value.text.trim().runes.take(2)).toUpperCase();
 
       userModel.value.firstName = firstNameController.value.text.trim();
       userModel.value.lastName = lastNameController.value.text.trim();
@@ -115,7 +119,7 @@ class SignupScreenController extends GetxController {
       userModel.value.password = passwordController.value.text;
       userModel.value.countryCode = countryCode.value;
       userModel.value.phoneNumber = mobileNumberController.value.text;
-      userModel.value.profilePic = '';
+      userModel.value.profilePic ??= '';
       userModel.value.createdAt = Timestamp.now();
       userModel.value.isActive = true;
       userModel.value.walletAmount = "0.0";
@@ -190,121 +194,93 @@ class SignupScreenController extends GetxController {
     }
   }
 
+  bool _emailSignupInProgress = false;
+
   Future<void> signUp() async {
-    String email = emailController.value.text.trim();
-    String password = passwordController.value.text.trim();
-
+    if (_emailSignupInProgress) return;
+    final email = emailController.value.text.trim();
+    final password = passwordController.value.text;
+    if (referralCodeController.value.text.trim().isNotEmpty) {
+      ShowToastDialog.showToast('Referral codes are temporarily unavailable. Please remove the code to continue.'.tr);
+      return;
+    }
+    _emailSignupInProgress = true;
     ShowToastDialog.showLoader("Please Wait..".tr);
-
+    String? errorMessage;
     try {
-      final value = await signUpEmailWithPass(email, password);
-
-      if (value?.user?.uid == null) {
-        throw Exception("User ID is null".tr);
-      }
-
-      String fcmToken = await NotificationService.getToken();
-      String firstTwoChar =
-          firstNameController.value.text.substring(0, 2).toUpperCase();
-
-      userModel.value.id = value!.user!.uid;
-      userModel.value.firstName = firstNameController.value.text.trim();
-      userModel.value.lastName = lastNameController.value.text.trim();
-      userModel.value.slug = Constant.fullNameString(
-              firstNameController.value.text, lastNameController.value.text)
-          .toSlug(delimiter: "-");
-      userModel.value.loginType = Constant.emailLoginType;
-      userModel.value.email = email;
-      userModel.value.password = password;
-      userModel.value.countryCode = countryCode.value;
-      userModel.value.phoneNumber = mobileNumberController.value.text;
-      userModel.value.profilePic = '';
-      userModel.value.fcmToken = fcmToken;
-      userModel.value.createdAt = Timestamp.now();
-      userModel.value.isActive = true;
-      userModel.value.walletAmount = "0.0";
-      userModel.value.userType = Constant.user;
-      userModel.value.searchEmailKeywords =
-          Constant.generateKeywords(emailController.value.text);
-      userModel.value.searchNameKeywords =
-          Constant.generateKeywords(userModel.value.fullNameString());
-
-      if (referralCodeController.value.text.isNotEmpty) {
-        bool isReferralValid = await FireStoreUtils.checkReferralCodeValidOrNot(
-            referralCodeController.value.text);
-        if (!isReferralValid) {
-          ShowToastDialog.closeLoader();
-          ShowToastDialog.showToast("Invalid Referral Code".tr);
+      final auth = FirebaseAuth.instance;
+      var user = auth.currentUser;
+      if (user != null) {
+        if (user.email?.toLowerCase() != email.toLowerCase() ||
+            !user.providerData.any((provider) => provider.providerId == 'password')) {
+          errorMessage = 'Please sign out of the current account before registering another account.';
           return;
         }
-
-        final referralUser = await FireStoreUtils.getReferralUserByCode(
-            referralCodeController.value.text);
-
-        if (referralUser != null) {
-          await addReferralAmount(
-              referralUser.userId.toString(), referralUser.role.toString());
-          await FireStoreUtils.referralAdd(ReferralModel(
-              userId: FireStoreUtils.getCurrentUid(),
-              referralBy: referralUser.userId,
-              role: Constant.user,
-              referralRole: referralUser.role,
-              referralCode: Constant.getReferralCode(firstTwoChar)));
-        } else {
-          await FireStoreUtils.referralAdd(ReferralModel(
-            userId: FireStoreUtils.getCurrentUid(),
-            referralBy: "",
-            role: Constant.user,
-            referralRole: "",
-            referralCode: Constant.getReferralCode(firstTwoChar),
-          ));
-        }
+        // A retry can only repair the currently authenticated password account;
+        // verify the password rather than trusting the email field alone.
+        await user.reauthenticateWithCredential(
+            EmailAuthProvider.credential(email: email, password: password));
       } else {
-        await FireStoreUtils.referralAdd(ReferralModel(
-          userId: FireStoreUtils.getCurrentUid(),
-          referralBy: "",
-          role: Constant.user,
-          referralRole: "",
-          referralCode: Constant.getReferralCode(firstTwoChar),
-        ));
+        final credential = await auth.createUserWithEmailAndPassword(
+            email: email, password: password);
+        user = credential.user;
       }
-
-      bool? updated = await FireStoreUtils.updateUser(userModel.value);
-
-      if (updated == true) {
-        Constant.userModel = await FireStoreUtils.getUserProfile(
-            FireStoreUtils.getCurrentUid()!);
-        final referralCode = referralCodeController.value.text.trim();
-        if (referralCode.isNotEmpty) {
-          await EmailTemplateService.sendEmail(
-            type: "refer_and_earn",
-            referralCode: referralCode,
-          );
-        }
-        await EmailTemplateService.sendEmail(type: "signup");
-        Get.offAll(const AccountCreatedView());
-      } else {
-        ShowToastDialog.showToast("Failed to update user data.".tr);
+      if (user == null) throw StateError('Firebase did not return a user.');
+      final uid = user.uid;
+      final candidate = UserModel(
+        id: uid,
+        firstName: firstNameController.value.text.trim(),
+        lastName: lastNameController.value.text.trim(),
+        slug: Constant.fullNameString(firstNameController.value.text,
+            lastNameController.value.text).toSlug(delimiter: '-'),
+        loginType: Constant.emailLoginType,
+        email: user.email ?? email,
+        countryCode: countryCode.value,
+        phoneNumber: mobileNumberController.value.text.trim(),
+        profilePic: '',
+        createdAt: Timestamp.now(),
+        isActive: true,
+        walletAmount: '0.0',
+        rewardPoints: '0',
+        userType: Constant.user,
+      );
+      candidate.searchEmailKeywords = Constant.generateKeywords(candidate.email ?? '');
+      candidate.searchNameKeywords = Constant.generateKeywords(candidate.fullNameString());
+      final profile = await ensureEmailCustomerProfile(
+          FireStoreUtils.fireStore, uid, candidate).timeout(const Duration(seconds: 20));
+      if (auth.currentUser?.uid != uid) throw StateError('Authentication changed during signup.');
+      Constant.userModel = profile;
+      if (profile.isActive != true) {
+        errorMessage = 'This user account has been disabled.';
+        return;
       }
+      Get.offAll(const AccountCreatedView());
     } on FirebaseAuthException catch (e) {
-      developer.log("FirebaseAuthException during sign up: ${e.code}");
-      String message;
+      developer.log('Email signup authentication failed', error: e.code);
       switch (e.code) {
         case 'email-already-in-use':
-          message = "This email is already in use.".tr;
+          errorMessage = 'This email is already in use. Please sign in to continue.';
           break;
         case 'invalid-email':
-          message = "The email address is not valid.".tr;
+          errorMessage = 'The email address is not valid.';
           break;
         case 'weak-password':
-          message = "The password is too weak.".tr;
+          errorMessage = 'The password is too weak.';
+          break;
+        case 'invalid-credential':
+        case 'wrong-password':
+          errorMessage = 'Invalid email or password. Please try again.';
           break;
         default:
-          message = "Authentication error: ${e.message}";
+          errorMessage = 'Unable to sign up. Please check your connection and try again.';
       }
-      ShowToastDialog.showToast(message);
+    } catch (e, stack) {
+      developer.log('Could not save customer profile', error: e, stackTrace: stack);
+      errorMessage = 'Unable to save your profile. Sign in and try again.';
     } finally {
       ShowToastDialog.closeLoader();
+      _emailSignupInProgress = false;
+      if (errorMessage != null) ShowToastDialog.showToast(errorMessage.tr);
     }
   }
 

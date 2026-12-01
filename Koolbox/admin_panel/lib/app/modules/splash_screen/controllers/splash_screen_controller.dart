@@ -1,5 +1,6 @@
 import 'package:admin_panel/app/constant/constants.dart';
 import 'package:admin_panel/app/utils/fire_store_utils.dart';
+import 'package:admin_panel/app/services/admin_session_guard.dart';
 import 'package:get/get.dart';
 
 import '../../../routes/app_pages.dart';
@@ -17,7 +18,15 @@ class SplashScreenController extends GetxController {
   Future<void> getData() async {
     isLoading.value = true;
     // await FireStoreUtils.getSettings();
-    bool isLogin = await FireStoreUtils.isLogin();
+    final hasAccount = await FireStoreUtils.isLogin();
+    final employee = Constant.employeeModel;
+    final role = Constant.currentUserRole;
+    final isLogin = canRestoreAdminSession(
+      hasAccount: hasAccount,
+      isActive: employee?.isActive,
+      accountRoleId: employee?.roleId,
+      loadedRoleId: role?.id,
+    );
 
     if (!isLogin && Get.currentRoute != Routes.LOGIN_PAGE) {
       Get.offAllNamed(Routes.LOGIN_PAGE);

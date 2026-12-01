@@ -90,11 +90,10 @@ class LanguageScreenView extends GetView {
                       "Choose your preferred language for the app interface."
                           .tr),
                   spaceH(height: 32),
-                  controller.isLoading.value
+                  Expanded(
+                    child: controller.isLoading.value
                       ? Constant.loader()
                       : GridView.builder(
-                          shrinkWrap: true,
-                          physics: NeverScrollableScrollPhysics(),
                           gridDelegate:
                               SliverGridDelegateWithFixedCrossAxisCount(
                                   crossAxisCount: 2,
@@ -148,7 +147,8 @@ class LanguageScreenView extends GetView {
                                 )),
                               ),
                             );
-                          })
+                          }),
+                  ),
                 ],
               ),
             ),

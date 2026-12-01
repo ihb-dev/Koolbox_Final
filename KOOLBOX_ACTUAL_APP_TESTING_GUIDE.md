@@ -14,23 +14,19 @@ firebase emulators:start --only functions,firestore,storage,auth --project demo-
 - Rule tests + unit tests without the UI: `cd functions && npm run test:rules` (runs 21 rules+storage assertions) and `npm test` (29 unit tests).
 
 ## 2. Load deterministic seed data
-```
-cd C:\Koolbox_Final\Koolbox\Database
-:: set FIRESTORE_EMULATOR_HOST=localhost:8080 first (see import.js)
-npm install && node import.js
-```
-Seed content (from Database/database.json): 18 collections — settings (incl. admin_commission, platform_fee_settings), zones, vendors (62), products (197), categories, coupons, subscription plans, languages, currencies.
+Do not run `Database/import.js` as an emulator seed without first reviewing and adapting it: it requires `config.json` containing a service account, and does not itself verify the target project or emulator host. A safe, independently verified emulator-only seeding procedure is still needed. Never use or commit production credentials for test seeding.
 
 ## 3. Create the four test accounts (Firebase Auth in emulator = instant email/password; NO real emails are sent)
-- EMULATOR ONLY creates users through the emulator UI at http://127.0.0.1:4000 (Authentication tab).
+- The checked-in customer/firebase.json disables the Emulator UI. Create test users with an Auth emulator client, or explicitly enable the UI locally before using it. Do not create test accounts in the production project.
 - Customer / Restaurant owner / Driver / Admin-test users. Activate the vendor + owner docs (active:true, isVerified:true) and driver (active:true, isVerified:true, isOnline:true) via the emulator Firestore data editor — the rules and the order machine rely on them.
 - Grant operator capability to the admin-test uid: `cd functions && npm run set-wallet-role -- <ADMIN-UID> walletAdmin` and again with orderOperator (script scripts/set-wallet-admin.js).
 - Do NOT paste passwords into chat or commit them. Emulator accounts disappear when you stop the emulator (export with `firebase emulators:export ./emulator-data` to keep them).
 
 ## 4. Point the apps at the emulator (debug builds)
-- Customer/Restaurant/Driver: debug builds automatically use emulators when `firebase.json` emulator host matches default ports — launch with:
-  `flutter run --debug` on each app project.
-- Use a real Android device/emulator with `--dart-define=USE_FIREBASE_EMULATORS=true` if wired, or connect the device to the host via `adb reverse tcp:8080 tcp:8080` + `adb reverse tcp:9099 tcp:9099` + `adb reverse tcp:5001 tcp:5001`.
+- **Customer does not use the emulators automatically**, even in debug mode. For an Android emulator run `flutter run --debug --dart-define=USE_EMULATORS=true` from `customer/`. Confirm the `KOOLBOX EMULATOR MODE ACTIVE` startup log before testing. Customer targets Auth 9099, Firestore 8180, Functions 5001 and Storage 9199; its Android emulator host defaults to `10.0.2.2`.
+- The configured emulators bind to `127.0.0.1` on the host. For a USB-connected device, use `adb reverse tcp:8180 tcp:8180`, `adb reverse tcp:9099 tcp:9099`, `adb reverse tcp:5001 tcp:5001`, and `adb reverse tcp:9199 tcp:9199`, then run Customer with `--dart-define=USE_EMULATORS=true --dart-define=EMULATOR_HOST=127.0.0.1`.
+- Emulator mode covers Auth, Firestore, Functions and Storage only; other services such as FCM and App Check are not emulated by this switch. The app's Firebase options still identify the configured Firebase project; validate project IDs, emulator connectivity and Android HTTP/network settings in an isolated test environment before entering test data. Do not assume an unreachable emulator is automatically detected at startup.
+- These flags are specific to Customer. Verify the Restaurant, Driver and Admin emulator configuration independently before testing them; do not assume they connect automatically.
 
 ## 5. End-to-end scenario (the mission's 17-step workflow)
 1. Customer signs in → browses → picks dishes → cart → checkout (wallet or COD).

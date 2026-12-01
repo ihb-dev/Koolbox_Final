@@ -85,13 +85,33 @@ Future<void> checkLanguage() async {
 }
 
 Future<void> reloadPermissions() async {
-  String storedId = await AppSharedPreference.getString(AppSharedPreference.storedRoleId);
-  if (storedId.isNotEmpty) {
-    DocumentSnapshot roleDoc = await FirebaseFirestore.instance.collection(CollectionName.rolePermissions).doc(storedId).get();
+  Constant.currentUserRole = null;
+  final user = FirebaseAuth.instance.currentUser;
+  if (user == null) return;
 
-    if (roleDoc.exists) {
-      Constant.currentUserRole = RolePermissionModel.fromJson(roleDoc.data() as Map<String, dynamic>);
+  try {
+    // Do not trust the locally stored role ID. Read the active account and its
+    // assigned role from the server before restoring the admin session.
+    final account = await FirebaseFirestore.instance
+        .collection(CollectionName.admin)
+        .doc(user.uid)
+        .get(const GetOptions(source: Source.server));
+    final accountData = account.data();
+    final roleId = accountData?['roleId'];
+    if (accountData?['isActive'] != true || roleId is! String || roleId.isEmpty) return;
+
+    final roleDoc = await FirebaseFirestore.instance
+        .collection(CollectionName.rolePermissions)
+        .doc(roleId)
+        .get(const GetOptions(source: Source.server));
+    final roleData = roleDoc.data();
+    if (roleData != null) {
+      Constant.currentUserRole = RolePermissionModel.fromJson(roleData)..id = roleDoc.id;
     }
+  } catch (e, stack) {
+    // A stale session, denied read or offline server must not crash startup or
+    // restore an unverified role. The splash screen returns to login instead.
+    developer.log('Could not restore admin permissions', error: e, stackTrace: stack);
   }
 }
 

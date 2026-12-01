@@ -24,7 +24,7 @@ import 'utils/preferences.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  Preferences.initPref();
+  await Preferences.initPref();
   try {
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   } catch (e, stackTrace) {
@@ -57,7 +57,9 @@ Future<void> main() async {
       debugPrint('  Functions => $host:$functionsPort');
       debugPrint('  Storage   => $host:$storagePort');
     } catch (e) {
-      debugPrint('EMULATOR CONNECTION FAILED: $e');
+      debugPrint('EMULATOR CONFIGURATION FAILED: $e');
+      // Never continue with a partially configured set of Firebase services.
+      rethrow;
     }
     debugPrint('==========================================================');
   }
