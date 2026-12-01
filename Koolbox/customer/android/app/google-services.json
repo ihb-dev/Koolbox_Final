@@ -12,7 +12,28 @@
           "package_name": "com.koolbox.customer"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "799528744697-c9q1besqms14ac02fuq6hifud91gs36e.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.koolbox.customer",
+            "certificate_hash": "b0105d864a9ea912404a415ee647a53436e51e8c"
+          }
+        },
+        {
+          "client_id": "799528744697-hb4s505k3ba3m26mtkacbh7klsvgjvh7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.koolbox.customer",
+            "certificate_hash": "047daed8c46ec0945e6cf5d222615f804bc90931"
+          }
+        },
+        {
+          "client_id": "799528744697-580406h4b1a13j8cn1oi8dr190m84tjg.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyC1UIjToQslTvkjQz1tVYjNJHarTttZpiw"
@@ -20,7 +41,70 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "799528744697-580406h4b1a13j8cn1oi8dr190m84tjg.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:799528744697:android:411700b2d280d966285428",
+        "android_client_info": {
+          "package_name": "com.koolbox.driver"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "799528744697-580406h4b1a13j8cn1oi8dr190m84tjg.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC1UIjToQslTvkjQz1tVYjNJHarTttZpiw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "799528744697-580406h4b1a13j8cn1oi8dr190m84tjg.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:799528744697:android:5303c5258957d6b0285428",
+        "android_client_info": {
+          "package_name": "com.koolbox.restaurant"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "799528744697-580406h4b1a13j8cn1oi8dr190m84tjg.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC1UIjToQslTvkjQz1tVYjNJHarTttZpiw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "799528744697-580406h4b1a13j8cn1oi8dr190m84tjg.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
