@@ -126,6 +126,20 @@ class LoginScreenView extends GetView<LoginScreenController> {
                         ],
                       ),
                       spaceH(height: 20),
+                      SizedBox(
+                        width: double.infinity,
+                        height: ScreenSize.height(6, context),
+                        child: OutlinedButton.icon(
+                          onPressed: () => controller.loginWithGoogle(),
+                          icon: SvgPicture.asset(
+                            'assets/icons/ic_google.svg',
+                            width: 22,
+                            height: 22,
+                          ),
+                          label: Text('Continue with Google'.tr),
+                        ),
+                      ),
+                      if (Constant.showPhoneLogin) spaceH(height: 12),
                       if (Constant.showPhoneLogin)
                         Row(
                           children: [

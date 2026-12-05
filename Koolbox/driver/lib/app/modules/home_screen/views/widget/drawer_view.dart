@@ -647,12 +647,17 @@ class DrawerView extends StatelessWidget {
                                         positiveString: "Delete".tr,
                                         negativeString: "Cancel".tr,
                                         positiveClick: () async {
-                                          controller.deleteUserAccount().then((value) async {
-                                            Navigator.pop(context);
-                                            await FirebaseAuth.instance.signOut();
-                                            Get.offAllNamed(Routes.LANDING_SCREEN);
-                                            ShowToastDialog.showToast("Account Deleted Successfully..".tr);
-                                          });
+                                          final deleted = await controller.deleteUserAccount();
+                                          if (!deleted) {
+                                            ShowToastDialog.showToast(
+                                              "Account deletion requires zero wallet balance, no pending withdrawals, and no active orders.".tr,
+                                            );
+                                            return;
+                                          }
+                                          Navigator.pop(context);
+                                          await FirebaseAuth.instance.signOut();
+                                          Get.offAllNamed(Routes.LANDING_SCREEN);
+                                          ShowToastDialog.showToast("Account Deleted Successfully..".tr);
                                         },
                                         positiveButtonTextColor: AppThemeData.primaryWhite,
                                         negativeButtonBorderColor: AppThemeData.grey400,
@@ -700,21 +705,19 @@ class DrawerView extends StatelessWidget {
                                   negativeString: "Cancel".tr,
                                   positiveClick: () async {
                                     if (Constant.driverUserModel != null) {
-                                      if (Constant.driverUserModel!.activeOrderIds != null && Constant.driverUserModel!.activeOrderIds!.isNotEmpty) {
-                                        controller.orderModel.value.orderStatus = OrderStatus.driverRejected;
-                                        controller.orderModel.value.driverId = null;
-                                        controller.orderModel.value.rejectedDriverIds ??= [];
-                                        controller.orderModel.value.rejectedDriverIds!.add(FireStoreUtils.getCurrentUid());
-                                        FireStoreUtils.updateOrder(controller.orderModel.value);
-
-                                        Constant.driverUserModel!.activeOrderIds = [];
-                                        Constant.driverUserModel!.status = "free";
+                                      if (Constant.driverUserModel!.activeOrderIds?.isNotEmpty ?? false) {
+                                        ShowToastDialog.showToast(
+                                          "Finish or reject your active orders before logging out.".tr,
+                                        );
+                                        return;
                                       }
 
                                       Constant.driverUserModel!.isOnline = false;
                                       Constant.driverUserModel!.fcmToken = "";
-
-                                      await FireStoreUtils.updateDriverUser(Constant.driverUserModel!);
+                                      if (!await FireStoreUtils.updateDriverUser(Constant.driverUserModel!)) {
+                                        ShowToastDialog.showToast("Could not update driver availability. Try again.".tr);
+                                        return;
+                                      }
                                     }
 
                                     await FirebaseAuth.instance.signOut();

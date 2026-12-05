@@ -52,12 +52,11 @@ class AppSessionController extends GetxController {
     // Languages are not user-scoped — load them once at startup.
     loadLanguages();
 
-    // Currency model is force-unwrapped by `Constant.amountShow` and
-    // `Constant.calculateFinalAmount`. Load it eagerly here so every
-    // detail / list screen can format prices regardless of which route
-    // the admin landed on first.
+    // Load the configured currency eagerly. If no active currency is
+    // available, amount displays remain explicitly unavailable rather than
+    // inventing a market currency or rendering a stale symbol.
     if (Constant.currencyModel == null) {
-      Constant.getCurrencyData();
+      unawaited(Constant.getCurrencyData());
     }
 
     // Profile depends on the signed-in user. The controller is

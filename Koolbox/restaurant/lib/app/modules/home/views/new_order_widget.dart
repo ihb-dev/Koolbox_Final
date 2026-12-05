@@ -6,8 +6,6 @@ import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'package:restaurant/app/models/cart_model.dart';
 import 'package:restaurant/app/models/order_model.dart';
-import 'package:restaurant/app/models/user_model.dart';
-import 'package:restaurant/app/models/wallet_transaction_model.dart';
 import 'package:restaurant/app/modules/driver_order_assign/views/driver_order_assign_view.dart';
 import 'package:restaurant/app/modules/help_support/views/help_support_view.dart';
 import 'package:restaurant/app/modules/home/controllers/home_controller.dart';
@@ -16,7 +14,6 @@ import 'package:restaurant/app/widget/global_widgets.dart';
 import 'package:restaurant/app/widget/text_widget.dart';
 import 'package:restaurant/constant/constant.dart';
 import 'package:restaurant/constant/order_status.dart';
-import 'package:restaurant/constant/send_notification.dart';
 import 'package:restaurant/constant_widgets/container_custom.dart';
 import 'package:restaurant/constant_widgets/round_shape_button.dart';
 import 'package:restaurant/themes/app_fonts.dart';
@@ -24,8 +21,6 @@ import 'package:restaurant/themes/app_theme_data.dart';
 import 'package:restaurant/themes/screen_size.dart';
 import 'package:restaurant/utils/dark_theme_provider.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:restaurant/utils/fire_store_utils.dart';
-import 'package:cloud_firestore/cloud_firestore.dart' hide Constant;
 
 class NewOrderWidget extends StatelessWidget {
   const NewOrderWidget({super.key});
@@ -281,41 +276,10 @@ class NewOrderWidget extends StatelessWidget {
                                           buttonTextColor: AppThemeData.primaryWhite,
                                           onTap: () async {
                                             pendingOrder.orderStatus = OrderStatus.orderRejected;
-                                            controller.updateOrder(pendingOrder);
-                                            UserModel? userModel = await FireStoreUtils.getCustomerUserProfile(pendingOrder.customerId.toString());
-                                            Map<String, dynamic> payLoad = <String, dynamic>{
-                                              "orderId": pendingOrder.id,
-                                              'customerId': userModel!.id.toString(),
-                                              'senderId': FireStoreUtils.getCurrentUid(),
-                                              'type': 'order',
-                                              'userType': Constant.user
-                                            };
-                                            await SendNotification.sendOneNotification(
-                                                isSaveNotification: true,
-                                                token: userModel.fcmToken.toString(),
-                                                title: "Order Rejected by Restaurant",
-                                                body: 'Your Order #${pendingOrder.id.toString().substring(0, 5)} has been Rejected by Restaurant.',
-                                                payload: payLoad,
-                                                isNewOrder: false);
-                                            if (pendingOrder.paymentStatus == true) {
-                                              WalletTransactionModel userTransactionModel = WalletTransactionModel(
-                                                  id: Constant.getUuid(),
-                                                  amount: pendingOrder.totalAmount.toString(),
-                                                  createdDate: Timestamp.now(),
-                                                  paymentType: 'Wallet',
-                                                  transactionId: pendingOrder.id,
-                                                  isCredit: true,
-                                                  type: "user",
-                                                  userId: pendingOrder.customerId!.toString(),
-                                                  note: "Order Cancelled");
-                                              final value = await FireStoreUtils.setWalletTransaction(userTransactionModel);
-                                              if (value == true) {
-                                                await FireStoreUtils.updateUserWallet(
-                                                  amount: "+${pendingOrder.totalAmount.toString()}",
-                                                  customerId: pendingOrder.customerId!.toString(),
-                                                );
-                                              }
-                                            }
+                                            if (!await controller.updateOrder(
+                                              pendingOrder,
+                                              reason: "Restaurant could not fulfil this order",
+                                            )) return;
                                             controller.newOrderList.remove(pendingOrder);
                                           },
                                           size: Size(157, ScreenSize.height(6, context)),
@@ -332,31 +296,16 @@ class NewOrderWidget extends StatelessWidget {
                                               pendingOrder.orderStatus = OrderStatus.orderAccepted;
                                               pendingOrder.foodIsReadyToPickup = false;
                                               controller.computeAndSaveEtaLocalFallback(pendingOrder);
-                                              controller.updateOrder(pendingOrder);
-                                              UserModel? userModel = await FireStoreUtils.getCustomerUserProfile(pendingOrder.customerId.toString());
-                                              if (userModel != null) {
-                                                Map<String, dynamic> payLoad = {
-                                                  "orderId": pendingOrder.id,
-                                                  'type': 'order',
-                                                  'customerId': userModel.id,
-                                                  'senderId': FireStoreUtils.getCurrentUid(),
-                                                  'userType': Constant.user
-                                                };
-                                                await SendNotification.sendOneNotification(
-                                                  isSaveNotification: true,
-                                                  token: userModel.fcmToken.toString(),
-                                                  title: "Order Accepted by Restaurant",
-                                                  body: 'Your Order #${pendingOrder.id.toString().substring(0, 5)} has been accepted by the restaurant.',
-                                                  payload: payLoad,
-                                                  isNewOrder: false,
-                                                );
-                                              }
+                                              if (!await controller.updateOrder(pendingOrder)) return;
                                               controller.newOrderList.remove(pendingOrder);
-                                              await controller.decreaseOrderForSubscription();
                                               return;
                                             }
 
                                             if (Constant.isSelfDelivery == true && Constant.vendorModel!.isSelfDelivery == true) {
+                                              pendingOrder.orderStatus = OrderStatus.orderAccepted;
+                                              pendingOrder.foodIsReadyToPickup = false;
+                                              controller.computeAndSaveEtaLocalFallback(pendingOrder);
+                                              if (!await controller.updateOrder(pendingOrder)) return;
                                               Get.to(DriverOrderAssignView(), arguments: {'OrderModel': pendingOrder, 'preparationTime': controller.minutes.value});
                                             } else {
                                               bool isDriverAvailable = await controller.checkNearestDriverAvailable(
@@ -420,27 +369,8 @@ class NewOrderWidget extends StatelessWidget {
                                               pendingOrder.orderStatus = OrderStatus.orderAccepted;
                                               pendingOrder.foodIsReadyToPickup = false;
                                               controller.computeAndSaveEtaLocalFallback(pendingOrder);
-                                              controller.updateOrder(pendingOrder);
-                                              UserModel? userModel = await FireStoreUtils.getCustomerUserProfile(pendingOrder.customerId.toString());
-                                              if (userModel != null) {
-                                                Map<String, dynamic> payLoad = {
-                                                  "orderId": pendingOrder.id,
-                                                  'type': 'order',
-                                                  'customerId': userModel.id,
-                                                  'senderId': FireStoreUtils.getCurrentUid(),
-                                                  'userType': Constant.user
-                                                };
-                                                await SendNotification.sendOneNotification(
-                                                  isSaveNotification: true,
-                                                  token: userModel.fcmToken.toString(),
-                                                  title: "Order Accepted by Restaurant",
-                                                  body: 'Your Order #${pendingOrder.id.toString().substring(0, 5)} has been accepted by the restaurant.',
-                                                  payload: payLoad,
-                                                  isNewOrder: false,
-                                                );
-                                              }
+                                              if (!await controller.updateOrder(pendingOrder)) return;
                                               controller.newOrderList.remove(pendingOrder);
-                                              await controller.decreaseOrderForSubscription();
                                             }
                                           },
                                           size: Size(157, ScreenSize.height(6, context)),

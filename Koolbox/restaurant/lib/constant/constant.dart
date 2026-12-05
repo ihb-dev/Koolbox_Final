@@ -41,6 +41,19 @@ class Constant {
   static OwnerModel? ownerModel;
   static VendorModel? vendorModel;
   static CurrencyModel? currencyModel;
+
+  /// The configured currency label, preferring its display symbol and falling
+  /// back to its ISO code. Null means no active, displayable currency exists.
+  static String? get currencySymbolOrCode {
+    final symbol = currencyModel?.symbol?.trim();
+    if (symbol != null && symbol.isNotEmpty) return symbol;
+    final code = currencyModel?.code?.trim();
+    if (code != null && code.isNotEmpty) return code;
+    return null;
+  }
+
+  /// Safe label for UI controls that expect a non-null prefix.
+  static String get currencyDisplaySymbol => currencySymbolOrCode ?? '—';
   static AdminCommission? adminCommission;
   static PlatFormFeeSettingModel? platFormFeeSettingModel;
   static AISettingModel? aiSetting;
@@ -61,14 +74,11 @@ class Constant {
   static String? appColor;
   static String appMinVersion = "1.0.0";
   static String? selectedMap;
-  static String senderId = "";
-  static String jsonFileURL = "";
   static String? referralAmount = "0.0";
   static String minimumAmountToWithdrawal = "0";
   static String minimumAmountToDeposit = "100";
   static String radius = "0";
   static String googleMapKey = "";
-  static String notificationServerKey = "";
   static String clientIdForGoogleLogin = "";
   static String termsAndConditions = "";
   static String privacyPolicy = "";
@@ -482,7 +492,7 @@ class Constant {
       double finalAmount = (subTotal - discount) + taxAmount + deliveryCharge + deliveryTaxAmount + packagingFee + packagingTaxAmount + platformFee + deliveryTip;
 
       return double.parse(
-        finalAmount.toStringAsFixed(Constant.currencyModel!.decimalDigits!),
+        finalAmount.toStringAsFixed((Constant.currencyModel?.decimalDigits ?? 2).clamp(0, 4).toInt()),
       );
     } catch (e) {
       developer.log(
@@ -691,22 +701,16 @@ class Constant {
   }
 
   static String amountShow({required String? amount}) {
-    try {
-      double parsedAmount = double.parse(amount.toString());
-      int decimals = Constant.currencyModel?.decimalDigits ?? 2;
-      String symbol = Constant.currencyModel?.symbol ?? '';
+    final value = double.tryParse(amount?.trim() ?? '');
+    final currencyLabel = Constant.currencySymbolOrCode;
+    if (value == null || !value.isFinite || currencyLabel == null) return 'N/A';
 
-      if (Constant.currencyModel?.symbolAtRight == true) {
-        return "${parsedAmount.toStringAsFixed(decimals)} $symbol";
-      } else {
-        return "$symbol ${parsedAmount.toStringAsFixed(decimals)}";
-      }
-    } catch (e, stack) {
-      developer.log("Error Amount Show:", error: e, stackTrace: stack);
-      return "N/A";
-    }
+    final digits = (Constant.currencyModel?.decimalDigits ?? 2).clamp(0, 4).toInt();
+    final formatted = value.toStringAsFixed(digits);
+    return Constant.currencyModel?.symbolAtRight == true
+        ? '$formatted $currencyLabel'
+        : '$currencyLabel $formatted';
   }
-
   static String timestampToDate(Timestamp timestamp) {
     try {
       DateTime dateTime = timestamp.toDate();

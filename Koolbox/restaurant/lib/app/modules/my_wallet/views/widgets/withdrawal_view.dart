@@ -6,8 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'package:restaurant/app/models/bank_detail_model.dart';
-import 'package:restaurant/app/models/employee_model.dart';
-import 'package:restaurant/app/models/owner_model.dart';
 import 'package:restaurant/app/models/withdraw_model.dart';
 import 'package:restaurant/app/modules/dashboard_screen/views/dashboard_screen_view.dart';
 import 'package:restaurant/app/modules/my_wallet/controllers/my_wallet_controller.dart';
@@ -16,10 +14,8 @@ import 'package:restaurant/app/widget/global_widgets.dart';
 import 'package:restaurant/app/widget/text_field_widget.dart';
 import 'package:restaurant/app/widget/text_widget.dart';
 import 'package:restaurant/constant/constant.dart';
-import 'package:restaurant/constant/send_notification.dart';
 import 'package:restaurant/constant/show_toast_dialogue.dart';
 import 'package:restaurant/constant_widgets/round_shape_button.dart';
-import 'package:restaurant/services/email_template_service.dart';
 import 'package:restaurant/themes/app_fonts.dart';
 import 'package:restaurant/themes/app_theme_data.dart';
 import 'package:restaurant/utils/dark_theme_provider.dart';
@@ -106,7 +102,7 @@ class WithdrawalView extends StatelessWidget {
                         FilteringTextInputFormatter.allow(RegExp("[0-9]")),
                       ],
                       prefix: TextCustom(
-                          title: " ${Constant.currencyModel!.symbol.toString()}  |", fontSize: 16, color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800),
+                          title: " ${Constant.currencyDisplaySymbol.toString()}  |", fontSize: 16, color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800),
                     ),
                     spaceH(height: 4),
                     TextCustom(
@@ -288,44 +284,15 @@ class WithdrawalView extends StatelessWidget {
                               withdrawModel.note = controller.withdrawalNoteController.value.text;
                               withdrawModel.createdDate = Timestamp.now();
                               withdrawModel.bankDetails = controller.selectedBankMethod.value;
-                              await FireStoreUtils.updateOwnerWallet(amount: "-${controller.withdrawalAmountController.value.text}", ownerID: Constant.ownerModel!.id.toString());
-
                               final value = await FireStoreUtils.setWithdrawRequest(withdrawModel);
+                              ShowToastDialog.closeLoader();
                               if (value == true) {
                                 controller.getProfileData();
-                                controller.withdrawalAmountController.value.text != "";
-                                ShowToastDialog.closeLoader();
                                 ShowToastDialog.toast("Withdrawal request sent to admin.".tr);
                                 Get.offAll(const CompleteWithdrawView());
-
-                                OwnerModel? ownerModel = await FireStoreUtils.getOwnerProfile(FireStoreUtils.getCurrentUid().toString());
-                                EmployeeModel? employeeModel = await FireStoreUtils.getAdminProfile();
-                                if (employeeModel != null && employeeModel.fcmToken != null) {
-                                  SendNotification.sendOneNotification(
-                                    isSaveNotification: true,
-                                    token: employeeModel.fcmToken!,
-                                    title: 'New Withdrawal Request'.tr,
-                                    body: '${ownerModel!.fullNameString()} requested a withdrawal of '
-                                        '${Constant.amountShow(amount: controller.withdrawalAmountController.value.text)}',
-                                    payload: {
-                                      "type": "withdraw",
-                                      "orderId": withdrawModel.id,
-                                      "employeeId": employeeModel.id,
-                                      "ownerId": ownerModel.id,
-                                      "senderId": FireStoreUtils.getCurrentUid(),
-                                      'userType': Constant.employee
-                                    },
-                                    isNewOrder: false,
-                                  );
-                                }
-                                await EmailTemplateService.sendEmail(
-                                  type: 'withdraw_request',
-                                  toEmail: ownerModel!.email.toString(),
-                                  variables: {
-                                    'name': "${ownerModel.firstName} ${ownerModel.lastName}",
-                                    'amount': Constant.amountShow(amount: controller.withdrawalAmountController.value.text),
-                                    'app_name': Constant.appName.value
-                                  },
+                              } else {
+                                ShowToastDialog.errorToast(
+                                  "Withdrawal request could not be submitted. Your wallet was not changed.".tr,
                                 );
                               }
                             }

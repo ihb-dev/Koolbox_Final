@@ -116,7 +116,6 @@ class PaymentMethodView extends StatelessWidget {
     final order = OrderModel()
       ..id = Constant.getUuid()
       ..customerId = FireStoreUtils.getCurrentUid()
-      ..otp = Constant.getOTPCode()
       ..vendorId = controller.cartItems.first.vendorId
       ..orderStatus = OrderStatus.orderPending
       ..paymentType = controller.selectedPaymentMethod.value

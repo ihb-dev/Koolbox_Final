@@ -184,7 +184,7 @@ class LandingPageModel {
       'linkedinUrl': linkedinUrl,
       'youtubeUrl': youtubeUrl,
       'footerText': footerText,
-      'isPublished': isPublished ?? true,
+      'isPublished': isPublished ?? false,
     };
   }
 }

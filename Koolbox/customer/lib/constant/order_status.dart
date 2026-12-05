@@ -17,6 +17,14 @@ class OrderStatus {
   static const String driverRejected = "driver_rejected";
   static const String driverPickup = "driver_picked";
 
+  // Raw public lifecycle states stored by Cloud Functions. Queries must use
+  // these values because the legacy display mapping only runs after fetching.
+  static const String lifecyclePending = "pending";
+  static const String lifecyclePreparing = "preparing";
+  static const String lifecycleOnTheWay = "on_the_way";
+  static const String lifecycleCompleted = "completed";
+  static const String lifecycleCancelled = "cancelled";
+
   static String getOrderStatusTitle(String status) {
     try {
       String bookingStatus = '';

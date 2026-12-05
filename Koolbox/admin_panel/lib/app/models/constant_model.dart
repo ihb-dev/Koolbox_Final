@@ -1,8 +1,9 @@
 // ignore_for_file: non_constant_identifier_names
 
+/// Allowlisted, non-secret application settings shared with the Admin Panel.
+/// Service-account URLs, FCM server keys and payment credentials are not part
+/// of this client model.
 class ConstantModel {
-  String? jsonFileURL;
-  String? notificationServerKey;
   String? webNotificationKey;
   String? clientIdForGoogleLogin;
   String? minimumAmountDeposit;
@@ -25,18 +26,18 @@ class ConstantModel {
   bool? isDriverDocumentVerification;
   bool? isSelfDelivery;
   bool? isDeliveryCharge;
-  MapSettingModel? mapSettings;
   bool? isSubscriptionEnable;
+  MapSettingModel? mapSettings;
 
   ConstantModel({
-    this.jsonFileURL,
-    this.notificationServerKey,
     this.webNotificationKey,
-    this.privacyPolicy,
-    this.termsAndConditions,
+    this.clientIdForGoogleLogin,
     this.minimumAmountDeposit,
     this.minimumAmountWithdraw,
     this.minimumAmountToOrderAccept,
+    this.referralAmount,
+    this.privacyPolicy,
+    this.termsAndConditions,
     this.aboutApp,
     this.customerAppColor,
     this.appName,
@@ -48,74 +49,68 @@ class ConstantModel {
     this.driverAppMinVersion,
     this.restaurantAppMinVersion,
     this.isVendorDocumentVerification,
-    this.referralAmount,
     this.isDriverDocumentVerification,
     this.isSelfDelivery,
     this.mapSettings,
     this.isDeliveryCharge,
     this.isSubscriptionEnable,
-    this.clientIdForGoogleLogin,
   });
 
   ConstantModel.fromJson(Map<String, dynamic> json) {
-    jsonFileURL = json['jsonFileURL'] ?? '';
-    notificationServerKey = json['notification_senderId'] ?? '';
-    webNotificationKey = json['web_notification_key'] ?? '';
+    webNotificationKey = json['webNotificationKey'] ?? '';
     privacyPolicy = json['privacyPolicy'] ?? '';
     termsAndConditions = json['termsAndConditions'] ?? '';
-    minimumAmountDeposit = json['minimum_amount_deposit'] ?? "";
-    referralAmount = json['referral_Amount'];
-    minimumAmountWithdraw = json['minimum_amount_withdraw'] ?? "";
-    minimumAmountToOrderAccept = json['minimumAmountToOrderAccept'] ?? "";
+    minimumAmountDeposit = json['minimum_amount_deposit'] ?? '';
+    referralAmount = json['referral_Amount'] ?? '';
+    minimumAmountWithdraw = json['minimum_amount_withdraw'] ?? '';
+    minimumAmountToOrderAccept = json['minimumAmountToOrderAccept'] ?? '';
     aboutApp = json['aboutApp'] ?? '';
     customerAppColor = json['customerAppColor'] ?? '';
     appName = json['appName'] ?? '';
     countryCode = json['countryCode'] ?? '';
-    secondsForOrderCancel = json['secondsForOrderCancel'];
+    secondsForOrderCancel = json['secondsForOrderCancel'] ?? '60';
     restaurantAppColor = json['restaurantAppColor'] ?? '';
     driverAppColor = json['driverAppColor'] ?? '';
     customerAppMinVersion = json['customerAppMinVersion'] ?? '';
     restaurantAppMinVersion = json['restaurantAppMinVersion'] ?? '';
     driverAppMinVersion = json['driverAppMinVersion'] ?? '';
-    isVendorDocumentVerification = json['isVendorDocumentVerification'];
-    isDriverDocumentVerification = json['isDriverDocumentVerification'];
-    isSelfDelivery = json['isSelfDelivery'];
-    isDeliveryCharge = json['isDeliveryCharge'];
-    isSubscriptionEnable = json['isSubscriptionEnable'];
-    clientIdForGoogleLogin = json['clientIdForGoogleLogin'];
-    mapSettings = json["mapSettings"] == null ? null : MapSettingModel.fromJson(json["mapSettings"]);
+    isVendorDocumentVerification = json['isVendorDocumentVerification'] == true;
+    isDriverDocumentVerification = json['isDriverDocumentVerification'] == true;
+    isSelfDelivery = json['isSelfDelivery'] == true;
+    isDeliveryCharge = json['isDeliveryCharge'] == true;
+    isSubscriptionEnable = json['isSubscriptionEnable'] == true;
+    clientIdForGoogleLogin = json['clientIdForGoogleLogin'] ?? '';
+    mapSettings = json['mapSettings'] == null ? null : MapSettingModel.fromJson(json['mapSettings']);
   }
 
+  /// The VAPID browser public key is intentionally read-only. This update map
+  /// contains only server-validated, non-secret fields.
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['jsonFileURL'] = jsonFileURL ?? "";
-    data['notification_senderId'] = notificationServerKey ?? "";
-    data['web_notification_key'] = webNotificationKey ?? "";
-    data['minimum_amount_deposit'] = minimumAmountDeposit ?? "";
-    data['minimum_amount_withdraw'] = minimumAmountWithdraw ?? "";
-    data['minimumAmountToOrderAccept'] = minimumAmountToOrderAccept ?? "";
-    data['privacyPolicy'] = privacyPolicy ?? "";
-    data['termsAndConditions'] = termsAndConditions ?? "";
-    data['aboutApp'] = aboutApp ?? "";
-    data['customerAppColor'] = customerAppColor ?? "";
-    data['appName'] = appName ?? "";
-    data['countryCode'] = countryCode ?? "";
-    data['referral_Amount'] = referralAmount ?? "";
-    data['secondsForOrderCancel'] = secondsForOrderCancel ?? "60";
-    data['restaurantAppColor'] = restaurantAppColor ?? "";
-    data['driverAppColor'] = driverAppColor ?? "";
-    data['customerAppMinVersion'] = customerAppMinVersion ?? "";
-    data['restaurantAppMinVersion'] = restaurantAppMinVersion ?? "";
-    data['driverAppMinVersion'] = driverAppMinVersion ?? "";
-    data['isVendorDocumentVerification'] = isVendorDocumentVerification;
-    data['isDriverDocumentVerification'] = isDriverDocumentVerification;
-    data['isSelfDelivery'] = isSelfDelivery;
-    data['isDeliveryCharge'] = isDeliveryCharge;
-    data['isSubscriptionEnable'] = isSubscriptionEnable;
-    data['clientIdForGoogleLogin'] = clientIdForGoogleLogin;
-    if (mapSettings != null) {
-      data['mapSettings'] = mapSettings!.toJson();
-    }
+    final data = <String, dynamic>{
+      'minimum_amount_deposit': minimumAmountDeposit ?? '',
+      'minimum_amount_withdraw': minimumAmountWithdraw ?? '',
+      'minimumAmountToOrderAccept': minimumAmountToOrderAccept ?? '',
+      'privacyPolicy': privacyPolicy ?? '',
+      'termsAndConditions': termsAndConditions ?? '',
+      'aboutApp': aboutApp ?? '',
+      'customerAppColor': customerAppColor ?? '',
+      'appName': appName ?? '',
+      'countryCode': countryCode ?? '',
+      'referral_Amount': referralAmount ?? '',
+      'secondsForOrderCancel': secondsForOrderCancel ?? '60',
+      'restaurantAppColor': restaurantAppColor ?? '',
+      'driverAppColor': driverAppColor ?? '',
+      'customerAppMinVersion': customerAppMinVersion ?? '',
+      'restaurantAppMinVersion': restaurantAppMinVersion ?? '',
+      'driverAppMinVersion': driverAppMinVersion ?? '',
+      'isVendorDocumentVerification': isVendorDocumentVerification ?? false,
+      'isDriverDocumentVerification': isDriverDocumentVerification ?? false,
+      'isSelfDelivery': isSelfDelivery ?? false,
+      'isDeliveryCharge': isDeliveryCharge ?? false,
+      'isSubscriptionEnable': isSubscriptionEnable ?? false,
+      'clientIdForGoogleLogin': clientIdForGoogleLogin ?? '',
+    };
+    if (mapSettings != null) data['mapSettings'] = mapSettings!.toJson();
     return data;
   }
 }
@@ -127,14 +122,12 @@ class MapSettingModel {
   MapSettingModel({this.googleMapKey, this.mapType});
 
   MapSettingModel.fromJson(Map<String, dynamic> json) {
-    googleMapKey = json['googleMapKey'];
-    mapType = json['mapType'];
+    googleMapKey = json['googleMapKey'] ?? '';
+    mapType = json['mapType'] ?? 'Google Map';
   }
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['googleMapKey'] = googleMapKey;
-    data['mapType'] = mapType;
-    return data;
-  }
+  Map<String, dynamic> toJson() => {
+        'googleMapKey': googleMapKey ?? '',
+        'mapType': mapType ?? 'Google Map',
+      };
 }

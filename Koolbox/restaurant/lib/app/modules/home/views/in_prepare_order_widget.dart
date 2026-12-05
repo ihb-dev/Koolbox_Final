@@ -5,10 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'package:restaurant/app/models/cart_model.dart';
-import 'package:restaurant/app/models/driver_user_model.dart';
 import 'package:restaurant/app/models/order_model.dart';
 import 'package:restaurant/app/models/user_model.dart';
-import 'package:restaurant/app/models/vendor_model.dart';
 import 'package:restaurant/app/modules/help_support/views/help_support_view.dart';
 import 'package:restaurant/app/modules/home/controllers/home_controller.dart';
 import 'package:restaurant/app/modules/order_detail_screen/views/order_detail_screen_view.dart';
@@ -17,10 +15,8 @@ import 'package:restaurant/app/widget/network_image_widget.dart';
 import 'package:restaurant/app/widget/text_widget.dart';
 import 'package:restaurant/constant/constant.dart';
 import 'package:restaurant/constant/order_status.dart';
-import 'package:restaurant/constant/send_notification.dart';
 import 'package:restaurant/constant_widgets/container_custom.dart';
 import 'package:restaurant/constant_widgets/round_shape_button.dart';
-import 'package:restaurant/services/email_template_service.dart';
 import 'package:restaurant/themes/app_fonts.dart';
 import 'package:restaurant/themes/app_theme_data.dart';
 import 'package:restaurant/themes/screen_size.dart';
@@ -373,48 +369,7 @@ class InPrepareOrderWidget extends StatelessWidget {
                 bookingModel.orderStatus = OrderStatus.orderOnReady;
                 bookingModel.foodIsReadyToPickup = true;
 
-                await controller.updateOrder(bookingModel);
-
-                VendorModel? vendorModel = await FireStoreUtils.getRestaurant(bookingModel.vendorId.toString());
-
-                if (bookingModel.deliveryType == "take_away") {
-                  UserModel? userModel = await FireStoreUtils.getCustomerUserProfile(bookingModel.customerId.toString());
-
-                  await SendNotification.sendOneNotification(
-                    isSaveNotification: true,
-                    token: userModel?.fcmToken ?? "",
-                    title: "Order Ready to Pickup ✅",
-                    body: "Your take away order from ${vendorModel?.vendorName} is ready for pickup.",
-                    payload: {
-                      "orderId": bookingModel.id,
-                      "senderId": FireStoreUtils.getCurrentUid(),
-                      "customerId": bookingModel.customerId,
-                      'type': 'order',
-                      'userType': Constant.user
-                    },
-                    isNewOrder: false,
-                  );
-                } else {
-                  DriverUserModel? driverModel = await FireStoreUtils.getDriverUserProfile(bookingModel.driverId.toString());
-
-                  if (driverModel != null) {
-                    await SendNotification.sendOneNotification(
-                      isSaveNotification: true,
-                      token: driverModel.fcmToken.toString(),
-                      title: "Order Ready to Pickup ✅",
-                      body: 'The order from ${vendorModel?.vendorName} is ready for pickup.',
-                      payload: {
-                        "orderId": bookingModel.id,
-                        "senderId": FireStoreUtils.getCurrentUid(),
-                        "driverId": bookingModel.driverId,
-                        'type': 'order',
-                        'userType': Constant.driver
-                      },
-                      isNewOrder: false,
-                    );
-                  }
-                }
-
+                if (!await controller.updateOrder(bookingModel)) return;
                 controller.update();
               }
 
@@ -425,43 +380,9 @@ class InPrepareOrderWidget extends StatelessWidget {
                 bookingModel.orderStatus = OrderStatus.orderComplete;
                 controller.orderModel.value.paymentStatus = true;
 
-                await controller.updateOrder(bookingModel);
-                // Restaurant earnings settlement is performed server-side;
-                // the restaurant client must never write wallet balances.
-                // await controller.addPaymentInWalletForRestaurant(bookingModel);
-
-                UserModel? userModel = await FireStoreUtils.getCustomerUserProfile(bookingModel.customerId.toString());
-
-                VendorModel? vendorModel = await FireStoreUtils.getRestaurant(bookingModel.vendorId.toString());
-
-                await SendNotification.sendOneNotification(
-                  isSaveNotification: true,
-                  token: userModel?.fcmToken ?? "",
-                  title: "Order Completed ✅",
-                  body: "Your take away order from ${vendorModel?.vendorName} has been picked up. Enjoy your meal!",
-                  payload: {
-                    "orderId": bookingModel.id,
-                    "customerId": bookingModel.customerId,
-                    "senderId": FireStoreUtils.getCurrentUid(),
-                    'type': 'order',
-                    'userType': Constant.user
-                  },
-                  isNewOrder: false,
-                );
-
-                await EmailTemplateService.sendEmail(
-                  type: "order_delivered",
-                  toEmail: userModel!.email.toString(),
-                  variables: {
-                    'name': userModel.fullNameString(),
-                    'order_id': bookingModel.id.toString(),
-                    'restaurant_name': vendorModel!.vendorName.toString(),
-                    'total_amount': Constant.amountShow(amount: bookingModel.totalAmount),
-                    'delivery_address': bookingModel.customerAddress?.address ?? '-',
-                    'app_name': Constant.appName.value,
-                  },
-                );
-
+                // The callable validates the transition and sends the
+                // customer notification; wallet settlement remains server-side.
+                if (!await controller.updateOrder(bookingModel)) return;
                 controller.update();
               }
             },

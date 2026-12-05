@@ -22,6 +22,7 @@ class LandingPageController extends GetxController {
   RxString title = "Landing Page".tr.obs;
 
   RxBool isLoading = false.obs;
+  RxBool loadFailed = false.obs;
   RxBool isSaving = false.obs;
 
   Rx<LandingPageModel> model = LandingPageModel().obs;
@@ -64,7 +65,7 @@ class LandingPageController extends GetxController {
   final youtubeUrlController = TextEditingController();
   final footerTextController = TextEditingController();
 
-  RxBool isPublished = true.obs;
+  RxBool isPublished = false.obs;
 
   // Tracks which TextEditingControllers are currently uploading an image.
   // Keyed by the identityHashCode of the target controller so each field
@@ -135,11 +136,14 @@ class LandingPageController extends GetxController {
 
   Future<void> loadData() async {
     isLoading.value = true;
+    loadFailed.value = false;
     try {
       final data = await FireStoreUtils.getLandingPage();
       model.value = data ?? _defaultModel();
       _hydrateControllersFromModel();
-    } catch (_) {
+    } catch (e, stack) {
+      developer.log("Failed to load landing page settings", error: e, stackTrace: stack);
+      loadFailed.value = true;
       model.value = _defaultModel();
       _hydrateControllersFromModel();
     } finally {
@@ -182,7 +186,7 @@ class LandingPageController extends GetxController {
     youtubeUrlController.text = m.youtubeUrl ?? '';
     footerTextController.text = m.footerText ?? '';
 
-    isPublished.value = m.isPublished ?? true;
+    isPublished.value = m.isPublished ?? false;
 
     // Dispose previous dynamic list controllers before replacing them.
     for (final f in featureForms) {
@@ -251,6 +255,12 @@ class LandingPageController extends GetxController {
   }
 
   Future<void> saveData() async {
+    if (loadFailed.value) {
+      ShowToastDialog.errorToast(
+        "Existing landing page settings could not be loaded. Retry before saving.".tr,
+      );
+      return;
+    }
     if (brandNameController.text.trim().isEmpty) {
       ShowToastDialog.errorToast("Please enter brand name.".tr);
       return;
@@ -365,7 +375,8 @@ class LandingPageController extends GetxController {
     FilePickerResult? result;
     try {
       result = await FilePicker.pickFiles(
-        type: FileType.image,
+        type: FileType.custom,
+        allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp'],
         withData: true, // ensure bytes are populated on web
       );
     } catch (e, stack) {
@@ -380,6 +391,15 @@ class LandingPageController extends GetxController {
       ShowToastDialog.errorToast("Could not read the selected file (no bytes).".tr);
       return;
     }
+    if (bytes.length > 10 * 1024 * 1024) {
+      ShowToastDialog.errorToast("Images must be 10 MB or smaller.".tr);
+      return;
+    }
+
+    if (FirebaseAuth.instance.currentUser == null) {
+      ShowToastDialog.errorToast("Your admin session expired. Please log in again and retry.".tr);
+      return;
+    }
 
     _uploadingFields.add(identityHashCode(target));
     try {
@@ -392,16 +412,6 @@ class LandingPageController extends GetxController {
       final fileName = '${DateTime.now().millisecondsSinceEpoch}_$rand.$ext';
       final mime = _mimeForExt(ext);
 
-      // Auth sanity-check. Firebase Storage rules almost always require
-      // request.auth != null; if the admin panel's session has expired we'd
-      // otherwise see an opaque "unauthorized" error.
-      if (FirebaseAuth.instance.currentUser == null) {
-        developer.log(
-          "Image upload blocked: no signed-in Firebase user. "
-          "The admin panel needs an active FirebaseAuth session.",
-        );
-      }
-
       final ref = FirebaseStorage.instance.ref().child(folder).child(fileName);
       if (kDebugMode) {
         developer.log(
@@ -413,7 +423,7 @@ class LandingPageController extends GetxController {
         SettableMetadata(contentType: mime),
       );
       final url = await snapshot.ref.getDownloadURL();
-      developer.log("Upload succeeded: $url");
+      developer.log("Landing image upload succeeded: ${ref.fullPath}");
 
       target.text = url;
       ShowToastDialog.successToast("Image uploaded".tr);
@@ -439,8 +449,7 @@ class LandingPageController extends GetxController {
     switch (e.code) {
       case 'unauthorized':
       case 'storage/unauthorized':
-        return "Upload denied by Storage rules. "
-            "Allow write on `${e.plugin}` for signed-in admins.";
+        return "Upload denied by Storage rules. Sign in with the owner-admin account and confirm the landing-page Storage rules are deployed.";
       case 'storage/unauthenticated':
         return "Your admin session expired. Please log in again and retry.";
       case 'storage/canceled':
@@ -486,57 +495,40 @@ class LandingPageController extends GetxController {
     }
   }
 
-  // Sensible defaults so the admin never sees empty fields on first open.
+  // Neutral empty values: operators must supply and verify public copy.
   LandingPageModel _defaultModel() {
     return LandingPageModel(
       brandName: "Koolbox",
-      tagline: "Good food, fast delivery.",
+      tagline: "",
       logoUrl: "",
-      heroTitle: "Delicious food delivered to your door.",
-      heroSubtitle: "Discover nearby restaurants, order your favorites, and track delivery in real-time.",
+      heroTitle: "",
+      heroSubtitle: "",
       heroImageUrl: "",
-      heroPrimaryCtaText: "Order now",
-      heroPrimaryCtaLink: "#download",
-      heroSecondaryCtaText: "Become a partner",
-      heroSecondaryCtaLink: "#contact",
-      aboutTitle: "Why Koolbox",
-      aboutText: "Koolbox connects you with the best local restaurants. Fresh, fast and reliable — every order, every time.",
+      heroPrimaryCtaText: "",
+      heroPrimaryCtaLink: "",
+      heroSecondaryCtaText: "",
+      heroSecondaryCtaLink: "",
+      aboutTitle: "",
+      aboutText: "",
       aboutImageUrl: "",
-      features: [
-        LandingFeatureItem(icon: "🍔", title: "Wide selection", description: "Thousands of dishes from top local restaurants."),
-        LandingFeatureItem(icon: "⚡", title: "Fast delivery", description: "Hot food on your doorstep in minutes."),
-        LandingFeatureItem(icon: "📍", title: "Live tracking", description: "Follow your order on the map until it arrives."),
-        LandingFeatureItem(icon: "💳", title: "Secure payments", description: "Pay online or at the door — your choice."),
-      ],
-      howItWorks: [
-        LandingStepItem(title: "Choose Food", description: "Choose from the best eateries in your city.", imageUrl: ""),
-        LandingStepItem(title: "Prepare Food", description: "Delivering deliciousness with speed, safety and care.", imageUrl: ""),
-        LandingStepItem(title: "Delivered", description: "Get your food hot & fresh in minutes.", imageUrl: ""),
-      ],
-      testimonials: [
-        LandingTestimonialItem(
-          name: "Floyd Miles",
-          role: "Foodie",
-          avatarInitials: "FM",
-          rating: 5,
-          quote: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
-        ),
-      ],
-      appDownloadTitle: "Get the Koolbox app",
-      appDownloadText: "Available on Android and iOS. Faster ordering, exclusive offers.",
+      features: [],
+      howItWorks: [],
+      testimonials: [],
+      appDownloadTitle: "",
+      appDownloadText: "",
       playStoreUrl: "",
       appStoreUrl: "",
       appMockupImageUrl: "",
-      contactEmail: "support@go4food.com",
-      contactPhone: "+1 (555) 000-0000",
-      contactAddress: "123 Food Street, Foodtown",
+      contactEmail: "",
+      contactPhone: "",
+      contactAddress: "",
       facebookUrl: "",
       instagramUrl: "",
       twitterUrl: "",
       linkedinUrl: "",
       youtubeUrl: "",
-      footerText: "© Koolbox. All rights reserved.",
-      isPublished: true,
+      footerText: "",
+      isPublished: false,
     );
   }
 }

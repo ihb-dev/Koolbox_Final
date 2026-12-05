@@ -47,7 +47,6 @@ class OrderModel {
   String? packagingFee;
   String? deliveryTip;
   ETAModel? estimatedDeliveryTime;
-  String? otp;
   bool? pointsAwarded;
   // Batching fields (Phase 1). Null/empty for non-batched orders.
   String? batchId;
@@ -89,7 +88,6 @@ class OrderModel {
     this.deliveryTip,
     this.deliveryType,
     this.estimatedDeliveryTime,
-    this.otp,
     this.pointsAwarded,
     this.batchId,
     this.batchSequence,
@@ -98,7 +96,7 @@ class OrderModel {
 
   @override
   String toString() {
-    return 'OrderModel{id: $id, customerId: $customerId, platFormFee: $platFormFee,otp: $otp,packagingTaxList: $packagingTaxList,deliveryTaxList: $deliveryTaxList,packagingFee: $packagingFee,deliveryTip: $deliveryTip, vendorId: $vendorId, driverId: $driverId, orderStatus: $orderStatus, items: $items, customerAddress: $customerAddress, vendorAddress: $vendorAddress, paymentType: $paymentType, paymentStatus: $paymentStatus, discount: $discount, totalAmount: $totalAmount, subTotal: $subTotal, deliveryInstruction: $deliveryInstruction, cookingInstruction: $cookingInstruction, adminCommissionDriver: $adminCommissionDriver, createdAt: $createdAt, coupon: $coupon, taxList: $taxList, requestDriverID: $rejectedDriverIds, cancelledBy: $cancelledBy, cancelledReason: $cancelledReason, assignedAt: $assignedAt , deliveryType:$deliveryType, estimatedDeliveryTime: $estimatedDeliveryTime}';
+    return 'OrderModel{id: $id, customerId: $customerId, platFormFee: $platFormFee,packagingTaxList: $packagingTaxList,deliveryTaxList: $deliveryTaxList,packagingFee: $packagingFee,deliveryTip: $deliveryTip, vendorId: $vendorId, driverId: $driverId, orderStatus: $orderStatus, items: $items, customerAddress: $customerAddress, vendorAddress: $vendorAddress, paymentType: $paymentType, paymentStatus: $paymentStatus, discount: $discount, totalAmount: $totalAmount, subTotal: $subTotal, deliveryInstruction: $deliveryInstruction, cookingInstruction: $cookingInstruction, adminCommissionDriver: $adminCommissionDriver, createdAt: $createdAt, coupon: $coupon, taxList: $taxList, requestDriverID: $rejectedDriverIds, cancelledBy: $cancelledBy, cancelledReason: $cancelledReason, assignedAt: $assignedAt , deliveryType:$deliveryType, estimatedDeliveryTime: $estimatedDeliveryTime}';
   }
 
   OrderModel.fromJson(Map<String, dynamic> json) {
@@ -106,7 +104,10 @@ class OrderModel {
     customerId = json['customerId'];
     vendorId = json['vendorId'];
     driverId = json['driverId'];
-    orderStatus = json['orderStatus'];
+    orderStatus = _legacyStatusFromServer(
+      json['orderStatus']?.toString(),
+      json['internalStatus']?.toString(),
+    );
     createdAt = json['createdAt'];
     paymentType = json['paymentType'];
     paymentStatus = json['paymentStatus'];
@@ -156,17 +157,16 @@ class OrderModel {
         rejectedDriverReason!.add(RejectDriverReasonModel.fromJson(v));
       });
     }
-    foodIsReadyToPickup = json['foodIsReadyToPickup'];
+    foodIsReadyToPickup = json['foodIsReadyToPickup'] ?? json['foodReady'];
     rejectedDriverIds = json['rejectedDriverIds'] ?? [];
     cancelledBy = json['cancelledBy'];
     deliveryCharge = json['deliveryCharge'];
     cancelledReason = json['cancelledReason'];
-    assignedAt = json['assignedAt'];
+    assignedAt = json['assignedAt'] ?? json['driverAssignedAt'];
     deliveryType = json['deliveryType'];
     platFormFee = json['platFormFee'];
     packagingFee = json['packagingFee'];
     deliveryTip = json['deliveryTip'];
-    otp = json['otp'];
     pointsAwarded = json['pointsAwarded'] ?? false;
     batchId = json['batchId'];
     batchSequence = json['batchSequence'] is int ? json['batchSequence'] : int.tryParse(json['batchSequence']?.toString() ?? '');
@@ -233,7 +233,6 @@ class OrderModel {
     data['platFormFee'] = platFormFee;
     data['packagingFee'] = packagingFee;
     data['deliveryTip'] = deliveryTip;
-    data['otp'] = otp;
     data['pointsAwarded'] = pointsAwarded ?? false;
     data['batchId'] = batchId;
     data['batchSequence'] = batchSequence;
@@ -242,6 +241,34 @@ class OrderModel {
       data['estimatedDeliveryTime'] = estimatedDeliveryTime!.toJson();
     }
     return data;
+  }
+}
+
+String _legacyStatusFromServer(String? status, String? internalStatus) {
+  switch (status) {
+    case 'pending':
+      return 'order_pending';
+    case 'preparing':
+      switch (internalStatus) {
+        case 'driver_assigned':
+          return 'driver_assigned';
+        case 'driver_confirmed':
+          return 'driver_accepted';
+        case 'driver_assign_rejected':
+          return 'driver_rejected';
+        case 'restaurant_rejected':
+          return 'order_rejected';
+        default:
+          return 'order_accepted';
+      }
+    case 'on_the_way':
+      return 'driver_picked';
+    case 'completed':
+      return 'order_complete';
+    case 'cancelled':
+      return 'order_cancel';
+    default:
+      return status ?? '';
   }
 }
 

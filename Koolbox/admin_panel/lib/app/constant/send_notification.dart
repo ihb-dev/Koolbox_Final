@@ -1,72 +1,23 @@
-// ignore_for_file: depend_on_referenced_packages
-
-import 'dart:convert';
-import 'dart:developer';
 import 'package:admin_panel/app/constant/constants.dart';
-import 'package:admin_panel/app/models/notification_model.dart';
-import 'package:admin_panel/app/utils/fire_store_utils.dart';
-import 'package:flutter/foundation.dart';
-import 'package:googleapis_auth/auth_io.dart';
-import 'package:http/http.dart' as http;
-import 'package:cloud_firestore/cloud_firestore.dart' hide Constant;
+import 'package:cloud_functions/cloud_functions.dart';
 
+/// Admin notification requests are sent to a trusted Cloud Function. The
+/// Admin Panel must never fetch a service-account JSON file or call FCM REST
+/// with a server credential from this browser client.
 class SendNotification {
-  static final _scopes = ['https://www.googleapis.com/auth/firebase.messaging'];
+  static final FirebaseFunctions _functions = FirebaseFunctions.instance;
 
-  // Load service account JSON
-  static Future getServiceAccountJson() async {
-    final response = await http.get(Uri.parse(Constant.jsonFileURL.toString()));
-    return json.decode(response.body);
-  }
-
-  // Get Access Token for FCM REST API
-  static Future<String> getAccessToken() async {
-    final jsonData = await getServiceAccountJson();
-    final serviceAccountCredentials = ServiceAccountCredentials.fromJson(jsonData);
-    final client = await clientViaServiceAccount(serviceAccountCredentials, _scopes);
-    return client.credentials.accessToken.data;
-  }
-
-  // Send Notification to a specific Topic
   static Future<void> sendTopicNotification({
     required String topic,
     required String title,
     required String body,
   }) async {
-    final accessToken = await getAccessToken();
-
-    final url = Uri.parse(
-      'https://fcm.googleapis.com/v1/projects/${Constant.notificationServerKey}/messages:send',
-    );
-
-    final message = {
-      'message': {
-        'topic': topic, // Example: "drivers" or "customers"
-        'notification': {
-          'title': title,
-          'body': body,
-        }
-      }
-    };
-
-    final response = await http.post(
-      url,
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $accessToken',
-      },
-      body: jsonEncode(message),
-    );
-
-    if (response.statusCode == 200) {
-      if (kDebugMode) {
-        print('✅ Notification sent successfully to topic: $topic');
-      }
-    } else {
-      if (kDebugMode) {
-        print('❌ Failed to send notification: ${response.body}');
-      }
-    }
+    await _send({
+      'topic': topic,
+      'title': title,
+      'body': body,
+      'saveNotification': false,
+    });
   }
 
   static Future<void> sendOneNotification({
@@ -77,75 +28,54 @@ class SendNotification {
     required Map<String, dynamic> payload,
     bool isNewOrder = false,
   }) async {
-    // Save notification in Firestore
-    NotificationModel notificationModel = NotificationModel();
-    notificationModel.id = Constant.getUuid();
-    notificationModel.type = payload['type'] ?? 'general';
-    notificationModel.title = title;
-    notificationModel.description = body;
-    notificationModel.orderId = payload['orderId'];
-    notificationModel.customerId = payload['customerId'] ?? '';
-    notificationModel.ownerId = payload['ownerId'] ?? '';
-    notificationModel.driverId = payload['driverId'] ?? '';
-    notificationModel.employeeId = payload['employeeId'] ?? '';
-    notificationModel.senderId = payload['senderId'] ?? '';
-    notificationModel.userType = payload['userType'] ?? '';
-    notificationModel.createdAt = Timestamp.now();
-    if (isSaveNotification) {
-      await FireStoreUtils.setNotification(notificationModel);
+    await _send(
+      {
+        'token': token,
+        'title': title,
+        'body': body,
+        'payload': _stringData(payload),
+        'isNewOrder': isNewOrder,
+        'saveNotification': isSaveNotification,
+        'notificationId': Constant.getUuid(),
+      },
+      retryOnUnavailable: isSaveNotification,
+    );
+  }
+
+  static Map<String, String> _stringData(Map<String, dynamic> payload) {
+    final result = <String, String>{};
+    for (final entry in payload.entries) {
+      final value = entry.value;
+      if (value == null) continue;
+      if (value is String || value is num || value is bool) {
+        result[entry.key] = value.toString();
+      } else {
+        throw ArgumentError('Notification data must contain only scalar values.');
+      }
     }
+    return result;
+  }
 
-    final String accessToken = await getAccessToken();
-
-    log("_____________________________________________________________________");
-    log("token--->$token");
-    log("AccessToken--->$accessToken");
-    log("_____________________________________________________________________");
-
-    Map<String, dynamic> mergedPayload = {
-      ...payload,
-      'isNewOrder': isNewOrder ? 'true' : 'false',
-    };
-
-    log("Merged Payload: $mergedPayload");
-    // Fixed message payload
-    Map<String, dynamic> message = {
-      'token': token,
-      'data': mergedPayload, // always include data for background handling
-      'android': {
-        'notification': {
-          'channel_id': isNewOrder ? 'orders_channel' : 'default_channel',
-          'title': title,
-          'body': body,
-          'sound': isNewOrder ? 'order_sound' : 'default',
-          'click_action': 'FLUTTER_NOTIFICATION_CLICK',
-        },
-      },
-      'apns': {
-        'headers': {'apns-priority': '10'},
-        'payload': {
-          'aps': {
-            'alert': {'title': title, 'body': body}, // required for display
-            'sound': isNewOrder ? 'order_sound.wav' : 'default', // must exist in iOS bundle
-            'content-available': 1,
-          },
-        },
-      },
-    };
-
-    try {
-      final response = await http.post(
-        Uri.parse('https://fcm.googleapis.com/v1/projects/${Constant.notificationServerKey}/messages:send'),
-        headers: <String, String>{
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $accessToken',
-        },
-        body: jsonEncode({'message': message}),
-      );
-
-      log("✅ Notification sent: ${response.body}");
-    } catch (e) {
-      log("❌ Error sending notification: $e");
+  static Future<void> _send(
+    Map<String, Object?> request, {
+    bool retryOnUnavailable = false,
+  }) async {
+    final maxAttempts = retryOnUnavailable ? 2 : 1;
+    for (var attempt = 0; attempt < maxAttempts; attempt++) {
+      try {
+        await _functions.httpsCallable('sendAdminNotification').call(request);
+        return;
+      } on FirebaseFunctionsException catch (error) {
+        if (retryOnUnavailable && error.code == 'unavailable' && attempt + 1 < maxAttempts) {
+          // Reuse the same request ID. The callable records a failed delivery
+          // and permits a bounded retry without creating another in-app row.
+          await Future<void>.delayed(const Duration(seconds: 1));
+          continue;
+        }
+        // Do not log or rethrow request payloads: they include device tokens and
+        // recipient identifiers. Surface only the function error code.
+        throw StateError('Notification request failed (${error.code}).');
+      }
     }
   }
 }

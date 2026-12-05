@@ -7,7 +7,6 @@ import 'package:driver/app/models/customer_user_model.dart';
 import 'package:driver/app/models/driver_user_model.dart';
 import 'package:driver/app/models/order_model.dart';
 import 'package:driver/app/models/owner_model.dart';
-import 'package:driver/app/models/reject_driver_reason_model.dart';
 import 'package:driver/app/models/vendor_model.dart';
 import 'package:driver/app/modules/home_screen/views/widget/reject_order.dart';
 import 'package:driver/app/widget/global_widgets.dart';
@@ -264,34 +263,25 @@ class OrdersScreenController extends GetxController {
                             title: "Reject order".tr,
                             buttonColor: AppThemeData.primary300,
                             buttonTextColor: AppThemeData.primaryWhite,
-                            onTap: () {
+                            onTap: () async {
                               if (controller.selectedRejectOrderReason.value == '') {
                                 return ShowToastDialog.showToast("Select Reject order reason".tr);
                               }
-                              if (controller.selectedRejectOrderReason.value == 'Other Reason' && controller.otherRejectReasonController.value.text == '') {
+                              if (controller.selectedRejectOrderReason.value == 'Other Reason' && controller.otherRejectReasonController.value.text.trim().isEmpty) {
                                 return ShowToastDialog.showToast("Enter Reject order reason".tr);
                               }
 
-                              bookingModel.rejectedDriverReason ??= [];
-
-                              if (controller.selectedRejectOrderReason.value == 'Other Reason') {
-                                RejectDriverReasonModel rejectedOrderModel =
-                                    RejectDriverReasonModel(reason: controller.otherRejectReasonController.value.text, driverId: FireStoreUtils.getCurrentUid());
-                                bookingModel.rejectedDriverReason!.add(rejectedOrderModel);
-                              } else {
-                                bookingModel.rejectedDriverReason!
-                                    .add(RejectDriverReasonModel(reason: controller.selectedRejectOrderReason.value, driverId: FireStoreUtils.getCurrentUid()));
-                              }
-
-                              bookingModel.driverId = "";
+                              final reason = controller.selectedRejectOrderReason.value == 'Other Reason'
+                                  ? controller.otherRejectReasonController.value.text.trim()
+                                  : controller.selectedRejectOrderReason.value;
                               bookingModel.orderStatus = OrderStatus.driverRejected;
-                              bookingModel.rejectedDriverIds!.add(FireStoreUtils.getCurrentUid());
-                              driverUserModel.value.activeOrderIds = (driverUserModel.value.activeOrderIds ?? []).where((id) => id != bookingModel.id).toList();
-                              if (driverUserModel.value.activeOrderIds!.isEmpty) {
-                                driverUserModel.value.status = 'free';
+                              ShowToastDialog.showLoader("Please Wait..".tr);
+                              final rejected = await FireStoreUtils.updateOrder(bookingModel, reason: reason);
+                              ShowToastDialog.closeLoader();
+                              if (!rejected) {
+                                ShowToastDialog.showToast("Could not reject this order. Refresh and try again.".tr);
+                                return;
                               }
-                              FireStoreUtils.updateOrder(bookingModel);
-                              FireStoreUtils.updateDriverUser(driverUserModel.value);
                               Get.offAll(() => RejectOrderView());
                             }),
                       ],

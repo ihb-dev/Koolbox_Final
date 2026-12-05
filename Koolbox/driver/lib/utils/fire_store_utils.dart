@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:developer' as developer;
 import 'dart:developer';
 import 'package:cloud_firestore/cloud_firestore.dart' hide Constant;
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:driver/app/models/bank_details_model.dart';
 import 'package:driver/app/models/customer_user_model.dart';
 import 'package:driver/app/models/document_model.dart';
@@ -118,132 +119,50 @@ class FireStoreUtils {
   }
 
   static Future<bool?> setWalletTransaction(WalletTransactionModel walletTransactionModel) async {
-    bool isAdded = false;
-    try {
-      await _safeWrite(() => fireStore.collection(CollectionName.walletTransaction).doc(walletTransactionModel.id).set(walletTransactionModel.toJson()));
-      // await fireStore.collection(CollectionName.walletTransaction).doc(walletTransactionModel.id).set(walletTransactionModel.toJson());
-      isAdded = true;
-    } catch (e, stack) {
-      developer.log("Error in setWalletTransaction", error: e, stackTrace: stack);
-      isAdded = false;
-    }
-    return isAdded;
+    developer.log('Client wallet-ledger writes are disabled; use an authorized server operation.');
+    return false;
   }
 
   static Future<bool?> updateDriverWallet({required String amount}) async {
-    bool isAdded = false;
-
-    try {
-      String? uid = FireStoreUtils.getCurrentUid();
-      if (uid == null) return false;
-      final driverProfile = await getDriverProfile(uid);
-
-      if (driverProfile != null) {
-        DriverUserModel ownerModel = driverProfile;
-
-        double currentAmount = double.tryParse(ownerModel.walletAmount.toString()) ?? 0.0;
-        double addAmount = double.tryParse(amount) ?? 0.0;
-        ownerModel.walletAmount = (currentAmount + addAmount).toString();
-
-        isAdded = await FireStoreUtils.updateDriverUser(ownerModel);
-      }
-    } catch (e, stack) {
-      developer.log("Error in updateDriverWallet", error: e, stackTrace: stack);
-      isAdded = false;
-    }
-
-    return isAdded;
+    developer.log('Client driver-wallet updates are disabled; balances are server-managed.');
+    return false;
   }
 
   static Future<bool?> updateDriverWalletDebited({
     required String amount,
     required String driverID,
   }) async {
-    bool isDebited = false;
-
-    try {
-      final driverProfile = await getDriverProfile(driverID);
-
-      if (driverProfile != null) {
-        DriverUserModel driverModel = driverProfile;
-
-        double currentAmount = double.tryParse(driverModel.walletAmount.toString()) ?? 0.0;
-        double debitAmount = double.tryParse(amount) ?? 0.0;
-
-        if (kDebugMode) {
-          print("=====>");
-        }
-        if (kDebugMode) {
-          print(currentAmount);
-        }
-        if (kDebugMode) {
-          print(debitAmount);
-        }
-        driverModel.walletAmount = (currentAmount + debitAmount).toString();
-
-        isDebited = await FireStoreUtils.updateDriverUser(driverModel);
-      }
-    } catch (e, stack) {
-      developer.log("Error in updateDriverWalletDebited", error: e, stackTrace: stack);
-      isDebited = false;
-    }
-
-    return isDebited;
+    developer.log('Client driver-wallet updates are disabled; balances are server-managed.');
+    return false;
   }
 
   static Future<bool?> updateOwnerWallet({required String amount, required String ownerID}) async {
-    bool isAdded = false;
-
-    try {
-      final ownerProfile = await getOwnerProfile(ownerID);
-
-      if (ownerProfile != null) {
-        OwnerModel ownerModel = ownerProfile;
-
-        double currentAmount = double.tryParse(ownerModel.walletAmount.toString()) ?? 0.0;
-        double debitAmount = double.tryParse(amount) ?? 0.0;
-        ownerModel.walletAmount = (currentAmount + debitAmount).toString();
-
-        isAdded = await FireStoreUtils.updateOwner(ownerModel);
-      }
-    } catch (e, stack) {
-      developer.log("Error in update Owner Wallet ", error: e, stackTrace: stack);
-      isAdded = false;
-    }
-
-    return isAdded;
+    developer.log('Client owner-wallet updates are disabled; balances are server-managed.');
+    return false;
   }
 
   static Future<bool> updateOwner(OwnerModel ownerModel) async {
-    bool isUpdate = false;
-
-    try {
-      await _safeWrite(() => fireStore.collection(CollectionName.owner).doc(ownerModel.id).update(ownerModel.toJson()));
-      // await fireStore.collection(CollectionName.owner).doc(ownerModel.id).update(ownerModel.toJson());
-
-      isUpdate = true;
-    } catch (e, stack) {
-      developer.log("Error in updateOwner", error: e, stackTrace: stack);
-      isUpdate = false;
-    }
-
-    return isUpdate;
+    developer.log('Driver client cannot update restaurant owner wallet/profile documents.');
+    return false;
   }
 
   static Future<bool> addDriver(DriverUserModel driverModel) async {
-    bool isUpdate = false;
-
+    final driverId = driverModel.driverId?.trim() ?? '';
+    if (driverId.isEmpty || driverId != getCurrentUid()) return false;
     try {
-      await _safeWrite(() => fireStore.collection(CollectionName.driver).doc(driverModel.driverId).set(driverModel.toJson()));
-      // await fireStore.collection(CollectionName.driver).doc(driverModel.driverId).set(driverModel.toJson());
-
+      final result = await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('manageDriverAccount')
+          .call<Map<String, dynamic>>({
+        'driverId': driverId,
+        'profile': driverModel.toJson(),
+      });
+      if (result.data['success'] != true) return false;
       Constant.driverUserModel = driverModel;
-      isUpdate = true;
-    } catch (e, stack) {
-      developer.log("Error in addDriver", error: e, stackTrace: stack);
-      isUpdate = false;
+      return true;
+    } catch (error, stack) {
+      developer.log('Error registering driver profile through server', error: error, stackTrace: stack);
+      return false;
     }
-    return isUpdate;
   }
 
   static Future<DocumentModel?> getDocument(String uuid) async {
@@ -313,38 +232,69 @@ class FireStoreUtils {
     return isUpdate;
   }
 
-  static Future<bool> updateDriverUser(DriverUserModel driverUserModel) async {
-    bool isUpdate = false;
+  static Future<bool> submitDriverVerification(DriverUserModel driverUserModel) async {
+    final driverId = driverUserModel.driverId?.trim() ?? '';
+    if (driverId.isEmpty || driverId != getCurrentUid()) return false;
+
+    final profile = <String, dynamic>{
+      if (driverUserModel.verifyDocument != null)
+        'verifyDocument': driverUserModel.verifyDocument!.map((document) => document.toJson()).toList(),
+      if (driverUserModel.driverVehicleDetails != null)
+        'driverVehicleDetails': driverUserModel.driverVehicleDetails!.toJson(),
+    };
+    if (profile.isEmpty) return false;
 
     try {
-      await _safeWrite(() => fireStore.collection(CollectionName.driver).doc(driverUserModel.driverId).update(driverUserModel.toJson()));
-      // await fireStore.collection(CollectionName.driver).doc(driverUserModel.driverId).update(driverUserModel.toJson());
+      final result = await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('manageDriverAccount')
+          .call<Map<String, dynamic>>({
+        'driverId': driverId,
+        'profile': profile,
+      });
+      return result.data['success'] == true;
+    } catch (e, stack) {
+      developer.log('Error submitting driver verification documents', error: e, stackTrace: stack);
+      return false;
+    }
+  }
 
-      isUpdate = true;
+  static Future<bool> updateDriverUser(DriverUserModel driverUserModel) async {
+    final driverId = driverUserModel.driverId?.trim() ?? '';
+    if (driverId.isEmpty || driverId != getCurrentUid()) return false;
+
+    const selfServiceFields = <String>{
+      'firstName',
+      'lastName',
+      'slug',
+      'countryCode',
+      'phoneNumber',
+      'profileImage',
+      'fcmToken',
+      'isOnline',
+      'location',
+      'position',
+      'searchNameKeywords',
+      'searchEmailKeywords',
+    };
+
+    try {
+      final serialized = driverUserModel.toJson();
+      final patch = <String, dynamic>{
+        for (final entry in serialized.entries)
+          if (selfServiceFields.contains(entry.key)) entry.key: entry.value,
+      };
+      if (patch.isEmpty) return false;
+      await _safeWrite(() => fireStore.collection(CollectionName.driver).doc(driverId).update(patch));
+      return true;
     } catch (e, stack) {
       developer.log("Error in updateDriverUserProfile", error: e, stackTrace: stack);
-      isUpdate = false;
+      return false;
     }
-
-    return isUpdate;
   }
 
   Future<PaymentModel?> getPayment() async {
-    PaymentModel? paymentModel;
-
-    try {
-      final docSnapshot = await fireStore.collection(CollectionName.settings).doc("payment").get();
-
-      if (docSnapshot.exists) {
-        paymentModel = PaymentModel.fromJson(docSnapshot.data()!);
-        Constant.paymentModel = paymentModel;
-      }
-    } catch (e, stack) {
-      developer.log("Error in getPayment", error: e, stackTrace: stack);
-      paymentModel = null;
-    }
-
-    return paymentModel;
+    // Provider credentials are server-side only and are never read by the app.
+    return null;
   }
 
   static Future<List<BankDetailsModel>?> getBankDetailList(String? ownerId) async {
@@ -395,7 +345,7 @@ class FireStoreUtils {
       final querySnapshot = await fireStore
           .collection(CollectionName.orders)
           .where('driverId', isEqualTo: FireStoreUtils.getCurrentUid())
-          .where('orderStatus', isEqualTo: OrderStatus.orderComplete)
+          .where('orderStatus', whereIn: [OrderStatus.orderComplete, OrderStatus.lifecycleCompleted])
           .orderBy('createdAt', descending: true)
           .get();
 
@@ -461,7 +411,7 @@ class FireStoreUtils {
 
     try {
       final querySnapshot =
-          await fireStore.collection(CollectionName.withdrawalHistory).where('ownerId', isEqualTo: getCurrentUid()).orderBy('createdDate', descending: true).get();
+          await fireStore.collection(CollectionName.withdrawalHistory).where('driverId', isEqualTo: getCurrentUid()).orderBy('createdDate', descending: true).get();
 
       for (var element in querySnapshot.docs) {
         WithdrawModel documentModel = WithdrawModel.fromJson(element.data());
@@ -475,19 +425,26 @@ class FireStoreUtils {
   }
 
   static Future<bool?> setWithdrawRequest(WithdrawModel withdrawModel) async {
-    bool isAdded = false;
-
     try {
-      await _safeWrite(() => fireStore.collection(CollectionName.withdrawalHistory).doc(withdrawModel.id).set(withdrawModel.toJson()));
-      // await fireStore.collection(CollectionName.withdrawalHistory).doc(withdrawModel.id).set(withdrawModel.toJson());
-
-      isAdded = true;
-    } catch (e, stack) {
-      developer.log("Error in setWithdrawRequest", error: e, stackTrace: stack);
-      isAdded = false;
+      if (withdrawModel.id == null || withdrawModel.type != 'driver' ||
+          withdrawModel.amount == null || withdrawModel.note == null ||
+          withdrawModel.bankDetails?.id == null) {
+        return false;
+      }
+      final result = await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('requestWithdrawal')
+          .call(<String, dynamic>{
+        'idempotencyKey': withdrawModel.id,
+        'type': 'driver',
+        'amount': withdrawModel.amount,
+        'note': withdrawModel.note,
+        'bankDetailId': withdrawModel.bankDetails!.id,
+      });
+      return result.data is Map && result.data['accepted'] == true;
+    } catch (error, stack) {
+      developer.log('Withdrawal request failed', error: error, stackTrace: stack);
+      return false;
     }
-
-    return isAdded;
   }
 
   static Future<List<LanguageModel>> getLanguage() async {
@@ -580,10 +537,16 @@ class FireStoreUtils {
     CurrencyModel? currencyModel;
 
     try {
-      final querySnapshot = await fireStore.collection(CollectionName.currencies).where("active", isEqualTo: true).get();
+      final querySnapshot = await fireStore
+          .collection(CollectionName.currencies)
+          .where("active", isEqualTo: true)
+          .limit(2)
+          .get();
 
-      if (querySnapshot.docs.isNotEmpty) {
-        currencyModel = CurrencyModel.fromJson(querySnapshot.docs.first.data());
+      if (querySnapshot.docs.length == 1) {
+        currencyModel = CurrencyModel.fromJson(querySnapshot.docs.single.data());
+      } else if (querySnapshot.docs.length > 1) {
+        developer.log("Multiple active currencies are configured; refusing to choose one.");
       }
     } catch (e, stack) {
       developer.log("Error in getCurrency", error: e, stackTrace: stack);
@@ -631,42 +594,33 @@ class FireStoreUtils {
 
   Future<void> getSettings() async {
     try {
-      final constantDoc = await fireStore.collection(CollectionName.settings).doc("constant").get();
-      if (constantDoc.exists) {
-        final data = constantDoc.data()!;
-        Constant.senderId = data["notification_senderId"];
-        // Fallback used only when the admin hasn't configured a Google OAuth
-        // client id in Firestore yet. Replace YOUR_GOOGLE_WEB_CLIENT_ID with
-        // your project's value (Google Cloud Console → APIs & Services →
-        // Credentials → OAuth 2.0 Client IDs → Web client).
-        Constant.clientIdForGoogleLogin = data["clientIdForGoogleLogin"] ?? "YOUR_GOOGLE_WEB_CLIENT_ID.apps.googleusercontent.com";
-        Constant.jsonFileURL = data["jsonFileURL"];
-        Constant.radius = data["radius"] ?? "50";
-        Constant.minimumAmountToDeposit = data["minimum_amount_deposit"] ?? "100";
-        Constant.minimumAmountToWithdrawal = data["minimum_amount_withdraw"] ?? "100";
-        Constant.minimumAmountToOrderAccept = data["minimumAmountToOrderAccept"] ?? "0";
-        Constant.termsAndConditions = data["termsAndConditions"];
-        Constant.privacyPolicy = data["privacyPolicy"];
-        Constant.aboutApp = data["aboutApp"];
-        Constant.notificationServerKey = data["notification_senderId"] ?? "";
-        Constant.secondsForOrderCancel = data["secondsForOrderCancel"] ?? "60";
-        Constant.appName.value = data["appName"];
-        Constant.appColor = data["driverAppColor"];
-        Constant.appMinVersion = data["driverAppMinVersion"];
-        Constant.referralAmount = data["referral_Amount"];
-        Constant.countryCode = data["countryCode"];
-        Constant.isDriverDocumentVerification = data["isDriverDocumentVerification"];
-        Constant.isDeliveryCharge = data["isDeliveryCharge"] ?? false;
-        Constant.isSubscriptionEnable = data["isSubscriptionEnable"];
-        final mapSettings = data["mapSettings"] as Map<String, dynamic>?;
-
-        if (mapSettings != null) {
-          Constant.mapAPIKey = mapSettings["googleMapKey"] ?? "";
-          Constant.selectedMap = mapSettings["mapType"] ?? "Google Map";
-        }
-      }
+      final response = await FirebaseFunctions.instance
+          .httpsCallable("getPublicPartnerSettings")
+          .call();
+      final data = Map<String, dynamic>.from(response.data as Map);
+      Constant.clientIdForGoogleLogin = data["clientIdForGoogleLogin"] ?? "";
+      Constant.radius = data["radius"] ?? "50";
+      Constant.minimumAmountToDeposit = data["minimum_amount_deposit"] ?? "100";
+      Constant.minimumAmountToWithdrawal = data["minimum_amount_withdraw"] ?? "100";
+      Constant.minimumAmountToOrderAccept = data["minimumAmountToOrderAccept"] ?? "0";
+      Constant.termsAndConditions = data["termsAndConditions"] ?? "";
+      Constant.privacyPolicy = data["privacyPolicy"] ?? "";
+      Constant.aboutApp = data["aboutApp"] ?? "";
+      Constant.secondsForOrderCancel = data["secondsForOrderCancel"] ?? "60";
+      Constant.appName.value = data["appName"] ?? Constant.appName.value;
+      Constant.appColor = data["driverAppColor"] ?? "";
+      Constant.appMinVersion = data["driverAppMinVersion"] ?? "1.0.0";
+      Constant.referralAmount = data["referral_Amount"] ?? "0";
+      Constant.countryCode = data["countryCode"] ?? "";
+      Constant.isDriverDocumentVerification = data["isDriverDocumentVerification"] == true;
+      Constant.isDeliveryCharge = data["isDeliveryCharge"] == true;
+      Constant.isSubscriptionEnable = data["isSubscriptionEnable"] == true;
+      final mapSettings = Map<String, dynamic>.from(data["mapSettings"] as Map? ?? {});
+      Constant.mapAPIKey = mapSettings["googleMapKey"] ?? "";
+      Constant.selectedMap = mapSettings["mapType"] ?? "Google Map";
+      Constant.statusModel = StatusModel.fromJson({"status": data["status"] ?? []});
     } catch (e, stack) {
-      developer.log("Error in getSettings", error: e, stackTrace: stack);
+      developer.log("Error fetching public partner settings", error: e, stackTrace: stack);
     }
 
     try {
@@ -677,13 +631,6 @@ class FireStoreUtils {
       }
     } catch (e) {
       developer.log('Error in getSettings "help_support": $e');
-    }
-
-    try {
-      final statusDoc = await fireStore.collection(CollectionName.settings).doc("status").get();
-      Constant.statusModel = StatusModel.fromJson(statusDoc.data()!);
-    } catch (e, stack) {
-      developer.log("Error in getStatus", error: e, stackTrace: stack);
     }
   }
 
@@ -713,14 +660,19 @@ class FireStoreUtils {
     return isAdded;
   }
 
-  static Future<bool> updateOrder(OrderModel bookingModel, {String? reason}) async {
+  static Future<bool> updateOrder(
+    OrderModel bookingModel, {
+    String? reason,
+    String? deliveryOtp,
+    String? action,
+  }) async {
     // Server-authoritative order lifecycle: the strict Firestore rules deny
     // direct order writes. Legacy call sites mutate the order model to
     // express an intent (accept/reject/pickup/...); that intent is
     // translated here into the matching authorized server action.
     try {
-      final String? action = intentFromLegacyStatus(bookingModel);
-      if (action == null) {
+      final String? resolvedAction = action ?? intentFromLegacyStatus(bookingModel);
+      if (resolvedAction == null) {
         developer.log(
           'updateOrder: no authorized server action for status ${bookingModel.orderStatus}; direct write skipped.',
           error: 'unsupported-transition',
@@ -729,13 +681,26 @@ class FireStoreUtils {
       }
       await OrderTransitionService().executeTransition(
         orderId: bookingModel.id.toString(),
-        action: action,
+        action: resolvedAction,
         driverId: (bookingModel.driverId ?? '').isEmpty ? null : bookingModel.driverId,
         reason: reason,
+        deliveryOtp: deliveryOtp,
       );
       return true;
     } catch (error, stack) {
       developer.log('Error in updateOrder transition', error: error, stackTrace: stack);
+      return false;
+    }
+  }
+
+  static Future<bool> deleteDriverAccount({String? driverId}) async {
+    try {
+      final result = await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('deleteDriverAccount')
+          .call<Map<String, dynamic>>({if (driverId != null) 'driverId': driverId});
+      return result.data['success'] == true;
+    } catch (error, stack) {
+      developer.log('Error requesting server-side driver account deletion', error: error, stackTrace: stack);
       return false;
     }
   }
@@ -1051,7 +1016,7 @@ class FireStoreUtils {
       QuerySnapshot<Map<String, dynamic>> snapshot = await fireStore
           .collection(CollectionName.orders)
           .where('driverId', isEqualTo: getCurrentUid())
-          .where('orderStatus', isEqualTo: OrderStatus.orderComplete)
+          .where('orderStatus', whereIn: [OrderStatus.orderComplete, OrderStatus.lifecycleCompleted])
           .orderBy('createdAt', descending: true)
           .limit(1)
           .get();

@@ -69,7 +69,10 @@ class DashboardScreenController extends GetxController {
           OrderStatus.driverAccepted,
           OrderStatus.driverPickup,
           OrderStatus.orderOnReady,
-          OrderStatus.driverRejected
+          OrderStatus.driverRejected,
+          OrderStatus.lifecyclePending,
+          OrderStatus.lifecyclePreparing,
+          OrderStatus.lifecycleOnTheWay,
         ])
         .orderBy('createdAt', descending: true)
         .limit(1)

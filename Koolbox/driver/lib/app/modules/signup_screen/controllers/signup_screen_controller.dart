@@ -314,7 +314,7 @@ class SignupScreenController extends GetxController {
       driverModel.value.userType = Constant.driver;
       driverModel.value.walletAmount = "0.0";
       driverModel.value.isVerified = Constant.isDriverDocumentVerification == false ? true : false;
-      driverModel.value.zoneIds = selectedZoneIds;
+      driverModel.value.zoneIds = <String>[];
       driverModel.value.searchEmailKeywords = Constant.generateKeywords(emailController.value.text);
       driverModel.value.searchNameKeywords = Constant.generateKeywords(driverModel.value.fullNameString());
 
@@ -387,6 +387,7 @@ class SignupScreenController extends GetxController {
                     if (referrerEmail != null) {
                       EmailTemplateService.sendEmail(
                         type: "refer_and_earn",
+                        referralCode: value.referralCode,
                         toEmail: referrerEmail,
                         variables: {
                           "name": referrerName,
@@ -526,7 +527,7 @@ class SignupScreenController extends GetxController {
       driverModel.value.active = true;
       driverModel.value.status = 'free';
       driverModel.value.activeOrderIds = [];
-      driverModel.value.zoneIds = selectedZoneIds;
+      driverModel.value.zoneIds = <String>[];
       driverModel.value.isVerified = Constant.isDriverDocumentVerification == false ? true : false;
       driverModel.value.searchEmailKeywords = Constant.generateKeywords(emailController.value.text);
       driverModel.value.searchNameKeywords = Constant.generateKeywords(driverModel.value.fullNameString());
@@ -566,6 +567,7 @@ class SignupScreenController extends GetxController {
                     if (referrerEmail != null) {
                       EmailTemplateService.sendEmail(
                         type: "refer_and_earn",
+                        referralCode: value.referralCode,
                         toEmail: referrerEmail,
                         variables: {
                           "name": referrerName,
@@ -736,33 +738,6 @@ class SignupScreenController extends GetxController {
     }
   }
 
-  Future<void> updateZones() async {
-    ShowToastDialog.showLoader("Please Wait..".tr);
-    try {
-      // assign selected zones to driver model
-      driverModel.value.zoneIds = selectedZoneIds.toList();
-
-      // If driverModel has no driverId (edge case), try to use current user's id
-      if (driverModel.value.driverId == null || driverModel.value.driverId!.isEmpty) {
-        driverModel.value.driverId = FireStoreUtils.getCurrentUid();
-      }
-
-      bool isUpdated = await FireStoreUtils.updateDriverUser(driverModel.value);
-      if (isUpdated == true) {
-        // update global cached model
-        Constant.driverUserModel = driverModel.value;
-        ShowToastDialog.showToast("Zones updated successfully".tr);
-        Get.back();
-      } else {
-        ShowToastDialog.showToast("Failed to update zones".tr);
-      }
-    } catch (e, stack) {
-      developer.log("Error in updateProfile", error: e, stackTrace: stack);
-      ShowToastDialog.showToast("Something went wrong. Please try again.".tr);
-    } finally {
-      ShowToastDialog.closeLoader();
-    }
-  }
 }
 
 enum VehicleType { bike, scooter }

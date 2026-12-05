@@ -598,7 +598,7 @@ class AddItemDialog extends StatelessWidget {
                           fontFamily: FontFamily.medium,
                         ),
                         Spacer(),
-                        if (Constant.aiSetting!.active == true)
+                        if (Constant.aiSetting?.active == true)
                           InkWell(
                             onTap: controller.generateVariationDataGenerated.value
                                 ? null

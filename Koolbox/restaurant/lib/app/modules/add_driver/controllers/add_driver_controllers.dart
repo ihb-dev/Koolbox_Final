@@ -165,8 +165,8 @@ class AddDriverController extends GetxController {
         vehicleNumber: vehicleNumberController.value.text,
         vehicleTypeName: vehicleType.value.name,
       );
-      final zones = await FireStoreUtils.getZoneList();
-      driverModel.value.zoneIds = zones.where((z) => z.defaultZone == true).map((z) => z.id ?? '').where((id) => id.isNotEmpty).toList();
+      // Only a platform administrator assigns coverage zones; preserve the
+      // existing assignment on edits and leave new drivers unassigned.
       final isDriverSaved = await FireStoreUtils.addDriver(driverModel.value);
       if (isDriverSaved) {
         ShowToastDialog.toast(isEditing.value ? "Driver updated successfully.".tr : "Driver added successfully.".tr);

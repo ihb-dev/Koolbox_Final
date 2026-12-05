@@ -14,8 +14,9 @@ import 'package:get/get.dart';
 
 @pragma('vm:entry-point')
 Future<void> firebaseMessageBackgroundHandle(RemoteMessage message) async {
+  // This handler runs in a background isolate, not in the UI. Navigation is
+  // handled by onMessageOpenedApp/getInitialMessage after the user taps.
   developer.log("BG MESSAGE DATA: ${message.data}");
-  NotificationService().handleMessageClick(payload: message.data);
 }
 
 class NotificationService {

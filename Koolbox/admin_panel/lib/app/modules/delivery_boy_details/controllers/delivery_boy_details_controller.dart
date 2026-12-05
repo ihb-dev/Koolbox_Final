@@ -3,17 +3,14 @@
 import 'dart:developer';
 
 import 'package:admin_panel/app/constant/order_status.dart';
-import 'package:admin_panel/app/constant/send_notification.dart';
 import 'package:admin_panel/app/constant/show_toast.dart';
 import 'package:admin_panel/app/models/driver_user_model.dart';
 import 'package:admin_panel/app/models/order_model.dart';
 import 'package:admin_panel/app/models/wallet_transaction_model.dart';
 import 'package:admin_panel/app/pdf_generate/generate_pdf_order.dart';
-import 'package:cloud_firestore/cloud_firestore.dart' hide Constant;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../constant/collection_name.dart';
 import '../../../constant/constants.dart';
 import '../../../models/payout_request_model.dart';
 import '../../../utils/fire_store_utils.dart';
@@ -240,71 +237,44 @@ class DeliveryBoyDetailsController extends GetxController {
   }
 
   Future<void> removeOrder(OrderModel bookingModel) async {
-    await FirebaseFirestore.instance.collection(CollectionName.orders).doc(bookingModel.id).delete().then((value) {
-      ShowToastDialog.successToast("Order deleted.".tr);
-    }).catchError((error) {
-      ShowToastDialog.errorToast("An error occurred. Please try again.".tr);
-    });
+    ShowToastDialog.errorToast("Order records cannot be deleted directly. Resolve the order through its status workflow or contact support.".tr);
   }
 
-  Future<void> completeTopUp(String transactionId) async {
-    final enteredAmount = double.tryParse(topUpAmountController.value.text.trim()) ?? 0;
-    if (enteredAmount <= 0) {
+  Future<void> completeTopUp(String idempotencyKey) async {
+    final rawAmount = topUpAmountController.value.text.trim();
+    final wholeAmount = int.tryParse(rawAmount);
+    if (wholeAmount == null || wholeAmount <= 0 || wholeAmount > 50000) {
       ShowToastDialog.errorToast("Please enter a valid amount.".tr);
       return;
     }
+
     Constant.waitingLoader();
-    final WalletTransactionModel walletTransactionModel = WalletTransactionModel(
-      id: Constant.getUuid(),
-      amount: topUpAmountController.value.text,
-      createdDate: Timestamp.now(),
-      userId: driverModel.value.driverId,
-      transactionId: transactionId,
-      paymentType: "admin",
-      note: "Wallet Top up by admin",
-      type: "driver",
-      isCredit: true,
-    );
-    await FireStoreUtils.addWalletTransaction(walletTransactionModel).then((value) {
-      if (value == true) {
-        FireStoreUtils.updateDriverWallet(
-          amount: topUpAmountController.value.text,
-          userId: driverModel.value.driverId.toString(),
-        ).then((value) async {
-          if (value == true) {
-            Get.back();
-            final String formattedAmount = Constant.amountShow(amount: topUpAmountController.value.text);
-            ShowToastDialog.successToast("$formattedAmount has been added to the wallet.".tr);
-            driverModel.value =
-                (await FireStoreUtils.getDriverByDriverID(driverModel.value.driverId.toString()))!;
-            getWalletTransaction();
-            final Map<String, dynamic> payLoad = <String, dynamic>{
-              "orderId": "",
-              'driverId': driverModel.value.driverId.toString(),
-              'senderId': FireStoreUtils.getCurrentUid(),
-              'type': 'wallet-topup',
-              'userType': Constant.driver
-            };
-            if (driverModel.value.fcmToken != null && driverModel.value.fcmToken!.isNotEmpty) {
-              await SendNotification.sendOneNotification(
-                isSaveNotification: true,
-                isNewOrder: false,
-                token: driverModel.value.fcmToken.toString(),
-                title: "Wallet Top-Up Successful",
-                body:
-                    "${Constant.amountShow(amount: topUpAmountController.value.text)} has been successfully added to your wallet by the Admin.",
-                payload: payLoad,
-              );
-            }
-            topUpAmountController.value.clear();
-          } else {
-            log("Failed to update wallet");
-          }
-        });
+    try {
+      final transactionId = await FireStoreUtils.adminCreditWallet(
+        recipientId: driverModel.value.driverId.toString(),
+        recipientType: 'driver',
+        amountMinor: wholeAmount * 100,
+        reason: 'Driver wallet top up by admin',
+        idempotencyKey: idempotencyKey,
+      );
+      if (transactionId == null) {
+        Get.back();
+        ShowToastDialog.errorToast("An error occurred. Please try again.".tr);
+        return;
       }
-    }).catchError((error) {
+
+      Get.back();
+      final formattedAmount = Constant.amountShow(amount: rawAmount);
+      ShowToastDialog.successToast("$formattedAmount has been added to the wallet.".tr);
+      final refreshedDriver = await FireStoreUtils.getDriverByDriverID(driverModel.value.driverId.toString());
+      if (refreshedDriver != null) driverModel.value = refreshedDriver;
+      await getWalletTransaction();
+      topUpAmountController.value.clear();
+    } catch (error, stack) {
+      log('Driver wallet top-up failed: $error', error: error, stackTrace: stack);
+      Get.back();
       ShowToastDialog.errorToast("An error occurred. Please try again.".tr);
-    });
+    }
   }
 
   Future<void> getWalletTransaction() async {

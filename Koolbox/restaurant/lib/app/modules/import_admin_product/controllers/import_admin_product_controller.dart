@@ -101,10 +101,9 @@ class ImportAdminProductController extends GetxController {
 
   void clearSelection() => selectedIds.clear();
 
-  /// Save every selected admin product into this restaurant's menu as a fresh
-  /// product (new id, current vendorId). Decrements the owner's subscription
-  /// product quota by the same count when applicable. Pops with `true` when
-  /// at least one row was saved so the caller refreshes.
+  /// Save every selected admin product through the server-authoritative
+  /// product creation callable. The server enforces and decrements quota
+  /// atomically for each successful product. Pops with `true` after any save.
   Future<void> importSelected() async {
     if (selectedIds.isEmpty || isImporting.value) return;
 
@@ -145,10 +144,8 @@ class ImportAdminProductController extends GetxController {
         if (ok) saved++;
       }
 
-      if (saved > 0 && countsAgainstQuota) {
-        final remaining = int.tryParse(remainingRaw) ?? 0;
-        owner.remainingProducts = (remaining - saved).toString();
-        await FireStoreUtils.updateOwner(owner);
+      if (saved > 0 && owner?.id != null) {
+        await FireStoreUtils.getOwnerProfile(owner!.id!);
       }
 
       ShowToastDialog.closeLoader();

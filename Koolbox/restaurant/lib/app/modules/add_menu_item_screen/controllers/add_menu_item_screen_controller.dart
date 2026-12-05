@@ -397,21 +397,12 @@ class AddMenuItemsScreenController extends GetxController {
           ? List<TaxModel>.from(selectedTaxes)
           : null;
 
-      bool isUpdate = await FireStoreUtils.updateProduct(productModel.value);
+      final isUpdate = await FireStoreUtils.updateProduct(productModel.value);
       if (isUpdate) {
         Get.back(result: true);
-        if (isNewProduct) {
-          if (Constant.isSubscriptionEnable == true &&
-              Constant.ownerModel!.subscriptionPlanId != null &&
-              Constant.ownerModel!.subscriptionPlanId!.isNotEmpty &&
-              Constant.ownerModel!.remainingProducts != '0' &&
-              Constant.ownerModel!.remainingProducts != '-1' &&
-              Constant.ownerModel!.remainingProducts != null) {
-            int remainingProducts = int.parse(Constant.ownerModel!.remainingProducts!) - 1;
-
-            Constant.ownerModel!.remainingProducts = remainingProducts.toString();
-            await FireStoreUtils.updateOwner(Constant.ownerModel!);
-          }
+        if (isNewProduct && Constant.ownerModel?.id != null) {
+          // The server transaction decrements quota with product creation.
+          await FireStoreUtils.getOwnerProfile(Constant.ownerModel!.id!);
         }
       }
     } catch (e, stack) {

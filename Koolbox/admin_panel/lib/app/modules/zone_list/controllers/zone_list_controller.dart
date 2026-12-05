@@ -124,7 +124,11 @@ class ZoneListController extends GetxController {
         try {
           final updatedZoneIds = List<String>.from(driver.zoneIds ?? []);
           updatedZoneIds.remove(zone.id);
-          await FireStoreUtils.fireStore.collection(CollectionName.driver).doc(driver.driverId).update({'zoneIds': updatedZoneIds});
+          final saved = await FireStoreUtils.updateDriverZoneIds(
+            driverId: driver.driverId ?? '',
+            zoneIds: updatedZoneIds,
+          );
+          if (!saved) print("Zone disable driver update failed for ${driver.driverId}");
         } catch (e) {
           print("Zone disable driver update error for driver ${driver.driverId}: $e");
         }
@@ -144,7 +148,11 @@ class ZoneListController extends GetxController {
         driver.zoneIds ??= [];
         driver.zoneIds!.remove(zone.id);
 
-        await FireStoreUtils.fireStore.collection(CollectionName.driver).doc(driver.driverId).update({'zoneIds': driver.zoneIds});
+        final saved = await FireStoreUtils.updateDriverZoneIds(
+          driverId: driver.driverId ?? '',
+          zoneIds: List<String>.from(driver.zoneIds ?? []),
+        );
+        if (!saved) print("Zone delete driver update failed for ${driver.driverId}");
 
         if (driver.fcmToken != null && driver.fcmToken!.isNotEmpty) {
           SendNotification.sendOneNotification(

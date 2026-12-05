@@ -56,9 +56,14 @@ Future<void> main() async {
   // Enable persistence in both debug and release modes for better performance
   FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: true, cacheSizeBytes: 104857600);
 
-  // Use appropriate Firebase App Check providers based on build mode
-  // Debug provider requires registered token in Firebase Console — without it, ALL reads/writes get blocked
-  if (!kDebugMode) {
+  // Use the debug provider for development (register its token in Firebase
+  // Console) so enforced callable requests work outside the emulators too.
+  if (kDebugMode) {
+    await FirebaseAppCheck.instance.activate(
+      providerAndroid: AndroidDebugProvider(),
+      providerApple: AppleDebugProvider(),
+    );
+  } else {
     await FirebaseAppCheck.instance.activate(
       providerAndroid: const AndroidPlayIntegrityProvider(),
       providerApple: const AppleAppAttestProvider(),

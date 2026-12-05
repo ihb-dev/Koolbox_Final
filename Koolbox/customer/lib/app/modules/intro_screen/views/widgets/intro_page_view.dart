@@ -34,6 +34,25 @@ class IntroScreenPage extends StatelessWidget {
     required this.imageDarkMode,
   });
 
+  Widget _onboardingImage(String source) {
+    const fallback = 'assets/images/landing_page.png';
+    Widget localFallback() => Image.asset(fallback, fit: BoxFit.contain);
+    if (source.startsWith('assets/')) {
+      return Image.asset(source, fit: BoxFit.contain,
+          errorBuilder: (_, __, ___) => localFallback());
+    }
+    final uri = Uri.tryParse(source);
+    if (uri == null || (uri.scheme != 'https' && uri.scheme != 'http')) {
+      return localFallback();
+    }
+    return CachedNetworkImage(
+      imageUrl: source,
+      fit: BoxFit.contain,
+      placeholder: (context, url) => Constant.loader(),
+      errorWidget: (context, url, error) => localFallback(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final themeChange = Provider.of<DarkThemeProvider>(context);
@@ -113,16 +132,13 @@ class IntroScreenPage extends StatelessWidget {
                             : AppThemeData.grey1000,
                       ),
                       spaceH(height: 16),
-                      Center(
-                          child: CachedNetworkImage(
-                        imageUrl:
+                      Flexible(
+                        child: Center(
+                          child: _onboardingImage(
                             themeChange.isDarkTheme() ? imageDarkMode : image,
-                        height: 440,
-                        width: 276,
-                        fit: BoxFit.fill,
-                        placeholder: (context, url) => Constant.loader(),
-                      )),
-                      const Spacer(),
+                          ),
+                        ),
+                      ),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [

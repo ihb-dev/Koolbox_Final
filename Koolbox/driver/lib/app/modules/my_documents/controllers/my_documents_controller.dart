@@ -144,8 +144,14 @@ class MyDocumentController extends GetxController {
         verifyDocumentList.refresh();
       }
       driverModel.value.verifyDocument = verifyDocumentList;
-      await FireStoreUtils.updateDriverUser(driverModel.value);
+      final saved = await FireStoreUtils.submitDriverVerification(driverModel.value);
       ShowToastDialog.closeLoader();
+      if (saved) {
+        await getDriverProfile();
+        ShowToastDialog.showToast("Documents submitted successfully.".tr);
+      } else {
+        ShowToastDialog.showToast("Could not save documents. Finish active orders and try again.".tr);
+      }
     } catch (e, stack) {
       developer.log("Error in saveDocuments", error: e, stackTrace: stack);
       ShowToastDialog.closeLoader();

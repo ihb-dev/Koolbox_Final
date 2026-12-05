@@ -55,7 +55,7 @@ class LoginPageController extends GetxController {
       final userDoc = await FirebaseFirestore.instance
           .collection(CollectionName.admin)
           .doc(authUser.uid)
-          .get();
+          .get(const GetOptions(source: Source.server));
       if (!userDoc.exists) {
         await FirebaseAuth.instance.signOut();
         ShowToastDialog.closeLoader();
@@ -64,7 +64,7 @@ class LoginPageController extends GetxController {
         );
       }
 
-      final user = EmployeeModel.fromJson(userDoc.data()!);
+      final user = EmployeeModel.fromJson(userDoc.data()!)..id = userDoc.id;
       if (authUser.email != user.email) {
         user.email = authUser.email;
       }
@@ -87,7 +87,7 @@ class LoginPageController extends GetxController {
       final roleDoc = await FirebaseFirestore.instance
           .collection(CollectionName.rolePermissions)
           .doc(roleId)
-          .get();
+          .get(const GetOptions(source: Source.server));
       if (!roleDoc.exists) {
         await FirebaseAuth.instance.signOut();
         ShowToastDialog.closeLoader();
@@ -97,7 +97,8 @@ class LoginPageController extends GetxController {
       }
       Constant.currentUserRole = RolePermissionModel.fromJson(
         roleDoc.data() as Map<String, dynamic>,
-      );
+      )..id = roleDoc.id;
+      Constant.employeeModel = user;
       await AppSharedPreference.setString(
         AppSharedPreference.storedRoleId,
         roleId,
@@ -106,10 +107,16 @@ class LoginPageController extends GetxController {
       // Notifications are optional for sign-in; a missing browser permission
       // or messaging token must not prevent the administrator from logging in.
       try {
-        user.fcmToken = await NotificationService.getToken();
-        await FireStoreUtils.updateEmployee(user);
+        final fcmToken = await NotificationService.getToken();
+        if (fcmToken != null && fcmToken.isNotEmpty) {
+          await FirebaseFirestore.instance
+              .collection(CollectionName.admin)
+              .doc(authUser.uid)
+              .update({'fcmToken': fcmToken});
+          user.fcmToken = fcmToken;
+        }
       } catch (e) {
-        log("FCM token update skipped: $e");
+        log("FCM token update skipped: ${e.runtimeType}");
       }
 
       if (Get.isRegistered<AppSessionController>()) {

@@ -16,6 +16,7 @@ import 'package:customer/app/modules/track_order/views/widget/order_cancelled_vi
 import 'package:customer/app/widget/global_widgets.dart';
 import 'package:customer/app/widget/brand_logo.dart';
 import 'package:customer/app/widget/text_widget.dart';
+import 'package:customer/app/widget/delivery_otp_widget.dart';
 import 'package:customer/constant/order_status.dart';
 import 'package:customer/constant/constant.dart';
 import 'package:customer/constant/show_toast_dialog.dart';
@@ -223,20 +224,13 @@ class OrderScreenView extends GetView<OrderScreenController> {
                                                   : controller
                                                           .cancelledOrderList[
                                                       index];
-                                          bool showOtp = bookingModel.otp !=
-                                                  null &&
-                                              bookingModel.otp!.isNotEmpty &&
-                                              (bookingModel.orderStatus ==
-                                                      OrderStatus
-                                                          .driverAccepted ||
-                                                  bookingModel.orderStatus ==
-                                                      OrderStatus
-                                                          .driverPickup ||
-                                                  bookingModel.orderStatus ==
-                                                      OrderStatus
-                                                          .orderOnReady) &&
-                                              bookingModel.deliveryType !=
-                                                  "take_away";
+                                          bool showOtp =
+                                              (bookingModel.orderStatus == OrderStatus.driverAssigned ||
+                                                  bookingModel.orderStatus == OrderStatus.driverAccepted ||
+                                                  bookingModel.orderStatus == OrderStatus.driverPickup ||
+                                                  bookingModel.orderStatus == OrderStatus.orderOnReady) &&
+                                              bookingModel.deliveryType != "take_away";
+
                                           return Padding(
                                             padding: const EdgeInsets.only(
                                                 bottom: 16),
@@ -481,73 +475,20 @@ class OrderScreenView extends GetView<OrderScreenController> {
                                                         child: Column(
                                                           children: [
                                                             Row(
-                                                              mainAxisAlignment:
-                                                                  MainAxisAlignment
-                                                                      .spaceBetween,
+                                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                               children: [
-                                                                Row(
-                                                                  children: [
-                                                                    TextCustom(
-                                                                      title:
-                                                                          "OTP : "
-                                                                              .tr,
-                                                                      color: themeChange.isDarkTheme()
-                                                                          ? AppThemeData
-                                                                              .grey100
-                                                                          : AppThemeData
-                                                                              .grey1000,
-                                                                      fontSize:
-                                                                          14,
-                                                                    ),
-                                                                    ...bookingModel
-                                                                        .otp!
-                                                                        .split(
-                                                                            '')
-                                                                        .map((digit) =>
-                                                                            Container(
-                                                                              height: 24,
-                                                                              width: 20,
-                                                                              margin: const EdgeInsets.symmetric(horizontal: 2),
-                                                                              alignment: Alignment.center,
-                                                                              decoration: BoxDecoration(
-                                                                                borderRadius: BorderRadius.circular(4),
-                                                                                // border: Border.all(color: AppThemeData.grey500),
-                                                                                color: themeChange.isDarkTheme() ? AppThemeData.orange600 : AppThemeData.orange100,
-                                                                              ),
-                                                                              child: TextCustom(
-                                                                                title: digit,
-                                                                                color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
-                                                                                fontSize: 14,
-                                                                              ),
-                                                                            )),
-                                                                  ],
-                                                                ),
+                                                                DeliveryOtpWidget(orderId: bookingModel.id?.toString() ?? ''),
                                                                 GestureDetector(
                                                                   onTap: () {
-                                                                    Get.to(
-                                                                        const HelpSupportView(),
-                                                                        arguments: {
-                                                                          "orderId":
-                                                                              bookingModel.id
-                                                                        });
+                                                                    Get.to(const HelpSupportView(), arguments: {"orderId": bookingModel.id});
                                                                   },
-                                                                  child:
-                                                                      TextCustom(
-                                                                    title:
-                                                                        "Help"
-                                                                            .tr,
-                                                                    fontSize:
-                                                                        14,
-                                                                    fontFamily:
-                                                                        FontFamily
-                                                                            .bold,
-                                                                    color: AppThemeData
-                                                                        .secondary300,
-                                                                    textAlign:
-                                                                        TextAlign
-                                                                            .center,
-                                                                    isUnderLine:
-                                                                        true,
+                                                                  child: TextCustom(
+                                                                    title: "Help".tr,
+                                                                    fontSize: 14,
+                                                                    fontFamily: FontFamily.bold,
+                                                                    color: AppThemeData.secondary300,
+                                                                    textAlign: TextAlign.center,
+                                                                    isUnderLine: true,
                                                                   ),
                                                                 ),
                                                               ],

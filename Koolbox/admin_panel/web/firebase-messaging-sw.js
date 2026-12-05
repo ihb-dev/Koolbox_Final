@@ -23,7 +23,7 @@ messaging.onBackgroundMessage((payload) => {
 
   self.registration.showNotification(title, {
     body: body,
-    icon: '/icons/icon-192.png',
+    icon: '/icons/web-app-manifest-192x192.png',
     data: data
   });
 

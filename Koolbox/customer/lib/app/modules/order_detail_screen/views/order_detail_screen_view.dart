@@ -11,6 +11,7 @@ import 'package:customer/app/modules/order_detail_screen/views/widgets/price_row
 import 'package:customer/app/widget/global_widgets.dart';
 import 'package:customer/app/widget/network_image_widget.dart';
 import 'package:customer/app/widget/text_widget.dart';
+import 'package:customer/app/widget/delivery_otp_widget.dart';
 import 'package:customer/constant/order_status.dart';
 import 'package:customer/constant/constant.dart';
 import 'package:customer/constant/show_toast_dialog.dart';
@@ -181,56 +182,13 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                                         : AppThemeData.grey900,
                                   ),
                                 ),
-                              if (controller.bookingModel.value.otp != null &&
-                                  controller
-                                      .bookingModel.value.otp!.isNotEmpty &&
-                                  (controller.bookingModel.value.orderStatus ==
-                                          OrderStatus.driverAccepted ||
-                                      controller
-                                              .bookingModel.value.orderStatus ==
-                                          OrderStatus.driverPickup ||
-                                      controller
-                                              .bookingModel.value.orderStatus ==
-                                          OrderStatus.orderOnReady) &&
-                                  controller.bookingModel.value.deliveryType !=
-                                      "take_away")
-                                Row(
-                                  children: [
-                                    TextCustom(
-                                      title: "OTP : ".tr,
-                                      color: themeChange.isDarkTheme()
-                                          ? AppThemeData.grey100
-                                          : AppThemeData.grey1000,
-                                      fontSize: 14,
-                                    ),
-                                    Spacer(),
-                                    ...controller.bookingModel.value.otp!
-                                        .split('')
-                                        .map((digit) => Container(
-                                              height: 24,
-                                              width: 20,
-                                              margin:
-                                                  const EdgeInsets.symmetric(
-                                                      horizontal: 2),
-                                              alignment: Alignment.center,
-                                              decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(4),
-                                                border: Border.all(
-                                                    color:
-                                                        AppThemeData.grey500),
-                                                //  color: themeChange.isDarkTheme() ? AppThemeData.primary600 : AppThemeData.primary100,
-                                              ),
-                                              child: TextCustom(
-                                                title: digit,
-                                                color: themeChange.isDarkTheme()
-                                                    ? AppThemeData.grey100
-                                                    : AppThemeData.grey1000,
-                                                fontSize: 14,
-                                              ),
-                                            )),
-                                  ],
-                                ).paddingOnly(bottom: 12),
+                              if (controller.bookingModel.value.deliveryType != "take_away" &&
+                                  (controller.bookingModel.value.orderStatus == OrderStatus.driverAssigned ||
+                                      controller.bookingModel.value.orderStatus == OrderStatus.driverAccepted ||
+                                      controller.bookingModel.value.orderStatus == OrderStatus.driverPickup ||
+                                      controller.bookingModel.value.orderStatus == OrderStatus.orderOnReady))
+                                DeliveryOtpWidget(orderId: controller.bookingModel.value.id?.toString() ?? '')
+                                    .paddingOnly(bottom: 12),
                               TextCustom(
                                 title: "Item Details".tr,
                                 fontSize: 16,

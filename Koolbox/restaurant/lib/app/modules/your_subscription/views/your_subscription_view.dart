@@ -167,27 +167,7 @@ class YourSubscriptionView extends GetView<YourSubscriptionController> {
                                                 spaceW(width: 12),
                                                 Row(
                                                   children: [
-                                                    (subscriptionHistory.paymentType == Constant.paymentModel!.wallet!.name)
-                                                        ? SvgPicture.asset("assets/icons/ic_wallet.svg")
-                                                        : (subscriptionHistory.paymentType == Constant.paymentModel!.paypal!.name)
-                                                            ? Image.asset("assets/images/ig_paypal.png")
-                                                            : (subscriptionHistory.paymentType == Constant.paymentModel!.razorpay!.name)
-                                                                ? Image.asset("assets/images/ig_razorpay.png", height: 24, width: 24)
-                                                                : (subscriptionHistory.paymentType == Constant.paymentModel!.strip!.name)
-                                                                    ? Image.asset("assets/images/ig_stripe.png", height: 24, width: 24)
-                                                                    : (subscriptionHistory.paymentType == Constant.paymentModel!.payStack!.name)
-                                                                        ? Image.asset("assets/images/ig_paystack.png", height: 24, width: 24)
-                                                                        : (subscriptionHistory.paymentType == Constant.paymentModel!.mercadoPago!.name)
-                                                                            ? Image.asset("assets/images/ig_marcadopago.png", height: 24, width: 24)
-                                                                            : (subscriptionHistory.paymentType == Constant.paymentModel!.payFast!.name)
-                                                                                ? Image.asset("assets/images/ig_payfast.png", height: 24, width: 24)
-                                                                                : (subscriptionHistory.paymentType == Constant.paymentModel!.flutterWave!.name)
-                                                                                    ? Image.asset("assets/images/ig_flutterwave.png", height: 24, width: 24)
-                                                                                    : (subscriptionHistory.paymentType == Constant.paymentModel!.midtrans!.name)
-                                                                                        ? Image.asset("assets/images/ig_midtrans.png", height: 24, width: 24)
-                                                                                        : (subscriptionHistory.paymentType == Constant.paymentModel!.xendit!.name)
-                                                                                            ? Image.asset("assets/images/ig_xendit.png", height: 24, width: 24)
-                                                                                            : SvgPicture.asset("assets/icons/ic_cash.svg"),
+                                                    Icon(Icons.receipt_long_outlined, size: 22, color: themeChange.isDarkTheme() ? AppThemeData.grey300 : AppThemeData.grey700),
                                                     spaceW(width: 10),
                                                     TextCustom(
                                                       title: subscriptionHistory.paymentType.toString(),

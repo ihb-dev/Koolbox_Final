@@ -86,7 +86,7 @@ class RedeemDialog extends StatelessWidget {
                   _row(
                     themeChange,
                     label: "Conversion Rate".tr,
-                    value: "${rate.toStringAsFixed(0)} pts = 1 ${Constant.currencyModel?.symbol ?? '\$'}",
+                    value: "${rate.toStringAsFixed(0)} pts = 1 ${Constant.currencyDisplaySymbol}",
                   ),
                   const SizedBox(height: 8),
                   Divider(

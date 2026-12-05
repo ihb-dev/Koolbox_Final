@@ -3,8 +3,7 @@
 import 'package:driver/app/models/cart_model.dart';
 import 'package:driver/app/models/customer_user_model.dart';
 import 'package:driver/app/models/owner_model.dart';
-import 'package:driver/app/models/vendor_model.dart';
-import 'package:driver/app/modules/home_screen/views/widget/complete_delivery.dart';
+import 'package:driver/app/modules/home_screen/views/widget/order_verify_otp_view.dart';
 import 'package:driver/app/modules/orders_screen/controllers/orders_screen_controller.dart';
 import 'package:driver/app/widget/global_widgets.dart';
 import 'package:driver/app/widget/network_image_widget.dart';
@@ -15,7 +14,6 @@ import 'package:driver/constant/show_toast_dialogue.dart';
 import 'package:driver/constant_widget/container_custom.dart';
 import 'package:driver/constant_widget/pick_drop_point_view.dart';
 import 'package:driver/constant_widget/round_shape_button.dart';
-import 'package:driver/services/email_template_service.dart';
 import 'package:driver/themes/app_colors.dart';
 import 'package:driver/themes/font_family.dart';
 import 'package:driver/themes/screen_size.dart';
@@ -849,37 +847,16 @@ void orderDetailsBottomSheet(BuildContext context, OrdersScreenController contro
                         title: "Delivery Complete".tr,
                         buttonColor: AppThemeData.primary300,
                         buttonTextColor: AppThemeData.primaryWhite,
-                        onTap: () async {
-                          Navigator.pop(context);
-                          ShowToastDialog.showLoader("Please Wait..".tr);
-                          await Constant.addPaymentInWallet(
-                            controller.orderModel.value,
-                            controller.ownerModel.value,
-                            controller.driverUserModel.value,
-                            controller.customerModel.value,
+                        onTap: () {
+                          Get.to(
+                            () => const OrderVerifyOtpView(),
+                            arguments: {
+                              "orderModel": controller.orderModel.value,
+                              "driverUserModel": controller.driverUserModel.value,
+                              "ownerModel": controller.ownerModel.value,
+                              "customerModel": controller.customerModel.value,
+                            },
                           );
-                          controller.driverUserModel.value.activeOrderIds = (controller.driverUserModel.value.activeOrderIds ?? []).where((id) => id != controller.orderModel.value.id).toList();
-                          if (controller.driverUserModel.value.activeOrderIds!.isEmpty) {
-                            controller.driverUserModel.value.status = 'free';
-                          }
-                          controller.orderModel.value.orderStatus = OrderStatus.orderComplete;
-                          await Constant. awardRewardPointsIfEligible(controller.orderModel.value);
-                          FireStoreUtils.updateDriverUser(controller.driverUserModel.value);
-                          FireStoreUtils.updateOrder(controller.orderModel.value);
-                          ShowToastDialog.closeLoader();
-                          controller.getDriver();
-                          Get.to(() => CompleteDeliveryView());
-
-                          CustomerUserModel? userModel = await FireStoreUtils.getCustomerUserData(controller.orderModel.value.customerId.toString());
-                          VendorModel? vendorModel = await FireStoreUtils.getRestaurant(controller.orderModel.value.vendorId.toString());
-                          await EmailTemplateService.sendEmail(type: "order_delivered", toEmail: userModel!.email.toString(), variables: {
-                            'name': userModel.fullNameString(),
-                            'order_id': controller.orderModel.value.id.toString(),
-                            'restaurant_name': vendorModel!.vendorName.toString(),
-                            'total_amount': Constant.amountShow(amount: controller.orderModel.value.totalAmount.toString()),
-                            'delivery_address': controller.orderModel.value.customerAddress!.address.toString(),
-                            'app_name': Constant.appName.value
-                          });
                         },
                         size: Size(358, ScreenSize.height(6, context)),
                       )

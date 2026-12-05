@@ -1,8 +1,8 @@
 // ==========================================================================
 // Koolbox — landing page hydration (Firebase compat, no ES modules)
 // --------------------------------------------------------------------------
-// This file runs fine when the page is opened via `http://` OR directly
-// from disk via `file://` (no local server required).
+// This file can be opened via `http://` or `file://`; without a verified
+// Firestore read it intentionally keeps the site unpublished.
 //
 // It intentionally avoids ES module imports — `<script type="module">` is
 // blocked under file:// by every modern browser. Instead we rely on the
@@ -14,29 +14,30 @@
 // (why-choose cards, how-it-works steps, testimonials, socials) are rendered
 // here, so the admin can add/remove entries without touching HTML.
 //
-// Degrades gracefully:
-//  * If Firestore is unreachable or CORS-blocked (common under file://),
-//    the fallback copy in index.html + built-in defaults below stay on
-//    screen — the page never looks "broken".
-//  * If the admin unpublishes → "Coming soon" placeholder instead.
+// Fails closed:
+//  * The document is not rendered until a server-configured Firebase project
+//    returns a published landing-page document.
+//  * Missing settings, read errors, or an unpublished document show a neutral
+//    placeholder instead of static demo claims or fictional contact details.
 // ==========================================================================
 
 (function () {
   "use strict";
 
-  // Mirror of customer_web/lib/firebase_options.dart
+  // Match the public web options already configured for the Customer app.
+  // Firebase client configuration is public; authorization remains enforced
+  // by Firestore rules. Never place server credentials in this object.
   var firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_AUTH_DOMAIN",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_STORAGE_BUCKET",
-      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-      appId: "YOUR_APP_ID",
-      measurementId: "YOUR_MEASUREMENT_ID"
+    apiKey: "AIzaSyCsKFVvJbBIIxwWtgZw2Lr6CqGufhMUY2A",
+    authDomain: "koolbox-ae390.firebaseapp.com",
+    projectId: "koolbox-ae390",
+    storageBucket: "koolbox-ae390.firebasestorage.app",
+    messagingSenderId: "799528744697",
+    appId: "1:799528744697:web:334291946705f316285428"
   };
 
-  // If the compat scripts failed to load (e.g. offline, CSP, file:// + no net)
-  // we skip Firestore entirely and let the fallback HTML stand.
+  // If the compat scripts failed to load (e.g. offline, CSP, or no network),
+  // the page stays unpublished rather than showing stale HTML copy.
   var firestoreReady = false;
   var db = null;
   try {
@@ -54,58 +55,66 @@
   // ------------------------------------------------------------------------
 
   function setText(key, value) {
-    if (value === undefined || value === null || value === "") return;
+    var text = value === undefined || value === null ? "" : String(value);
     document.querySelectorAll('[data-field="' + key + '"]').forEach(function (el) {
-      el.textContent = value;
+      el.textContent = text;
     });
   }
 
+  function safePublicLink(value, allowAnchor) {
+    if (typeof value !== "string") return "";
+    var link = value.trim();
+    if (link === "") return "";
+    if (allowAnchor && /^#[A-Za-z0-9_-]+$/.test(link)) return link;
+    try {
+      var parsed = new URL(link, window.location.href);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        return parsed.href;
+      }
+    } catch (_) {}
+    return "";
+  }
+
   /**
-   * Universal sweep — every element with `data-field="X"` gets its
-   * textContent replaced with `data.X` when that value is non-empty.
-   * Elements that also declare `data-link-field="Y"` get `href` set from
-   * `data.Y`. Elements that are initially [hidden] are revealed when their
-   * data is present. This ensures new admin fields render automatically
-   * without needing a matching setText() call.
+   * Universal sweep — every `data-field` is populated from the published
+   * document, and missing values clear static placeholder text. Links are
+   * restricted to web URLs or same-page anchors; hidden fields stay hidden
+   * unless the document provides a value.
    */
   function applyDataFields(data) {
     document.querySelectorAll("[data-field]").forEach(function (el) {
       var key = el.dataset.field;
       var val = data[key];
-      if (val !== undefined && val !== null && val !== "") {
-        // Preserve non-text children for elements that build their own
-        // innerHTML elsewhere (hero title, cta title, why title) — those
-        // are rebuilt with brand-name auto-accent in dedicated renderers.
-        if (
-          !el.classList.contains("hero-title") &&
-          !el.classList.contains("cta-title") &&
-          !el.classList.contains("why-title")
-        ) {
-          el.textContent = val;
-        }
-        if (el.hasAttribute("hidden")) el.removeAttribute("hidden");
+      var hasValue = val !== undefined && val !== null && val !== "";
+      // Preserve non-text children for elements that build their own
+      // markup (hero title, CTA title, Why title); dedicated renderers set
+      // those fields and clear them when the published document omits them.
+      if (
+        !el.classList.contains("hero-title") &&
+        !el.classList.contains("cta-title") &&
+        !el.classList.contains("why-title")
+      ) {
+        el.textContent = hasValue ? String(val) : "";
       }
+      if (el.hasAttribute("hidden")) el.hidden = !hasValue;
     });
     document.querySelectorAll("[data-link-field]").forEach(function (el) {
       var key = el.dataset.linkField;
-      var val = data[key];
-      if (val && val.trim && val.trim() !== "") el.setAttribute("href", val);
+      var safeLink = safePublicLink(data[key], true);
+      if (safeLink) el.setAttribute("href", safeLink);
+      else el.removeAttribute("href");
     });
-  }
-
-  function setHref(id, href) {
-    if (!href) return;
-    var el = document.getElementById(id);
-    if (el) el.setAttribute("href", href);
   }
 
   function toggleHiddenByHref(id, href) {
     var el = document.getElementById(id);
     if (!el) return;
-    if (href && href.trim() !== "") {
-      el.href = href;
+    var safeLink = safePublicLink(href, false);
+    if (safeLink) {
+      el.href = safeLink;
       el.hidden = false;
     } else {
+      el.removeAttribute("href");
       el.hidden = true;
     }
   }
@@ -124,34 +133,24 @@
     return u + (u.indexOf("?") > -1 ? "&" : "?") + "t=" + Date.now();
   }
 
+  function renderComingSoon() {
+    document.title = "Koolbox";
+    document.body.innerHTML =
+      '<main style="min-height:100vh;display:grid;place-items:center;' +
+      'font-family:system-ui,sans-serif;color:#5a5a66;padding:24px;text-align:center;">' +
+      '<div><h1 style="margin:0 0 8px;color:#1b1b1f;">Koolbox</h1>' +
+      '<p>This page is not published yet. Please check back soon.</p></div></main>';
+    document.body.classList.remove("hydrating");
+  }
+
   // ------------------------------------------------------------------------
-  // Default content (shown before Firestore responds / on offline / empty doc)
+  // No fictional/default marketing content is rendered. Optional data-driven
+  // sections stay hidden unless the published document supplies entries.
   // ------------------------------------------------------------------------
 
-  var DEFAULT_WHY = [
-    { icon: "price",   title: "Best Prices",       description: "Customize your meal your way — extra cheese, more spice & more!" },
-    { icon: "variety", title: "Huge Food Variety", description: "Customize your meal your way — extra cheese, more spice & more!" },
-    { icon: "truck",   title: "Fast Delivery",     description: "Our delivery partners bring your order quickly and safely." },
-    { icon: "support", title: "24/7 Support",      description: "Always here to help whenever you need." },
-    { icon: "secure",  title: "Secure Payments",   description: "Always here to help whenever you need." }
-  ];
-
-  var DEFAULT_STEPS = [
-    { title: "Choose Food",  description: "Choose from the best eateries in your city.",           imageUrl: "assets/step-choose.svg" },
-    { title: "Prepare Food", description: "Delivering deliciousness with speed, safety and care.", imageUrl: "assets/step-prepare.svg" },
-    { title: "Delivered",    description: "Get your food hot & fresh in minutes.",                 imageUrl: "assets/step-deliver.svg" }
-  ];
-
-  var DEFAULT_TESTIMONIALS = [
-    {
-      name: "Floyd Miles",
-      role: "Foodie",
-      avatarInitials: "FM",
-      rating: 4,
-      quote:
-        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris."
-    }
-  ];
+  var DEFAULT_WHY = [];
+  var DEFAULT_STEPS = [];
+  var DEFAULT_TESTIMONIALS = [];
 
   // Inline SVGs for the "why choose" circular icons. Admin picks one by
   // name via the `icon` field (`price`, `variety`, `truck`, `support`,
@@ -171,8 +170,9 @@
   function renderBrand(data) {
     setText("brandName", data.brandName);
     if (data.brandName) {
-      document.title =
-        data.brandName + " — " + (data.tagline || "Fresh food, fast delivery.");
+      document.title = data.tagline
+        ? data.brandName + " — " + data.tagline
+        : data.brandName;
     }
 
     // Logo — swap header + footer logos when the admin uploaded one.
@@ -183,9 +183,8 @@
     // logo is present we hide the brand-text span and let the image speak
     // for itself. The image gets extra horizontal room in that case.
     //
-    // With no custom logo (fallback SVG mascot which is icon-only), we keep
-    // the brand-text visible as before.
-    var logoUrl = (data.logoUrl || "").trim();
+    // With no custom logo (local Koolbox mark), keep the brand name visible.
+    var logoUrl = safePublicLink(data.logoUrl, false);
     var hasCustomLogo = logoUrl !== "";
 
     if (hasCustomLogo) {
@@ -208,8 +207,8 @@
       el.style.display = hasCustomLogo ? "none" : "";
     });
 
-    // Favicon — independent from logo, with logoUrl as a fallback.
-    var faviconUrl = (data.faviconUrl || "").trim();
+    // Favicon — independent from the content logo, using that as a fallback.
+    var faviconUrl = safePublicLink(data.faviconUrl, false);
     var favicon = document.querySelector('link[rel="icon"]');
     if (favicon) {
       if (faviconUrl !== "") {
@@ -226,11 +225,27 @@
   }
 
   function renderHero(data) {
-    setHref("nav-cta", data.heroPrimaryCtaLink);
+    var heroTitle = String(data.heroTitle || "").trim();
+    var heroSection = document.getElementById("home");
+    if (heroSection) heroSection.hidden = heroTitle === "";
+    applyBrandAccentTitle(".hero-copy h1.hero-title", heroTitle, data.brandName);
+
+    var navCta = document.getElementById("nav-cta");
+    var navText = String(data.heroPrimaryCtaText || "").trim();
+    var navLink = safePublicLink(data.heroPrimaryCtaLink, true);
+    if (navCta) {
+      navCta.textContent = navText;
+      navCta.hidden = navText === "" || navLink === "";
+      if (navLink) navCta.href = navLink;
+      else navCta.removeAttribute("href");
+    }
 
     var heroImg = document.getElementById("hero-image");
-    if (heroImg && data.heroImageUrl && data.heroImageUrl.trim() !== "") {
-      heroImg.src = data.heroImageUrl;
+    var heroImage = safePublicLink(data.heroImageUrl, false);
+    var heroVisual = heroImg && heroImg.closest(".hero-visual");
+    if (heroImg && heroVisual) {
+      heroVisual.hidden = heroImage === "";
+      if (heroImage) heroImg.src = heroImage;
     }
 
     toggleHiddenByHref("hero-play-store", data.playStoreUrl);
@@ -238,26 +253,17 @@
 
     // Secondary CTA — only visible when both text and link are provided.
     var secondaryWrap = document.querySelector(".hero-secondary");
-    var secText = (data.heroSecondaryCtaText || "").trim();
-    var secLink = (data.heroSecondaryCtaLink || "").trim();
+    var secText = String(data.heroSecondaryCtaText || "").trim();
+    var secLink = safePublicLink(data.heroSecondaryCtaLink, true);
     if (secondaryWrap) {
-      if (secText !== "") {
-        secondaryWrap.hidden = false;
-        var a = document.getElementById("hero-secondary-cta");
-        if (a) {
-          a.textContent = secText;
-          if (secLink) a.href = secLink;
-        }
-      } else {
-        secondaryWrap.hidden = true;
+      secondaryWrap.hidden = secText === "" || secLink === "";
+      var secondaryLink = document.getElementById("hero-secondary-cta");
+      if (secondaryLink) {
+        secondaryLink.textContent = secText;
+        if (secLink) secondaryLink.href = secLink;
+        else secondaryLink.removeAttribute("href");
       }
     }
-
-    applyBrandAccentTitle(
-      ".hero-copy h1.hero-title",
-      data.heroTitle,
-      data.brandName
-    );
   }
 
   function renderWhyHeading(data) {
@@ -276,9 +282,12 @@
   function applyBrandAccentTitle(selector, title, brand) {
     title = (title || "").trim();
     brand = (brand || "").trim();
-    if (title === "") return;
     var el = document.querySelector(selector);
     if (!el) return;
+    if (title === "") {
+      el.textContent = "";
+      return;
+    }
     if (brand && title.toLowerCase().indexOf(brand.toLowerCase()) > -1) {
       var idx = title.toLowerCase().indexOf(brand.toLowerCase());
       var before = title.slice(0, idx);
@@ -296,8 +305,13 @@
   function renderWhy(features) {
     var grid = document.getElementById("why-grid");
     if (!grid) return;
-    var items =
-      Array.isArray(features) && features.length > 0 ? features : DEFAULT_WHY;
+    var items = Array.isArray(features) ? features : DEFAULT_WHY;
+    var section = grid.closest("section");
+    if (section) section.hidden = items.length === 0;
+    if (items.length === 0) {
+      grid.innerHTML = "";
+      return;
+    }
 
     var top = items.slice(0, 3);
     var rest = items.slice(3);
@@ -332,14 +346,17 @@
   function renderSteps(steps) {
     var container = document.getElementById("steps-flow");
     if (!container) return;
-    var items =
-      Array.isArray(steps) && steps.length > 0 ? steps : DEFAULT_STEPS;
+    var items = Array.isArray(steps) ? steps : DEFAULT_STEPS;
+    var section = container.closest("section");
+    if (section) section.hidden = items.length === 0;
+    if (items.length === 0) {
+      container.innerHTML = "";
+      return;
+    }
 
     container.innerHTML = items
-      .map(function (s, i) {
-        var fallback = DEFAULT_STEPS[i] && DEFAULT_STEPS[i].imageUrl;
-        var img =
-          s.imageUrl && s.imageUrl.trim() !== "" ? s.imageUrl : fallback || "";
+      .map(function (s) {
+        var img = safePublicLink(s.imageUrl, false);
         return (
           '<div class="step">' +
           '<div class="step-art">' +
@@ -356,10 +373,13 @@
   function renderTestimonials(testimonials) {
     var grid = document.getElementById("testimonials-grid");
     if (!grid) return;
-    var items =
-      Array.isArray(testimonials) && testimonials.length > 0
-        ? testimonials
-        : DEFAULT_TESTIMONIALS;
+    var items = Array.isArray(testimonials) ? testimonials : DEFAULT_TESTIMONIALS;
+    var section = grid.closest("section");
+    if (section) section.hidden = items.length === 0;
+    if (items.length === 0) {
+      grid.innerHTML = "";
+      return;
+    }
 
     grid.innerHTML = items
       .map(function (t) {
@@ -371,9 +391,10 @@
             (i < stars ? "" : "star-off") +
             '"><path d="M12 2l3.1 6.5 7.1 1-5.1 5 1.2 7-6.3-3.4L5.7 21.5l1.2-7-5.1-5 7.1-1L12 2z"/></svg>';
         }
-        var avatar = t.avatarUrl
+        var avatarUrl = safePublicLink(t.avatarUrl, false);
+        var avatar = avatarUrl
           ? '<div class="avatar"><img src="' +
-            esc(t.avatarUrl) +
+            esc(avatarUrl) +
             '" alt="' +
             esc(t.name || "") +
             '"/></div>'
@@ -398,36 +419,45 @@
   }
 
   function renderCta(data) {
-    applyBrandAccentTitle(
-      ".cta-copy h2.cta-title",
-      data.appDownloadTitle,
-      data.brandName
-    );
+    var title = String(data.appDownloadTitle || "").trim();
+    var text = String(data.appDownloadText || "").trim();
+    var playStore = safePublicLink(data.playStoreUrl, false);
+    var appStore = safePublicLink(data.appStoreUrl, false);
+    var section = document.getElementById("download");
+    if (section) section.hidden = !(title || text || playStore || appStore);
+
+    applyBrandAccentTitle(".cta-copy h2.cta-title", title, data.brandName);
 
     var mockup = document.getElementById("cta-image");
-    if (mockup && (data.appMockupImageUrl || data.heroImageUrl)) {
-      mockup.src = data.appMockupImageUrl || data.heroImageUrl;
+    var mockupVisual = mockup && mockup.closest(".cta-visual");
+    var mockupUrl = safePublicLink(data.appMockupImageUrl || data.heroImageUrl, false);
+    if (mockup && mockupVisual) {
+      mockupVisual.hidden = mockupUrl === "";
+      if (mockupUrl) mockup.src = mockupUrl;
     }
 
-    toggleHiddenByHref("cta-play-store", data.playStoreUrl);
-    toggleHiddenByHref("cta-app-store", data.appStoreUrl);
+    toggleHiddenByHref("cta-play-store", playStore);
+    toggleHiddenByHref("cta-app-store", appStore);
   }
 
   function renderFooter(data) {
     setText("footerAbout", data.footerAbout || data.aboutText);
-    setText("contactEmail", data.contactEmail);
-    setText("contactPhone", data.contactPhone);
-    setText("contactAddress", data.contactAddress);
     setText("footerText", data.footerText);
 
-    if (data.contactEmail) {
-      var a = document.getElementById("contact-email");
-      if (a) a.href = "mailto:" + data.contactEmail;
-    }
-    if (data.contactPhone) {
-      var b = document.getElementById("contact-phone");
-      if (b) b.href = "tel:" + String(data.contactPhone).replace(/\s+/g, "");
-    }
+    ["contactEmail", "contactPhone", "contactAddress"].forEach(function (field) {
+      var value = String(data[field] || "").trim();
+      var text = document.querySelector('[data-field="' + field + '"]');
+      var row = text && text.closest("li");
+      if (row) row.hidden = value === "";
+      if (text) text.textContent = value;
+    });
+
+    var email = String(data.contactEmail || "").trim();
+    var phone = String(data.contactPhone || "").trim();
+    var emailLink = document.getElementById("contact-email");
+    var phoneLink = document.getElementById("contact-phone");
+    if (emailLink && email !== "") emailLink.href = "mailto:" + email;
+    if (phoneLink && phone !== "") phoneLink.href = "tel:" + phone.replace(/\s+/g, "");
     renderSocials(data);
   }
 
@@ -443,10 +473,16 @@
       { title: "YouTube",   url: data.youtubeUrl,   svg: "M23 7.2c-.3-1-1-1.8-2-2.1C19 4.6 12 4.6 12 4.6s-7 0-9 .5c-1 .3-1.7 1.1-2 2.1-.5 2-.5 4.8-.5 4.8s0 2.8.5 4.8c.3 1 1 1.8 2 2.1 2 .5 9 .5 9 .5s7 0 9-.5c1-.3 1.7-1.1 2-2.1.5-2 .5-4.8.5-4.8s0-2.8-.5-4.8zM10 15.5v-7l6 3.5-6 3.5z" }
     ];
 
-    var shown = entries.filter(function (e) { return e.url && e.url.trim() !== ""; });
-    var toRender = shown.length > 0 ? shown : [entries[0], entries[2], entries[3]];
+    var shown = entries.map(function (entry) {
+      return {title: entry.title, url: safePublicLink(entry.url, false), svg: entry.svg};
+    }).filter(function (entry) { return entry.url !== ""; });
+    list.hidden = shown.length === 0;
+    if (shown.length === 0) {
+      list.innerHTML = "";
+      return;
+    }
 
-    list.innerHTML = toRender
+    list.innerHTML = shown
       .map(function (e) {
         return (
           "<li>" +
@@ -462,8 +498,8 @@
   // Boot
   // ------------------------------------------------------------------------
 
-  // Paint fallback content first so the page is never blank on slow network
-  // or when Firestore is unavailable (which can happen under file://).
+  // Remove all non-verified repeated content before the Firestore request.
+  // The body remains in a neutral loading state until publication is confirmed.
   renderWhy(null);
   renderSteps(null);
   renderTestimonials(null);
@@ -473,53 +509,37 @@
 
   if (window.location.protocol === "file:") {
     console.info(
-      "%c[Koolbox] Page loaded via file://. Firestore may still work in most browsers, " +
-      "but if it's blocked the static fallback copy will be shown instead.",
+      "%c[Koolbox] Page loaded via file://. Firestore may be unavailable; " +
+      "the site will remain unpublished unless settings can be verified.",
       "color:#b84a00;"
     );
   }
 
   if (!firestoreReady || !db) {
     console.warn(
-      "%c[Koolbox] Firebase SDK not available — showing static fallback content.",
+      "%c[Koolbox] Firebase settings unavailable — keeping the page unpublished.",
       "color:#b84a00;font-weight:700;"
     );
-    return; // leave HTML fallbacks in place
+    renderComingSoon();
+    return;
   }
 
   db.collection("settings")
     .doc("landing_page")
-    .get()
+    .get({source: "server"})
     .then(function (snap) {
       if (!snap.exists) {
         console.warn(
-          "%c[Koolbox] settings/landing_page does NOT exist in Firestore. " +
-          "Save the Landing Page form in the admin panel to create it.",
+          "%c[Koolbox] settings/landing_page does not exist; keeping the page unpublished.",
           "color:#b84a00;font-weight:700;"
         );
+        renderComingSoon();
         return;
       }
 
       var data = snap.data();
-      console.groupCollapsed("%c[Koolbox] Loaded document", "color:#FF790F;font-weight:700;");
-      console.log("brandName    :", data.brandName);
-      console.log("logoUrl      :", data.logoUrl);
-      console.log("faviconUrl   :", data.faviconUrl);
-      console.log("heroTitle    :", data.heroTitle);
-      console.log("features     :", (data.features || []).length, "item(s)");
-      console.log("howItWorks   :", (data.howItWorks || []).length, "item(s)");
-      console.log("testimonials :", (data.testimonials || []).length, "item(s)");
-      console.log("isPublished  :", data.isPublished);
-      console.log("full object  :", data);
-      console.groupEnd();
-
-      if (data.isPublished === false) {
-        document.body.innerHTML =
-          '<main style="min-height:100vh;display:grid;place-items:center;' +
-          "font-family:Plus Jakarta Sans,system-ui,sans-serif;color:#5a5a66;" +
-          'padding:24px;text-align:center;">' +
-          '<div><h1 style="margin:0 0 8px;color:#1b1b1f;">Coming soon</h1>' +
-          "<p>We're getting things ready. Check back soon.</p></div></main>";
+      if (data.isPublished !== true) {
+        renderComingSoon();
         return;
       }
 
@@ -532,6 +552,9 @@
       renderTestimonials(data.testimonials);
       renderCta(data);
       renderFooter(data);
+      document.body.classList.remove("hydrating");
+      var robots = document.querySelector('meta[name="robots"]');
+      if (robots) robots.setAttribute("content", "index,follow");
 
       console.log("%c[Koolbox] Hydration complete ✔", "color:#2ca344;font-weight:700;");
     })
@@ -549,9 +572,10 @@
         );
       } else {
         console.warn(
-          "If this is a permission-denied error, update your Firestore rules:\n" +
-          "match /settings/landing_page { allow read: if true; allow write: if request.auth != null; }"
+          "Landing page settings are not publicly readable. Do not broaden " +
+          "Firestore rules without an approved access design."
         );
       }
+      renderComingSoon();
     });
 })();

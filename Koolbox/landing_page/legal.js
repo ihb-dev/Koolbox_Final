@@ -2,40 +2,38 @@
 // Koolbox — legal page hydration (Firebase compat, no ES modules)
 // --------------------------------------------------------------------------
 // Shared script for privacy-policy.html and terms.html. Each page calls
-// `window.hydrateLegal({ field, title })` once with the Firestore field it
-// wants to render. Content lives at `settings/constant` (populated by the
-// admin's "Policy Settings" module) — same text the mobile apps show, so
-// there's one source of truth.
+// `window.hydrateLegal({ field, title })` once with the public policy field
+// it wants to render. The fields are returned by the narrow, read-only
+// getPublicLegalContent callable; the page never reads settings/constant.
 //
-// Built to work under file:// (double-clicked HTML) as well as http://.
-// Uses Firebase compat SDK — loaded via traditional <script> tags in the
-// page — instead of ES modules, which browsers block on file:// origins.
+// Firebase compat SDKs are loaded via traditional <script> tags so this
+// script needs no ES modules. A local HTTP server is recommended; Firebase
+// may reject file:// origins.
 // ==========================================================================
 
 (function () {
   "use strict";
 
-  // ─── Replace with YOUR Firebase Web project credentials ──────────────
-  // Firebase Console → Project Settings → General → Your apps → Web app
-  // → Firebase SDK snippet → "Config". The landing page reads Privacy
-  // Policy / Terms text out of the same Firestore the admin panel writes.
+  // Match the public Customer web app options. These are client identifiers,
+  // not secrets; backend access remains constrained by rules and callable APIs.
   var firebaseConfig = {
-    apiKey: "YOUR_FIREBASE_WEB_API_KEY",
-    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_PROJECT_ID.appspot.com",
-    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-    appId: "YOUR_FIREBASE_WEB_APP_ID",
-    measurementId: "YOUR_MEASUREMENT_ID"
+    apiKey: "AIzaSyCsKFVvJbBIIxwWtgZw2Lr6CqGufhMUY2A",
+    authDomain: "koolbox-ae390.firebaseapp.com",
+    projectId: "koolbox-ae390",
+    storageBucket: "koolbox-ae390.firebasestorage.app",
+    messagingSenderId: "799528744697",
+    appId: "1:799528744697:web:334291946705f316285428"
   };
 
-  var firestoreReady = false;
+  var firebaseReady = false;
   var db = null;
+  var functions = null;
   try {
     if (window.firebase && firebase.initializeApp) {
       if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
       db = firebase.firestore();
-      firestoreReady = true;
+      functions = firebase.app().functions("us-central1");
+      firebaseReady = true;
     }
   } catch (e) {
     console.warn("[legal] Firebase SDK failed to initialize:", e);
@@ -50,6 +48,16 @@
     });
   }
 
+  function safeImageUrl(value) {
+    if (typeof value !== "string" || !value.trim()) return "";
+    try {
+      var url = new URL(value.trim(), window.location.href);
+      return url.protocol === "https:" ? url.href : "";
+    } catch (_) {
+      return "";
+    }
+  }
+
   function bustUrl(u) {
     if (!u) return u;
     return u + (u.indexOf("?") > -1 ? "&" : "?") + "t=" + Date.now();
@@ -58,7 +66,7 @@
   // ---- brand + header + footer sync (shared with the main landing page) --
 
   function hydrateBrandAndFooter() {
-    if (!firestoreReady) return Promise.resolve();
+    if (!firebaseReady || !db) return Promise.resolve();
     return db
       .collection("settings")
       .doc("landing_page")
@@ -92,7 +100,7 @@
         // whenever a custom logo is uploaded we hide .brand-text and let
         // the image speak for itself. Fallback icon-only mark keeps the
         // text next to it.
-        var logoUrl = (data.logoUrl || "").trim();
+        var logoUrl = safeImageUrl(data.logoUrl || "");
         var hasCustomLogo = logoUrl !== "";
 
         if (hasCustomLogo) {
@@ -110,7 +118,7 @@
           el.style.display = hasCustomLogo ? "none" : "";
         });
 
-        var faviconUrl = (data.faviconUrl || "").trim();
+        var faviconUrl = safeImageUrl(data.faviconUrl || "");
         var favicon = document.querySelector('link[rel="icon"]');
         if (favicon) {
           if (faviconUrl) favicon.href = bustUrl(faviconUrl);
@@ -127,77 +135,118 @@
       });
   }
 
-  // ---- article body from settings/constant -------------------------------
+  // ---- policy content from the public legal callable ----------------------
+
+  var legalFields = {
+    privacyPolicy: "Privacy Policy",
+    termsAndConditions: "Terms & Conditions"
+  };
+
+  // Render only a small set of formatting elements. Policy content comes from
+  // an admin rich-text field, so it must not be trusted as executable HTML.
+  function sanitizePolicyHtml(html) {
+    var parsed = new DOMParser().parseFromString(html, "text/html");
+    var allowedTags = new Set([
+      "A", "ABBR", "B", "BLOCKQUOTE", "BR", "CAPTION", "CODE", "DD",
+      "DEL", "DIV", "DL", "DT", "EM", "H1", "H2", "H3", "H4", "H5",
+      "H6", "HR", "I", "LI", "OL", "P", "PRE", "S", "SPAN", "STRONG",
+      "SUB", "SUP", "TABLE", "TBODY", "TD", "TFOOT", "TH", "THEAD",
+      "TR", "U", "UL"
+    ]);
+    var discardedTags = new Set([
+      "SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED", "SVG", "MATH",
+      "FORM", "INPUT", "BUTTON", "TEXTAREA", "SELECT", "VIDEO", "AUDIO"
+    ]);
+
+    function copyNode(node) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        return document.createTextNode(node.nodeValue || "");
+      }
+      if (node.nodeType !== Node.ELEMENT_NODE) return document.createDocumentFragment();
+
+      var tag = node.tagName.toUpperCase();
+      if (discardedTags.has(tag)) return document.createDocumentFragment();
+      if (!allowedTags.has(tag)) {
+        var unwrapped = document.createDocumentFragment();
+        Array.from(node.childNodes).forEach(function (child) {
+          unwrapped.appendChild(copyNode(child));
+        });
+        return unwrapped;
+      }
+
+      var safe = document.createElement(tag.toLowerCase());
+      if (tag === "A") {
+        var href = node.getAttribute("href");
+        if (href) {
+          try {
+            var url = new URL(href, window.location.href);
+            if (["http:", "https:", "mailto:", "tel:"].indexOf(url.protocol) !== -1) {
+              safe.setAttribute("href", url.href);
+              safe.setAttribute("rel", "noopener noreferrer");
+            } else if (href.charAt(0) === "#") {
+              safe.setAttribute("href", href);
+            }
+          } catch (_) {
+            // Invalid links are kept as plain text.
+          }
+        }
+      }
+      Array.from(node.childNodes).forEach(function (child) {
+        safe.appendChild(copyNode(child));
+      });
+      return safe;
+    }
+
+    var fragment = document.createDocumentFragment();
+    Array.from(parsed.body.childNodes).forEach(function (child) {
+      fragment.appendChild(copyNode(child));
+    });
+    return fragment;
+  }
+
+  function renderState(mount, heading, message) {
+    var state = document.createElement("div");
+    state.className = "legal-empty";
+    var headingElement = document.createElement("h2");
+    headingElement.textContent = heading;
+    var messageElement = document.createElement("p");
+    messageElement.textContent = message;
+    state.appendChild(headingElement);
+    state.appendChild(messageElement);
+    mount.replaceChildren(state);
+  }
 
   function hydrateArticle(field, title) {
     var mount = document.getElementById("legal-article");
     if (!mount) return Promise.resolve();
-
-    if (!firestoreReady) {
-      mount.innerHTML = emptyState(title);
+    if (!Object.prototype.hasOwnProperty.call(legalFields, field)) {
+      renderState(mount, "This page is not available yet",
+        "The requested policy is not available.");
       return Promise.resolve();
     }
 
-    return db
-      .collection("settings")
-      .doc("constant")
-      .get()
-      .then(function (snap) {
-        if (!snap.exists) {
-          mount.innerHTML = emptyState(title);
-          return;
-        }
-        var data = snap.data();
-        var html = (data[field] || "").trim();
-        if (!html) {
-          mount.innerHTML = emptyState(title);
-          return;
-        }
-        // Admin-authored HTML from the rich-text editor in Policy Settings.
-        // Trusted content (only the admin can write it) so we render as-is.
-        mount.innerHTML = html;
+    if (!firebaseReady || !functions) {
+      renderState(mount, (title || "This page") + " is not available yet",
+        "Please try again later.");
+      return Promise.resolve();
+    }
 
-        console.log(
-          "%c[Koolbox] " + (title || field) + " rendered ✔ (" + html.length + " chars)",
-          "color:#2ca344;font-weight:700;"
-        );
+    return functions.httpsCallable("getPublicLegalContent")()
+      .then(function (result) {
+        var data = result && result.data ? result.data : {};
+        var html = typeof data[field] === "string" ? data[field].trim() : "";
+        if (!html) {
+          renderState(mount, (title || "This page") + " is not available yet",
+            "The content hasn't been published yet. Please check back soon.");
+          return;
+        }
+        mount.replaceChildren(sanitizePolicyHtml(html));
       })
       .catch(function (err) {
-        console.error(
-          "%c[Koolbox] Failed to load " + field + " from settings/constant:",
-          "color:#d93025;font-weight:700;",
-          err
-        );
-        if (window.location.protocol === "file:") {
-          console.warn(
-            "file:// origin + browser CORS. Serve the folder over HTTP " +
-            "(e.g. `python -m http.server`) to see live content."
-          );
-        } else {
-          console.warn(
-            "If permission-denied: match /settings/constant { allow read: if true; }"
-          );
-        }
-        mount.innerHTML = errorState(title);
+        console.error("[legal] Failed to load public " + field + ".", err);
+        renderState(mount, "Couldn't load " + (title || "content"),
+          "Please refresh the page or come back in a moment.");
       });
-  }
-
-  function emptyState(title) {
-    return (
-      '<div class="legal-empty">' +
-      "<h2>" + (title || "This page") + " is not available yet</h2>" +
-      "<p>The content hasn't been published yet. Please check back soon.</p>" +
-      "</div>"
-    );
-  }
-
-  function errorState(title) {
-    return (
-      '<div class="legal-empty">' +
-      "<h2>Couldn't load " + (title || "content") + "</h2>" +
-      "<p>Please refresh the page or come back in a moment.</p>" +
-      "</div>"
-    );
   }
 
   // ---- public entry point ------------------------------------------------
@@ -210,11 +259,8 @@
   window.hydrateLegal = function (opts) {
     var field = opts && opts.field;
     var title = opts && opts.title;
-    console.log(
-      "%c[Koolbox] Loading " + (title || field) + " from settings/constant." + field + "…",
-      "color:#FF790F;font-weight:700;"
-    );
-    // Fire in parallel — they hit different documents.
+    // The published brand document and the public legal callable are read in
+    // parallel; neither grants direct public access to settings/constant.
     hydrateBrandAndFooter();
     hydrateArticle(field, title);
   };

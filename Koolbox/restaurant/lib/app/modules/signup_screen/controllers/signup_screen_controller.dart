@@ -165,6 +165,7 @@ class SignupScreenController extends GetxController {
             if (referrerEmail != null) {
               EmailTemplateService.sendEmail(
                 type: "refer_and_earn",
+                referralCode: referralUser.referralCode,
                 toEmail: referrerEmail,
                 variables: {
                   "name": referrerName,
@@ -314,6 +315,7 @@ class SignupScreenController extends GetxController {
             if (referrerEmail != null) {
               EmailTemplateService.sendEmail(
                 type: "refer_and_earn",
+                referralCode: referralUser.referralCode,
                 toEmail: referrerEmail,
                 variables: {
                   "name": referrerName,

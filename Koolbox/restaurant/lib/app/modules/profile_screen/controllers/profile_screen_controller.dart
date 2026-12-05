@@ -1,11 +1,8 @@
 import 'dart:developer' as developer;
 
-import 'package:cloud_firestore/cloud_firestore.dart' hide Constant;
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:restaurant/app/models/owner_model.dart';
-import 'package:restaurant/constant/collection_name.dart';
 import 'package:restaurant/constant/constant.dart';
 import 'package:restaurant/constant/show_toast_dialogue.dart';
 import 'package:restaurant/utils/fire_store_utils.dart';
@@ -86,45 +83,12 @@ class ProfileScreenController extends GetxController {
   }
 
   Future<void> deleteUserAccount() async {
-    try {
-      final String? ownerId = FireStoreUtils.getCurrentUid();
-      if (ownerId == null) {
-        developer.log("Owner ID is null — cannot delete account.");
-        return;
-      }
-
-      final FirebaseFirestore firestore = FirebaseFirestore.instance;
-
-      // Step 1: Get all vendors belonging to this owner
-      final vendorSnapshot = await firestore.collection(CollectionName.vendors).where('ownerId', isEqualTo: ownerId).get();
-
-      // Step 2: For each vendor, delete its drivers and then the vendor itself
-      await Future.wait(vendorSnapshot.docs.map((vendorDoc) async {
-        final String vendorId = vendorDoc.id;
-
-        // Get drivers of this vendor
-        final driverSnapshot = await firestore.collection(CollectionName.driver).where('vendorId', isEqualTo: vendorId).get();
-
-        // Delete all drivers in parallel
-        await Future.wait(driverSnapshot.docs.map((driverDoc) async {
-          await firestore.collection(CollectionName.driver).doc(driverDoc.id).delete();
-        }));
-
-        // Delete vendor
-        await firestore.collection(CollectionName.vendors).doc(vendorId).delete();
-      }));
-
-      // Step 3: Delete owner document
-      await firestore.collection(CollectionName.owner).doc(ownerId).delete();
-
-      // Step 4: Delete Firebase Auth account
-      await FirebaseAuth.instance.currentUser!.delete();
-
-      developer.log("✅ Owner, vendors, and drivers deleted successfully.");
-    } on FirebaseAuthException catch (error) {
-      developer.log("Firebase Auth Exception: $error");
-    } catch (error, stack) {
-      developer.log("Error deleting user account: $error", error: error, stackTrace: stack);
-    }
+    // This client-side cascade used to delete drivers, vendors, and the owner
+    // directly, bypassing wallet settlement and order-history safeguards.
+    // Account removal now requires a dedicated server-side cascade workflow.
+    ShowToastDialog.toast(
+      "Account removal is temporarily unavailable. Please contact support so active orders and wallet balances can be resolved safely.".tr,
+    );
   }
+
 }

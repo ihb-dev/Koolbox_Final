@@ -57,13 +57,11 @@ class EnterLocationController extends GetxController {
         // 🔹 Update global constant
         Constant.currentLocation.value = addAddressModel.value;
 
-        developer.log("📍 Current location set: ${Constant.currentLocation.value!.toJson()}");
-
         // 🔹 Save address if user logged in
         if (await FireStoreUtils.isLogin()) {
           await saveAddress();
         } else {
-          Preferences.setString(Preferences.selectedAddressKey, jsonEncode(addAddressModel.value.toJson()));
+          await Preferences.setString(Preferences.selectedAddressKey, jsonEncode(addAddressModel.value.toJson()));
         }
 
         ShowToastDialog.closeLoader();
@@ -71,11 +69,9 @@ class EnterLocationController extends GetxController {
       } catch (e, stackTrace) {
         developer.log("❌ Error in getUserLocation", error: e, stackTrace: stackTrace);
 
-        // 🔹 Fallback default location if error
-        Constant.currentLocation.value = AddAddressModel(location: LocationLatLng(latitude: 19.228825, longitude: 72.854118));
-
+        // Never substitute an unrelated location when GPS or geocoding fails.
         ShowToastDialog.closeLoader();
-        Get.offAll(const DashboardScreenView());
+        ShowToastDialog.showToast('Unable to determine your location. Please try again or enter it manually.'.tr);
       }
     });
   }

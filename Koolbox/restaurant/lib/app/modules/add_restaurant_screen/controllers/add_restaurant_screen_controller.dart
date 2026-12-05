@@ -485,7 +485,7 @@ class AddRestaurantScreenController extends GetxController {
         Constant.ownerModel!.vendorId = restaurantModel.value.id;
         await FireStoreUtils.updateOwner(Constant.ownerModel!);
         Constant.vendorModel = restaurantModel.value;
-        EmailTemplateService.sendEmail(type: "restaurant_added", toEmail: Constant.ownerModel!.email.toString(), variables: {
+        EmailTemplateService.sendEmail(type: "restaurant_added", vendorId: restaurantModel.value.id?.toString(), toEmail: Constant.ownerModel!.email.toString(), variables: {
           'restaurant_name': restaurantModel.value.vendorName.toString(),
           'name': "${Constant.ownerModel!.firstName} ${Constant.ownerModel!.lastName}",
           'app_name': Constant.appName.value,

@@ -79,7 +79,7 @@ class SignupScreenView extends GetView<SignupScreenController> {
                                         ShowToastDialog.showToast("Please enter valid password".tr);
                                       }
                                     } else {
-                                      controller.saveData();
+                                      await controller.saveData();
                                     }
                                   } else {
                                     ShowToastDialog.showToast("Please fill in all required fields.".tr);

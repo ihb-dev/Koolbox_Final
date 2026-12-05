@@ -81,8 +81,19 @@ class ProfileScreenView extends StatelessWidget {
                   ],
                 ),
               ),
-              body: controller.isLoading.value || Constant.userModel == null
+              body: controller.isLoading.value
                   ? Constant.loader()
+                  : !controller.hasProfile.value
+                      ? Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text('Unable to load your profile. Please try again.'.tr,
+                                  textAlign: TextAlign.center),
+                              TextButton(onPressed: controller.getData, child: Text('Retry'.tr)),
+                            ],
+                          ),
+                        )
                   : SingleChildScrollView(
                       child: Padding(
                         padding: paddingEdgeInsets(),
@@ -115,12 +126,9 @@ class ProfileScreenView extends StatelessWidget {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        if (Constant.userModel != null ||
-                                            Constant.userModel!.firstName!
-                                                .isNotEmpty)
+                                        if (controller.userModel.value.fullNameString() != 'N/A')
                                           TextCustom(
-                                            title: Constant.userModel!
-                                                .fullNameString(),
+                                            title: controller.userModel.value.fullNameString(),
                                             fontFamily: FontFamily.bold,
                                             fontSize: 18,
                                             maxLine: 1,
@@ -129,20 +137,9 @@ class ProfileScreenView extends StatelessWidget {
                                                 ? AppThemeData.grey100
                                                 : AppThemeData.grey900,
                                           ),
-                                        if (Constant.userModel!.phoneNumber !=
-                                                null ||
-                                            Constant.userModel!.phoneNumber!
-                                                .isNotEmpty ||
-                                            Constant.userModel!.countryCode!
-                                                .isNotEmpty ||
-                                            Constant.userModel!.countryCode !=
-                                                null)
+                                        if ((controller.userModel.value.phoneNumber ?? '').isNotEmpty)
                                           TextCustom(
-                                            title: Constant
-                                                    .userModel!.countryCode
-                                                    .toString() +
-                                                Constant.userModel!.phoneNumber
-                                                    .toString(),
+                                            title: '${controller.userModel.value.countryCode ?? ''}${controller.userModel.value.phoneNumber ?? ''}',
                                             fontSize: 14,
                                             fontFamily: FontFamily.light,
                                             maxLine: 1,
@@ -378,21 +375,24 @@ class ProfileScreenView extends StatelessWidget {
                                                 themeChange: themeChange,
                                                 title: "Delete Account".tr,
                                                 descriptions:
-                                                    "Your account will be deleted permanently. Your Data will not be Restored Again."
+                                                    "Your sign-in and customer profile will be deleted permanently. Order and transaction records may be retained for legal, accounting, or operational purposes. Resolve active orders and any remaining wallet balance first."
                                                         .tr,
                                                 positiveString: "Delete".tr,
                                                 negativeString: "Cancel".tr,
                                                 positiveClick: () async {
-                                                  await FireStoreUtils
-                                                      .deleteUserAccount();
-                                                  Navigator.pop(context);
-                                                  await FirebaseAuth.instance
-                                                      .signOut();
-                                                  Get.offAllNamed(
-                                                      Routes.LANDING_SCREEN);
-                                                  ShowToastDialog.showToast(
-                                                      "Account Deleted Successfully.."
-                                                          .tr);
+                                                  try {
+                                                    await FireStoreUtils.deleteUserAccount();
+                                                    Navigator.pop(context);
+                                                    await FirebaseAuth.instance.signOut();
+                                                    Get.offAllNamed(Routes.LANDING_SCREEN);
+                                                    ShowToastDialog.showToast("Account Deleted Successfully..".tr);
+                                                  } catch (_) {
+                                                    Navigator.pop(context);
+                                                    ShowToastDialog.showToast(
+                                                      "Account deletion failed. Sign in again or resolve your active orders and wallet balance."
+                                                          .tr,
+                                                    );
+                                                  }
                                                 },
                                                 positiveButtonColor: AppThemeData
                                                     .accessibleBrandAccent(

@@ -1,7 +1,6 @@
 // ignore_for_file: use_build_context_synchronously, depend_on_referenced_packages, deprecated_member_use
 
 import 'dart:io';
-import 'package:admin_panel/app/constant/collection_name.dart';
 import 'package:admin_panel/app/constant/constants.dart';
 import 'package:admin_panel/app/constant/show_toast.dart';
 import 'package:admin_panel/app/models/add_address_model.dart';
@@ -15,7 +14,6 @@ import 'package:admin_panel/app/pdf_generate/generate_pdf_restaurant.dart';
 import 'package:admin_panel/app/utils/app_colors.dart';
 import 'package:admin_panel/app/utils/fire_store_utils.dart';
 import 'package:admin_panel/app/utils/utils.dart';
-import 'package:cloud_firestore/cloud_firestore.dart' hide Constant;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -231,59 +229,13 @@ class RestaurantController extends GetxController {
   }
 
   Future<void> removeRestaurant(VendorModel restaurantModel) async {
-    try {
-      Constant.waitingLoader();
-      if (restaurantModel.id == null || restaurantModel.id!.isEmpty) {
-        ShowToastDialog.errorToast("Invalid restaurant data.");
-        return;
-      }
-
-      if (restaurantModel.ownerId != null && restaurantModel.ownerId!.isNotEmpty) {
-        final ownerRef = FireStoreUtils.fireStore.collection(CollectionName.owner).doc(restaurantModel.ownerId);
-
-        final ownerSnap = await ownerRef.get();
-
-        if (ownerSnap.exists) {
-          await ownerRef.update({"vendorId": ""});
-          log("✅ vendorId removed from owner");
-        } else {
-          log("ℹ️ Owner document does not exist, skipping update");
-        }
-      }
-
-      // 2️⃣ Delete products
-      final products = await FireStoreUtils.fireStore.collection(CollectionName.product).where("vendorId", isEqualTo: restaurantModel.id).get();
-
-      for (final doc in products.docs) {
-        await doc.reference.delete();
-      }
-
-      // 3️⃣ Delete drivers
-      final drivers = await FireStoreUtils.fireStore.collection(CollectionName.driver).where("vendorId", isEqualTo: restaurantModel.id).get();
-
-      for (final doc in drivers.docs) {
-        await doc.reference.delete();
-      }
-
-      // 4️⃣ Delete restaurant
-      final vendorRef = FireStoreUtils.fireStore.collection(CollectionName.vendors).doc(restaurantModel.id);
-
-      final vendorSnap = await vendorRef.get();
-
-      if (vendorSnap.exists) {
-        await vendorRef.delete();
-        getRestaurant();
-        Get.back();
-        ShowToastDialog.successToast("Restaurant deleted successfully.");
-      } else {
-        ShowToastDialog.errorToast("Restaurant not found.");
-      }
-    } catch (e, st) {
-      Get.back();
-      log("❌ removeRestaurant error: $e");
-      log("❌ stackTrace: $st");
-      ShowToastDialog.errorToast("An error occurred. Please try again.");
-    }
+    // Restaurant deletion used to cascade through owner, product, driver, and
+    // vendor documents from the client. Those writes can bypass financial and
+    // order-history checks and leave a partially deleted account. Keep this
+    // disabled until a single server-side cascade can validate and commit it.
+    ShowToastDialog.errorToast(
+      "Restaurant deletion is temporarily unavailable. Please contact support so active orders, driver accounts, and balances can be resolved safely.".tr,
+    );
   }
 
   Future<void> getSearchType() async {

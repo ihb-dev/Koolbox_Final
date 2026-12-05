@@ -95,15 +95,17 @@ class HomeController extends GetxController with GetTickerProviderStateMixin {
     }
   }
 
-  Future<void> updateOrder(OrderModel bookingOrder) async {
+  Future<bool> updateOrder(OrderModel bookingOrder, {String? reason}) async {
     try {
-      await FireStoreUtils.updateOrder(bookingOrder);
+      final updated = await FireStoreUtils.updateOrder(bookingOrder, reason: reason);
+      if (!updated) {
+        ShowToastDialog.toast("Order could not be updated. Refresh and try again.".tr);
+      }
+      return updated;
     } catch (e, stack) {
-      developer.log(
-        'Error updating order: ',
-        error: e,
-        stackTrace: stack,
-      );
+      developer.log('Error updating order', error: e, stackTrace: stack);
+      ShowToastDialog.toast("Order could not be updated. Refresh and try again.".tr);
+      return false;
     }
   }
 
@@ -290,152 +292,59 @@ class HomeController extends GetxController with GetTickerProviderStateMixin {
 
   Future<bool> checkNearestDriverAvailable(double restaurantLat, double restaurantLng, {OrderModel? order}) async {
     try {
-      double radiusInKm = double.tryParse(Constant.driverRadius) ?? 25;
-      bool isKm = Constant.driverDistanceType.toLowerCase() == "km";
-      final double effectiveRadius = isKm ? radiusInKm : radiusInKm * 0.621371;
+      final radiusInKm = double.tryParse(Constant.driverRadius) ?? 25;
+      final isKm = Constant.driverDistanceType.toLowerCase() == "km";
+      final effectiveRadius = isKm ? radiusInKm : radiusInKm * 0.621371;
 
-      // 1. Check free drivers
-      QuerySnapshot freeSnapshot = await FirebaseFirestore.instance.collection(CollectionName.driver).where('isOnline', isEqualTo: true).where('status', isEqualTo: 'free').get();
+      // The server assignment currently accepts only a free driver with no
+      // active orders. Do not claim a busy driver is assignable merely because
+      // client-side batching heuristics pass; batching must be enabled by a
+      // server-validated assignment action before this check can include it.
+      final freeSnapshot = await FirebaseFirestore.instance
+          .collection(CollectionName.driver)
+          .where('isOnline', isEqualTo: true)
+          .where('active', isEqualTo: true)
+          .where('isVerified', isEqualTo: true)
+          .where('status', isEqualTo: 'free')
+          .get();
 
-      if (_anyDriverWithinRadius(freeSnapshot.docs, restaurantLat, restaurantLng, effectiveRadius, isKm)) {
-        return true;
-      }
-
-      // 2. Check busy drivers eligible for batching
-      final batchingSnap = await FirebaseFirestore.instance.collection(CollectionName.settings).doc('batching_setting').get();
-      if (!batchingSnap.exists) {
-        return false;
-      }
-      BatchingSettingModel batchingSetting = BatchingSettingModel.fromJson(batchingSnap.data() ?? {});
-      if (batchingSetting.isActive != true) {
-        return false;
-      }
-
-      final int maxOrders = int.tryParse(batchingSetting.maxOrdersPerDriver.toString()) ?? 1;
-      if (maxOrders < 2) return false;
-
-      // Gate: minOrderAmountForBatching
-      final double minOrderAmount = double.tryParse(batchingSetting.minOrderAmountForBatching.toString()) ?? 0;
-      if (order != null && minOrderAmount > 0) {
-        final double orderTotal = double.tryParse(order.totalAmount ?? '0') ?? 0;
-        if (orderTotal < minOrderAmount) {
-          log("Batching skipped: order total $orderTotal < min $minOrderAmount");
-          return false;
-        }
-      }
-
-      // Distance gates from batching settings
-      final double driverToRestaurantRadius = double.tryParse(batchingSetting.driverToRestaurantRadius.toString()) ?? 0;
-      final double restaurantPickupRadius = double.tryParse(batchingSetting.restaurantPickupRadius.toString()) ?? 0;
-      final double customerDropDetourRadius = double.tryParse(batchingSetting.customerDropDetourRadius.toString()) ?? 0;
-      final double batchCheckRadius = driverToRestaurantRadius > 0 ? driverToRestaurantRadius : effectiveRadius;
-
-      // New order's customer location
-      final double? newCustomerLat = order?.customerAddress?.location?.latitude;
-      final double? newCustomerLng = order?.customerAddress?.location?.longitude;
-
-      QuerySnapshot busySnapshot = await FirebaseFirestore.instance.collection(CollectionName.driver).where('isOnline', isEqualTo: true).where('status', isEqualTo: 'busy').get();
-
-      for (var doc in busySnapshot.docs) {
-        try {
-          DriverUserModel driverUserModel = DriverUserModel.fromJson(doc.data() as Map<String, dynamic>);
-
-          // Skip self-delivery drivers
-          final vendorId = driverUserModel.vendorId;
-          if (vendorId != null && vendorId.toString().isNotEmpty) continue;
-
-          // Skip drivers at max capacity
-          final activeIds = driverUserModel.activeOrderIds;
-          final List<String> activeOrderIds = (activeIds is List) ? activeIds.map((e) => e.toString()).where((e) => e.isNotEmpty).toList() : <String>[];
-          if (activeOrderIds.isEmpty || activeOrderIds.length >= maxOrders) continue;
-
-          // Skip drivers with no location
-          final location = driverUserModel.location;
-          if (location == null || location.latitude == null || location.longitude == null) continue;
-
-          double driverLat = (location.latitude as num).toDouble();
-          double driverLng = (location.longitude as num).toDouble();
-
-          // Gate: driverToRestaurantRadius
-          double driverDistMeters = Geolocator.distanceBetween(restaurantLat, restaurantLng, driverLat, driverLng);
-          double driverDist = isKm ? (driverDistMeters / 1000) : (driverDistMeters / 1609.34);
-          if (driverDist > batchCheckRadius) continue;
-
-          // Gate: check against driver's existing orders (restaurant + customer distances)
-          bool gatesPassed = true;
-          if (restaurantPickupRadius > 0 || (customerDropDetourRadius > 0 && newCustomerLat != null && newCustomerLng != null)) {
-            final orderSnaps = await FirebaseFirestore.instance.collection(CollectionName.orders).where(FieldPath.documentId, whereIn: activeOrderIds.take(10).toList()).get();
-
-            for (var orderDoc in orderSnaps.docs) {
-              final existingOrder = orderDoc.data();
-
-              // Gate: restaurantPickupRadius
-              if (restaurantPickupRadius > 0) {
-                final existingVendorLoc = existingOrder['vendorAddress']?['location'];
-                if (existingVendorLoc != null && existingVendorLoc['latitude'] != null) {
-                  double distMeters = Geolocator.distanceBetween(
-                    restaurantLat,
-                    restaurantLng,
-                    (existingVendorLoc['latitude'] as num).toDouble(),
-                    (existingVendorLoc['longitude'] as num).toDouble(),
-                  );
-                  double dist = isKm ? (distMeters / 1000) : (distMeters / 1609.34);
-                  if (dist > restaurantPickupRadius) {
-                    gatesPassed = false;
-                    break;
-                  }
-                }
-              }
-
-              // Gate: customerDropDetourRadius
-              if (customerDropDetourRadius > 0 && newCustomerLat != null && newCustomerLng != null) {
-                final existingCustLoc = existingOrder['customerAddress']?['location'];
-                if (existingCustLoc != null && existingCustLoc['latitude'] != null) {
-                  double distMeters = Geolocator.distanceBetween(
-                    newCustomerLat,
-                    newCustomerLng,
-                    (existingCustLoc['latitude'] as num).toDouble(),
-                    (existingCustLoc['longitude'] as num).toDouble(),
-                  );
-                  double dist = isKm ? (distMeters / 1000) : (distMeters / 1609.34);
-                  if (dist > customerDropDetourRadius) {
-                    gatesPassed = false;
-                    break;
-                  }
-                }
-              }
-            }
-          }
-
-          if (gatesPassed) {
-            log("Found busy driver ${doc.id} eligible for batching (orders: ${activeOrderIds.length}/$maxOrders, dist: ${driverDist.toStringAsFixed(2)})");
-            return true;
-          }
-        } catch (e) {
-          debugPrint("Skipping busy driver ${doc.id}: $e");
-        }
-      }
-
-      return false;
+      return _anyDriverWithinRadius(
+        freeSnapshot.docs,
+        restaurantLat,
+        restaurantLng,
+        effectiveRadius,
+        isKm,
+      );
     } catch (e) {
       debugPrint("Error checking driver availability: $e");
       return false;
     }
   }
 
-  bool _anyDriverWithinRadius(List<QueryDocumentSnapshot> docs, double restaurantLat, double restaurantLng, double effectiveRadius, bool isKm) {
-    for (var doc in docs) {
+  bool _anyDriverWithinRadius(
+    List<QueryDocumentSnapshot> docs,
+    double restaurantLat,
+    double restaurantLng,
+    double effectiveRadius,
+    bool isKm,
+  ) {
+    for (final doc in docs) {
       try {
         final data = doc.data();
+        final activeOrderIds = data is Map ? data['activeOrderIds'] : null;
+        if (activeOrderIds is List && activeOrderIds.isNotEmpty) continue;
         final location = data is Map && doc['location'] != null ? doc['location'] : null;
         if (location == null || location['latitude'] == null || location['longitude'] == null) continue;
 
-        double driverLat = (location['latitude'] as num).toDouble();
-        double driverLng = (location['longitude'] as num).toDouble();
-
-        double distanceInMeters = Geolocator.distanceBetween(restaurantLat, restaurantLng, driverLat, driverLng);
-        double distance = isKm ? (distanceInMeters / 1000) : (distanceInMeters / 1609.34);
-
+        final driverLat = (location['latitude'] as num).toDouble();
+        final driverLng = (location['longitude'] as num).toDouble();
+        final distanceInMeters = Geolocator.distanceBetween(
+          restaurantLat,
+          restaurantLng,
+          driverLat,
+          driverLng,
+        );
+        final distance = isKm ? distanceInMeters / 1000 : distanceInMeters / 1609.34;
         if (distance <= effectiveRadius) return true;
       } catch (e) {
         debugPrint("Skipping driver ${doc.id}: $e");
@@ -527,20 +436,6 @@ class HomeController extends GetxController with GetTickerProviderStateMixin {
       if (kDebugMode) {
         print('computeAndSaveEtaLocalFallback error: $e\n$st');
       }
-    }
-  }
-
-  Future<void> decreaseOrderForSubscription() async {
-    if (Constant.isSubscriptionEnable == true &&
-        Constant.ownerModel!.subscriptionPlanId != null &&
-        Constant.ownerModel!.subscriptionPlanId!.isNotEmpty &&
-        Constant.ownerModel!.remainingOrders != '0' &&
-        Constant.ownerModel!.remainingOrders != '-1' &&
-        Constant.ownerModel!.remainingOrders != null) {
-      int remainingBookings = int.parse(Constant.ownerModel!.remainingOrders!) - 1;
-
-      Constant.ownerModel!.remainingOrders = remainingBookings.toString();
-      await FireStoreUtils.updateOwner(Constant.ownerModel!);
     }
   }
 

@@ -1,4 +1,4 @@
-import {createHash} from "node:crypto";
+import {createHash, randomInt} from "node:crypto";
 
 import {getApps, initializeApp} from "firebase-admin/app";
 import {FieldValue, getFirestore} from "firebase-admin/firestore";
@@ -14,7 +14,10 @@ import {
   OrderAction,
   OrderActor,
   OrderLifecycleError,
+  legacyAdminOrderStatus,
+  updateDriverActiveOrderIds,
 } from "./lifecycle";
+import {decrementSubscriptionQuota} from "../subscription_quota";
 
 if (getApps().length === 0) initializeApp();
 
@@ -92,8 +95,8 @@ function isInsideZone(
 }
 
 function actionReason(action: OrderAction, value: unknown): string {
-  const needsReason = action === "restaurant_reject" || action === "driver_report_failed" ||
-    action === "customer_cancel" || action === "operator_dispute_cash" ||
+  const needsReason = action === "restaurant_reject" || action === "restaurant_cancel" ||
+    action === "driver_report_failed" || action === "customer_cancel" || action === "operator_dispute_cash" ||
     action === "operator_resolve_dispute";
   if (needsReason) {
     if (typeof value !== "string" || value.trim().length < 5 || value.trim().length > 500) {
@@ -107,9 +110,7 @@ function actionReason(action: OrderAction, value: unknown): string {
 }
 
 function isOperator(token: Record<string, unknown> | undefined): boolean {
-  return token?.orderAdmin === true ||
-    token?.orderOperator === true ||
-    token?.walletAdmin === true;
+  return token?.orderAdmin === true || token?.orderOperator === true;
 }
 
 function actionFingerprint(data: Record<string, unknown>): string {
@@ -120,6 +121,7 @@ function actionFingerprint(data: Record<string, unknown>): string {
     failureReason: data.failureReason ?? null,
     resolution: data.resolution ?? null,
     reason: data.reason ?? null,
+    deliveryOtp: data.deliveryOtp ?? null,
   })).digest("hex");
 }
 
@@ -145,6 +147,7 @@ async function performOrderAction(request: {
   const supportedActions: OrderAction[] = [
     "restaurant_accept",
     "restaurant_reject",
+    "restaurant_cancel",
     "restaurant_ready",
     "restaurant_complete_takeaway",
     "assign_driver",
@@ -205,13 +208,34 @@ async function performOrderAction(request: {
       return {
         duplicate: true,
         customerId: orderSnapshot.get("customerId") as string,
+        assignedDriverId: undefined,
       };
     }
     if (!orderSnapshot.exists) throw new HttpsError("not-found", "Order was not found.");
     const order = orderSnapshot.data() ?? {};
+    let deliverySecretSnapshot: FirebaseFirestore.DocumentSnapshot | undefined;
+    let legacySecretSnapshot: FirebaseFirestore.DocumentSnapshot | undefined;
+    if (actionName === "assign_driver" && typeof order.otp === "string") {
+      legacySecretSnapshot = await transaction.get(db.collection("order_delivery_secrets").doc(orderId));
+    }
+    if (action === "driver_report_delivery") {
+      const submittedOtp = request.data.deliveryOtp;
+      if (typeof submittedOtp !== "string" || !/^\d{4}$/.test(submittedOtp)) {
+        throw new HttpsError("invalid-argument", "Enter the four-digit delivery code.");
+      }
+      const secretRef = db.collection("order_delivery_secrets").doc(orderId);
+      deliverySecretSnapshot = await transaction.get(secretRef);
+      const expectedOtp = deliverySecretSnapshot.exists
+        ? deliverySecretSnapshot.get("otp")
+        : order.otp; // Legacy orders stored their code on the order document.
+      if (typeof expectedOtp !== "string" || expectedOtp !== submittedOtp) {
+        throw new HttpsError("permission-denied", "The delivery code is invalid.");
+      }
+    }
     const roleByAction: Record<OrderAction, OrderActor["role"]> = {
       restaurant_accept: "restaurant",
       restaurant_reject: "restaurant",
+      restaurant_cancel: "restaurant",
       restaurant_ready: "restaurant",
       restaurant_complete_takeaway: "restaurant",
       assign_driver: "operator",
@@ -239,18 +263,21 @@ async function performOrderAction(request: {
     const actor: OrderActor = {uid: actorId, role};
 
     let vendorSnapshot: FirebaseFirestore.DocumentSnapshot | undefined;
+    let ownerSnapshot: FirebaseFirestore.DocumentSnapshot | undefined;
     let driverSnapshot: FirebaseFirestore.DocumentSnapshot | undefined;
+    let restaurantOwnerId: string | undefined;
     if (role === "restaurant") {
       if (typeof order.vendorId !== "string") throw new HttpsError("failed-precondition", "Order restaurant is invalid.");
       vendorSnapshot = await transaction.get(db.collection("vendors").doc(order.vendorId));
       if (!vendorSnapshot.exists || vendorSnapshot.get("ownerId") !== actorId) {
         throw new HttpsError("permission-denied", "Only the restaurant owner can update this order.");
       }
-      const owner = await transaction.get(db.collection("owner").doc(actorId));
-      if (!owner.exists || owner.get("active") !== true || owner.get("isVerified") !== true ||
-        (typeof owner.get("vendorId") === "string" && owner.get("vendorId") !== order.vendorId)) {
+      ownerSnapshot = await transaction.get(db.collection("owner").doc(actorId));
+      if (!ownerSnapshot.exists || ownerSnapshot.get("active") !== true || ownerSnapshot.get("isVerified") !== true ||
+        (typeof ownerSnapshot.get("vendorId") === "string" && ownerSnapshot.get("vendorId") !== order.vendorId)) {
         throw new HttpsError("permission-denied", "An active verified restaurant account is required.");
       }
+      restaurantOwnerId = actorId;
     } else if (role === "driver") {
       if (order.driverId !== actorId) throw new HttpsError("permission-denied", "This order is not assigned to you.");
       driverSnapshot = await transaction.get(db.collection("driver").doc(actorId));
@@ -258,6 +285,32 @@ async function performOrderAction(request: {
         driverSnapshot.get("isVerified") !== true) {
         throw new HttpsError("permission-denied", "An active verified driver account is required.");
       }
+      if (actionName === "driver_accept" && order.paymentStatus !== "paid" &&
+        (order.paymentType === "cash_on_delivery" || order.paymentType === "Cash on Delivery")) {
+        let requiredMinor: number;
+        let walletMinor: number;
+        try {
+          requiredMinor = moneyMinor(order.totalAmount);
+          walletMinor = parseBalanceMinor(driverSnapshot.get("walletAmount") ?? "0");
+        } catch {
+          throw new HttpsError("failed-precondition", "The COD order or driver wallet balance is invalid.");
+        }
+        if (walletMinor < requiredMinor) {
+          throw new HttpsError("failed-precondition", "The driver wallet does not meet the COD order minimum.");
+        }
+      }
+      if (typeof order.vendorId !== "string" || order.vendorId.length === 0) {
+        throw new HttpsError("failed-precondition", "Order restaurant is invalid.");
+      }
+      vendorSnapshot = await transaction.get(db.collection("vendors").doc(order.vendorId));
+      if (!vendorSnapshot.exists) {
+        throw new HttpsError("failed-precondition", "Order restaurant owner is unavailable.");
+      }
+      const ownerId = vendorSnapshot.get("ownerId");
+      if (typeof ownerId !== "string" || ownerId.length === 0) {
+        throw new HttpsError("failed-precondition", "Order restaurant owner is unavailable.");
+      }
+      restaurantOwnerId = ownerId;
     }
 
     let assignedDriver: FirebaseFirestore.DocumentSnapshot | undefined;
@@ -265,7 +318,8 @@ async function performOrderAction(request: {
     const customerId = order.customerId;
     if (typeof customerId !== "string") throw new HttpsError("failed-precondition", "Order customer is invalid.");
     if (actionName === "assign_driver" || actionName === "customer_cancel" ||
-      actionName === "restaurant_reject" || actionName === "operator_resolve_dispute") {
+      actionName === "restaurant_reject" || actionName === "restaurant_cancel" ||
+      actionName === "operator_resolve_dispute") {
       customerSnapshot = await transaction.get(db.collection("customers").doc(customerId));
     }
     if (actionName === "customer_cancel" && order.customerId !== actorId) {
@@ -277,8 +331,14 @@ async function performOrderAction(request: {
         throw new HttpsError("invalid-argument", "A valid driver is required.");
       }
       assignedDriver = await transaction.get(db.collection("driver").doc(driverId));
-      if (!assignedDriver.exists || assignedDriver.get("active") !== true ||
-        assignedDriver.get("isVerified") !== true || assignedDriver.get("isOnline") !== true) {
+      if (!assignedDriver.exists) {
+        throw new HttpsError("failed-precondition", "The selected driver is not available.");
+      }
+      const currentDriverOrders = assignedDriver.get("activeOrderIds");
+      if (assignedDriver.get("active") !== true ||
+        assignedDriver.get("isVerified") !== true || assignedDriver.get("isOnline") !== true ||
+        assignedDriver.get("status") !== "free" ||
+        (Array.isArray(currentDriverOrders) && currentDriverOrders.length > 0)) {
         throw new HttpsError("failed-precondition", "The selected driver is not available.");
       }
       if (role === "restaurant" && assignedDriver.get("vendorId") !== order.vendorId) {
@@ -299,6 +359,40 @@ async function performOrderAction(request: {
       });
     } catch (error) {
       lifecycleHttpsError(error);
+    }
+
+    const terminalOrderStatus = transition.patch.orderStatus;
+    const terminalDriverId = (terminalOrderStatus === "completed" || terminalOrderStatus === "cancelled") &&
+      typeof order.driverId === "string" && order.driverId.length > 0
+      ? order.driverId
+      : undefined;
+    let terminalDriverSnapshot: FirebaseFirestore.DocumentSnapshot | undefined;
+    if (terminalDriverId) {
+      terminalDriverSnapshot = driverSnapshot?.id === terminalDriverId
+        ? driverSnapshot
+        : await transaction.get(db.collection("driver").doc(terminalDriverId));
+    }
+
+    let remainingOrdersAfterAcceptance: string | null = null;
+    if (actionName === "restaurant_accept" && ownerSnapshot) {
+      const subscriptionSettings = await transaction.get(db.collection("settings").doc("constant"));
+      try {
+        remainingOrdersAfterAcceptance = decrementSubscriptionQuota(
+          subscriptionSettings.get("isSubscriptionEnable"),
+          ownerSnapshot.get("subscriptionPlanId"),
+          ownerSnapshot.get("remainingOrders"),
+          {expiresAt: ownerSnapshot.get("subscriptionExpiryDate")},
+        );
+      } catch (error) {
+        const code = error instanceof Error ? error.message : "invalid-subscription-quota";
+        if (code === "subscription-quota-exhausted") {
+          throw new HttpsError("failed-precondition", "The restaurant has used all orders included in its subscription.");
+        }
+        if (code === "subscription-expired" || code === "subscription-plan-required") {
+          throw new HttpsError("failed-precondition", "An active restaurant subscription is required to accept orders.");
+        }
+        throw new HttpsError("failed-precondition", "Restaurant subscription quota is invalid.");
+      }
     }
 
     if (transition.refundWallet) {
@@ -332,16 +426,55 @@ async function performOrderAction(request: {
       });
     }
 
-    if (actionName === "assign_driver" && typeof request.data.driverId === "string") {
-      transaction.update(db.collection("driver").doc(request.data.driverId), {
-        activeOrderIds: FieldValue.arrayUnion(orderId),
+    if (remainingOrdersAfterAcceptance !== null && ownerSnapshot) {
+      transaction.update(ownerSnapshot.ref, {remainingOrders: remainingOrdersAfterAcceptance});
+    }
+
+    if (actionName === "assign_driver" && assignedDriver) {
+      const driverState = updateDriverActiveOrderIds(
+        assignedDriver.get("activeOrderIds"), orderId, "assign",
+      );
+      transaction.update(assignedDriver.ref, {
+        activeOrderIds: driverState.activeOrderIds,
+        status: driverState.status,
       });
-    } else if (actionName === "driver_reject") {
-      transaction.update(db.collection("driver").doc(actorId), {
-        activeOrderIds: FieldValue.arrayRemove(orderId),
+    } else if ((actionName === "driver_reject" || actionName === "driver_report_delivery") && driverSnapshot) {
+      const driverState = updateDriverActiveOrderIds(
+        driverSnapshot.get("activeOrderIds"), orderId, "remove",
+      );
+      transaction.update(driverSnapshot.ref, {
+        activeOrderIds: driverState.activeOrderIds,
+        status: driverState.status,
       });
     }
-    transaction.update(orderRef, transition.patch);
+    if (terminalDriverSnapshot?.exists) {
+      const driverState = updateDriverActiveOrderIds(
+        terminalDriverSnapshot.get("activeOrderIds"), orderId, "remove",
+      );
+      transaction.update(terminalDriverSnapshot.ref, {
+        activeOrderIds: driverState.activeOrderIds,
+        status: driverState.status,
+      });
+    }
+    const orderPatch: Record<string, unknown> = {
+      ...transition.patch,
+      adminStatus: legacyAdminOrderStatus({...order, ...transition.patch}),
+    };
+    if (actionName === "assign_driver" && typeof order.otp === "string") {
+      if (!legacySecretSnapshot?.exists) {
+        transaction.create(db.collection("order_delivery_secrets").doc(orderId), {
+          orderId,
+          customerId,
+          otp: order.otp,
+          createdAt: FieldValue.serverTimestamp(),
+        });
+      }
+      orderPatch.otp = FieldValue.delete();
+    }
+    transaction.update(orderRef, orderPatch);
+    if (deliverySecretSnapshot?.exists) {
+      transaction.delete(deliverySecretSnapshot.ref);
+    }
     transaction.create(eventRef, {
       id: operationId,
       actorId,
@@ -354,7 +487,7 @@ async function performOrderAction(request: {
       createHash("sha256").update(`${operationId}:${customerId}`).digest("hex"),
     );
     const notificationTitle = actionName.startsWith("operator_") ||
-      actionName === "restaurant_reject" || actionName === "customer_cancel"
+      actionName === "restaurant_reject" || actionName === "restaurant_cancel" || actionName === "customer_cancel"
       ? "Order status updated"
       : "Order progress updated";
     transaction.create(notificationRef, {
@@ -368,6 +501,52 @@ async function performOrderAction(request: {
       transactionId: orderId,
       createdAt: FieldValue.serverTimestamp(),
     });
+
+    const assignedDriverId = actionName === "assign_driver" && typeof request.data.driverId === "string"
+      ? request.data.driverId
+      : undefined;
+    const readyDriverId = actionName === "restaurant_ready" &&
+      typeof order.driverId === "string" && order.driverId.length > 0
+      ? order.driverId
+      : undefined;
+    const driverIdToNotify = assignedDriverId ?? readyDriverId;
+    if (driverIdToNotify) {
+      const driverNotificationId = createHash("sha256")
+        .update(`${operationId}:driver:${driverIdToNotify}`)
+        .digest("hex");
+      const isNewAssignment = assignedDriverId !== undefined;
+      transaction.create(db.collection("notification").doc(driverNotificationId), {
+        id: driverNotificationId,
+        type: "order",
+        userType: "driver",
+        driverId: driverIdToNotify,
+        title: isNewAssignment ? "New delivery assignment" : "Order ready for pickup",
+        description: isNewAssignment
+          ? "A new Koolbox delivery order is assigned to you."
+          : "The restaurant has marked your assigned order ready for pickup.",
+        isRead: false,
+        transactionId: orderId,
+        createdAt: FieldValue.serverTimestamp(),
+      });
+    }
+
+    if (role === "driver" && restaurantOwnerId) {
+      const ownerNotificationId = createHash("sha256")
+        .update(`${operationId}:restaurant:${restaurantOwnerId}`)
+        .digest("hex");
+      transaction.create(db.collection("notification").doc(ownerNotificationId), {
+        id: ownerNotificationId,
+        type: "order",
+        userType: "restaurant",
+        ownerId: restaurantOwnerId,
+        title: "Delivery order updated",
+        description: "The assigned driver updated the delivery status.",
+        isRead: false,
+        transactionId: orderId,
+        createdAt: FieldValue.serverTimestamp(),
+      });
+    }
+
     transaction.create(operationRef, {
       id: operationId,
       orderId,
@@ -376,30 +555,127 @@ async function performOrderAction(request: {
       fingerprint,
       createdAt: FieldValue.serverTimestamp(),
     });
-    return {duplicate: false, customerId};
+    return {
+      duplicate: false,
+      customerId,
+      assignedDriverId,
+      readyDriverId,
+      restaurantOwnerId: role === "driver" ? restaurantOwnerId : undefined,
+    };
   });
 
   if (!result.duplicate) {
     const status = actionName.startsWith("operator_") || actionName === "restaurant_reject" ||
-      actionName === "customer_cancel" ? "Order status updated" : "Order progress updated";
+      actionName === "restaurant_cancel" || actionName === "customer_cancel"
+      ? "Order status updated"
+      : "Order progress updated";
     await sendOrderNotification(result.customerId, status, "Your order information has been updated.", orderId);
+    if (result.assignedDriverId) {
+      await sendOrderNotification(
+        result.assignedDriverId,
+        "New delivery assignment",
+        "A new Koolbox delivery order is assigned to you.",
+        orderId,
+        "driver",
+        true,
+      );
+    } else if (result.readyDriverId) {
+      await sendOrderNotification(
+        result.readyDriverId,
+        "Order ready for pickup",
+        "The restaurant has marked your assigned order ready for pickup.",
+        orderId,
+        "driver",
+      );
+    }
+    if (result.restaurantOwnerId) {
+      await sendOrderNotification(
+        result.restaurantOwnerId,
+        "Delivery order updated",
+        "The assigned driver updated the delivery status.",
+        orderId,
+        "restaurant",
+      );
+    }
   }
   return {orderId, duplicate: result.duplicate};
 }
 
-async function sendOrderNotification(userId: string, title: string, body: string, orderId: string): Promise<void> {
+async function sendOrderNotification(
+  userId: string,
+  title: string,
+  body: string,
+  orderId: string,
+  recipientType: "user" | "driver" | "restaurant" = "user",
+  isNewOrder = false,
+): Promise<void> {
   try {
-    const user = await db.collection("customers").doc(userId).get();
-    const token = user.get("fcmToken");
+    const collection = recipientType === "driver" ? "driver" : recipientType === "restaurant" ? "owner" : "customers";
+    const recipient = await db.collection(collection).doc(userId).get();
+    const token = recipient.get("fcmToken");
     if (typeof token !== "string" || token.length === 0) return;
-    await getMessaging().send({
-      token,
-      notification: {title, body},
-      data: {type: "order", transactionId: orderId, userType: "user"},
+    let lastError: unknown;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        await getMessaging().send({
+          token,
+          notification: {title, body},
+          data: {
+            type: "order",
+            orderId,
+            transactionId: orderId,
+            userType: recipientType,
+            isNewOrder: isNewOrder ? "true" : "false",
+          },
+          android: {
+            notification: {
+              channelId: isNewOrder ? "orders_channel" : "default_channel",
+              sound: isNewOrder ? "order_sound" : "default",
+            },
+          },
+          apns: {
+            payload: {
+              aps: {
+                alert: {title, body},
+                sound: isNewOrder ? "order_sound.wav" : "default",
+              },
+            },
+          },
+        });
+        return;
+      } catch (error) {
+        lastError = error;
+        if (isPermanentFcmError(error) || attempt === 2) break;
+        await new Promise((resolve) => setTimeout(resolve, 250 * (2 ** attempt)));
+      }
+    }
+    logger.warn("Order notification failed after bounded retries.", {
+      orderId,
+      recipientType,
+      errorCode: errorCode(lastError),
     });
   } catch (error) {
-    logger.warn("Order notification failed.", {orderId, error: error instanceof Error ? error.message : String(error)});
+    logger.warn("Order notification failed before delivery.", {
+      orderId,
+      recipientType,
+      errorCode: errorCode(error),
+    });
   }
+}
+
+function isPermanentFcmError(error: unknown): boolean {
+  const code = errorCode(error);
+  return [
+    "messaging/invalid-registration-token",
+    "messaging/registration-token-not-registered",
+    "messaging/invalid-argument",
+  ].includes(code);
+}
+
+function errorCode(error: unknown): string {
+  if (typeof error !== "object" || error === null || !("code" in error)) return "unknown";
+  const code = error.code;
+  return typeof code === "string" || typeof code === "number" ? String(code).slice(0, 64) : "unknown";
 }
 
 export const createOrder = onCall({enforceAppCheck: true}, async (request) => {
@@ -788,6 +1064,8 @@ export const createOrder = onCall({enforceAppCheck: true}, async (request) => {
     }
     const orderId = createHash("sha256").update(operationId).digest("hex").slice(0, 24);
     const orderRef = db.collection("orders").doc(orderId);
+    const deliverySecretRef = db.collection("order_delivery_secrets").doc(orderId);
+    const deliveryOtp = deliveryType === "home_delivery" ? randomInt(1000, 10000).toString() : null;
     const lifecycle = initialOrderLifecycle(paymentType);
 
     if (paymentType === "wallet") {
@@ -841,6 +1119,7 @@ export const createOrder = onCall({enforceAppCheck: true}, async (request) => {
       vendorId,
       cartItems: snapshots,
       ...lifecycle,
+      adminStatus: "order_pending",
       orderStatus: "pending",
       customerStatus: "pending",
       paymentType,
@@ -867,10 +1146,18 @@ export const createOrder = onCall({enforceAppCheck: true}, async (request) => {
       cookingInstruction,
       zoneId: orderZoneId,
       coupon: couponSnapshot,
-      otp: `${Math.floor(1000 + Math.random() * 9000)}`,
       createdAt: FieldValue.serverTimestamp(),
       orderOperationId: operationId,
     });
+    if (deliveryOtp !== null) {
+      transaction.create(deliverySecretRef, {
+        id: orderId,
+        orderId,
+        customerId,
+        otp: deliveryOtp,
+        createdAt: FieldValue.serverTimestamp(),
+      });
+    }
     transaction.create(orderRef.collection("events").doc("created"), {
       id: "created",
       actorId: customerId,
@@ -905,6 +1192,51 @@ export const transitionOrder = onCall({enforceAppCheck: true}, async (request) =
   } catch (error) {
     lifecycleHttpsError(error);
   }
+});
+
+export const getOrderDeliveryOtp = onCall({enforceAppCheck: true}, async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Sign in to view the delivery code.");
+  const orderId = request.data?.orderId;
+  if (typeof orderId !== "string" || orderId.length < 1 || orderId.length > 128) {
+    throw new HttpsError("invalid-argument", "A valid order ID is required.");
+  }
+
+  const orderRef = db.collection("orders").doc(orderId);
+  const secretRef = db.collection("order_delivery_secrets").doc(orderId);
+  return db.runTransaction(async (transaction) => {
+    const order = await transaction.get(orderRef);
+    if (!order.exists || order.get("customerId") !== request.auth!.uid) {
+      throw new HttpsError("permission-denied", "Only the order customer can view the delivery code.");
+    }
+    const secret = await transaction.get(secretRef);
+    const status = String(order.get("orderStatus"));
+    const internalStatus = String(order.get("internalStatus") ?? "");
+    const driverLegStarted = ["driver_assigned", "driver_confirmed", "picked_up"].includes(internalStatus) ||
+      ["driver_assigned", "driver_accepted", "driver_picked"].includes(status);
+    if (order.get("deliveryType") === "take_away" || !driverLegStarted ||
+      order.get("driverDeliveryReported") === true ||
+      ["completed", "cancelled"].includes(status)) {
+      throw new HttpsError("failed-precondition", "The delivery code is not available at this order stage.");
+    }
+
+    const legacyOtp = order.get("otp");
+    const otp = secret.exists ? secret.get("otp") : legacyOtp;
+    if (typeof otp !== "string" || !/^\d{4}$/.test(otp)) {
+      throw new HttpsError("not-found", "The delivery code is unavailable.");
+    }
+    if (typeof legacyOtp === "string") {
+      if (!secret.exists) {
+        transaction.create(secretRef, {
+          orderId,
+          customerId: request.auth!.uid,
+          otp: legacyOtp,
+          createdAt: FieldValue.serverTimestamp(),
+        });
+      }
+      transaction.update(orderRef, {otp: FieldValue.delete()});
+    }
+    return {orderId, otp};
+  });
 });
 
 export const confirmCashCollected = onCall({enforceAppCheck: true}, async (request) => {

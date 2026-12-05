@@ -47,6 +47,7 @@ import 'package:admin_panel/app/models/verify_restaurant_model.dart';
 import 'package:admin_panel/app/models/wallet_transaction_model.dart';
 import 'package:admin_panel/app/models/zone_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' hide Constant;
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
@@ -55,6 +56,19 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
 class FireStoreUtils {
+  // Legacy orders store their UI label in `orderStatus`; server-lifecycle
+  // orders store the canonical state there and the compatible filter label in
+  // `adminStatus`. Query both so Admin can operate across the migration.
+  static Filter _legacyOrderStatusFilter(String status) => Filter.or(
+        Filter('orderStatus', isEqualTo: status),
+        Filter('adminStatus', isEqualTo: status),
+      );
+
+  static Filter _legacyOrderStatusInFilter(List<String> statuses) => Filter.or(
+        Filter('orderStatus', whereIn: statuses),
+        Filter('adminStatus', whereIn: statuses),
+      );
+
   static FirebaseFirestore fireStore = FirebaseFirestore.instance;
 
   static String getCurrentUid() {
@@ -67,7 +81,7 @@ class FireStoreUtils {
       await fireStore.collection(CollectionName.admin).doc(uid).get().then(
         (value) {
           if (value.exists) {
-            Constant.employeeModel = EmployeeModel.fromJson(value.data()!);
+            Constant.employeeModel = EmployeeModel.fromJson(value.data()!)..id = value.id;
             isExist = true;
           }
         },
@@ -91,10 +105,11 @@ class FireStoreUtils {
   static Future<EmployeeModel?> getAdminProfile(String uuid) async {
     EmployeeModel? adminModel;
 
-    await fireStore.collection(CollectionName.admin).doc(uuid).get().then((value) {
-      if (value.exists) {
-        Constant.employeeModel = EmployeeModel.fromJson(value.data()!);
-        adminModel = EmployeeModel.fromJson(value.data()!);
+    await fireStore.collection(CollectionName.admin).doc(uuid)
+        .get(const GetOptions(source: Source.server)).then((value) {
+      if (value.exists && value.data() != null) {
+        adminModel = EmployeeModel.fromJson(value.data()!)..id = value.id;
+        Constant.employeeModel = adminModel;
       }
     }).catchError((error) {
       adminModel = null;
@@ -103,58 +118,80 @@ class FireStoreUtils {
   }
 
   static Future<void> getSettings() async {
-    try {
-      await fireStore.collection(CollectionName.settings).doc("demo_setting").get().then((value) {
-        if (value.exists) {
-          Constant.isDemoSet(value.data()!["isDemo"]);
-        } else {
-          Constant.isDemoSet(false);
-        }
-      });
+    // AI provider credentials must not be read into the browser. AI generation
+    // remains off until it is implemented through a trusted server function.
+    Constant.aiSetting = AISettingModel(active: false);
 
-      var value = await fireStore.collection(CollectionName.settings).doc("constant").get();
-      if (value.exists) {
-        ConstantModel model = ConstantModel.fromJson(value.data()!);
+    try {
+      final demoSetting = await fireStore.collection(CollectionName.settings).doc("demo_setting").get();
+      Constant.isDemoSet(demoSetting.data()?['isDemo']);
+    } catch (e, stack) {
+      developer.log("Could not read demo mode setting", error: e, stackTrace: stack);
+      Constant.isDemoSet(false);
+    }
+
+    try {
+      final model = await getGeneralSetting();
+      if (model != null) {
         Constant.appName = model.appName;
-        Constant.jsonFileURL = model.jsonFileURL!;
-        Constant.notificationServerKey = model.notificationServerKey ?? "";
-        Constant.webNotificationKey = model.webNotificationKey ?? "";
         Constant.countryCode = model.countryCode;
         Constant.isDeliveryCharge = model.isDeliveryCharge ?? false;
         Constant.isSelfDelivery = model.isSelfDelivery ?? false;
         Constant.isDriverDocumentVerification = model.isDriverDocumentVerification;
         final mapSettings = model.mapSettings;
-
         if (mapSettings != null) {
           Constant.googleMapKey = mapSettings.googleMapKey ?? "";
           Constant.selectedMap = mapSettings.mapType ?? "OSM Map";
         }
       }
+    } catch (e, stack) {
+      developer.log("Could not load allowlisted app settings", error: e, stackTrace: stack);
+    }
 
-      var adminValue = await fireStore.collection(CollectionName.settings).doc("admin_commission").get();
+    try {
+      final adminValue = await fireStore.collection(CollectionName.settings).doc("admin_commission").get();
       if (adminValue.exists && adminValue.data() != null) {
         Constant.adminCommission = TypeWiseAdminCommissionModel.fromJson(adminValue.data()!);
       }
-      var aiSetting = await fireStore.collection(CollectionName.settings).doc("ai_settings").get();
-      Constant.aiSetting = AISettingModel.fromJson(aiSetting.data()!);
-      var platFormFeeSetting = await fireStore.collection(CollectionName.settings).doc("platform_fee_settings").get();
-      Constant.platFormFeeSettingModel = PlatFormFeeSettingModel.fromJson(platFormFeeSetting.data()!);
-      var helpReasonDoc = await fireStore.collection(CollectionName.settings).doc("help_support").get();
-      final data = helpReasonDoc.data();
-      if (data != null && data['reasons'] != null) {
-        Constant.helpReasonList = List<HelpReasonModel>.from((data['reasons'] as List).map((e) => HelpReasonModel.fromJson(Map<String, dynamic>.from(e))));
+    } catch (e, stack) {
+      developer.log("Could not load admin commission settings", error: e, stackTrace: stack);
+    }
+
+    try {
+      final platformFeeSetting = await fireStore.collection(CollectionName.settings).doc("platform_fee_settings").get();
+      final data = platformFeeSetting.data();
+      if (data != null) {
+        Constant.platFormFeeSettingModel = PlatFormFeeSettingModel.fromJson(data);
       }
     } catch (e, stack) {
-      developer.log("Error getting app settings", error: e, stackTrace: stack);
+      developer.log("Could not load platform fee settings", error: e, stackTrace: stack);
+    }
+
+    try {
+      final helpReasonDoc = await fireStore.collection(CollectionName.settings).doc("help_support").get();
+      final data = helpReasonDoc.data();
+      if (data != null && data['reasons'] is List) {
+        Constant.helpReasonList = List<HelpReasonModel>.from(
+          (data['reasons'] as List).map((e) => HelpReasonModel.fromJson(Map<String, dynamic>.from(e))),
+        );
+      }
+    } catch (e, stack) {
+      developer.log("Could not load help reasons", error: e, stackTrace: stack);
     }
   }
 
   static Future<CurrencyModel?> getCurrency() async {
     CurrencyModel? currencyModel;
     try {
-      var value = await fireStore.collection(CollectionName.currencies).where("active", isEqualTo: true).get();
-      if (value.docs.isNotEmpty) {
-        currencyModel = CurrencyModel.fromJson(value.docs.first.data());
+      final value = await fireStore
+          .collection(CollectionName.currencies)
+          .where("active", isEqualTo: true)
+          .limit(2)
+          .get();
+      if (value.docs.length == 1) {
+        currencyModel = CurrencyModel.fromJson(value.docs.single.data());
+      } else if (value.docs.length > 1) {
+        developer.log("Multiple active currencies are configured; refusing to choose one.");
       }
     } catch (e, stack) {
       developer.log("Error fetching currency", error: e, stackTrace: stack);
@@ -231,13 +268,13 @@ class FireStoreUtils {
   }
 
   static Future<int> countPendingOrders() async {
-    final Query<Map<String, dynamic>> pendingOrderList = FirebaseFirestore.instance.collection(CollectionName.orders).where('orderStatus', isEqualTo: OrderStatus.orderPending);
+    final Query<Map<String, dynamic>> pendingOrderList = FirebaseFirestore.instance.collection(CollectionName.orders).where(_legacyOrderStatusFilter(OrderStatus.orderPending));
     AggregateQuerySnapshot query = await pendingOrderList.count().get();
     return query.count ?? 0;
   }
 
   static Future<int> countCompletedOrders() async {
-    final Query<Map<String, dynamic>> completedOrderList = FirebaseFirestore.instance.collection(CollectionName.orders).where('orderStatus', isEqualTo: OrderStatus.orderComplete);
+    final Query<Map<String, dynamic>> completedOrderList = FirebaseFirestore.instance.collection(CollectionName.orders).where(_legacyOrderStatusFilter(OrderStatus.orderComplete));
     AggregateQuerySnapshot query = await completedOrderList.count().get();
     return query.count ?? 0;
   }
@@ -245,7 +282,7 @@ class FireStoreUtils {
   static Future<int> countRejectedOrders() async {
     final Query<Map<String, dynamic>> rejectedOrderList = FirebaseFirestore.instance
         .collection(CollectionName.orders)
-        .where('orderStatus', whereIn: [OrderStatus.orderCancel, OrderStatus.orderRejected, OrderStatus.driverRejected]);
+        .where(_legacyOrderStatusInFilter([OrderStatus.orderCancel, OrderStatus.orderRejected, OrderStatus.driverRejected]));
     AggregateQuerySnapshot query = await rejectedOrderList.count().get();
     Constant.rejectedOrderLength = query.count ?? 0;
     return query.count ?? 0;
@@ -685,7 +722,7 @@ class FireStoreUtils {
       Query<Map<String, dynamic>> bookingList = ordersCollection.where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start).where('createdAt', isLessThan: dateTimeRange.end);
 
       if (status != 'All') {
-        bookingList = bookingList.where('orderStatus', isEqualTo: status);
+        bookingList = bookingList.where(_legacyOrderStatusFilter(status));
       }
 
       if (driverId.isNotEmpty && driverId != 'All') {
@@ -726,7 +763,7 @@ class FireStoreUtils {
         bookingList = bookingList.where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start).where('createdAt', isLessThan: dateTimeRange.end);
       } else {
         bookingList =
-            bookingList.where('orderStatus', isEqualTo: status).where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start).where('createdAt', isLessThan: dateTimeRange.end);
+            bookingList.where(_legacyOrderStatusFilter(status)).where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start).where('createdAt', isLessThan: dateTimeRange.end);
       }
 
       AggregateQuerySnapshot query = await bookingList.count().get();
@@ -746,7 +783,7 @@ class FireStoreUtils {
           .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThan: dateTimeRange.end);
 
       if (status != 'All') {
-        bookingList = bookingList.where('orderStatus', isEqualTo: status);
+        bookingList = bookingList.where(_legacyOrderStatusFilter(status));
       }
 
       AggregateQuerySnapshot query = await bookingList.count().get();
@@ -766,7 +803,7 @@ class FireStoreUtils {
           .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThan: dateTimeRange.end);
 
       if (status != 'All') {
-        bookingList = bookingList.where('orderStatus', isEqualTo: status);
+        bookingList = bookingList.where(_legacyOrderStatusFilter(status));
       }
 
       AggregateQuerySnapshot query = await bookingList.count().get();
@@ -786,7 +823,7 @@ class FireStoreUtils {
           .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start, isLessThan: dateTimeRange.end);
 
       if (status != 'All') {
-        bookingList = bookingList.where('orderStatus', isEqualTo: status);
+        bookingList = bookingList.where(_legacyOrderStatusFilter(status));
       }
 
       AggregateQuerySnapshot query = await bookingList.count().get();
@@ -962,7 +999,7 @@ class FireStoreUtils {
             .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end);
 
         if (!isStatusAll) {
-          baseQuery = baseQuery.where('orderStatus', isEqualTo: status);
+          baseQuery = baseQuery.where(_legacyOrderStatusFilter(status));
         }
 
         if (!isRestaurantAll) {
@@ -994,7 +1031,7 @@ class FireStoreUtils {
         DocumentSnapshot? lastDocument;
         var baseQuery = fireStore
             .collection(CollectionName.orders)
-            .where('orderStatus', isEqualTo: status)
+            .where(_legacyOrderStatusFilter(status))
             .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end);
 
         if (!isRestaurantAll) {
@@ -1087,7 +1124,7 @@ class FireStoreUtils {
           var documents = await fireStore
               .collection(CollectionName.orders)
               .where('vendorId', isEqualTo: restaurantID)
-              .where('orderStatus', isEqualTo: status)
+              .where(_legacyOrderStatusFilter(status))
               .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .limit(pageSize * (pageNumber - 1))
@@ -1100,7 +1137,7 @@ class FireStoreUtils {
           await fireStore
               .collection(CollectionName.orders)
               .where('vendorId', isEqualTo: restaurantID)
-              .where('orderStatus', isEqualTo: status)
+              .where(_legacyOrderStatusFilter(status))
               .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .startAfterDocument(lastDocument)
@@ -1118,7 +1155,7 @@ class FireStoreUtils {
           await fireStore
               .collection(CollectionName.orders)
               .where('vendorId', isEqualTo: restaurantID)
-              .where('orderStatus', isEqualTo: status)
+              .where(_legacyOrderStatusFilter(status))
               .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .limit(pageSize)
@@ -1196,7 +1233,7 @@ class FireStoreUtils {
           var documents = await fireStore
               .collection(CollectionName.orders)
               .where('customerId', isEqualTo: customerId)
-              .where('orderStatus', isEqualTo: status)
+              .where(_legacyOrderStatusFilter(status))
               .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .limit(pageSize * (pageNumber - 1))
@@ -1209,7 +1246,7 @@ class FireStoreUtils {
           await fireStore
               .collection(CollectionName.orders)
               .where('customerId', isEqualTo: customerId)
-              .where('orderStatus', isEqualTo: status)
+              .where(_legacyOrderStatusFilter(status))
               .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .startAfterDocument(lastDocument)
@@ -1227,7 +1264,7 @@ class FireStoreUtils {
           await fireStore
               .collection(CollectionName.orders)
               .where('customerId', isEqualTo: customerId)
-              .where('orderStatus', isEqualTo: status)
+              .where(_legacyOrderStatusFilter(status))
               .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .limit(pageSize)
@@ -1535,7 +1572,7 @@ class FireStoreUtils {
           var documents = await fireStore
               .collection(CollectionName.orders)
               .where('driverId', isEqualTo: driverId)
-              .where('orderStatus', isEqualTo: status)
+              .where(_legacyOrderStatusFilter(status))
               .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .limit(pageSize * (pageNumber - 1))
@@ -1548,7 +1585,7 @@ class FireStoreUtils {
           await fireStore
               .collection(CollectionName.orders)
               .where('driverId', isEqualTo: driverId)
-              .where('orderStatus', isEqualTo: status)
+              .where(_legacyOrderStatusFilter(status))
               .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .startAfterDocument(lastDocument)
@@ -1566,7 +1603,7 @@ class FireStoreUtils {
           await fireStore
               .collection(CollectionName.orders)
               .where('driverId', isEqualTo: driverId)
-              .where('orderStatus', isEqualTo: status)
+              .where(_legacyOrderStatusFilter(status))
               .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .limit(pageSize)
@@ -1588,11 +1625,49 @@ class FireStoreUtils {
   }
 
   static Future<bool> updateDriver(DriverUserModel driverUserModel) async {
+    final driverId = driverUserModel.driverId?.trim() ?? '';
+    if (driverId.isEmpty) return false;
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.driver).doc(driverUserModel.driverId).update(driverUserModel.toJson());
-      return true;
-    } catch (error) {
-      developer.log("updateDriver Error: $error");
+      final result = await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('manageDriverAccount')
+          .call<Map<String, dynamic>>({
+        'driverId': driverId,
+        'profile': driverUserModel.toJson(),
+      });
+      return result.data['success'] == true;
+    } catch (error, stack) {
+      developer.log("updateDriver Error: $error", error: error, stackTrace: stack);
+      return false;
+    }
+  }
+
+  static Future<bool> updateDriverZoneIds({required String driverId, required List<String> zoneIds}) async {
+    final safeDriverId = driverId.trim();
+    if (safeDriverId.isEmpty) return false;
+    try {
+      final result = await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('manageDriverAccount')
+          .call<Map<String, dynamic>>({
+        'driverId': safeDriverId,
+        'profile': {'zoneIds': zoneIds},
+      });
+      return result.data['success'] == true;
+    } catch (error, stack) {
+      developer.log('Failed to update driver zones through manageDriverAccount', error: error, stackTrace: stack);
+      return false;
+    }
+  }
+
+  static Future<bool> deleteDriverAccount(String driverId) async {
+    final safeDriverId = driverId.trim();
+    if (safeDriverId.isEmpty) return false;
+    try {
+      final result = await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('deleteDriverAccount')
+          .call<Map<String, dynamic>>({'driverId': safeDriverId});
+      return result.data['success'] == true;
+    } catch (error, stack) {
+      developer.log('Failed to remove driver through deleteDriverAccount', error: error, stackTrace: stack);
       return false;
     }
   }
@@ -1640,14 +1715,20 @@ class FireStoreUtils {
   }
 
   static Future<bool> addDeliveryBoy(DriverUserModel driverUserModel) async {
-    bool isUpdate = false;
+    final driverId = driverUserModel.driverId?.trim() ?? '';
+    if (driverId.isEmpty) return false;
     try {
-      await fireStore.collection(CollectionName.driver).doc(driverUserModel.driverId).set(driverUserModel.toJson());
-      isUpdate = true;
-    } catch (e, stack) {
-      developer.log("Failed to update driver", error: e, stackTrace: stack);
+      final result = await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('manageDriverAccount')
+          .call<Map<String, dynamic>>({
+        'driverId': driverId,
+        'profile': driverUserModel.toJson(),
+      });
+      return result.data['success'] == true;
+    } catch (error, stack) {
+      developer.log("Failed to create driver profile", error: error, stackTrace: stack);
+      return false;
     }
-    return isUpdate;
   }
 
   static Future<DocumentsModel?> getDocumentByDocumentId(String id) async {
@@ -1803,7 +1884,7 @@ class FireStoreUtils {
       Query query = fireStore.collection(CollectionName.orders);
 
       if (bookingStatus != 'All') {
-        query = query.where('orderStatus', isEqualTo: bookingStatus);
+        query = query.where(_legacyOrderStatusFilter(bookingStatus));
       }
 
       if (driverId != 'All') {
@@ -1836,7 +1917,7 @@ class FireStoreUtils {
       Query query = fireStore.collection(CollectionName.orders);
 
       if (bookingStatus != 'All') {
-        query = query.where('orderStatus', isEqualTo: bookingStatus);
+        query = query.where(_legacyOrderStatusFilter(bookingStatus));
       }
 
       if (restaurantId != '') {
@@ -1870,7 +1951,7 @@ class FireStoreUtils {
 
       // 🔹 Filter by order status
       if (bookingStatus != 'All') {
-        query = query.where('orderStatus', isEqualTo: bookingStatus);
+        query = query.where(_legacyOrderStatusFilter(bookingStatus));
       }
 
       // 🔹 Filter by driver
@@ -1907,7 +1988,7 @@ class FireStoreUtils {
 
       // 🔹 Filter by order status
       if (bookingStatus != 'All') {
-        query = query.where('orderStatus', isEqualTo: bookingStatus);
+        query = query.where(_legacyOrderStatusFilter(bookingStatus));
       }
 
       // 🔹 Filter by driver
@@ -2097,43 +2178,33 @@ class FireStoreUtils {
   }
 
   static Future<PaymentModel?> getPayment() async {
-    PaymentModel? paymentModel;
-    try {
-      var value = await FirebaseFirestore.instance.collection(CollectionName.settings).doc("payment").get();
-
-      if (value.exists) {
-        paymentModel = PaymentModel.fromJson(value.data()!);
-      }
-    } catch (e) {
-      developer.log("getPayment Error: $e");
-    }
-    return paymentModel;
+    // Provider credentials are server-side only; never fetch settings/payment
+    // into the Admin Panel browser session.
+    return null;
   }
 
-  static Future<bool> setPayment(PaymentModel paymentModel) {
-    return FirebaseFirestore.instance.collection(CollectionName.settings).doc("payment").update(paymentModel.toJson()).then(
-      (value) {
-        return true;
-      },
-    ).catchError((error) {
-      ShowToastDialog.errorToast("An error occurred. Please try again.".tr);
-
-      return false;
-    });
+  static Future<bool> setPayment(PaymentModel paymentModel) async {
+    // Refuse client-side writes of gateway credentials and activation flags.
+    ShowToastDialog.errorToast(
+      "Online payments are disabled until a provider is approved and integrated on the server.".tr,
+    );
+    return false;
   }
 
   static Future<ConstantModel?> getGeneralSetting() async {
-    ConstantModel? constantModel;
     try {
-      var value = await FirebaseFirestore.instance.collection(CollectionName.settings).doc("constant").get();
-      if (value.exists) {
-        Constant.constantModel = ConstantModel.fromJson(value.data()!);
-        constantModel = ConstantModel.fromJson(value.data()!);
-      }
-    } catch (e, stack) {
-      developer.log("Failed to fetch general settings", error: e, stackTrace: stack);
+      final response = await FirebaseFunctions.instance
+          .httpsCallable("getAdminGeneralSettings")
+          .call();
+      final data = Map<String, dynamic>.from(response.data as Map);
+      final model = ConstantModel.fromJson(data);
+      Constant.constantModel = model;
+      Constant.webNotificationKey = model.webNotificationKey ?? "";
+      return model;
+    } catch (error) {
+      developer.log("Failed to fetch allowlisted app settings: ${error.runtimeType}");
+      return null;
     }
-    return constantModel;
   }
 
   static Future<GlobalValueModel?> getGlobalValueSetting() async {
@@ -2162,10 +2233,12 @@ class FireStoreUtils {
 
   static Future<bool> setGeneralSetting(ConstantModel constantModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.settings).doc("constant").set(constantModel.toJson(), SetOptions(merge: true));
+      await FirebaseFunctions.instance
+          .httpsCallable("updateAdminGeneralSettings")
+          .call({"patch": constantModel.toJson()});
       return true;
     } catch (error) {
-      developer.log("setGeneralSetting Error: $error");
+      developer.log("App settings update failed: ${error.runtimeType}");
       return false;
     }
   }
@@ -2181,16 +2254,12 @@ class FireStoreUtils {
   //      the marketing site automatically.
   // ---------------------------------------------------------------
   static Future<LandingPageModel?> getLandingPage() async {
-    try {
-      final value = await FirebaseFirestore.instance
-          .collection(CollectionName.settings)
-          .doc("landing_page")
-          .get();
-      if (value.exists && value.data() != null) {
-        return LandingPageModel.fromJson(value.data()!);
-      }
-    } catch (e, stack) {
-      developer.log("Failed to fetch landing_page settings", error: e, stackTrace: stack);
+    final value = await FirebaseFirestore.instance
+        .collection(CollectionName.settings)
+        .doc("landing_page")
+        .get(const GetOptions(source: Source.server));
+    if (value.exists && value.data() != null) {
+      return LandingPageModel.fromJson(value.data()!);
     }
     return null;
   }
@@ -2402,12 +2471,20 @@ class FireStoreUtils {
 
   static Future<bool> updatePayoutRequest(WithdrawModel payoutRequestModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.withDrawHistory).doc(payoutRequestModel.id).update(payoutRequestModel.toJson());
-
+      if (payoutRequestModel.id == null || payoutRequestModel.id!.isEmpty) return false;
+      final result = await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('updateWithdrawalStatus')
+          .call(<String, dynamic>{
+        'withdrawalId': payoutRequestModel.id,
+        'paymentStatus': payoutRequestModel.paymentStatus,
+        'adminNote': payoutRequestModel.adminNote ?? '',
+        'paymentId': payoutRequestModel.paymentId ?? '',
+      });
+      if (result.data is! Map || result.data['updated'] != true) return false;
       ShowToastDialog.successToast("Payout request submitted.".tr);
       return true;
-    } catch (e) {
-      developer.log("updatePayoutRequest Error: $e");
+    } catch (error, stack) {
+      developer.log('Payout status update failed', error: error, stackTrace: stack);
       return false;
     }
   }
@@ -2579,42 +2656,19 @@ class FireStoreUtils {
     }
   }
 
+  /// Wallet mutations must use the idempotent server-side adminCreditWallet callable.
   static Future<bool?> updateDriverWallet({required String amount, required String userId}) async {
-    try {
-      DriverUserModel? userModel = await getDriverByDriverID(userId);
-      if (userModel != null) {
-        userModel.walletAmount = (double.parse(userModel.walletAmount.toString()) + double.parse(amount)).toString();
-        return await updateDriver(userModel);
-      }
-    } catch (e) {
-      developer.log("updateDriverWallet Error: $e");
-    }
+    developer.log('Direct driver wallet updates are disabled; use adminCreditWallet.');
     return false;
   }
 
   static Future<bool?> updateOwnerWallet({required String amount, required String userId}) async {
-    try {
-      OwnerModel? ownerModel = await getOwnerByOwnerId(userId);
-      if (ownerModel != null) {
-        ownerModel.walletAmount = (double.parse(ownerModel.walletAmount.toString()) + double.parse(amount)).toString();
-        return await updateNewOwner(ownerModel);
-      }
-    } catch (e) {
-      developer.log("updateOwnerWallet Error: $e");
-    }
+    developer.log('Direct owner wallet updates are disabled; use adminCreditWallet.');
     return false;
   }
 
   static Future<bool?> updateUserWallet({required String amount, required String userId}) async {
-    try {
-      UserModel? userModel = await getCustomerByCustomerID(userId);
-      if (userModel != null) {
-        userModel.walletAmount = (double.parse(userModel.walletAmount.toString()) + double.parse(amount)).toString();
-        return await updateUsers(userModel);
-      }
-    } catch (e) {
-      developer.log("updateOwnerWallet Error: $e");
-    }
+    developer.log('Direct customer wallet updates are disabled; use an authorized wallet callable.');
     return false;
   }
 
@@ -2938,7 +2992,7 @@ class FireStoreUtils {
       var querySnapshot = await fireStore
           .collection(CollectionName.orders)
           .where('vendorId', isEqualTo: restaurantId)
-          .where('orderStatus', isEqualTo: 'order_complete')
+          .where(_legacyOrderStatusFilter('order_complete'))
           .orderBy('createdAt', descending: true)
           .get();
 
@@ -3073,7 +3127,7 @@ class FireStoreUtils {
       Query query = collection.where('driverId', isEqualTo: driverId);
 
       if (status != null && status != 'All') {
-        query = query.where('orderStatus', isEqualTo: status);
+        query = query.where(_legacyOrderStatusFilter(status));
       }
 
       final querySnapshot = await query.orderBy('createdAt', descending: true).get();
@@ -3085,13 +3139,8 @@ class FireStoreUtils {
   }
 
   static Future<bool> addWalletTransaction(WalletTransactionModel walletTransactionModel) async {
-    try {
-      await FirebaseFirestore.instance.collection(CollectionName.walletTransaction).doc(walletTransactionModel.id).set(walletTransactionModel.toJson());
-      return true;
-    } catch (error) {
-      developer.log('Error in addWalletTransaction: $error');
-      return false;
-    }
+    developer.log('Direct wallet ledger writes are disabled; use an authorized wallet callable.');
+    return false;
   }
 
   static Future<List<WalletTransactionModel>> getWalletTransactionByUserId({required String userId, required String type}) async {
@@ -3205,26 +3254,15 @@ class FireStoreUtils {
   }
 
   static Future<bool> setSMTPSettings(SMTPSettingModel smtpSettingModel) async {
-    try {
-      await FirebaseFirestore.instance.collection(CollectionName.settings).doc("smtp_settings").set(smtpSettingModel.toJson());
-      return true;
-    } catch (error) {
-      log('Error setting SMTP Setting: $error');
-      return false;
-    }
+    ShowToastDialog.errorToast(
+      "Email delivery credentials are server-managed and cannot be saved from this browser.".tr,
+    );
+    return false;
   }
 
   static Future<SMTPSettingModel?> getSMTPSettings() async {
-    try {
-      final doc = await FirebaseFirestore.instance.collection(CollectionName.settings).doc("smtp_settings").get();
-      if (doc.exists && doc.data() != null) {
-        return SMTPSettingModel.fromJson(doc.data()!);
-      }
-      return null;
-    } catch (error) {
-      log("Failed to get SMTP Settings: $error");
-      return null;
-    }
+    // Never fetch SMTP credentials into the Admin Panel browser.
+    return null;
   }
 
   static Future<bool> setPlatFormFeeSettings(PlatFormFeeSettingModel platFormFeeModel) async {
@@ -3297,26 +3335,16 @@ class FireStoreUtils {
   }
 
   static Future<bool> setAiSettings(AISettingModel aiSettingModel) async {
-    try {
-      await FirebaseFirestore.instance.collection(CollectionName.settings).doc("ai_settings").set(aiSettingModel.toJson());
-      return true;
-    } catch (error) {
-      log('Error setting AI Setting: $error');
-      return false;
-    }
+    // A provider API key must never be persisted from this browser client.
+    ShowToastDialog.errorToast(
+      "AI generation is unavailable until a trusted server integration is configured.".tr,
+    );
+    return false;
   }
 
   static Future<AISettingModel?> getAiSettings() async {
-    try {
-      final doc = await FirebaseFirestore.instance.collection(CollectionName.settings).doc("ai_settings").get();
-      if (doc.exists && doc.data() != null) {
-        return AISettingModel.fromJson(doc.data()!);
-      }
-      return null;
-    } catch (error) {
-      log("Failed to get AI Settings: $error");
-      return null;
-    }
+    // Do not fetch AI provider credentials into the Admin Panel browser.
+    return null;
   }
 
   static Future<List<EmailTemplateModel>> getEmailTemplate() async {
@@ -3679,27 +3707,65 @@ class FireStoreUtils {
     return onboardingModel;
   }
 
-  static Future<bool?> setWalletTransaction(WalletTransactionModel walletTransactionModel) async {
+  static Future<String?> adminCreditWallet({
+    required String recipientId,
+    required String recipientType,
+    required int amountMinor,
+    required String reason,
+    required String idempotencyKey,
+  }) async {
     try {
-      await fireStore.collection(CollectionName.walletTransaction).doc(walletTransactionModel.id).set(walletTransactionModel.toJson());
+      final result = await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('adminCreditWallet')
+          .call<Map<String, dynamic>>({
+        'recipientId': recipientId,
+        'recipientType': recipientType,
+        'amountMinor': amountMinor,
+        'reason': reason,
+        'idempotencyKey': idempotencyKey,
+      });
+      final transactionId = result.data['transactionId'];
+      return transactionId is String && transactionId.isNotEmpty ? transactionId : null;
+    } catch (error, stack) {
+      developer.log('Error crediting wallet through adminCreditWallet', error: error, stackTrace: stack);
+      return null;
+    }
+  }
+
+  static Future<bool?> setWalletTransaction(WalletTransactionModel walletTransactionModel) async {
+    developer.log('Direct wallet ledger writes are disabled; use an authorized wallet callable.');
+    return false;
+  }
+
+  static Future<bool> assignOrderDriver({required String orderId, required String driverId}) async {
+    final safeOrderId = orderId.trim();
+    final safeDriverId = driverId.trim();
+    if (safeOrderId.isEmpty || safeDriverId.isEmpty) return false;
+
+    try {
+      await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('transitionOrder')
+          .call(<String, dynamic>{
+        'orderId': safeOrderId,
+        'action': 'assign_driver',
+        'driverId': safeDriverId,
+        'idempotencyKey': Constant.getUuid(),
+      });
       return true;
-    } catch (e, stack) {
-      developer.log('Error setting wallet transaction: $e', error: e, stackTrace: stack);
+    } catch (error, stack) {
+      developer.log('Error assigning order driver through transitionOrder', error: error, stackTrace: stack);
       return false;
     }
   }
 
+  /// Admin order state changes other than assignment are deliberately not
+  /// issued from the client. Restaurant, driver, and customer lifecycle actions
+  /// must be performed by their owning actors through the callable flow.
   static Future<bool> updateOrder(OrderModel bookingModel) async {
-    bool isUpdate = false;
-
-    try {
-      await fireStore.collection(CollectionName.orders).doc(bookingModel.id).update(bookingModel.toJson());
-      isUpdate = true;
-    } catch (error, stack) {
-      developer.log("Error in updateOrder", error: error, stackTrace: stack);
-      isUpdate = false;
-    }
-    return isUpdate;
+    developer.log(
+      'Admin direct order update skipped for ${bookingModel.id}; use an authorized lifecycle action.',
+    );
+    return false;
   }
 
   static Future<bool?> updateOwnerWalletDebited({required String amount, required String ownerID}) async {
@@ -4001,6 +4067,24 @@ class FireStoreUtils {
     }
 
     return subscriptionHistoryList;
+  }
+
+  static Future<List<DriverUserModel>?> getAvailableSelfDeliveryDriversByVendorId(String? vendorId) async {
+    if (vendorId == null || vendorId.trim().isEmpty) return <DriverUserModel>[];
+    try {
+      final snapshot = await fireStore
+          .collection(CollectionName.driver)
+          .where('vendorId', isEqualTo: vendorId)
+          .where('active', isEqualTo: true)
+          .where('isVerified', isEqualTo: true)
+          .where('isOnline', isEqualTo: true)
+          .where('status', isEqualTo: 'free')
+          .get();
+      return snapshot.docs.map((doc) => DriverUserModel.fromJson(doc.data())).toList();
+    } catch (error, stack) {
+      developer.log('Error loading available self-delivery drivers', error: error, stackTrace: stack);
+      return <DriverUserModel>[];
+    }
   }
 
   static Future<List<DriverUserModel>?> getDriverByVendorId(String? vendorId) async {

@@ -52,7 +52,6 @@ class OrderModel {
   String? packagingFee;
   String? deliveryTip;
   ETAModel? estimatedDeliveryTime;
-  String? otp;
   String? zoneId;
   // Batching (Phase 1). Null/empty when order is solo.
   String? batchId;
@@ -99,12 +98,11 @@ class OrderModel {
       this.deliveryTip,
       this.deliveryType,
       this.estimatedDeliveryTime,
-      this.otp,
-      this.zoneId});
+        this.zoneId});
 
   @override
   String toString() {
-    return 'OrderModel{id: $id, customerId: $customerId, platFormFee: $platFormFee,otp: $otp,packagingTaxList: $packagingTaxList,deliveryTaxList: $deliveryTaxList,packagingFee: $packagingFee,deliveryTip: $deliveryTip, vendorId: $vendorId, driverId: $driverId, orderStatus: $orderStatus, items: $items, customerAddress: $customerAddress, vendorAddress: $vendorAddress, paymentType: $paymentType, paymentStatus: $paymentStatus, discount: $discount, totalAmount: $totalAmount, subTotal: $subTotal, deliveryInstruction: $deliveryInstruction, cookingInstruction: $cookingInstruction, adminCommissionDriver: $adminCommissionDriver, createdAt: $createdAt, coupon: $coupon, taxList: $taxList, requestDriverID: $rejectedDriverIds, cancelledBy: $cancelledBy, cancelledReason: $cancelledReason, assignedAt: $assignedAt , deliveryType:$deliveryType, estimatedDeliveryTime: $estimatedDeliveryTime}';
+    return 'OrderModel{id: $id, customerId: $customerId, platFormFee: $platFormFee,packagingTaxList: $packagingTaxList,deliveryTaxList: $deliveryTaxList,packagingFee: $packagingFee,deliveryTip: $deliveryTip, vendorId: $vendorId, driverId: $driverId, orderStatus: $orderStatus, items: $items, customerAddress: $customerAddress, vendorAddress: $vendorAddress, paymentType: $paymentType, paymentStatus: $paymentStatus, discount: $discount, totalAmount: $totalAmount, subTotal: $subTotal, deliveryInstruction: $deliveryInstruction, cookingInstruction: $cookingInstruction, adminCommissionDriver: $adminCommissionDriver, createdAt: $createdAt, coupon: $coupon, taxList: $taxList, requestDriverID: $rejectedDriverIds, cancelledBy: $cancelledBy, cancelledReason: $cancelledReason, assignedAt: $assignedAt , deliveryType:$deliveryType, estimatedDeliveryTime: $estimatedDeliveryTime}';
   }
 
   OrderModel.fromJson(Map<String, dynamic> json) {
@@ -163,17 +161,16 @@ class OrderModel {
       });
     }
     taxMode = json['taxMode'];
-    foodIsReadyToPickup = json['foodIsReadyToPickup'];
+    foodIsReadyToPickup = json['foodIsReadyToPickup'] ?? json['foodReady'];
     rejectedDriverIds = json['rejectedDriverIds'] ?? [];
     cancelledBy = json['cancelledBy'];
     deliveryCharge = json['deliveryCharge'];
     cancelledReason = json['cancelledReason'];
-    assignedAt = json['assignedAt'];
+    assignedAt = json['assignedAt'] ?? json['driverAssignedAt'];
     deliveryType = json['deliveryType'];
     platFormFee = json['platFormFee'];
     packagingFee = json['packagingFee'];
     deliveryTip = json['deliveryTip'];
-    otp = json['otp'];
     batchId = json['batchId'];
     batchSequence = json['batchSequence'] is int ? json['batchSequence'] : int.tryParse(json['batchSequence']?.toString() ?? '');
     pickupCompletedAt = json['pickupCompletedAt'];
@@ -242,7 +239,6 @@ class OrderModel {
     data['platFormFee'] = platFormFee;
     data['packagingFee'] = packagingFee;
     data['deliveryTip'] = deliveryTip;
-    data['otp'] = otp;
     data['batchId'] = batchId;
     data['batchSequence'] = batchSequence;
     data['pickupCompletedAt'] = pickupCompletedAt;

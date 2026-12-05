@@ -7,10 +7,11 @@
   },
   "scripts": {
     "build": "tsc",
-    "test": "npm run build && node --test lib/wallet/validation.test.js lib/orders/lifecycle.test.js lib/public_settings.test.js",
-    "test:rules": "npm run build && firebase emulators:exec --only firestore,storage --project demo-koolbox \"node --test lib/rules/firestore.rules.test.js lib/rules/storage.rules.test.js\"",
+    "test": "npm run build && node --test lib/wallet/validation.test.js lib/orders/lifecycle.test.js lib/driver_management.test.js lib/public_settings.test.js lib/admin_notification_policy.test.js lib/partner_settings.test.js lib/withdrawal_policy.test.js lib/subscription_quota.test.js lib/auth_guard.test.js lib/customer_deletion_policy.test.js lib/email_queue.test.js",
+    "test:rules": "npm run build && firebase --config ../firebase.json emulators:exec --only firestore,storage --project demo-koolbox \"node --test lib/rules/firestore.rules.test.js lib/rules/storage.rules.test.js\"",
     "set-wallet-role": "node scripts/set-wallet-admin.js",
-    "test:e2e": "npm run build && firebase emulators:exec --only functions,firestore,auth --project demo-koolbox \"node scripts/emulator-e2e-order.test.js\""
+    "set-platform-role": "node scripts/set-platform-role.js",
+    "test:e2e": "npm run build && firebase --config ../firebase.json emulators:exec --only functions,firestore,auth --project demo-koolbox \"node scripts/emulator-e2e-order.test.js\""
   },
   "dependencies": {
     "firebase-admin": "^13.4.0",

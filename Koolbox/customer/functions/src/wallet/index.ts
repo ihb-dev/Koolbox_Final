@@ -20,6 +20,7 @@ import {
 if (getApps().length === 0) initializeApp();
 
 const db = getFirestore();
+const MAX_ADMIN_CREDIT_MINOR = 5_000_000;
 
 function failFromValidation(error: unknown): never {
   const code = error instanceof Error ? error.message : "invalid-argument";
@@ -30,9 +31,14 @@ function failFromValidation(error: unknown): never {
   throw error;
 }
 
-function accountBalanceMinor(data: FirebaseFirestore.DocumentData | undefined): number {
+function accountBalanceMinor(
+  data: FirebaseFirestore.DocumentData | undefined,
+  accountType: "user" | "owner" | "driver" = "user",
+): number {
   if (!data) throw new HttpsError("not-found", "Wallet account was not found.");
-  if (data.isActive === false) throw new HttpsError("permission-denied", "Wallet account is inactive.");
+  if (data.isActive === false || (accountType !== "user" && data.active === false)) {
+    throw new HttpsError("permission-denied", "Wallet account is inactive.");
+  }
   try {
     return parseBalanceMinor(data.walletAmount ?? "0");
   } catch {
@@ -51,10 +57,14 @@ async function notifyWalletUsers(notifications: Array<{
   body: string;
   type: string;
   operationId: string;
+  recipientType?: "user" | "owner" | "driver";
 }>): Promise<void> {
   await Promise.all(notifications.map(async (notice) => {
     try {
-      const user = await db.collection("customers").doc(notice.userId).get();
+      const recipientType = notice.recipientType ?? "user";
+      const collection = recipientType === "user" ? "customers" : recipientType;
+      const userType = recipientType === "owner" ? "restaurant" : recipientType;
+      const user = await db.collection(collection).doc(notice.userId).get();
       const token = user.get("fcmToken");
       if (typeof token !== "string" || token.length === 0) return;
 
@@ -64,7 +74,7 @@ async function notifyWalletUsers(notifications: Array<{
         data: {
           type: notice.type,
           transactionId: notice.operationId,
-          userType: "user",
+          userType,
         },
       });
     } catch (error) {
@@ -231,6 +241,11 @@ export const adminCreditWallet = onCall({enforceAppCheck: true}, async (request)
     throw new HttpsError("permission-denied", "Wallet administrator permission is required.");
   }
 
+  const rawRecipientType = request.data?.recipientType ?? "user";
+  if (rawRecipientType !== "user" && rawRecipientType !== "owner" && rawRecipientType !== "driver") {
+    throw new HttpsError("invalid-argument", "Unsupported wallet account type.");
+  }
+  const recipientType = rawRecipientType as "user" | "owner" | "driver";
   let recipientId: string;
   let operationId: string;
   let amountMinor: number;
@@ -241,7 +256,7 @@ export const adminCreditWallet = onCall({enforceAppCheck: true}, async (request)
     }
     recipientId = value;
     operationId = requireIdempotencyKey(request.data?.idempotencyKey);
-    amountMinor = requirePositiveMinorAmount(request.data?.amountMinor, MAX_TRANSFER_MINOR);
+    amountMinor = requirePositiveMinorAmount(request.data?.amountMinor, MAX_ADMIN_CREDIT_MINOR);
   } catch (error) {
     failFromValidation(error);
   }
@@ -254,9 +269,12 @@ export const adminCreditWallet = onCall({enforceAppCheck: true}, async (request)
   }
 
   const adminId = request.auth.uid;
-  const recipientRef = db.collection("customers").doc(recipientId);
+  const recipientCollection = recipientType === "user" ? "customers" : recipientType;
+  const recipientRef = db.collection(recipientCollection).doc(recipientId);
   const operationRef = db.collection("wallet_operations").doc(operationId);
   const ledgerRef = db.collection("wallet_transaction").doc(`${operationId}_credit`);
+  const noticeId = notificationId(operationId, recipientId);
+  const noticeRef = db.collection("notification").doc(noticeId);
 
   const outcome = await db.runTransaction(async (transaction) => {
     const [existing, recipient] = await Promise.all([
@@ -268,6 +286,7 @@ export const adminCreditWallet = onCall({enforceAppCheck: true}, async (request)
         throw new HttpsError("already-exists", "Idempotency key has already been used.");
       }
       if (existing.get("recipientId") !== recipientId ||
+        existing.get("recipientType") !== recipientType ||
         existing.get("amountMinor") !== amountMinor ||
         existing.get("reason") !== reason) {
         throw new HttpsError("already-exists", "Idempotency key was reused with different credit details.");
@@ -275,7 +294,7 @@ export const adminCreditWallet = onCall({enforceAppCheck: true}, async (request)
       return {duplicate: true};
     }
 
-    const currentBalance = accountBalanceMinor(recipient.data());
+    const currentBalance = accountBalanceMinor(recipient.data(), recipientType);
     const nextBalance = currentBalance + amountMinor;
     if (!Number.isSafeInteger(nextBalance)) {
       throw new HttpsError("failed-precondition", "Wallet balance is too large.");
@@ -289,6 +308,7 @@ export const adminCreditWallet = onCall({enforceAppCheck: true}, async (request)
       initiatorId: adminId,
       administratorId: adminId,
       recipientId,
+      recipientType,
       amountMinor,
       amount,
       reason,
@@ -301,13 +321,28 @@ export const adminCreditWallet = onCall({enforceAppCheck: true}, async (request)
       amount,
       amountMinor,
       isCredit: true,
-      type: "user",
+      type: recipientType,
       paymentType: "admin_credit",
       note: reason,
       administratorId: adminId,
       reason,
       createdDate: FieldValue.serverTimestamp(),
       balanceAfterMinor: nextBalance,
+    });
+    const recipientField = recipientType === "user" ? "customerId" : `${recipientType}Id`;
+    const notificationUserType = recipientType === "owner" ? "restaurant" : recipientType;
+    transaction.create(noticeRef, {
+      id: noticeId,
+      [recipientField]: recipientId,
+      senderId: adminId,
+      title: "Wallet Top-Up Successful",
+      description: `${amount} has been added to your wallet by the Admin.`,
+      type: "wallet-topup",
+      userType: notificationUserType,
+      orderId: operationId,
+      transactionId: operationId,
+      isRead: false,
+      createdAt: FieldValue.serverTimestamp(),
     });
     return {duplicate: false};
   });
@@ -318,8 +353,9 @@ export const adminCreditWallet = onCall({enforceAppCheck: true}, async (request)
       userId: recipientId,
       title: "Wallet credited",
       body: `Your wallet was credited ${formatMinorAmount(amountMinor)}.`,
-      type: "wallet",
+      type: "wallet-topup",
       operationId,
+      recipientType,
     }]);
   }
   return {transactionId: operationId, duplicate: outcome.duplicate};

@@ -2,7 +2,6 @@
 
 import 'dart:io';
 
-import 'package:admin_panel/app/constant/collection_name.dart';
 import 'package:admin_panel/app/constant/constants.dart';
 import 'package:admin_panel/app/constant/show_toast.dart';
 import 'package:admin_panel/app/utils/app_colors.dart';
@@ -12,7 +11,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:cloud_firestore/cloud_firestore.dart' hide Constant;
 import 'package:image_picker/image_picker.dart';
 import 'package:nb_utils/nb_utils.dart';
 
@@ -219,25 +217,12 @@ class OwnerController extends GetxController {
   }
 
   Future<void> removeOwners(OwnerModel ownerModel) async {
-    try {
-      Constant.waitingLoader();
-      await FirebaseFirestore.instance.collection(CollectionName.owner).doc(ownerModel.id).delete();
-      QuerySnapshot vendorSnapshot = await FirebaseFirestore.instance.collection(CollectionName.vendors).where("ownerId", isEqualTo: ownerModel.id).get();
-      for (var vendorDoc in vendorSnapshot.docs) {
-        String vendorId = vendorDoc.id;
-        QuerySnapshot productSnapshot = await FirebaseFirestore.instance.collection(CollectionName.product).where("vendorId", isEqualTo: vendorId).get();
-        for (var productDoc in productSnapshot.docs) {
-          await productDoc.reference.delete();
-        }
-        await vendorDoc.reference.delete();
-      }
-      Get.back();
-      ShowToastDialog.successToast("Owner deleted successfully!");
-      getOwner();
-    } catch (e) {
-      Get.back();
-      ShowToastDialog.errorToast("Error deleting owner data. Try again!");
-    }
+    // Owner deletion also cascaded through restaurant and product documents on
+    // the client. Keep it disabled until financial and order-history cleanup
+    // can be handled in one trusted server-side workflow.
+    ShowToastDialog.errorToast(
+      "Owner deletion is temporarily unavailable. Please contact support so restaurant data, active orders, and balances can be resolved safely.".tr,
+    );
   }
 
   Future<void> updateOwner() async {

@@ -6,9 +6,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:math' as math;
 import 'package:driver/app/models/customer_user_model.dart';
-import 'package:driver/app/models/wallet_transaction_model.dart';
 import 'package:driver/app/widget/text_widget.dart';
-import 'package:driver/constant/send_notification.dart';
 import 'package:driver/extension/string_extensions.dart';
 import 'package:http/http.dart' as http;
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -50,6 +48,19 @@ class Constant {
   static DriverUserModel? driverUserModel;
   static VendorModel? vendorModel;
   static CurrencyModel? currencyModel;
+
+  /// The configured currency label, preferring its display symbol and falling
+  /// back to its ISO code. Null means no active, displayable currency exists.
+  static String? get currencySymbolOrCode {
+    final symbol = currencyModel?.symbol?.trim();
+    if (symbol != null && symbol.isNotEmpty) return symbol;
+    final code = currencyModel?.code?.trim();
+    if (code != null && code.isNotEmpty) return code;
+    return null;
+  }
+
+  /// Safe label for UI controls that expect a non-null prefix.
+  static String get currencyDisplaySymbol => currencySymbolOrCode ?? '—';
   static AdminCommission? adminCommissionDriver;
   static AdminCommission? adminCommissionVendor;
   static StatusModel? statusModel;
@@ -74,14 +85,11 @@ class Constant {
   static String minimumAmountToDeposit = "100";
   static String minimumAmountToOrderAccept = "0";
   static String radius = "20";
-  static String senderId = "";
-  static String jsonFileURL = "";
   static String termsAndConditions = "";
   static String privacyPolicy = "";
   static String aboutApp = "";
   static String supportEmail = "";
   static String phoneNumber = "";
-  static String notificationServerKey = "";
   static String clientIdForGoogleLogin = "";
   static RxString appName = "".obs;
   static String? appColor;
@@ -389,21 +397,16 @@ class Constant {
   }
 
   static String amountShow({required String? amount}) {
-    try {
-      double parsedAmount = double.parse(amount ?? "0.0");
-      int decimalDigits = Constant.currencyModel?.decimalDigits ?? 2;
-      String symbol = Constant.currencyModel?.symbol ?? '';
-      bool symbolAtRight = Constant.currencyModel?.symbolAtRight ?? false;
+    final value = double.tryParse(amount?.trim() ?? '');
+    final currencyLabel = Constant.currencySymbolOrCode;
+    if (value == null || !value.isFinite || currencyLabel == null) return 'N/A';
 
-      String formattedAmount = parsedAmount.toStringAsFixed(decimalDigits);
-
-      return symbolAtRight ? "$formattedAmount $symbol" : "$symbol$formattedAmount";
-    } catch (e, stack) {
-      developer.log("Error in amountShow", error: e, stackTrace: stack);
-      return "";
-    }
+    final digits = (Constant.currencyModel?.decimalDigits ?? 2).clamp(0, 4).toInt();
+    final formatted = value.toStringAsFixed(digits);
+    return Constant.currencyModel?.symbolAtRight == true
+        ? '$formatted $currencyLabel'
+        : '$currencyLabel $formatted';
   }
-
   static double calculateTax({String? amount, TaxModel? taxModel}) {
     double taxAmount = 0.0;
 
@@ -575,7 +578,7 @@ class Constant {
       double finalAmount = (subTotal - discount) + taxAmount + deliveryCharge + deliveryTaxAmount + packagingFee + packagingTaxAmount + platformFee + deliveryTip;
 
       return double.parse(
-        finalAmount.toStringAsFixed(Constant.currencyModel!.decimalDigits!),
+        finalAmount.toStringAsFixed((Constant.currencyModel?.decimalDigits ?? 2).clamp(0, 4).toInt()),
       );
     } catch (e) {
       developer.log(
@@ -1098,258 +1101,16 @@ class Constant {
     }
   }
 
-  static Future<void> addPaymentInWallet(OrderModel orderModel, OwnerModel ownerModel, DriverUserModel driverModel, CustomerUserModel userModel) async {
-    developer.log("addPaymentInWallet called");
-
-    double orderSubTotalAmount = double.parse(orderModel.subTotal!);
-    double restaurantTaxAmount = 0.0;
-    double packagingFee = double.tryParse(orderModel.packagingFee ?? "0") ?? 0;
-    double platformFee = double.tryParse(orderModel.platFormFee ?? "0") ?? 0;
-    double packagingTaxAmount = 0.0;
-    double discountAmount = 0;
-
-    double deliveryCharge = double.parse(orderModel.deliveryCharge!);
-    double deliveryTip = double.tryParse(orderModel.deliveryTip ?? "0") ?? 0;
-    double deliveryTaxAmount = 0.0;
-
-    if (orderModel.coupon != null && orderModel.coupon!.isVendorOffer == true) {
-      discountAmount = double.tryParse(orderModel.discount ?? "0") ?? 0;
-    }
-
-    // Restaurant tax:
-    //  • order_wise (legacy) — iterate order.taxList, each tax applied to
-    //    the full subtotal.
-    //  • product_wise — per-item taxes on order.items[].taxes; sum each
-    //    tax's amount against that item's totalAmount.
-    if (orderModel.taxMode == 'product_wise') {
-      for (final item in (orderModel.items ?? [])) {
-        final taxes = item.taxes;
-        if (taxes == null || taxes.isEmpty) continue;
-        final base = item.totalAmount ?? 0.0;
-        for (final t in taxes) {
-          final rate = double.tryParse(t.value ?? '0') ?? 0.0;
-          restaurantTaxAmount += t.isFix == true ? rate : (base * rate / 100);
-        }
-      }
-    } else {
-      for (var taxModel in (orderModel.taxList ?? [])) {
-        restaurantTaxAmount += double.parse(Constant.calculateTax(amount: orderSubTotalAmount.toString(), taxModel: taxModel).toString());
-      }
-    }
-
-    if (Constant.isDeliveryCharge == true && deliveryCharge > 0 && orderModel.deliveryTaxList != null) {
-      for (var taxModel in orderModel.deliveryTaxList!) {
-        deliveryTaxAmount += double.tryParse(Constant.calculateTax(amount: deliveryCharge.toString(), taxModel: taxModel).toString()) ?? 0.0;
-      }
-    } else {
-      deliveryTaxAmount = 0.0;
-    }
-
-    if (orderModel.packagingFee != null && orderModel.packagingFee != "0.0" && orderModel.packagingFee != "0") {
-      for (var taxModel in orderModel.packagingTaxList!) {
-        packagingTaxAmount += double.parse(Constant.calculateTax(amount: packagingFee.toString(), taxModel: taxModel).toString());
-      }
-    }
-
-    double ownerWalletTopAmount = (orderSubTotalAmount - discountAmount) + restaurantTaxAmount + packagingFee + packagingTaxAmount;
-
-    // Owner Amount
-    await FireStoreUtils.setWalletTransaction(
-      WalletTransactionModel(
-        id: Constant.getUuid(),
-        amount: ownerWalletTopAmount.toStringAsFixed(2),
-        createdDate: Timestamp.now(),
-        paymentType: orderModel.paymentType,
-        transactionId: DateTime.now().millisecondsSinceEpoch.toString(),
-        userId: ownerModel.id,
-        isCredit: true,
-        type: Constant.owner,
-        note: "Order Amount Credited".tr,
-      ),
-    );
-
-    await FireStoreUtils.updateOwnerWallet(amount: ownerWalletTopAmount.toStringAsFixed(2), ownerID: ownerModel.id.toString());
-
-    /// --- ADMIN COMMISSION AMOUNT ---
-    bool isApplyAdminCommission = false;
-    if (Constant.isSubscriptionEnable == true) {
-      bool mainCommission = orderModel.adminCommissionVendor?.active ?? false;
-      bool planCommission = ownerModel.subscriptionPlan?.isAdminCommissionDeduct ?? false;
-
-      isApplyAdminCommission = mainCommission && planCommission;
-    } else {
-      isApplyAdminCommission = orderModel.adminCommissionVendor?.active ?? false;
-    }
-    if (isApplyAdminCommission) {
-      // Admin Commission
-      double vendorCommission = Constant.calculateAdminCommission(
-        amount: (orderSubTotalAmount - discountAmount).toStringAsFixed(2),
-        adminCommission: orderModel.adminCommissionVendor,
-      );
-      await FireStoreUtils.setWalletTransaction(
-        WalletTransactionModel(
-          id: Constant.getUuid(),
-          amount: vendorCommission.toString(),
-          createdDate: Timestamp.now(),
-          paymentType: orderModel.paymentType,
-          transactionId: orderModel.transactionPaymentId,
-          userId: ownerModel.id,
-          isCredit: false,
-          type: Constant.owner,
-          note: "Admin Commission Debited".tr,
-        ),
-      );
-      await FireStoreUtils.updateOwnerWallet(amount: "-${vendorCommission.toString()}", ownerID: ownerModel.id.toString());
-    }
-
-    if (orderModel.paymentType == "Cash on Delivery") {
-      // Driver tips
-      if (orderModel.deliveryTip != null && orderModel.deliveryTip!.isNotEmpty && orderModel.deliveryTip != '0.0' && orderModel.deliveryTip != '0') {
-        await FireStoreUtils.setWalletTransaction(
-          WalletTransactionModel(
-            id: Constant.getUuid(),
-            amount: deliveryTip.toString(),
-            createdDate: Timestamp.now(),
-            paymentType: orderModel.paymentType,
-            transactionId: orderModel.transactionPaymentId,
-            userId: FireStoreUtils.getCurrentUid(),
-            isCredit: true,
-            type: Constant.driver,
-            note: "Delivery Tip".tr,
-          ),
-        );
-      }
-
-      await FireStoreUtils.updateDriverWalletDebited(
-        amount: deliveryTip.toString(),
-        driverID: driverModel.driverId.toString(),
-      );
-
-      // Driver Commission Deduction
-      if (orderModel.adminCommissionDriver != null && orderModel.adminCommissionDriver!.active == true) {
-        double driverCommission = Constant.calculateAdminCommission(amount: orderModel.deliveryCharge.toString(), adminCommission: orderModel.adminCommissionDriver);
-
-        await FireStoreUtils.setWalletTransaction(
-          WalletTransactionModel(
-            id: Constant.getUuid(),
-            amount: driverCommission.toString(),
-            createdDate: Timestamp.now(),
-            paymentType: orderModel.paymentType,
-            transactionId: orderModel.transactionPaymentId,
-            userId: driverModel.driverId,
-            isCredit: false,
-            type: Constant.driver,
-            note: "Admin Commission Debited".tr,
-          ),
-        );
-
-        await FireStoreUtils.updateDriverWalletDebited(amount: "-${driverCommission.toString()}", driverID: driverModel.driverId.toString());
-      }
-      // Order Amount Deduction from Driver Wallet order is COD
-      await FireStoreUtils.setWalletTransaction(
-        WalletTransactionModel(
-          id: Constant.getUuid(),
-          amount: (ownerWalletTopAmount + platformFee).toStringAsFixed(2),
-          createdDate: Timestamp.now(),
-          paymentType: orderModel.paymentType,
-          transactionId: DateTime.now().millisecondsSinceEpoch.toString(),
-          userId: FireStoreUtils.getCurrentUid(),
-          isCredit: false,
-          type: Constant.driver,
-          note: "Order Amount Debited".tr,
-        ),
-      );
-
-      await FireStoreUtils.updateDriverWalletDebited(amount: "-${(ownerWalletTopAmount + platformFee).toString()}", driverID: driverModel.driverId.toString());
-    } else {
-      // Driver amount
-      if (Constant.isDeliveryCharge == true && deliveryCharge > 0 && orderModel.deliveryTaxList != null) {
-        await FireStoreUtils.setWalletTransaction(
-          WalletTransactionModel(
-            id: Constant.getUuid(),
-            amount: (deliveryCharge + deliveryTaxAmount).toString(),
-            createdDate: Timestamp.now(),
-            paymentType: orderModel.paymentType,
-            transactionId: orderModel.transactionPaymentId,
-            userId: FireStoreUtils.getCurrentUid(),
-            isCredit: true,
-            type: Constant.driver,
-            note: "Delivery Charge".tr,
-          ),
-        );
-      }
-
-      await FireStoreUtils.updateDriverWalletDebited(amount: (deliveryCharge + deliveryTaxAmount).toString(), driverID: driverModel.driverId.toString());
-
-      // Driver tips
-      if (orderModel.deliveryTip != null && orderModel.deliveryTip!.isNotEmpty && orderModel.deliveryTip != '0.0' && orderModel.deliveryTip != '0') {
-        await FireStoreUtils.setWalletTransaction(
-          WalletTransactionModel(
-            id: Constant.getUuid(),
-            amount: deliveryTip.toString(),
-            createdDate: Timestamp.now(),
-            paymentType: orderModel.paymentType,
-            transactionId: orderModel.transactionPaymentId,
-            userId: FireStoreUtils.getCurrentUid(),
-            isCredit: true,
-            type: Constant.driver,
-            note: "Delivery Tip".tr,
-          ),
-        );
-
-        await FireStoreUtils.updateDriverWalletDebited(amount: deliveryTip.toString(), driverID: driverModel.driverId.toString());
-      }
-
-      // Driver Commission Deduction
-      if (orderModel.adminCommissionDriver != null && orderModel.adminCommissionDriver!.active == true) {
-        double driverCommission = Constant.calculateAdminCommission(amount: orderModel.deliveryCharge.toString(), adminCommission: orderModel.adminCommissionDriver);
-
-        await FireStoreUtils.setWalletTransaction(
-          WalletTransactionModel(
-            id: Constant.getUuid(),
-            amount: driverCommission.toString(),
-            createdDate: Timestamp.now(),
-            paymentType: orderModel.paymentType,
-            transactionId: orderModel.transactionPaymentId,
-            userId: driverModel.driverId,
-            isCredit: false,
-            type: Constant.driver,
-            note: "Admin Commission Debited".tr,
-          ),
-        );
-
-        await FireStoreUtils.updateDriverWalletDebited(amount: "-${driverCommission.toString()}", driverID: driverModel.driverId.toString());
-      }
-    }
-
-    SendNotification.sendOneNotification(
-      isPayment: orderModel.paymentStatus ?? false,
-      isSaveNotification: true,
-      token: userModel.fcmToken.toString(),
-      title: 'Order delivered successfully 📦'.tr,
-      body: 'Your order#${orderModel.id.toString().substring(0, 4)} Delivered Successfully.',
-      payload: {"orderId": orderModel.id, "senderId": FireStoreUtils.getCurrentUid(), "customerId": userModel.id, 'type': 'order', 'userType': Constant.user},
-      isNewOrder: false,
-    );
-
-    SendNotification.sendOneNotification(
-      isPayment: orderModel.paymentStatus ?? false,
-      isSaveNotification: true,
-      token: ownerModel.fcmToken.toString(),
-      title: 'Order delivered successfully 📦'.tr,
-      body: 'Order delivered successfully and check your wallet order#${orderModel.id.toString().substring(0, 4)}',
-      payload: {"orderId": orderModel.id, "senderId": FireStoreUtils.getCurrentUid(), "ownerId": ownerModel.id.toString(), 'type': 'order', 'userType': Constant.restaurant},
-      isNewOrder: false,
-    );
-
-    SendNotification.sendOneNotification(
-      isPayment: orderModel.paymentStatus ?? false,
-      isSaveNotification: true,
-      token: driverModel.fcmToken.toString(),
-      title: 'Order delivered successfully 📦'.tr,
-      body: 'The order has been successfully delivered to the customer. Great job!',
-      payload: {"orderId": orderModel.id, "senderId": FireStoreUtils.getCurrentUid(), "driverId": driverModel.driverId, 'type': 'order', 'userType': Constant.driver},
-      isNewOrder: false,
+  static Future<void> addPaymentInWallet(
+    OrderModel orderModel,
+    OwnerModel ownerModel,
+    DriverUserModel driverModel,
+    CustomerUserModel userModel,
+  ) async {
+    developer.log(
+      'Client wallet settlement is disabled; the server owns order settlement.',
+      name: 'wallet.settlement',
     );
   }
+
 }

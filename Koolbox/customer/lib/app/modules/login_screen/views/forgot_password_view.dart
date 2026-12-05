@@ -106,7 +106,10 @@ class ForgotPassword extends GetView<ForgotPasswordController> {
                               color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
                               fontFamily: FontFamily.medium,
                             ),
-                            recognizer: TapGestureRecognizer()..onTap = () => Get.to(SignupScreenView()),
+                            recognizer: TapGestureRecognizer()..onTap = () => Get.to(
+                                SignupScreenView(),
+                                arguments: {"type": Constant.emailLoginType},
+                              ),
                           )
                         ]),
                   ),

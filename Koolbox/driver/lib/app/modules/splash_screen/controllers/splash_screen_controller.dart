@@ -25,7 +25,7 @@ class SplashScreenController extends GetxController {
   @override
   Future<void> onInit() async {
     super.onInit();
-    getCurrentCurrency();
+    await getCurrentCurrency();
     Timer(const Duration(seconds: 3), () => redirectScreen());
   }
 
@@ -133,27 +133,14 @@ class SplashScreenController extends GetxController {
 
   Future<void> getCurrentCurrency() async {
     try {
-      Constant.currencyModel = await FireStoreUtils().getCurrency() ??
-          CurrencyModel(
-            id: "",
-            code: "USD",
-            decimalDigits: 2,
-            enable: true,
-            name: "US Dollar",
-            symbol: "\$",
-            symbolAtRight: false,
-          );
+      Constant.currencyModel = await FireStoreUtils()
+          .getCurrency()
+          .timeout(const Duration(seconds: 8));
+      if (Constant.currencyModel == null) {
+        developer.log("No active currency is configured in Firestore.");
+      }
     } catch (e, stack) {
       developer.log("Currency fetch failed", error: e, stackTrace: stack);
-      Constant.currencyModel = CurrencyModel(
-        id: "",
-        code: "USD",
-        decimalDigits: 2,
-        enable: true,
-        name: "US Dollar",
-        symbol: "\$",
-        symbolAtRight: false,
-      );
     }
   }
 }

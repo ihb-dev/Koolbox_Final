@@ -29,31 +29,14 @@ class GlobalController extends GetxController {
 
 Future<void> getCurrentCurrency() async {
   try {
-    final value = await FireStoreUtils().getCurrency();
-    if (value != null) {
-      Constant.currencyModel = value;
-    } else {
-      Constant.currencyModel = CurrencyModel(
-        id: "",
-        code: "USD",
-        decimalDigits: 2,
-        enable: true,
-        name: "US Dollar",
-        symbol: "\$",
-        symbolAtRight: false,
-      );
+    Constant.currencyModel = await FireStoreUtils()
+        .getCurrency()
+        .timeout(const Duration(seconds: 8));
+    if (Constant.currencyModel == null) {
+      developer.log("No active currency is configured in Firestore.");
     }
-  } catch (e) {
-    developer.log("Error fetching currency: $e");
-    Constant.currencyModel = CurrencyModel(
-      id: "",
-      code: "USD",
-      decimalDigits: 2,
-      enable: true,
-      name: "US Dollar",
-      symbol: "\$",
-      symbolAtRight: false,
-    );
+  } catch (e, stack) {
+    developer.log("Error fetching active currency", error: e, stackTrace: stack);
   }
 
   try {

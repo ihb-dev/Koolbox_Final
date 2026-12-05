@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:developer' as developer;
 import 'dart:developer';
 import 'package:cloud_firestore/cloud_firestore.dart' hide Constant;
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:restaurant/app/models/aI_setting_model.dart';
@@ -156,40 +157,32 @@ class FireStoreUtils {
 
   Future<void> getSettings() async {
     try {
-      final doc = await fireStore.collection(CollectionName.settings).doc("constant").get();
-      if (doc.exists) {
-        final data = doc.data()!;
-        Constant.radius = data["radius"] ?? "50";
-        Constant.minimumAmountToDeposit = data["minimum_amount_deposit"] ?? "100";
-        Constant.minimumAmountToWithdrawal = data["minimum_amount_withdraw"] ?? "100";
-        Constant.termsAndConditions = data["termsAndConditions"];
-        Constant.aboutApp = data["aboutApp"];
-        Constant.privacyPolicy = data["privacyPolicy"];
-        Constant.senderId = data["notification_senderId"];
-        // Fallback used only when the admin hasn't configured a Google OAuth
-        // client id in Firestore yet. Replace YOUR_GOOGLE_WEB_CLIENT_ID with
-        // your project's value (Google Cloud Console → APIs & Services →
-        // Credentials → OAuth 2.0 Client IDs → Web client).
-        Constant.clientIdForGoogleLogin = data["clientIdForGoogleLogin"] ?? "YOUR_GOOGLE_WEB_CLIENT_ID.apps.googleusercontent.com";
-        Constant.jsonFileURL = data["jsonFileURL"];
-        Constant.appName.value = data["appName"] ?? Constant.appName.value;
-        Constant.appColor = data["restaurantAppColor"];
-        Constant.appMinVersion = data["restaurantAppMinVersion"];
-        Constant.isDocumentVerificationEnable = data["isVendorDocumentVerification"] ?? false;
-        Constant.isSelfDelivery = data["isSelfDelivery"] ?? false;
-        Constant.isDeliveryCharge = data["isDeliveryCharge"] ?? false;
-        Constant.countryCode = data["countryCode"];
-        Constant.isSubscriptionEnable = data["isSubscriptionEnable"];
-        Constant.referralAmount = data["referral_Amount"];
-        final mapSettings = data["mapSettings"] as Map<String, dynamic>?;
-
-        if (mapSettings != null) {
-          Constant.googleMapKey = mapSettings["googleMapKey"] ?? "";
-          Constant.selectedMap = mapSettings["mapType"] ?? "Google Map";
-        }
-      }
+      final response = await FirebaseFunctions.instance
+          .httpsCallable("getPublicPartnerSettings")
+          .call();
+      final data = Map<String, dynamic>.from(response.data as Map);
+      Constant.radius = data["radius"] ?? "50";
+      Constant.minimumAmountToDeposit = data["minimum_amount_deposit"] ?? "100";
+      Constant.minimumAmountToWithdrawal = data["minimum_amount_withdraw"] ?? "100";
+      Constant.minimumAmountToOrderAccept = data["minimumAmountToOrderAccept"] ?? "0";
+      Constant.termsAndConditions = data["termsAndConditions"] ?? "";
+      Constant.aboutApp = data["aboutApp"] ?? "";
+      Constant.privacyPolicy = data["privacyPolicy"] ?? "";
+      Constant.clientIdForGoogleLogin = data["clientIdForGoogleLogin"] ?? "";
+      Constant.appName.value = data["appName"] ?? Constant.appName.value;
+      Constant.appColor = data["restaurantAppColor"] ?? "";
+      Constant.appMinVersion = data["restaurantAppMinVersion"] ?? "1.0.0";
+      Constant.isDocumentVerificationEnable = data["isVendorDocumentVerification"] == true;
+      Constant.isSelfDelivery = data["isSelfDelivery"] == true;
+      Constant.isDeliveryCharge = data["isDeliveryCharge"] == true;
+      Constant.countryCode = data["countryCode"] ?? "";
+      Constant.isSubscriptionEnable = data["isSubscriptionEnable"] == true;
+      Constant.referralAmount = data["referral_Amount"] ?? "0";
+      final mapSettings = Map<String, dynamic>.from(data["mapSettings"] as Map? ?? {});
+      Constant.googleMapKey = mapSettings["googleMapKey"] ?? "";
+      Constant.selectedMap = mapSettings["mapType"] ?? "Google Map";
     } catch (e, stack) {
-      developer.log('Error fetching settings: $e', error: e, stackTrace: stack);
+      developer.log('Error fetching public partner settings: $e', error: e, stackTrace: stack);
     }
 
     try {
@@ -217,9 +210,16 @@ class FireStoreUtils {
 
   Future<CurrencyModel?> getCurrency() async {
     try {
-      final querySnapshot = await fireStore.collection(CollectionName.currencies).where("active", isEqualTo: true).get();
-      if (querySnapshot.docs.isNotEmpty) {
-        return CurrencyModel.fromJson(querySnapshot.docs.first.data());
+      final querySnapshot = await fireStore
+          .collection(CollectionName.currencies)
+          .where("active", isEqualTo: true)
+          .limit(2)
+          .get();
+      if (querySnapshot.docs.length == 1) {
+        return CurrencyModel.fromJson(querySnapshot.docs.single.data());
+      }
+      if (querySnapshot.docs.length > 1) {
+        developer.log("Multiple active currencies are configured; refusing to choose one.");
       }
     } catch (e, stack) {
       developer.log('Error fetching currency: $e', error: e, stackTrace: stack);
@@ -443,12 +443,38 @@ class FireStoreUtils {
 
   static Future<bool> updateOwner(OwnerModel ownerModel) async {
     try {
-      await _safeWrite(() => fireStore.collection(CollectionName.owner).doc(ownerModel.id).set(ownerModel.toJson()));
-      // await fireStore.collection(CollectionName.owner).doc(ownerModel.id).set(ownerModel.toJson());
+      final ownerRef = fireStore.collection(CollectionName.owner).doc(ownerModel.id);
+      final existing = await ownerRef.get(const GetOptions(source: Source.server));
+      if (existing.exists) {
+        final patch = <String, dynamic>{
+          'firstName': ownerModel.firstName ?? '',
+          'lastName': ownerModel.lastName ?? '',
+          'slug': ownerModel.slug ?? '',
+          'email': ownerModel.email ?? '',
+          'countryCode': ownerModel.countryCode ?? '',
+          'phoneNumber': ownerModel.phoneNumber ?? '',
+          'isOpen': ownerModel.isOpen ?? false,
+          'profileImage': ownerModel.profileImage ?? '',
+          'searchNameKeywords': ownerModel.searchNameKeywords ?? <dynamic>[],
+          'searchEmailKeywords': ownerModel.searchEmailKeywords ?? <dynamic>[],
+        };
+        if (ownerModel.fcmToken != null) patch['fcmToken'] = ownerModel.fcmToken;
+        if (ownerModel.vendorId != null && ownerModel.vendorId!.isNotEmpty) {
+          patch['vendorId'] = ownerModel.vendorId;
+        }
+        if (ownerModel.verifyDocument != null) {
+          patch['verifyDocument'] = ownerModel.verifyDocument!.map((document) => document.toJson()).toList();
+        }
+        await _safeWrite(() => ownerRef.update(patch));
+      } else {
+        // Initial owner creation may include only empty/null subscription values;
+        // Firestore rules reject any client-supplied entitlement.
+        await _safeWrite(() => ownerRef.set(ownerModel.toJson()));
+      }
       Constant.ownerModel = ownerModel;
       return true;
     } catch (e, stack) {
-      developer.log('Error updating owner: $e', error: e, stackTrace: stack);
+      developer.log('Error updating owner profile fields', error: e, stackTrace: stack);
       return false;
     }
   }
@@ -468,12 +494,54 @@ class FireStoreUtils {
 
   static Future<bool> updateProduct(ProductModel productModel) async {
     try {
-      await _safeWrite(() => fireStore.collection(CollectionName.product).doc(productModel.id).set(productModel.toJson()));
-      // await fireStore.collection(CollectionName.product).doc(productModel.id).set(productModel.toJson());
+      final productId = productModel.id?.trim();
+      final vendorId = productModel.vendorId?.trim();
+      if (productId == null || productId.isEmpty || vendorId == null || vendorId.isEmpty) return false;
+      final productRef = fireStore.collection(CollectionName.product).doc(productId);
+      final existing = await productRef.get(const GetOptions(source: Source.server));
+      if (existing.exists) {
+        final json = productModel.toJson();
+        const editableFields = <String>{
+          'productName',
+          'categoryId',
+          'categoryModel',
+          'subCategoryId',
+          'subCategoryModel',
+          'foodType',
+          'discountType',
+          'maxQuantity',
+          'inStock',
+          'price',
+          'discount',
+          'description',
+          'productImage',
+          'addonsList',
+          'variationList',
+          'itemTag',
+          'searchKeywords',
+          'preparationTime',
+          'taxes',
+        };
+        final updateData = <String, dynamic>{
+          for (final entry in json.entries)
+            if (editableFields.contains(entry.key)) entry.key: entry.value,
+        };
+        if (updateData.isEmpty) return false;
+        await productRef.update(updateData);
+        return true;
+      }
 
-      return true;
-    } catch (e, stack) {
-      developer.log('Error updating product: $e', error: e, stackTrace: stack);
+      final productData = productModel.toJson();
+      final createdAt = productData['createAt'];
+      if (createdAt is Timestamp) {
+        productData['createAt'] = createdAt.toDate().toIso8601String();
+      }
+      final result = await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('createRestaurantProduct')
+          .call(<String, dynamic>{'product': productData});
+      return result.data is Map && result.data['created'] == true;
+    } catch (error, stack) {
+      developer.log('Product save failed', error: error, stackTrace: stack);
       return false;
     }
   }
@@ -541,16 +609,7 @@ class FireStoreUtils {
   }
 
   Future<PaymentModel?> getPayment() async {
-    try {
-      final doc = await fireStore.collection(CollectionName.settings).doc("payment").get();
-      if (doc.exists && doc.data() != null) {
-        PaymentModel paymentModel = PaymentModel.fromJson(doc.data()!);
-        Constant.paymentModel = paymentModel;
-        return paymentModel;
-      }
-    } catch (e, stack) {
-      developer.log('Error fetching payment settings: $e', error: e, stackTrace: stack);
-    }
+    // Provider credentials are server-side only and are never read by the app.
     return null;
   }
 
@@ -606,30 +665,24 @@ class FireStoreUtils {
   }
 
   static Future<bool> addOwner(OwnerModel ownerModel) async {
-    bool isUpdate = false;
-    try {
-      await _safeWrite(() => fireStore.collection(CollectionName.owner).doc(ownerModel.id).set(ownerModel.toJson()));
-      // await fireStore.collection(CollectionName.owner).doc(ownerModel.id).set(ownerModel.toJson());
-      Constant.ownerModel = ownerModel;
-      isUpdate = true;
-    } catch (e, stack) {
-      developer.log('Error adding owner: $e', error: e, stackTrace: stack);
-      isUpdate = false;
-    }
-    return isUpdate;
+    return updateOwner(ownerModel);
   }
 
   static Future<bool> addDriver(DriverUserModel driverModel) async {
-    bool isUpdate = false;
+    final driverId = driverModel.driverId?.trim() ?? '';
+    if (driverId.isEmpty) return false;
     try {
-      await _safeWrite(() => fireStore.collection(CollectionName.driver).doc(driverModel.driverId).set(driverModel.toJson()));
-      // await fireStore.collection(CollectionName.driver).doc(driverModel.driverId).set(driverModel.toJson());
-      isUpdate = true;
-    } catch (e, stack) {
-      developer.log('Error adding owner: $e', error: e, stackTrace: stack);
-      isUpdate = false;
+      final response = await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('manageDriverAccount')
+          .call<Map<String, dynamic>>({
+        'driverId': driverId,
+        'profile': driverModel.toJson(),
+      });
+      return response.data['success'] == true;
+    } catch (error, stack) {
+      developer.log('Error saving restaurant driver profile', error: error, stackTrace: stack);
+      return false;
     }
-    return isUpdate;
   }
 
   static Future<bool> updateUser(UserModel userModel) async {
@@ -685,16 +738,26 @@ class FireStoreUtils {
   }
 
   static Future<bool?> setWithdrawRequest(WithdrawModel withdrawModel) async {
-    bool isAdded = false;
     try {
-      await _safeWrite(() => fireStore.collection(CollectionName.withdrawalHistory).doc(withdrawModel.id).set(withdrawModel.toJson()));
-      // await fireStore.collection(CollectionName.withdrawalHistory).doc(withdrawModel.id).set(withdrawModel.toJson());
-      isAdded = true;
-    } catch (e, stack) {
-      developer.log('Error setting withdraw request: $e', error: e, stackTrace: stack);
-      isAdded = false;
+      if (withdrawModel.id == null || withdrawModel.type != 'restaurant' ||
+          withdrawModel.amount == null || withdrawModel.note == null ||
+          withdrawModel.bankDetails?.id == null) {
+        return false;
+      }
+      final result = await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('requestWithdrawal')
+          .call(<String, dynamic>{
+        'idempotencyKey': withdrawModel.id,
+        'type': 'restaurant',
+        'amount': withdrawModel.amount,
+        'note': withdrawModel.note,
+        'bankDetailId': withdrawModel.bankDetails!.id,
+      });
+      return result.data is Map && result.data['accepted'] == true;
+    } catch (error, stack) {
+      developer.log('Withdrawal request failed', error: error, stackTrace: stack);
+      return false;
     }
-    return isAdded;
   }
 
   static Future<bool> addBankDetail(BankDetailsModel bankDetailsModel) async {
@@ -721,6 +784,20 @@ class FireStoreUtils {
       isUpdate = false;
     }
     return isUpdate;
+  }
+
+  static Future<bool> cancelRestaurantOrder({required String orderId, required String reason}) async {
+    try {
+      await OrderTransitionService().executeTransition(
+        orderId: orderId,
+        action: 'restaurant_cancel',
+        reason: reason,
+      );
+      return true;
+    } catch (error, stack) {
+      developer.log('Error cancelling restaurant order', error: error, stackTrace: stack);
+      return false;
+    }
   }
 
   static Future<bool> updateOrder(OrderModel bookingModel, {String? reason}) async {
@@ -772,12 +849,18 @@ class FireStoreUtils {
   }
 
   static Future<bool> updateDriver(DriverUserModel driverModel) async {
+    final driverId = driverModel.driverId?.trim() ?? '';
+    if (driverId.isEmpty) return false;
     try {
-      await _safeWrite(() => fireStore.collection(CollectionName.driver).doc(driverModel.driverId).update(driverModel.toJson()));
-      // await fireStore.collection(CollectionName.driver).doc(driverModel.driverId).update(driverModel.toJson());
-      return true;
-    } catch (e) {
-      developer.log("Failed to update driver: $e");
+      final response = await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('manageDriverAccount')
+          .call<Map<String, dynamic>>({
+        'driverId': driverId,
+        'profile': driverModel.toJson(),
+      });
+      return response.data['success'] == true;
+    } catch (error, stack) {
+      developer.log("Failed to update driver: $error", error: error, stackTrace: stack);
       return false;
     }
   }
@@ -849,8 +932,14 @@ class FireStoreUtils {
   static Future<List<DriverUserModel>?> getSelfDeliveryDriversByVendorId(String? vendorId) async {
     List<DriverUserModel> driverList = <DriverUserModel>[];
     try {
-      final querySnapshot =
-          await fireStore.collection(CollectionName.driver).where("vendorId", isEqualTo: vendorId).where("isVerified", isEqualTo: true).where("isOnline", isEqualTo: true).get();
+      final querySnapshot = await fireStore
+          .collection(CollectionName.driver)
+          .where("vendorId", isEqualTo: vendorId)
+          .where("active", isEqualTo: true)
+          .where("isVerified", isEqualTo: true)
+          .where("isOnline", isEqualTo: true)
+          .where("status", isEqualTo: "free")
+          .get();
 
       for (var element in querySnapshot.docs) {
         DriverUserModel driverModel = DriverUserModel.fromJson(element.data());
@@ -1026,7 +1115,7 @@ class FireStoreUtils {
       QuerySnapshot<Map<String, dynamic>> snapshot = await fireStore
           .collection(CollectionName.orders)
           .where('vendorId', isEqualTo: Constant.ownerModel!.vendorId)
-          .where('orderStatus', isEqualTo: OrderStatus.orderComplete)
+          .where('orderStatus', whereIn: [OrderStatus.orderComplete, OrderStatus.lifecycleCompleted])
           .orderBy('createdAt', descending: true)
           .limit(1)
           .get();

@@ -12,7 +12,9 @@ import 'package:customer/themes/app_fonts.dart';
 import 'package:customer/themes/app_theme_data.dart';
 import 'package:customer/themes/screen_size.dart';
 import 'package:customer/utils/dark_theme_provider.dart';
+import 'dart:convert';
 import 'package:customer/utils/fire_store_utils.dart';
+import 'package:customer/utils/preferences.dart';
 import 'package:flutter/material.dart';
 
 import 'package:geocoding/geocoding.dart';
@@ -121,6 +123,9 @@ class EnterLocationView extends GetView<EnterLocationController> {
                             // Save if logged in
                             if (FireStoreUtils.getCurrentUid() != null) {
                               await controller.saveAddress();
+                            } else {
+                              await Preferences.setString(Preferences.selectedAddressKey,
+                                  jsonEncode(controller.addAddressModel.value.toJson()));
                             }
 
                             // Navigation

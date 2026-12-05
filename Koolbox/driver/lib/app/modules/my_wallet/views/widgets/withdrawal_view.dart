@@ -2,8 +2,6 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart' hide Constant;
 import 'package:driver/app/models/bank_details_model.dart';
-import 'package:driver/app/models/driver_user_model.dart';
-import 'package:driver/app/models/employee_model.dart';
 import 'package:driver/app/models/withdraw_model.dart';
 import 'package:driver/app/modules/my_wallet/controllers/my_wallet_controller.dart';
 import 'package:driver/app/modules/my_wallet/views/widgets/complete_withdraw_money.dart';
@@ -11,10 +9,8 @@ import 'package:driver/app/widget/global_widgets.dart';
 import 'package:driver/app/widget/text_field_suffix_widget.dart';
 import 'package:driver/app/widget/text_widget.dart';
 import 'package:driver/constant/constant.dart';
-import 'package:driver/constant/send_notification.dart';
 import 'package:driver/constant/show_toast_dialogue.dart';
 import 'package:driver/constant_widget/round_shape_button.dart';
-import 'package:driver/services/email_template_service.dart';
 import 'package:driver/themes/app_colors.dart';
 import 'package:driver/themes/font_family.dart';
 import 'package:driver/utils/dark_theme_provider.dart';
@@ -101,7 +97,7 @@ class WithdrawalView extends StatelessWidget {
                       onPress: () {},
                       onChanged: (value) {},
                       prefix: TextCustom(
-                          title: " ${Constant.currencyModel!.symbol.toString()}  |", fontSize: 16, color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800),
+                          title: " ${Constant.currencyDisplaySymbol.toString()}  |", fontSize: 16, color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800),
                       textInputType: TextInputType.numberWithOptions(decimal: true, signed: true),
                       inputFormatters: <TextInputFormatter>[
                         FilteringTextInputFormatter.allow(RegExp("[0-9]")),
@@ -292,46 +288,17 @@ class WithdrawalView extends StatelessWidget {
                                 withdrawModel.note = controller.withdrawalNoteController.value.text;
                                 withdrawModel.createdDate = Timestamp.now();
                                 withdrawModel.bankDetails = controller.selectedBankMethod.value;
-                                await FireStoreUtils.updateDriverWallet(amount: "-${controller.withdrawalAmountController.value.text}");
-
-                                DriverUserModel? driverModel = await FireStoreUtils.getDriverUserProfile(FireStoreUtils.getCurrentUid().toString());
-
-                                await FireStoreUtils.setWithdrawRequest(withdrawModel).then((value) async {
+                                final accepted = await FireStoreUtils.setWithdrawRequest(withdrawModel);
+                                ShowToastDialog.closeLoader();
+                                if (accepted == true) {
                                   controller.getProfileData();
-                                  controller.withdrawalAmountController.value.text != "";
-                                  ShowToastDialog.closeLoader();
                                   ShowToastDialog.showToast("Request submitted to admin.".tr);
                                   Get.offAll(() => CompleteWithdrawView());
-                                  EmployeeModel? employeeModel = await FireStoreUtils.getAdminProfile();
-                                  if (employeeModel != null && employeeModel.fcmToken != null) {
-                                    await SendNotification.sendOneNotification(
-                                      isPayment: false,
-                                      isSaveNotification: true,
-                                      token: employeeModel.fcmToken!,
-                                      title: 'New Withdrawal Request'.tr,
-                                      body: '${driverModel!.fullNameString()} requested a withdrawal of '
-                                          '${Constant.amountShow(amount: controller.withdrawalAmountController.value.text)}',
-                                      payload: {
-                                        "employeeId": employeeModel.id,
-                                        "senderId": FireStoreUtils.getCurrentUid(),
-                                        "type": "withdraw",
-                                        "orderId": withdrawModel.id,
-                                        "driverId": driverModel.driverId,
-                                        'userType': Constant.admin
-                                      },
-                                      isNewOrder: false,
-                                    );
-                                  }
-                                  await EmailTemplateService.sendEmail(
-                                    type: 'withdraw_request',
-                                    toEmail: driverModel!.email.toString(),
-                                    variables: {
-                                      'name': "${driverModel.firstName} ${driverModel.lastName}",
-                                      'amount': Constant.amountShow(amount: controller.withdrawalAmountController.value.text),
-                                      'app_name': Constant.appName.value
-                                    },
+                                } else {
+                                  ShowToastDialog.showToast(
+                                    "Withdrawal request could not be submitted. Your wallet was not changed.".tr,
                                   );
-                                });
+                                }
                               }
                               controller.getWalletTransactions();
                             }

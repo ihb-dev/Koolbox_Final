@@ -28,6 +28,7 @@ import 'package:restaurant/app/payments/pay_stack/paystack_url_generator.dart';
 import 'package:restaurant/app/payments/paypal/paypal_payment.dart';
 import 'package:restaurant/app/payments/xendit/xendit_payment_screen.dart';
 import 'package:restaurant/constant/constant.dart';
+import 'package:restaurant/utils/payment_gateway_validator.dart';
 import 'package:restaurant/constant/show_toast_dialogue.dart';
 import 'package:restaurant/dependency/mp_integration/src/sdk.dart';
 import 'package:restaurant/services/email_template_service.dart';
@@ -38,6 +39,13 @@ import '../../../payments/midtrans/midtrans_payment_screen.dart';
 import '../../../payments/xendit/xendit_model.dart';
 
 class MyWalletController extends GetxController {
+  bool _requireApprovedProvider(String provider) {
+    final reason = missingPaymentGatewayConfig(provider);
+    if (reason == null) return true;
+    ShowToastDialog.toast(reason);
+    return false;
+  }
+
   RxBool isLoading = true.obs;
   TextEditingController amountController = TextEditingController(text: Constant.minimumAmountToDeposit);
   TextEditingController withdrawalAmountController = TextEditingController(text: Constant.minimumAmountToWithdrawal);
@@ -139,21 +147,13 @@ class MyWalletController extends GetxController {
 
   Future<void> getPayments() async {
     try {
-      if (Constant.paymentModel!.strip?.isActive == true) {
-        Stripe.publishableKey = Constant.paymentModel!.strip!.clientPublishableKey ?? "";
-        Stripe.merchantIdentifier = 'Koolbox';
-        Stripe.instance.applySettings();
-      }
-      if (Constant.paymentModel!.flutterWave?.isActive == true) {
-        setRef();
-      }
-
+      // The app must not fetch or parse payment credentials from Firestore.
       await getWalletTransactions();
       await getProfileData();
       await getBankDetails();
       isLoading.value = false;
     } catch (e, stack) {
-      developer.log("Error loading payment settings: $e", stackTrace: stack);
+      developer.log("Error loading wallet data: $e", stackTrace: stack);
     } finally {
       ShowToastDialog.closeLoader();
     }
@@ -202,6 +202,7 @@ class MyWalletController extends GetxController {
     dynamic transactionLog,
     required bool isCredit,
   }) async {
+    if (!_requireApprovedProvider('Wallet')) return;
     try {
       transactionLogModel.value.amount = amountController.text;
       transactionLogModel.value.transactionId = transactionId;
@@ -220,6 +221,7 @@ class MyWalletController extends GetxController {
   }
 
   Future<void> completeOrder(String transactionId) async {
+    if (!_requireApprovedProvider('Wallet')) return;
     try {
       ShowToastDialog.showLoader("Please Wait..".tr);
 
@@ -262,6 +264,7 @@ class MyWalletController extends GetxController {
 
   // ::::::::::::::::::::::::::::::::::::::::::::Stripe::::::::::::::::::::::::::::::::::::::::::::::::::::
   Future<void> stripeMakePayment({required String amount}) async {
+    if (!_requireApprovedProvider('Stripe')) return;
     try {
       Map<String, dynamic>? paymentIntentData = await createStripeIntent(amount: amount);
 
@@ -301,6 +304,7 @@ class MyWalletController extends GetxController {
   }
 
   Future<void> displayStripePaymentSheet({required String amount, required String clientSecret}) async {
+    if (!_requireApprovedProvider('Stripe')) return;
     try {
       await Stripe.instance.presentPaymentSheet();
       ShowToastDialog.toast("Payment completed successfully.".tr);
@@ -329,6 +333,7 @@ class MyWalletController extends GetxController {
   }
 
   Future<dynamic> createStripeIntent({required String amount}) async {
+    if (!_requireApprovedProvider('Stripe')) return null;
     try {
       Map<String, dynamic> body = {
         'amount': ((double.parse(amount) * 100).round()).toString(),
@@ -371,6 +376,7 @@ class MyWalletController extends GetxController {
   // ::::::::::::::::::::::::::::::::::::::::::::PayPal::::::::::::::::::::::::::::::::::::::::::::::::::::
 
   Future<void> payPalPayment({required String amount}) async {
+    if (!_requireApprovedProvider('PayPal')) return;
     try {
       ShowToastDialog.closeLoader();
 
@@ -403,6 +409,7 @@ class MyWalletController extends GetxController {
   // ::::::::::::::::::::::::::::::::::::::::::::RazorPay::::::::::::::::::::::::::::::::::::::::::::::::::::
 
   Future<void> razorpayMakePayment({required String amount}) async {
+    if (!_requireApprovedProvider('Razorpay')) return;
     try {
       var options = {
         'key': Constant.paymentModel!.razorpay!.razorpayKey,
@@ -430,6 +437,7 @@ class MyWalletController extends GetxController {
   }
 
   void _handlePaymentSuccess(PaymentSuccessResponse response) {
+    if (!_requireApprovedProvider('Razorpay')) return;
     try {
       ShowToastDialog.toast("Payment completed successfully.".tr);
 
@@ -467,6 +475,7 @@ class MyWalletController extends GetxController {
 
   // ::::::::::::::::::::::::::::::::::::::::::::FlutterWave::::::::::::::::::::::::::::::::::::::::::::::::::::
   Future<void> flutterWaveInitiatePayment({required BuildContext context, required String amount}) async {
+    if (!_requireApprovedProvider('FlutterWave')) return;
     try {
       final url = Uri.parse('https://api.flutterwave.com/v3/payments');
       final headers = {
@@ -547,6 +556,7 @@ class MyWalletController extends GetxController {
   // ::::::::::::::::::::::::::::::::::::::::::::PayStack::::::::::::::::::::::::::::::::::::::::::::::::::::
 
   Future<void> payStackPayment(String totalAmount) async {
+    if (!_requireApprovedProvider('Paystack')) return;
     final value = await PayStackURLGen.payStackURLGen(
         amount: (double.parse(totalAmount) * 100).toString(), currency: "ZAR", secretKey: Constant.paymentModel!.payStack!.payStackSecret.toString(), userModel: ownerModel.value);
     if (value != null) {
@@ -576,6 +586,7 @@ class MyWalletController extends GetxController {
   // ::::::::::::::::::::::::::::::::::::::::::::Mercado Pago::::::::::::::::::::::::::::::::::::::::::::::::::::
 
   Future<void> mercadoPagoMakePayment({required BuildContext context, required String amount}) async {
+    if (!_requireApprovedProvider('Mercado Pago')) return;
     try {
       final result = await makePreference(amount);
 
@@ -600,6 +611,9 @@ class MyWalletController extends GetxController {
   }
 
   Future<Map<String, dynamic>> makePreference(String amount) async {
+    if (!_requireApprovedProvider('Mercado Pago')) {
+      return {'status': 403, 'error': 'Online payments are disabled.'};
+    }
     try {
       final mp = MP.fromAccessToken(Constant.paymentModel!.mercadoPago!.mercadoPagoAccessToken);
 
@@ -630,6 +644,7 @@ class MyWalletController extends GetxController {
   // ::::::::::::::::::::::::::::::::::::::::::::Pay Fast::::::::::::::::::::::::::::::::::::::::::::::::::::
 
   void payFastPayment({required BuildContext context, required String amount}) async {
+    if (!_requireApprovedProvider('PayFast')) return;
     try {
       final htmlData = await PayStackURLGen.getPayHTML(
         payFastSettingData: Constant.paymentModel!.payFast!,
@@ -664,6 +679,7 @@ class MyWalletController extends GetxController {
 
   // :::::::::::::::::::::::::::::::::::::::::::: Xendit ::::::::::::::::::::::::::::::::::::::::::::::::::::
   Future<void> xenditPayment({required BuildContext context, required String amount}) async {
+    if (!_requireApprovedProvider('Xendit')) return;
     await createXenditInvoice(amount: double.parse(amount)).then((value) {
       if (value != null) {
         Get.to(
@@ -687,6 +703,7 @@ class MyWalletController extends GetxController {
   }
 
   Future<XenditModel?> createXenditInvoice({required num amount}) async {
+    if (!_requireApprovedProvider('Xendit')) return null;
     const url = 'https://api.xendit.co/v2/invoices';
 
     var headers = {
@@ -727,6 +744,7 @@ class MyWalletController extends GetxController {
 // :::::::::::::::::::::::::::::::::::::::::::: MidTrans ::::::::::::::::::::::::::::::::::::::::::::::::::::
 
   Future<void> midtransPayment({required BuildContext context, required String amount}) async {
+    if (!_requireApprovedProvider('Midtrans')) return;
     final url = await createMidtransPaymentLink(
       orderId: 'order-${DateTime.now().millisecondsSinceEpoch}',
       amount: double.parse(amount),
@@ -748,6 +766,7 @@ class MyWalletController extends GetxController {
   }
 
   Future<String?> createMidtransPaymentLink({required String orderId, required double amount, required String customerEmail}) async {
+    if (!_requireApprovedProvider('Midtrans')) return null;
     final String ordersId = orderId.isNotEmpty ? orderId : const Uuid().v1();
 
     final Uri url = Uri.parse('https://api.sandbox.midtrans.com/v1/payment-links'); // Use production URL for live

@@ -9,7 +9,6 @@ import 'package:driver/app/models/customer_user_model.dart';
 import 'package:driver/app/models/order_model.dart';
 import 'package:driver/app/models/owner_model.dart';
 import 'package:driver/app/models/positions_model.dart';
-import 'package:driver/app/models/reject_driver_reason_model.dart';
 import 'package:driver/app/models/vendor_model.dart';
 import 'package:driver/app/modules/home_screen/views/widget/reject_order.dart';
 import 'package:driver/app/widget/global_widgets.dart';
@@ -176,18 +175,18 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
         OrderStatus.driverPickup,
       };
       final currentOrderStatus = orderModel.value.orderStatus;
-      if (currentOrderStatus != null && busyStatuses.contains(currentOrderStatus)) {
+      final hasActiveOrders = (Constant.driverUserModel?.activeOrderIds?.isNotEmpty ?? false);
+      if ((currentOrderStatus != null && busyStatuses.contains(currentOrderStatus)) || hasActiveOrders) {
         return;
       }
       try {
         Constant.driverUserModel?.isOnline = false;
-        Constant.driverUserModel?.status = "free";
         Constant.isDriverOnline.value = false;
       } catch (_) {}
       FirebaseFirestore.instance
           .collection(CollectionName.driver)
           .doc(uid)
-          .update({'isOnline': false, 'status': 'free'});
+          .update({'isOnline': false});
     } catch (e, stack) {
       developer.log('Error marking driver offline on app exit', error: e, stackTrace: stack);
     }
@@ -611,28 +610,34 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
 
   Future<void> updateDriverIsOnline() async {
     try {
-      Constant.driverUserModel!.isOnline = driverStatus.value;
+      final driver = Constant.driverUserModel;
+      if (driver == null) return;
 
-      if (driverStatus.value == false) {
-        if (Constant.driverUserModel!.activeOrderIds != null && Constant.driverUserModel!.activeOrderIds!.isNotEmpty) {
-          orderModel.value.orderStatus = OrderStatus.driverRejected;
-          orderModel.value.driverId = null;
-          orderModel.value.rejectedDriverIds ??= [];
-          orderModel.value.rejectedDriverIds!.add(FireStoreUtils.getCurrentUid());
-          FireStoreUtils.updateOrder(orderModel.value);
-
-          /// REMOVE ORDER FROM DRIVER
-          Constant.driverUserModel!.activeOrderIds = [];
-          Constant.driverUserModel!.status = "free";
-        }
-
-        _clearOrderState();
+      if (!driverStatus.value && (driver.activeOrderIds?.isNotEmpty ?? false)) {
+        // Assignment state is server-owned. A driver must finish or explicitly
+        // reject every active order before going offline.
+        driverStatus.value = true;
+        Constant.isDriverOnline.value = true;
+        ShowToastDialog.showToast("Finish or reject your active orders before going offline.".tr);
         update();
-      } else {
-        updateCurrentLocation();
+        return;
       }
 
-      await FireStoreUtils.updateDriverUser(Constant.driverUserModel!);
+      final previousOnline = driver.isOnline ?? false;
+      driver.isOnline = driverStatus.value;
+      if (driverStatus.value) {
+        updateCurrentLocation();
+      } else {
+        _clearOrderState();
+        update();
+      }
+
+      if (!await FireStoreUtils.updateDriverUser(driver)) {
+        driver.isOnline = previousOnline;
+        driverStatus.value = previousOnline;
+        Constant.isDriverOnline.value = previousOnline;
+        update();
+      }
     } catch (e, stack) {
       developer.log("Error in updateDriverIsOnline", error: e, stackTrace: stack);
     }
@@ -1386,24 +1391,12 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
     }
   }
 
-  // Re-added: delete driver Firestore doc and delete Firebase Auth user
-  Future<void> deleteUserAccount() async {
-    try {
-      // Remove driver document from Firestore
-      await FirebaseFirestore.instance.collection(CollectionName.driver).doc(FireStoreUtils.getCurrentUid()).delete();
-
-      // Delete the Firebase Auth user if present
-      final user = FirebaseAuth.instance.currentUser;
-      if (user != null) {
-        await user.delete();
-      }
-    } catch (error, stack) {
-      developer.log("Error deleting account: $error", error: error, stackTrace: stack);
-      // show a simple user-facing error
-      try {
-        ShowToastDialog.showToast("Failed to delete account".tr);
-      } catch (_) {}
+  Future<bool> deleteUserAccount() async {
+    if (Constant.driverUserModel?.activeOrderIds?.isNotEmpty ?? false) {
+      ShowToastDialog.showToast("Finish or reject active orders before deleting your account.".tr);
+      return false;
     }
+    return FireStoreUtils.deleteDriverAccount();
   }
 
   // -------------------- Switch active order --------------------
@@ -1620,36 +1613,25 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
                             title: "Reject order".tr,
                             buttonColor: AppThemeData.primary300,
                             buttonTextColor: AppThemeData.primaryWhite,
-                            onTap: () {
+                            onTap: () async {
                               if (controller.selectedRejectOrderReason.value == '') {
                                 return ShowToastDialog.showToast("Select Reject order reason".tr);
                               }
-                              if (controller.selectedRejectOrderReason.value == 'Other Reason' && controller.otherRejectReasonController.value.text == '') {
+                              if (controller.selectedRejectOrderReason.value == 'Other Reason' && controller.otherRejectReasonController.value.text.trim().isEmpty) {
                                 return ShowToastDialog.showToast("Enter Reject order reason".tr);
                               }
 
-                              bookingModel.rejectedDriverReason ??= [];
-
-                              if (controller.selectedRejectOrderReason.value == "Other Reason".tr) {
-                                bookingModel.rejectedDriverReason!.add(
-                                  RejectDriverReasonModel(reason: controller.otherRejectReasonController.value.text, driverId: FireStoreUtils.getCurrentUid()),
-                                );
-                              } else {
-                                bookingModel.rejectedDriverReason!.add(
-                                  RejectDriverReasonModel(reason: controller.selectedRejectOrderReason.value, driverId: FireStoreUtils.getCurrentUid()),
-                                );
-                              }
-
-                              bookingModel.driverId = "";
+                              final reason = controller.selectedRejectOrderReason.value == 'Other Reason'
+                                  ? controller.otherRejectReasonController.value.text.trim()
+                                  : controller.selectedRejectOrderReason.value;
                               bookingModel.orderStatus = OrderStatus.driverRejected;
-                              bookingModel.rejectedDriverIds ??= [];
-                              bookingModel.rejectedDriverIds!.add(FireStoreUtils.getCurrentUid());
-                              driverUserModel.value.activeOrderIds = (driverUserModel.value.activeOrderIds ?? []).where((id) => id != bookingModel.id).toList();
-                              if (driverUserModel.value.activeOrderIds!.isEmpty) {
-                                driverUserModel.value.status = 'free';
+                              ShowToastDialog.showLoader("Please Wait..".tr);
+                              final rejected = await FireStoreUtils.updateOrder(bookingModel, reason: reason);
+                              ShowToastDialog.closeLoader();
+                              if (!rejected) {
+                                ShowToastDialog.showToast("Could not reject this order. Refresh and try again.".tr);
+                                return;
                               }
-                              FireStoreUtils.updateOrder(bookingModel);
-                              FireStoreUtils.updateDriverUser(driverUserModel.value);
                               Get.offAll(() => RejectOrderView());
                             },
                           ),

@@ -6,6 +6,7 @@ import 'package:customer/app/widget/global_widgets.dart';
 import 'package:customer/app/widget/network_image_widget.dart';
 import 'package:customer/app/widget/skeleton_loaders.dart';
 import 'package:customer/app/widget/text_widget.dart';
+import 'package:customer/app/widget/delivery_otp_widget.dart';
 import 'package:customer/constant/order_status.dart';
 import 'package:customer/constant_widgets/login_dialog.dart';
 import 'package:customer/themes/app_fonts.dart';
@@ -102,36 +103,12 @@ class DashboardScreenView extends GetView<DashboardScreenController> {
                                                 : const SizedBox(),
                                           ),
                                           const SizedBox(height: 4),
-                                          if (controller.bookingOrder.value.otp != null &&
-                                              controller.bookingOrder.value.otp!.isNotEmpty &&
-                                              controller.bookingOrder.value.deliveryType != "take_away" &&
-                                              (controller.bookingOrder.value.orderStatus == OrderStatus.driverAccepted ||
+                                          if (controller.bookingOrder.value.deliveryType != "take_away" &&
+                                              (controller.bookingOrder.value.orderStatus == OrderStatus.driverAssigned ||
+                                                  controller.bookingOrder.value.orderStatus == OrderStatus.driverAccepted ||
                                                   controller.bookingOrder.value.orderStatus == OrderStatus.driverPickup ||
                                                   controller.bookingOrder.value.orderStatus == OrderStatus.orderOnReady))
-                                            Row(
-                                              children: [
-                                                TextCustom(
-                                                  title: "OTP : ".tr,
-                                                  color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
-                                                  fontSize: 14,
-                                                ),
-                                                ...controller.bookingOrder.value.otp!.split('').map((digit) => Container(
-                                                      height: 24,
-                                                      width: 20,
-                                                      margin: const EdgeInsets.symmetric(horizontal: 2),
-                                                      alignment: Alignment.center,
-                                                      decoration: BoxDecoration(
-                                                        borderRadius: BorderRadius.circular(4),
-                                                        border: Border.all(color: AppThemeData.grey500),
-                                                      ),
-                                                      child: TextCustom(
-                                                        title: digit,
-                                                        color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
-                                                        fontSize: 14,
-                                                      ),
-                                                    )),
-                                              ],
-                                            )
+                                            DeliveryOtpWidget(orderId: controller.bookingOrder.value.id?.toString() ?? ''),
                                         ],
                                       ),
                                     ),
