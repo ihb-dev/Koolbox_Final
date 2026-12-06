@@ -18,7 +18,10 @@ class ApiServices {
   // -------------------------------
   // 1️⃣ Generate basic info
   // -------------------------------
-  Future<String> generateBasicInfo(String productName, List<CategoryModel> categoryList, List<SubCategoryModel> subCategoryList) async {
+  Future<String> generateBasicInfo(
+      String productName,
+      List<CategoryModel> categoryList,
+      List<SubCategoryModel> subCategoryList) async {
     // Convert categories to JSON
     final categoriesJson = categoryList
         .map((c) => {
@@ -66,7 +69,8 @@ ${jsonEncode(subCategoriesJson)}
 - All values must be realistic and filled (no empty strings unless unavoidable).
 ''';
 
-    final userPrompt = 'Generate itemName, description, categoryModel, and subCategoryModel for the product: "$productName".';
+    final userPrompt =
+        'Generate itemName, description, categoryModel, and subCategoryModel for the product: "$productName".';
 
     return _callOpenAI(systemPrompt, userPrompt);
   }
@@ -90,7 +94,8 @@ Rules:
 5. Discount can be "0" if there is no discount. 
 ''';
 
-    final userPrompt = 'Generate realistic price and discount for the product "$productName" (description: "$description"). Return ONLY JSON as described.';
+    final userPrompt =
+        'Generate realistic price and discount for the product "$productName" (description: "$description"). Return ONLY JSON as described.';
 
     return _callOpenAI(systemPrompt, userPrompt);
   }
@@ -164,7 +169,8 @@ Ensure "price" is always a string (e.g. "20" not 20).
       }
       return content.toString().trim();
     } else {
-      throw Exception('OpenAI request failed: ${response.statusCode} ${response.body}');
+      throw Exception(
+          'OpenAI request failed: ${response.statusCode} ${response.body}');
     }
   }
 }

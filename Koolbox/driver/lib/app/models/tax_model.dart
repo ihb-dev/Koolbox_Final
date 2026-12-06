@@ -6,7 +6,8 @@ class TaxModel {
   bool? isFix;
   String? name;
 
-  TaxModel({this.country, this.active, this.value, this.id, this.isFix, this.name});
+  TaxModel(
+      {this.country, this.active, this.value, this.id, this.isFix, this.name});
 
   TaxModel.fromJson(Map<String, dynamic> json) {
     country = json['country'];
@@ -37,7 +38,13 @@ class TaxData {
   num? value;
   num? totalCalculatedValue;
 
-  TaxData({this.id, this.providerId, this.title, this.type, this.value, this.totalCalculatedValue});
+  TaxData(
+      {this.id,
+      this.providerId,
+      this.title,
+      this.type,
+      this.value,
+      this.totalCalculatedValue});
 
   factory TaxData.fromJson(Map<String, dynamic> json) {
     return TaxData(

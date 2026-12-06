@@ -73,7 +73,8 @@ class TextFieldWidget extends StatelessWidget {
             readOnly: readOnly ?? false,
             maxLines: line ?? 1,
             textAlignVertical: TextAlignVertical.top,
-            cursorColor: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
+            cursorColor: AppThemeData.accessibleBrandAccent(
+                isDarkTheme: themeChange.isDarkTheme()),
             onTap: onPress,
             style: TextStyle(
                 color: themeChange.isDarkTheme()
@@ -148,8 +149,10 @@ class TextFieldWidget extends StatelessWidget {
                     focusedBorder: OutlineInputBorder(
                       borderRadius:
                           BorderRadius.circular(AppThemeData.radiusMedium),
-                      borderSide:
-                          BorderSide(color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()), width: 1),
+                      borderSide: BorderSide(
+                          color: AppThemeData.accessibleBrandAccent(
+                              isDarkTheme: themeChange.isDarkTheme()),
+                          width: 1),
                     ),
                     hintText: hintText.tr,
                     labelText: title!.tr,
@@ -226,8 +229,10 @@ class TextFieldWidget extends StatelessWidget {
                     focusedBorder: OutlineInputBorder(
                       borderRadius:
                           BorderRadius.circular(AppThemeData.radiusMedium),
-                      borderSide:
-                          BorderSide(color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()), width: 1),
+                      borderSide: BorderSide(
+                          color: AppThemeData.accessibleBrandAccent(
+                              isDarkTheme: themeChange.isDarkTheme()),
+                          width: 1),
                     ),
                     hintText: hintText.tr,
                     labelText: title!.tr,
@@ -411,8 +416,10 @@ class MobileNumberTextField extends StatelessWidget {
                 focusedBorder: OutlineInputBorder(
                   borderRadius:
                       BorderRadius.circular(AppThemeData.radiusMedium),
-                  borderSide:
-                      BorderSide(color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()), width: 1),
+                  borderSide: BorderSide(
+                      color: AppThemeData.accessibleBrandAccent(
+                          isDarkTheme: themeChange.isDarkTheme()),
+                      width: 1),
                 ),
                 labelText: "Phone number".tr,
                 labelStyle: TextStyle(

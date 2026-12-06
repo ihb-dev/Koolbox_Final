@@ -54,7 +54,10 @@ class CustomDialogBox extends StatelessWidget {
   Container contentBox(context) {
     return Container(
       padding: const EdgeInsets.only(left: 20, top: 20, right: 20, bottom: 20),
-      decoration: BoxDecoration(shape: BoxShape.rectangle, color: themeChange.isDarkTheme() ? Colors.black : Colors.white, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(
+          shape: BoxShape.rectangle,
+          color: themeChange.isDarkTheme() ? Colors.black : Colors.white,
+          borderRadius: BorderRadius.circular(20)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
@@ -68,7 +71,9 @@ class CustomDialogBox extends StatelessWidget {
               title: title,
               fontSize: 20,
               fontFamily: FontFamily.bold,
-              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.grey50
+                  : AppThemeData.grey1000,
             ),
           ),
           const SizedBox(
@@ -80,7 +85,9 @@ class CustomDialogBox extends StatelessWidget {
               maxLine: 3,
               title: descriptions,
               fontSize: 14,
-              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.grey50
+                  : AppThemeData.grey1000,
               textAlign: TextAlign.center,
             ),
           ),
@@ -100,7 +107,9 @@ class CustomDialogBox extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: negativeButtonColor ?? AppThemeData.danger300,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: negativeButtonBorderColor ?? (negativeButtonColor ?? AppThemeData.danger300)),
+                      border: Border.all(
+                          color: negativeButtonBorderColor ??
+                              (negativeButtonColor ?? AppThemeData.danger300)),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -110,7 +119,8 @@ class CustomDialogBox extends StatelessWidget {
                           title: negativeString.toString(),
                           textAlign: TextAlign.center,
                           fontSize: 14,
-                          color: negativeButtonTextColor ?? AppThemeData.primaryWhite,
+                          color: negativeButtonTextColor ??
+                              AppThemeData.primaryWhite,
                         ),
                       ],
                     ),
@@ -131,7 +141,9 @@ class CustomDialogBox extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: positiveButtonColor ?? AppThemeData.primary300,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: positiveButtonBorderColor ?? (positiveButtonColor ?? AppThemeData.primary300)),
+                      border: Border.all(
+                          color: positiveButtonBorderColor ??
+                              (positiveButtonColor ?? AppThemeData.primary300)),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -141,7 +153,10 @@ class CustomDialogBox extends StatelessWidget {
                           title: positiveString.toString(),
                           textAlign: TextAlign.center,
                           fontSize: 14,
-                          color: positiveButtonTextColor ?? (themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000),
+                          color: positiveButtonTextColor ??
+                              (themeChange.isDarkTheme()
+                                  ? AppThemeData.grey100
+                                  : AppThemeData.grey1000),
                         ),
                       ],
                     ),
@@ -169,7 +184,9 @@ class SubscriptionAlertDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: themeChange.isDarkTheme() ? AppThemeData.primaryBlack : AppThemeData.primaryWhite,
+      backgroundColor: themeChange.isDarkTheme()
+          ? AppThemeData.primaryBlack
+          : AppThemeData.primaryWhite,
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(

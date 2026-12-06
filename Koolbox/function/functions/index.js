@@ -1122,196 +1122,32 @@ exports.createStripeSession = onRequest(async (req, res) => {
     }
 });
 
-// =====================================================================
-// SMTP — "Send Test Mail" verification
-// ---------------------------------------------------------------------
-// Called from the admin panel's SMTP Settings screen so the admin can
-// confirm their credentials work BEFORE saving them to Firestore.
-//
-// Why a Cloud Function and not a direct SMTP send from Flutter?
-//   • The admin panel runs as a Flutter Web build. Browsers can't open
-//     raw TCP sockets, so the `mailer` Dart package fails on web.
-//   • Doing the send server-side via nodemailer keeps credentials off
-//     the wire as much as possible (TLS to GCP, then TLS to the SMTP
-//     server) and avoids any browser-side restrictions.
-//
-// The credentials are passed in with the request rather than read from
-// Firestore — so the admin can test brand-new (unsaved) credentials.
-// We never persist them here.
-//
-// Request payload (as `data`):
-//   {
-//     host       : string  // e.g. "smtp.gmail.com"
-//     port       : number  // e.g. 465 (SSL) or 587 (TLS)
-//     encryption : "SSL" | "TLS"
-//     username   : string  // SMTP username
-//     password   : string  // SMTP password / app-password
-//     to         : string  // recipient address for the test email
-//   }
-//
-// Returns: { success: true, messageId: "<…>" } on success, or
-//          { success: false, error: "<reason>" } on failure.
-// =====================================================================
-const nodemailer = require("nodemailer");
-
+// Legacy SMTP callable names remain exported so already deployed clients fail
+// closed instead of falling back to an unauthenticated credential-bearing API.
+// Transactional messages are now queued by the authenticated, allowlisted
+// queueAccountEmail callable in customer/functions.
 exports.sendSmtpTestEmail = onCall(
-    { cors: true, timeoutSeconds: 30 },
+    { enforceAppCheck: true },
     async (request) => {
-        const data = request.data || {};
-        const required = ["host", "port", "encryption", "username", "password", "to"];
-        for (const key of required) {
-            if (data[key] === undefined || data[key] === null || data[key] === "") {
-                throw new HttpsError(
-                    "invalid-argument",
-                    `Missing field: ${key}`
-                );
-            }
+        if (!request.auth) {
+            throw new HttpsError("unauthenticated", "Sign in to continue.");
         }
-
-        const port = parseInt(data.port, 10);
-        if (Number.isNaN(port) || port <= 0) {
-            throw new HttpsError("invalid-argument", "Invalid SMTP port.");
-        }
-
-        const isSsl = String(data.encryption).toUpperCase() === "SSL";
-
-        const transporter = nodemailer.createTransport({
-            host: data.host,
-            port: port,
-            secure: isSsl, // true = SSL (465), false = STARTTLS (587)
-            auth: {
-                user: data.username,
-                pass: data.password,
-            },
-        });
-
-        try {
-            // Step 1: prove the connection / auth works.
-            await transporter.verify();
-
-            // Step 2: actually send a tiny test email.
-            const info = await transporter.sendMail({
-                from: `"Koolbox Admin" <${data.username}>`,
-                to: data.to,
-                subject: "Koolbox — SMTP test successful ✅",
-                text:
-                    "This is a test message sent from the Koolbox Admin Panel. " +
-                    "If you're reading this, your SMTP credentials are configured correctly.",
-                html:
-                    "<div style=\"font-family:Arial,sans-serif;color:#1b1b1f;\">" +
-                    "<h2 style=\"color:#FF7A28;\">SMTP test successful ✅</h2>" +
-                    "<p>This is a test message sent from the <strong>Koolbox Admin Panel</strong>.</p>" +
-                    "<p>If you're reading this, your SMTP credentials are configured correctly " +
-                    "and the panel can send transactional emails through this server.</p>" +
-                    "<hr style=\"border:none;border-top:1px solid #eee;margin:24px 0;\"/>" +
-                    "<p style=\"color:#888;font-size:12px;\">You can safely ignore this email.</p>" +
-                    "</div>",
-            });
-
-            return { success: true, messageId: info.messageId || "" };
-        } catch (err) {
-            logger.error("SMTP test failed", err);
-            // Surface a clean error message to the admin instead of a stack trace.
-            throw new HttpsError(
-                "failed-precondition",
-                err && err.message ? err.message : "Unknown SMTP error",
-            );
-        }
+        throw new HttpsError(
+            "failed-precondition",
+            "SMTP credentials are server-managed and cannot be tested from the client."
+        );
     }
 );
 
 exports.sendTransactionalEmail = onCall(
-    { cors: true, timeoutSeconds: 30 },
+    { enforceAppCheck: true },
     async (request) => {
-
-        const data = request.data || {};
-        const { type, to, variables } = data;
-
-        if (!type || !to) {
-            throw new HttpsError("invalid-argument", "Missing type or to email");
+        if (!request.auth) {
+            throw new HttpsError("unauthenticated", "Sign in to continue.");
         }
-
-        try {
-            // 1️⃣ SMTP SETTINGS
-            const smtpSnap = await db.collection("settings").doc("smtp_settings").get();
-
-            if (!smtpSnap.exists) {
-                throw new HttpsError("failed-precondition", "SMTP not configured");
-            }
-
-            const smtp = smtpSnap.data();
-
-            // ✅ FIX: support both naming styles
-            const host = smtp.smtpHost || smtp.smtp_host;
-            const port = parseInt(smtp.smtpPort || smtp.smtp_port);
-
-            if (!host || !port) {
-                throw new HttpsError("failed-precondition", "Invalid SMTP config");
-            }
-
-            // 2️⃣ TEMPLATE
-            const templateSnap = await db
-                .collection("email_template")
-                .where("type", "==", type)
-                .limit(1)
-                .get();
-
-            if (templateSnap.empty) {
-                throw new HttpsError("not-found", `Template not found: ${type}`);
-            }
-
-            const template = templateSnap.docs[0].data();
-
-            if (template.status !== true) {
-                return { success: false, message: "Template disabled" };
-            }
-
-            let subject = template.subject || "";
-            let body = template.body || "";
-
-            // 3️⃣ VARIABLES
-            if (variables) {
-                Object.keys(variables).forEach((key) => {
-                    const regex = new RegExp(`{{${key}}}`, "g");
-                    subject = subject.replace(regex, variables[key]);
-                    body = body.replace(regex, variables[key]);
-                });
-            }
-
-            // 4️⃣ TRANSPORTER
-            const transporter = nodemailer.createTransport({
-                host: host,
-                port: port,
-                secure: String(smtp.encryption).toUpperCase() === "SSL",
-                auth: {
-                    user: smtp.username,
-                    pass: smtp.password,
-                },
-            });
-
-            // 🧪 Optional debug
-            console.log("SMTP CONFIG:", { host, port });
-
-            // 5️⃣ SEND
-            const info = await transporter.sendMail({
-                from: `"Koolbox" <${smtp.username}>`,
-                to: to,
-                subject: subject,
-                html: body,
-            });
-
-            return {
-                success: true,
-                messageId: info.messageId || "",
-            };
-
-        } catch (err) {
-            console.error("Transactional Email Error:", err);
-
-            throw new HttpsError(
-                "internal",
-                err?.message || "Email sending failed"
-            );
-        }
+        throw new HttpsError(
+            "failed-precondition",
+            "Use the authenticated server email queue for supported transactional events."
+        );
     }
 );

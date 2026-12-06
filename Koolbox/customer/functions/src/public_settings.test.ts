@@ -1,7 +1,7 @@
 import * as assert from "node:assert/strict";
 import {test} from "node:test";
 
-import {sanitizePublicCustomerSettings} from "./public_settings";
+import {sanitizePublicCustomerSettings, sanitizePublicLegalContent} from "./public_settings";
 
 test("public customer settings exclude server credentials", () => {
   const result = sanitizePublicCustomerSettings({
@@ -23,5 +23,27 @@ test("public customer settings exclude server credentials", () => {
   assert.deepEqual(result.mapSettings, {
     googleMapKey: "client-restricted-key",
     mapType: "Google Map",
+  });
+});
+
+test("public legal content exposes only the two legal policy fields", () => {
+  const result = sanitizePublicLegalContent({
+    privacyPolicy: "<p>Privacy</p>",
+    termsAndConditions: "<p>Terms</p>",
+    smtp_password: "must-not-be-returned",
+    jsonFileURL: "must-not-be-returned",
+    customerAppColor: "must-not-be-returned",
+  });
+
+  assert.deepEqual(result, {
+    privacyPolicy: "<p>Privacy</p>",
+    termsAndConditions: "<p>Terms</p>",
+  });
+});
+
+test("missing or non-string public legal fields return empty content", () => {
+  assert.deepEqual(sanitizePublicLegalContent({privacyPolicy: 42}), {
+    privacyPolicy: "",
+    termsAndConditions: "",
   });
 });

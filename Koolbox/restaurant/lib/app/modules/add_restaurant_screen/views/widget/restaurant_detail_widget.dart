@@ -39,9 +39,12 @@ class RestaurantDetailWidget extends GetView<AddRestaurantScreenController> {
     return GetX(
       init: AddRestaurantScreenController(),
       builder: (controller) {
-        controller.restaurantNameController.value.addListener(controller.checkIfFieldsAreFilled);
-        controller.restaurantAddressController.value.addListener(controller.checkIfFieldsAreFilled);
-        ever(controller.selectedCuisine, (_) => controller.checkIfFieldsAreFilled());
+        controller.restaurantNameController.value
+            .addListener(controller.checkIfFieldsAreFilled);
+        controller.restaurantAddressController.value
+            .addListener(controller.checkIfFieldsAreFilled);
+        ever(controller.selectedCuisine,
+            (_) => controller.checkIfFieldsAreFilled());
         return Scaffold(
           backgroundColor: Colors.transparent,
           body: SingleChildScrollView(
@@ -56,16 +59,22 @@ class RestaurantDetailWidget extends GetView<AddRestaurantScreenController> {
                       title: "Add The Restaurant Details".tr,
                       fontSize: 28,
                       maxLine: 2,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey100
+                          : AppThemeData.grey1000,
                       fontFamily: FontFamily.bold,
                       textAlign: TextAlign.start,
                     ),
                     spaceH(height: 2),
                     TextCustom(
-                      title: "Provide essential details such as name, address, type, and cuisine to set up your restaurant profile.".tr,
+                      title:
+                          "Provide essential details such as name, address, type, and cuisine to set up your restaurant profile."
+                              .tr,
                       fontSize: 16,
                       maxLine: 2,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey400
+                          : AppThemeData.grey600,
                       fontFamily: FontFamily.regular,
                       textAlign: TextAlign.start,
                     ),
@@ -78,14 +87,17 @@ class RestaurantDetailWidget extends GetView<AddRestaurantScreenController> {
                               value: RestaurantType.veg.obs,
                               groupValue: controller.restaurantType.value,
                               onChanged: (value) {
-                                controller.restaurantType.value = RestaurantType.veg;
+                                controller.restaurantType.value =
+                                    RestaurantType.veg;
                               },
                               activeColor: AppThemeData.primary300,
                             ),
                             TextCustom(
                               title: "Veg".tr,
                               fontSize: 16,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey400
+                                  : AppThemeData.grey600,
                             )
                           ],
                         ),
@@ -95,14 +107,17 @@ class RestaurantDetailWidget extends GetView<AddRestaurantScreenController> {
                               value: RestaurantType.nonVeg.obs,
                               groupValue: controller.restaurantType.value,
                               onChanged: (value) {
-                                controller.restaurantType.value = RestaurantType.nonVeg;
+                                controller.restaurantType.value =
+                                    RestaurantType.nonVeg;
                               },
                               activeColor: AppThemeData.primary300,
                             ),
                             TextCustom(
                               title: "Non Veg".tr,
                               fontSize: 16,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey400
+                                  : AppThemeData.grey600,
                             )
                           ],
                         ),
@@ -112,21 +127,26 @@ class RestaurantDetailWidget extends GetView<AddRestaurantScreenController> {
                               value: RestaurantType.both.obs,
                               groupValue: controller.restaurantType.value,
                               onChanged: (value) {
-                                controller.restaurantType.value = RestaurantType.both;
+                                controller.restaurantType.value =
+                                    RestaurantType.both;
                               },
                               activeColor: AppThemeData.primary300,
                             ),
                             TextCustom(
                               title: "Both".tr,
                               fontSize: 16,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey400
+                                  : AppThemeData.grey600,
                             )
                           ],
                         ),
                       ],
                     ),
                     TextFieldWidget(
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey900
+                          : AppThemeData.grey100,
                       title: "Restaurant Name".tr,
                       hintText: "Enter Restaurant Name".tr,
                       controller: controller.restaurantNameController.value,
@@ -134,60 +154,93 @@ class RestaurantDetailWidget extends GetView<AddRestaurantScreenController> {
                     ),
                     InkWell(
                       onTap: () async {
-                        if (controller.restaurantAddressController.value.text.isEmpty) {
+                        if (controller
+                            .restaurantAddressController.value.text.isEmpty) {
                           controller.checkPermission(() async {
                             ShowToastDialog.showLoader("Please Wait..".tr);
                             try {
                               await Geolocator.requestPermission();
-                              await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+                              await Geolocator.getCurrentPosition(
+                                  desiredAccuracy: LocationAccuracy.high);
                               ShowToastDialog.closeLoader();
 
                               if (context.mounted) {
-                                if(Constant.selectedMap == "Google Map"){
-                                  Get.to(LocationPickerScreen())!.then((value) async {
-                                    SelectedLocationModel selectedLocation = value!;
-                                    final placeMark = await placemarkFromCoordinates(selectedLocation.latLng!.latitude, selectedLocation.latLng!.longitude);
+                                if (Constant.selectedMap == "Google Map") {
+                                  Get.to(LocationPickerScreen())!
+                                      .then((value) async {
+                                    SelectedLocationModel selectedLocation =
+                                        value!;
+                                    final placeMark =
+                                        await placemarkFromCoordinates(
+                                            selectedLocation.latLng!.latitude,
+                                            selectedLocation.latLng!.longitude);
                                     if (placeMark.isNotEmpty) {
                                       final result = placeMark.first;
-                                      controller.restaurantAddressController.value.text =
-                                      "${result.name}, ${result.locality}, ${result.administrativeArea}, ${result.postalCode}, ${result.country}";
-                                      controller.locationLatLng.value = LocationLatLng(
-                                        latitude: selectedLocation.latLng!.latitude,
-                                        longitude: selectedLocation.latLng!.longitude,
+                                      controller.restaurantAddressController
+                                              .value.text =
+                                          "${result.name}, ${result.locality}, ${result.administrativeArea}, ${result.postalCode}, ${result.country}";
+                                      controller.locationLatLng.value =
+                                          LocationLatLng(
+                                        latitude:
+                                            selectedLocation.latLng!.latitude,
+                                        longitude:
+                                            selectedLocation.latLng!.longitude,
                                       );
-                                      controller.locality.value = result.locality!;
-                                      controller.landmark.value = result.subLocality!;
+                                      controller.locality.value =
+                                          result.locality!;
+                                      controller.landmark.value =
+                                          result.subLocality!;
                                     }
                                   });
-                                }else{
-                                  Get.to(OSMLocationPickerScreen())!.then((value) async {
-                                    OsmSelectedLocationModel selectedLocation = value!;
-                                    final placeMark = await placemarkFromCoordinates(selectedLocation.latLng!.latitude, selectedLocation.latLng!.longitude);
+                                } else {
+                                  Get.to(OSMLocationPickerScreen())!
+                                      .then((value) async {
+                                    OsmSelectedLocationModel selectedLocation =
+                                        value!;
+                                    final placeMark =
+                                        await placemarkFromCoordinates(
+                                            selectedLocation.latLng!.latitude,
+                                            selectedLocation.latLng!.longitude);
                                     if (placeMark.isNotEmpty) {
                                       final result = placeMark.first;
-                                      controller.restaurantAddressController.value.text =
-                                      "${result.name}, ${result.locality}, ${result.administrativeArea}, ${result.postalCode}, ${result.country}";
-                                      controller.locationLatLng.value = LocationLatLng(
-                                        latitude: selectedLocation.latLng!.latitude,
-                                        longitude: selectedLocation.latLng!.longitude,
+                                      controller.restaurantAddressController
+                                              .value.text =
+                                          "${result.name}, ${result.locality}, ${result.administrativeArea}, ${result.postalCode}, ${result.country}";
+                                      controller.locationLatLng.value =
+                                          LocationLatLng(
+                                        latitude:
+                                            selectedLocation.latLng!.latitude,
+                                        longitude:
+                                            selectedLocation.latLng!.longitude,
                                       );
-                                      controller.locality.value = result.locality!;
-                                      controller.landmark.value = result.subLocality!;
+                                      controller.locality.value =
+                                          result.locality!;
+                                      controller.landmark.value =
+                                          result.subLocality!;
                                     }
                                   });
                                 }
                               }
                             } catch (e, stack) {
-                              developer.log("Error getting location: $e", stackTrace: stack);
+                              developer.log("Error getting location: $e",
+                                  stackTrace: stack);
                               try {
-                                final valuePlaceMaker = await placemarkFromCoordinates(19.228825, 72.854118);
+                                final valuePlaceMaker =
+                                    await placemarkFromCoordinates(
+                                        19.228825, 72.854118);
                                 final placeMark = valuePlaceMaker.first;
 
-                                controller.locationLatLng.value = LocationLatLng(latitude: 19.228825, longitude: 72.854118);
-                                controller.restaurantAddressController.value.text =
+                                controller.locationLatLng.value =
+                                    LocationLatLng(
+                                        latitude: 19.228825,
+                                        longitude: 72.854118);
+                                controller.restaurantAddressController.value
+                                        .text =
                                     "${placeMark.name}, ${placeMark.subLocality}, ${placeMark.locality}, ${placeMark.administrativeArea}, ${placeMark.postalCode}, ${placeMark.country}";
                               } catch (e, stack) {
-                                developer.log("Error getting default location: $e", stackTrace: stack);
+                                developer.log(
+                                    "Error getting default location: $e",
+                                    stackTrace: stack);
                               }
                               ShowToastDialog.closeLoader();
                             }
@@ -197,9 +250,15 @@ class RestaurantDetailWidget extends GetView<AddRestaurantScreenController> {
                       child: TextFieldWidget(
                         title: "Restaurant Address".tr,
                         hintText: "Restaurant Address".tr,
-                        enable: controller.restaurantAddressController.value.text.isEmpty ? false : true,
-                        color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
-                        controller: controller.restaurantAddressController.value,
+                        enable: controller
+                                .restaurantAddressController.value.text.isEmpty
+                            ? false
+                            : true,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey900
+                            : AppThemeData.grey100,
+                        controller:
+                            controller.restaurantAddressController.value,
                         onPress: () {},
                       ),
                     ),
@@ -210,65 +269,107 @@ class RestaurantDetailWidget extends GetView<AddRestaurantScreenController> {
                         onChanged: (value) {
                           controller.selectedCuisine.value = value!;
                         },
-                        value: controller.cuisineList.contains(controller.selectedCuisine.value) ? controller.selectedCuisine.value : null,
+                        value: controller.cuisineList
+                                .contains(controller.selectedCuisine.value)
+                            ? controller.selectedCuisine.value
+                            : null,
                         items: controller.cuisineList.map((item) {
                           return DropdownMenuItem<CuisineModel>(
                             value: item,
-                            child: TextCustom(title:item.cuisineName.toString()),
+                            child:
+                                TextCustom(title: item.cuisineName.toString()),
                           );
                         }).toList(),
-                        validator: (value) => value != null ? null : "This field required".tr,
-                        icon: Icon(Icons.keyboard_arrow_down_outlined, color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400),
+                        validator: (value) =>
+                            value != null ? null : "This field required".tr,
+                        icon: Icon(Icons.keyboard_arrow_down_outlined,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey600
+                                : AppThemeData.grey400),
                         borderRadius: BorderRadius.circular(6),
-                        dropdownColor: themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.grey200,
+                        dropdownColor: themeChange.isDarkTheme()
+                            ? AppThemeData.grey800
+                            : AppThemeData.grey200,
                         focusColor: Colors.transparent,
                         elevation: 0,
                         hint: TextCustom(
                             title: "Select Cuisine".tr,
                             fontSize: 14,
-                            color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey400
+                                : AppThemeData.grey600,
                             fontFamily: FontFamily.regular),
-                        style: TextStyle(color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800, fontFamily: FontFamily.regular, fontSize: 14),
+                        style: TextStyle(
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey200
+                                : AppThemeData.grey800,
+                            fontFamily: FontFamily.regular,
+                            fontSize: 14),
                         decoration: InputDecoration(
-                          errorStyle: const TextStyle(fontFamily: FontFamily.regular),
+                          errorStyle:
+                              const TextStyle(fontFamily: FontFamily.regular),
                           isDense: true,
                           filled: true,
-                          fillColor: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50,
-                          contentPadding: EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                          fillColor: themeChange.isDarkTheme()
+                              ? AppThemeData.grey900
+                              : AppThemeData.grey50,
+                          contentPadding: EdgeInsets.symmetric(
+                              vertical: 16, horizontal: 16),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+                            borderSide: BorderSide(
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey600
+                                    : AppThemeData.grey400,
+                                width: 1),
                           ),
                           disabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+                            borderSide: BorderSide(
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey600
+                                    : AppThemeData.grey400,
+                                width: 1),
                           ),
                           focusedErrorBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+                            borderSide: BorderSide(
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey600
+                                    : AppThemeData.grey400,
+                                width: 1),
                           ),
                           errorBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide: BorderSide(color: AppThemeData.danger300, width: 1),
+                            borderSide: BorderSide(
+                                color: AppThemeData.danger300, width: 1),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+                            borderSide: BorderSide(
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey600
+                                    : AppThemeData.grey400,
+                                width: 1),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide: BorderSide(color: AppThemeData.primary300, width: 1),
+                            borderSide: BorderSide(
+                                color: AppThemeData.primary300, width: 1),
                           ),
                         ),
                       ),
                     ),
                     spaceH(height: 12),
-                    if (Constant.platFormFeeSettingModel?.packagingFeeActive == true)
+                    if (Constant.platFormFeeSettingModel?.packagingFeeActive ==
+                        true)
                       Row(
                         children: [
                           TextCustom(
                             title: "Packaging Fee".tr,
-                            color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey100
+                                : AppThemeData.grey900,
                             fontFamily: FontFamily.medium,
                           ),
                           Spacer(),
@@ -281,7 +382,8 @@ class RestaurantDetailWidget extends GetView<AddRestaurantScreenController> {
                                 onChanged: (value) {
                                   controller.packagingFee.value = value;
                                   if (!value) {
-                                    controller.packagingPriceController.value.clear();
+                                    controller.packagingPriceController.value
+                                        .clear();
                                   }
                                 },
                               ),
@@ -291,10 +393,13 @@ class RestaurantDetailWidget extends GetView<AddRestaurantScreenController> {
                       ),
                     Obx(() => controller.packagingFee.value
                         ? TextFieldWidget(
-                            color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey900
+                                : AppThemeData.grey100,
                             title: "Price".tr,
                             hintText: "Enter Price".tr,
-                            controller: controller.packagingPriceController.value,
+                            controller:
+                                controller.packagingPriceController.value,
                             textInputType: TextInputType.number,
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
@@ -316,11 +421,15 @@ class RestaurantDetailWidget extends GetView<AddRestaurantScreenController> {
                   : themeChange.isDarkTheme()
                       ? AppThemeData.grey800
                       : AppThemeData.grey200,
-              buttonTextColor: controller.restaurantDetailButton.value ? AppThemeData.grey50 : AppThemeData.grey500,
+              buttonTextColor: controller.restaurantDetailButton.value
+                  ? AppThemeData.grey50
+                  : AppThemeData.grey500,
               onTap: () {
-                if (controller.restaurantDetailsFormKey.currentState!.validate()) {
+                if (controller.restaurantDetailsFormKey.currentState!
+                    .validate()) {
                   if (controller.restaurantDetailButton.value) {
-                    if (controller.editPage.value == "Upload Restaurant Cover and Logo") {
+                    if (controller.editPage.value ==
+                        "Upload Restaurant Cover and Logo") {
                       controller.nextStep();
                     } else {
                       controller.nextStep();

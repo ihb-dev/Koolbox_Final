@@ -83,7 +83,8 @@ class AddChatWithUsController extends GetxController {
 
         chatImages.add(image.path);
       } else {
-        List<XFile>? images = await imagePicker.pickMultiImage(imageQuality: 60);
+        List<XFile>? images =
+            await imagePicker.pickMultiImage(imageQuality: 60);
         if (images.isEmpty) return;
 
         for (var image in images) {

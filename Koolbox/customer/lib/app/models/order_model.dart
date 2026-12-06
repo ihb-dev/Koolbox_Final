@@ -52,7 +52,6 @@ class OrderModel {
   String? packagingFee;
   String? deliveryTip;
   ETAModel? estimatedDeliveryTime;
-  String? otp;
   String? zoneId;
   // Batching (Phase 1). Null/empty when order is solo.
   String? batchId;
@@ -99,12 +98,11 @@ class OrderModel {
       this.deliveryTip,
       this.deliveryType,
       this.estimatedDeliveryTime,
-      this.otp,
       this.zoneId});
 
   @override
   String toString() {
-    return 'OrderModel{id: $id, customerId: $customerId, platFormFee: $platFormFee,otp: $otp,packagingTaxList: $packagingTaxList,deliveryTaxList: $deliveryTaxList,packagingFee: $packagingFee,deliveryTip: $deliveryTip, vendorId: $vendorId, driverId: $driverId, orderStatus: $orderStatus, items: $items, customerAddress: $customerAddress, vendorAddress: $vendorAddress, paymentType: $paymentType, paymentStatus: $paymentStatus, discount: $discount, totalAmount: $totalAmount, subTotal: $subTotal, deliveryInstruction: $deliveryInstruction, cookingInstruction: $cookingInstruction, adminCommissionDriver: $adminCommissionDriver, createdAt: $createdAt, coupon: $coupon, taxList: $taxList, requestDriverID: $rejectedDriverIds, cancelledBy: $cancelledBy, cancelledReason: $cancelledReason, assignedAt: $assignedAt , deliveryType:$deliveryType, estimatedDeliveryTime: $estimatedDeliveryTime}';
+    return 'OrderModel{id: $id, customerId: $customerId, platFormFee: $platFormFee,packagingTaxList: $packagingTaxList,deliveryTaxList: $deliveryTaxList,packagingFee: $packagingFee,deliveryTip: $deliveryTip, vendorId: $vendorId, driverId: $driverId, orderStatus: $orderStatus, items: $items, customerAddress: $customerAddress, vendorAddress: $vendorAddress, paymentType: $paymentType, paymentStatus: $paymentStatus, discount: $discount, totalAmount: $totalAmount, subTotal: $subTotal, deliveryInstruction: $deliveryInstruction, cookingInstruction: $cookingInstruction, adminCommissionDriver: $adminCommissionDriver, createdAt: $createdAt, coupon: $coupon, taxList: $taxList, requestDriverID: $rejectedDriverIds, cancelledBy: $cancelledBy, cancelledReason: $cancelledReason, assignedAt: $assignedAt , deliveryType:$deliveryType, estimatedDeliveryTime: $estimatedDeliveryTime}';
   }
 
   OrderModel.fromJson(Map<String, dynamic> json) {
@@ -113,14 +111,19 @@ class OrderModel {
     vendorId = json['vendorId'];
     driverId = json['driverId'];
     final rawOrderStatus = json['orderStatus']?.toString();
-    customerStatus = json['customerStatus']?.toString() ?? _customerStatusFromLegacy(rawOrderStatus);
+    customerStatus = json['customerStatus']?.toString() ??
+        _customerStatusFromLegacy(rawOrderStatus);
     internalStatus = json['internalStatus']?.toString();
     orderStatus = _legacyStatusFromCustomer(customerStatus) ?? rawOrderStatus;
     createdAt = json['createdAt'];
     paymentType = json['paymentType'];
     paymentState = json['paymentState']?.toString() ??
-        (json['paymentStatus'] == true || json['paymentStatus'] == 'paid' ? 'paid' : 'unpaid');
-    paymentStatus = json['paymentStatus'] == true || json['paymentStatus'] == 'paid' || paymentState == 'paid';
+        (json['paymentStatus'] == true || json['paymentStatus'] == 'paid'
+            ? 'paid'
+            : 'unpaid');
+    paymentStatus = json['paymentStatus'] == true ||
+        json['paymentStatus'] == 'paid' ||
+        paymentState == 'paid';
     customerReceiptConfirmed = json['customerReceiptConfirmed'] == true;
     driverDeliveryReported = json['driverDeliveryReported'] == true;
     discount = json['discount'];
@@ -131,19 +134,29 @@ class OrderModel {
     cookingInstruction = json['cookingInstruction'];
     if (json['cartItems'] != null) {
       if (json['cartItems'] is List) {
-        items = List<CartModel>.from(json['cartItems'].map((x) => CartModel.fromJson(x)));
+        items = List<CartModel>.from(
+            json['cartItems'].map((x) => CartModel.fromJson(x)));
       } else {
         items = [];
       }
     } else {
       items = [];
     }
-    customerAddress = json['customerAddress'] != null ? AddAddressModel.fromJson(json['customerAddress']) : AddAddressModel();
-    vendorAddress = json['vendorAddress'] != null ? AddAddressModel.fromJson(json['vendorAddress']) : AddAddressModel();
-    adminCommissionDriver = json['admin_commission_driver'] != null ? AdminCommission.fromJson(json['admin_commission_driver']) : null;
+    customerAddress = json['customerAddress'] != null
+        ? AddAddressModel.fromJson(json['customerAddress'])
+        : AddAddressModel();
+    vendorAddress = json['vendorAddress'] != null
+        ? AddAddressModel.fromJson(json['vendorAddress'])
+        : AddAddressModel();
+    adminCommissionDriver = json['admin_commission_driver'] != null
+        ? AdminCommission.fromJson(json['admin_commission_driver'])
+        : null;
 
-    adminCommissionVendor = json['admin_commission_vendor'] != null ? AdminCommission.fromJson(json['admin_commission_vendor']) : null;
-    coupon = json['coupon'] != null ? CouponModel.fromJson(json['coupon']) : null;
+    adminCommissionVendor = json['admin_commission_vendor'] != null
+        ? AdminCommission.fromJson(json['admin_commission_vendor'])
+        : null;
+    coupon =
+        json['coupon'] != null ? CouponModel.fromJson(json['coupon']) : null;
     if (json['taxList'] != null) {
       taxList = <TaxModel>[];
       json['taxList'].forEach((v) {
@@ -163,22 +176,25 @@ class OrderModel {
       });
     }
     taxMode = json['taxMode'];
-    foodIsReadyToPickup = json['foodIsReadyToPickup'];
+    foodIsReadyToPickup = json['foodIsReadyToPickup'] ?? json['foodReady'];
     rejectedDriverIds = json['rejectedDriverIds'] ?? [];
     cancelledBy = json['cancelledBy'];
     deliveryCharge = json['deliveryCharge'];
     cancelledReason = json['cancelledReason'];
-    assignedAt = json['assignedAt'];
+    assignedAt = json['assignedAt'] ?? json['driverAssignedAt'];
     deliveryType = json['deliveryType'];
     platFormFee = json['platFormFee'];
     packagingFee = json['packagingFee'];
     deliveryTip = json['deliveryTip'];
-    otp = json['otp'];
     batchId = json['batchId'];
-    batchSequence = json['batchSequence'] is int ? json['batchSequence'] : int.tryParse(json['batchSequence']?.toString() ?? '');
+    batchSequence = json['batchSequence'] is int
+        ? json['batchSequence']
+        : int.tryParse(json['batchSequence']?.toString() ?? '');
     pickupCompletedAt = json['pickupCompletedAt'];
     zoneId = json['zoneId'];
-    estimatedDeliveryTime = json['estimatedDeliveryTime'] != null ? ETAModel.fromJson(json['estimatedDeliveryTime']) : null;
+    estimatedDeliveryTime = json['estimatedDeliveryTime'] != null
+        ? ETAModel.fromJson(json['estimatedDeliveryTime'])
+        : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -224,10 +240,12 @@ class OrderModel {
       data['taxList'] = taxList!.map((v) => v.toJson()).toList();
     }
     if (packagingTaxList != null) {
-      data['packagingTaxList'] = packagingTaxList!.map((v) => v.toJson()).toList();
+      data['packagingTaxList'] =
+          packagingTaxList!.map((v) => v.toJson()).toList();
     }
     if (deliveryTaxList != null) {
-      data['deliveryTaxList'] = deliveryTaxList!.map((v) => v.toJson()).toList();
+      data['deliveryTaxList'] =
+          deliveryTaxList!.map((v) => v.toJson()).toList();
     }
     if (taxMode != null) {
       data['taxMode'] = taxMode;
@@ -242,7 +260,6 @@ class OrderModel {
     data['platFormFee'] = platFormFee;
     data['packagingFee'] = packagingFee;
     data['deliveryTip'] = deliveryTip;
-    data['otp'] = otp;
     data['batchId'] = batchId;
     data['batchSequence'] = batchSequence;
     data['pickupCompletedAt'] = pickupCompletedAt;
@@ -300,7 +317,13 @@ class ETAModel {
   Timestamp? estimatedDeliveryAt;
   Timestamp? lastUpdated;
 
-  ETAModel({this.prepMinutes, this.driverToVendorMinutes, this.vendorToCustomerMinutes, this.totalMinutes, this.estimatedDeliveryAt, this.lastUpdated});
+  ETAModel(
+      {this.prepMinutes,
+      this.driverToVendorMinutes,
+      this.vendorToCustomerMinutes,
+      this.totalMinutes,
+      this.estimatedDeliveryAt,
+      this.lastUpdated});
 
   ETAModel.fromJson(Map<String, dynamic> json) {
     prepMinutes = json['prepMinutes'];

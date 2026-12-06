@@ -37,13 +37,18 @@ class SelectAddressView extends GetView<SelectAddressController> {
         init: SelectAddressController(),
         builder: (controller) {
           return Scaffold(
-            appBar: UiInterface.customAppBar(context, themeChange, "", backgroundColor: Colors.transparent),
+            appBar: UiInterface.customAppBar(context, themeChange, "",
+                backgroundColor: Colors.transparent),
             body: Padding(
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
               child: SingleChildScrollView(
                 child: Column(
                   children: [
-                    buildTopWidget(context, "Select Delivery Address".tr, "Add, edit, or select your delivery address for a smooth ordering experience.".tr),
+                    buildTopWidget(
+                        context,
+                        "Select Delivery Address".tr,
+                        "Add, edit, or select your delivery address for a smooth ordering experience."
+                            .tr),
                     spaceH(height: 24),
                     GestureDetector(
                       onTap: () {
@@ -58,40 +63,61 @@ class SelectAddressView extends GetView<SelectAddressController> {
                               }
 
                               if (value == null || value.latLng == null) {
-                                ShowToastDialog.showToast("Location not selected properly. Please try again.".tr);
+                                ShowToastDialog.showToast(
+                                    "Location not selected properly. Please try again."
+                                        .tr);
                                 return;
                               }
                               final latLng = value.latLng!;
-                              final placeMark = await placemarkFromCoordinates(latLng.latitude, latLng.longitude);
+                              final placeMark = await placemarkFromCoordinates(
+                                  latLng.latitude, latLng.longitude);
                               if (placeMark.isNotEmpty) {
                                 final result = placeMark.first;
                                 controller.addressController.value.text =
                                     "${result.name}, ${result.locality}, ${result.administrativeArea}, ${result.postalCode}, ${result.country}";
-                                controller.addAddressModel.value.locality = result.locality;
-                                controller.addAddressModel.value.landmark = result.subLocality;
-                                controller.addAddressModel.value.location = LocationLatLng(latitude: latLng!.latitude, longitude: latLng!.longitude);
-                                controller.addAddressModel.value.address = controller.addressController.value.text;
-                                controller.addAddressModel.value.id = Constant.getUuid();
-                                controller.addAddressModel.value.isDefault = false;
-                                controller.addAddressModel.value.name = Constant.userModel?.fullNameString();
+                                controller.addAddressModel.value.locality =
+                                    result.locality;
+                                controller.addAddressModel.value.landmark =
+                                    result.subLocality;
+                                controller.addAddressModel.value.location =
+                                    LocationLatLng(
+                                        latitude: latLng!.latitude,
+                                        longitude: latLng!.longitude);
+                                controller.addAddressModel.value.address =
+                                    controller.addressController.value.text;
+                                controller.addAddressModel.value.id =
+                                    Constant.getUuid();
+                                controller.addAddressModel.value.isDefault =
+                                    false;
+                                controller.addAddressModel.value.name =
+                                    Constant.userModel?.fullNameString();
 
                                 final value = await Get.bottomSheet(
                                     isScrollControlled: true,
-                                    backgroundColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+                                    backgroundColor: themeChange.isDarkTheme()
+                                        ? AppThemeData.grey1000
+                                        : AppThemeData.grey50,
                                     AddAddressBottomSheet(
                                       addressId: "",
-                                      addressModel: controller.addAddressModel.value,
-                                      addressController: controller.addressController.value,
-                                      locationController: controller.locationController.value,
+                                      addressModel:
+                                          controller.addAddressModel.value,
+                                      addressController:
+                                          controller.addressController.value,
+                                      locationController:
+                                          controller.locationController.value,
                                     ));
                                 if (value == true) {
                                   controller.getData();
                                 }
                               } else {
-                                ShowToastDialog.showToast("Could not determine address from coordinates.".tr);
+                                ShowToastDialog.showToast(
+                                    "Could not determine address from coordinates."
+                                        .tr);
                               }
                             } catch (e) {
-                              ShowToastDialog.showToast("Something went wrong while fetching address.".tr);
+                              ShowToastDialog.showToast(
+                                  "Something went wrong while fetching address."
+                                      .tr);
                             }
                           },
                         );
@@ -107,7 +133,8 @@ class SelectAddressView extends GetView<SelectAddressController> {
                             title: "Add New Address".tr,
                             fontSize: 16,
                             fontFamily: FontFamily.regular,
-                            color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
+                            color: AppThemeData.accessibleBrandAccent(
+                                isDarkTheme: themeChange.isDarkTheme()),
                           ),
                         ],
                       ),
@@ -121,8 +148,11 @@ class SelectAddressView extends GetView<SelectAddressController> {
                         return Container(
                             margin: const EdgeInsets.only(bottom: 20),
                             padding: const EdgeInsets.fromLTRB(16, 16, 0, 16),
-                            decoration:
-                                BoxDecoration(color: themeChange.isDarkTheme() ? AppThemeData.surface1000 : AppThemeData.surface50, borderRadius: BorderRadius.circular(12)),
+                            decoration: BoxDecoration(
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.surface1000
+                                    : AppThemeData.surface50,
+                                borderRadius: BorderRadius.circular(12)),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
@@ -133,63 +163,102 @@ class SelectAddressView extends GetView<SelectAddressController> {
                                       height: 40,
                                       width: 40,
                                       decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(8),
-                                          border: Border.all(color: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey300)),
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                          border: Border.all(
+                                              color: themeChange.isDarkTheme()
+                                                  ? AppThemeData.grey700
+                                                  : AppThemeData.grey300)),
                                       child: Center(
                                         child: SvgPicture.asset(
-                                          controller.addAddressModelList[index].addressAs == "Home"
+                                          controller.addAddressModelList[index]
+                                                      .addressAs ==
+                                                  "Home"
                                               ? "assets/icons/ic_home_outline.svg"
-                                              : controller.addAddressModelList[index].addressAs == "Work"
+                                              : controller
+                                                          .addAddressModelList[
+                                                              index]
+                                                          .addressAs ==
+                                                      "Work"
                                                   ? "assets/icons/ic_work.svg"
-                                                  : controller.addAddressModelList[index].addressAs == "Friends and Family"
+                                                  : controller
+                                                              .addAddressModelList[
+                                                                  index]
+                                                              .addressAs ==
+                                                          "Friends and Family"
                                                       ? "assets/icons/ic_user.svg"
                                                       : "assets/icons/ic_location.svg",
-                                          color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
+                                          color: AppThemeData
+                                              .accessibleBrandAccent(
+                                                  isDarkTheme: themeChange
+                                                      .isDarkTheme()),
                                         ),
                                       ),
                                     ),
                                     spaceW(width: 12),
                                     Expanded(
-                                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                        TextCustom(
-                                          title: controller.addAddressModelList[index].addressAs.toString(),
-                                          textAlign: TextAlign.start,
-                                          fontSize: 16,
-                                          fontFamily: FontFamily.medium,
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
-                                        ),
-                                        TextCustom(
-                                          title: controller.addAddressModelList[index].address.toString(),
-                                          // + controller.addAddressModelList[index].locality.toString(),
-                                          maxLine: 3,
-                                          fontSize: 14,
-                                          fontFamily: FontFamily.light,
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
-                                          textAlign: TextAlign.start,
-                                        ),
-                                      ]),
+                                      child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            TextCustom(
+                                              title: controller
+                                                  .addAddressModelList[index]
+                                                  .addressAs
+                                                  .toString(),
+                                              textAlign: TextAlign.start,
+                                              fontSize: 16,
+                                              fontFamily: FontFamily.medium,
+                                              color: themeChange.isDarkTheme()
+                                                  ? AppThemeData.grey50
+                                                  : AppThemeData.grey1000,
+                                            ),
+                                            TextCustom(
+                                              title: controller
+                                                  .addAddressModelList[index]
+                                                  .address
+                                                  .toString(),
+                                              // + controller.addAddressModelList[index].locality.toString(),
+                                              maxLine: 3,
+                                              fontSize: 14,
+                                              fontFamily: FontFamily.light,
+                                              color: themeChange.isDarkTheme()
+                                                  ? AppThemeData.grey400
+                                                  : AppThemeData.grey600,
+                                              textAlign: TextAlign.start,
+                                            ),
+                                          ]),
                                     ),
                                     Obx(
                                       () => Radio(
-                                        value: controller.addAddressModelList[index],
-                                        groupValue: controller.selectedAddress.value,
-                                        fillColor: WidgetStateProperty.resolveWith<Color>((states) {
-                                          if (states.contains(WidgetState.selected)) {
+                                        value: controller
+                                            .addAddressModelList[index],
+                                        groupValue:
+                                            controller.selectedAddress.value,
+                                        fillColor: WidgetStateProperty
+                                            .resolveWith<Color>((states) {
+                                          if (states
+                                              .contains(WidgetState.selected)) {
                                             return AppThemeData.orange300;
                                           } else {
-                                            return themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600;
+                                            return themeChange.isDarkTheme()
+                                                ? AppThemeData.grey400
+                                                : AppThemeData.grey600;
                                           }
                                         }),
                                         onChanged: (selectedAddress) async {
                                           try {
-                                            ShowToastDialog.showLoader("Please Wait..".tr);
-                                            Constant.currentLocation.value = selectedAddress;
+                                            ShowToastDialog.showLoader(
+                                                "Please Wait..".tr);
+                                            Constant.currentLocation.value =
+                                                selectedAddress;
 
                                             ShowToastDialog.closeLoader();
                                             log("====> ${Constant.currentLocation.value}");
                                             Get.back(result: true);
                                           } catch (e, stack) {
-                                            log("Error in onChanged (address): $e", stackTrace: stack);
+                                            log("Error in onChanged (address): $e",
+                                                stackTrace: stack);
                                             ShowToastDialog.closeLoader();
                                           }
                                         },
@@ -199,10 +268,22 @@ class SelectAddressView extends GetView<SelectAddressController> {
                                 ),
                                 controller.addAddressModelList[index].isDefault!
                                     ? Container(
-                                        margin: const EdgeInsets.only(right: 10, bottom: 6),
-                                        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-                                        decoration: BoxDecoration(color: AppThemeData.orange300, borderRadius: BorderRadius.circular(20)),
-                                        child: TextCustom(title: "Default".tr, fontFamily: FontFamily.medium, fontSize: 14, color: AppThemeData.readableForeground(AppThemeData.orange300, AppThemeData.primaryWhite)),
+                                        margin: const EdgeInsets.only(
+                                            right: 10, bottom: 6),
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 15, vertical: 5),
+                                        decoration: BoxDecoration(
+                                            color: AppThemeData.orange300,
+                                            borderRadius:
+                                                BorderRadius.circular(20)),
+                                        child: TextCustom(
+                                            title: "Default".tr,
+                                            fontFamily: FontFamily.medium,
+                                            fontSize: 14,
+                                            color:
+                                                AppThemeData.readableForeground(
+                                                    AppThemeData.orange300,
+                                                    AppThemeData.primaryWhite)),
                                       )
                                     : SizedBox(),
                               ],
@@ -224,7 +305,12 @@ class AddAddressBottomSheet extends StatelessWidget {
   final TextEditingController addressController;
   final TextEditingController locationController;
 
-  const AddAddressBottomSheet({super.key, this.addressId, required this.addressModel, required this.addressController, required this.locationController});
+  const AddAddressBottomSheet(
+      {super.key,
+      this.addressId,
+      required this.addressModel,
+      required this.addressController,
+      required this.locationController});
 
   @override
   Widget build(BuildContext context) {
@@ -249,7 +335,11 @@ class AddAddressBottomSheet extends StatelessWidget {
                       child: Container(
                         height: 8,
                         width: 72,
-                        decoration: BoxDecoration(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, borderRadius: BorderRadius.circular(100)),
+                        decoration: BoxDecoration(
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey600
+                                : AppThemeData.grey400,
+                            borderRadius: BorderRadius.circular(100)),
                       ),
                     ),
                   ),
@@ -268,14 +358,18 @@ class AddAddressBottomSheet extends StatelessWidget {
                               child: Container(
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.grey900
+                                      : AppThemeData.grey100,
                                 ),
                                 height: 34,
                                 width: 34,
                                 child: Icon(
                                   Icons.arrow_back_ios_new,
                                   size: 20,
-                                  color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.grey100
+                                      : AppThemeData.grey900,
                                 ),
                               ),
                             ),
@@ -284,24 +378,32 @@ class AddAddressBottomSheet extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: TextCustom(
-                              title: addressId!.isNotEmpty ? "Edit Address".tr : "Add Address".tr,
+                              title: addressId!.isNotEmpty
+                                  ? "Edit Address".tr
+                                  : "Add Address".tr,
                               fontSize: 20,
                               maxLine: 2,
                               textAlign: TextAlign.start,
                               fontFamily: FontFamily.bold,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey50
+                                  : AppThemeData.grey1000,
                             ),
                           ),
                           spaceH(height: 4),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: TextCustom(
-                              title: "To ensure accurate delivery or service, please provide your address details below.".tr,
+                              title:
+                                  "To ensure accurate delivery or service, please provide your address details below."
+                                      .tr,
                               fontSize: 16,
                               maxLine: 3,
                               fontFamily: FontFamily.regular,
                               textAlign: TextAlign.start,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey400
+                                  : AppThemeData.grey600,
                             ),
                           ),
                           spaceH(height: 24),
@@ -317,25 +419,36 @@ class AddAddressBottomSheet extends StatelessWidget {
                                       color: AppThemeData.orange300,
                                       borderRadius: BorderRadius.circular(8),
                                     ),
-                                    child: Center(child: SvgPicture.asset("assets/icons/ic_location.svg")),
+                                    child: Center(
+                                        child: SvgPicture.asset(
+                                            "assets/icons/ic_location.svg")),
                                   ),
                                   spaceW(width: 12),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         TextCustom(
-                                          title: controller.selectedAddress.value.locality.toString(),
+                                          title: controller
+                                              .selectedAddress.value.locality
+                                              .toString(),
                                           fontSize: 16,
                                           fontFamily: FontFamily.medium,
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey50
+                                              : AppThemeData.grey1000,
                                         ),
                                         TextCustom(
-                                          title: controller.selectedAddress.value.address.toString(),
+                                          title: controller
+                                              .selectedAddress.value.address
+                                              .toString(),
                                           fontSize: 14,
                                           fontFamily: FontFamily.light,
                                           textAlign: TextAlign.start,
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey400
+                                              : AppThemeData.grey600,
                                         )
                                       ],
                                     ),
@@ -351,7 +464,9 @@ class AddAddressBottomSheet extends StatelessWidget {
                               title: "Save as".tr,
                               fontSize: 16,
                               fontFamily: FontFamily.medium,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey50
+                                  : AppThemeData.grey1000,
                             ),
                           ),
                           spaceH(height: 8),
@@ -365,21 +480,24 @@ class AddAddressBottomSheet extends StatelessWidget {
                                   CommonTile(
                                     title: "Home".tr,
                                     icon: "assets/icons/ic_home_outline.svg",
-                                    textColor: controller.addressAs.value == "Home"
-                                        ? AppThemeData.lightText
-                                        : themeChange.isDarkTheme()
-                                            ? AppThemeData.grey400
-                                            : AppThemeData.grey600,
-                                    iconColor: controller.addressAs.value == "Home"
-                                        ? AppThemeData.primaryWhite
-                                        : themeChange.isDarkTheme()
-                                            ? AppThemeData.grey400
-                                            : AppThemeData.grey600,
-                                    backgroundColor: controller.addressAs.value == "Home"
-                                        ? AppThemeData.secondary300
-                                        : themeChange.isDarkTheme()
-                                            ? AppThemeData.grey800
-                                            : AppThemeData.grey200,
+                                    textColor:
+                                        controller.addressAs.value == "Home"
+                                            ? AppThemeData.lightText
+                                            : themeChange.isDarkTheme()
+                                                ? AppThemeData.grey400
+                                                : AppThemeData.grey600,
+                                    iconColor:
+                                        controller.addressAs.value == "Home"
+                                            ? AppThemeData.primaryWhite
+                                            : themeChange.isDarkTheme()
+                                                ? AppThemeData.grey400
+                                                : AppThemeData.grey600,
+                                    backgroundColor:
+                                        controller.addressAs.value == "Home"
+                                            ? AppThemeData.secondary300
+                                            : themeChange.isDarkTheme()
+                                                ? AppThemeData.grey800
+                                                : AppThemeData.grey200,
                                     onPress: () {
                                       controller.addressAs.value = "Home";
                                     },
@@ -387,21 +505,24 @@ class AddAddressBottomSheet extends StatelessWidget {
                                   CommonTile(
                                     title: "Work".tr,
                                     icon: "assets/icons/ic_work.svg",
-                                    textColor: controller.addressAs.value == "Work"
-                                        ? AppThemeData.lightText
-                                        : themeChange.isDarkTheme()
-                                            ? AppThemeData.grey400
-                                            : AppThemeData.grey600,
-                                    iconColor: controller.addressAs.value == "Work"
-                                        ? AppThemeData.primaryWhite
-                                        : themeChange.isDarkTheme()
-                                            ? AppThemeData.grey400
-                                            : AppThemeData.grey600,
-                                    backgroundColor: controller.addressAs.value == "Work"
-                                        ? AppThemeData.secondary300
-                                        : themeChange.isDarkTheme()
-                                            ? AppThemeData.grey800
-                                            : AppThemeData.grey200,
+                                    textColor:
+                                        controller.addressAs.value == "Work"
+                                            ? AppThemeData.lightText
+                                            : themeChange.isDarkTheme()
+                                                ? AppThemeData.grey400
+                                                : AppThemeData.grey600,
+                                    iconColor:
+                                        controller.addressAs.value == "Work"
+                                            ? AppThemeData.primaryWhite
+                                            : themeChange.isDarkTheme()
+                                                ? AppThemeData.grey400
+                                                : AppThemeData.grey600,
+                                    backgroundColor:
+                                        controller.addressAs.value == "Work"
+                                            ? AppThemeData.secondary300
+                                            : themeChange.isDarkTheme()
+                                                ? AppThemeData.grey800
+                                                : AppThemeData.grey200,
                                     onPress: () {
                                       controller.addressAs.value = "Work";
                                     },
@@ -409,43 +530,51 @@ class AddAddressBottomSheet extends StatelessWidget {
                                   CommonTile(
                                     title: "Friends and Family".tr,
                                     icon: "assets/icons/ic_user.svg",
-                                    textColor: controller.addressAs.value == "Friends and Family"
+                                    textColor: controller.addressAs.value ==
+                                            "Friends and Family"
                                         ? AppThemeData.lightText
                                         : themeChange.isDarkTheme()
                                             ? AppThemeData.grey400
                                             : AppThemeData.grey600,
-                                    iconColor: controller.addressAs.value == "Friends and Family"
+                                    iconColor: controller.addressAs.value ==
+                                            "Friends and Family"
                                         ? AppThemeData.primaryWhite
                                         : themeChange.isDarkTheme()
                                             ? AppThemeData.grey400
                                             : AppThemeData.grey600,
-                                    backgroundColor: controller.addressAs.value == "Friends and Family"
-                                        ? AppThemeData.secondary300
-                                        : themeChange.isDarkTheme()
-                                            ? AppThemeData.grey800
-                                            : AppThemeData.grey200,
+                                    backgroundColor:
+                                        controller.addressAs.value ==
+                                                "Friends and Family"
+                                            ? AppThemeData.secondary300
+                                            : themeChange.isDarkTheme()
+                                                ? AppThemeData.grey800
+                                                : AppThemeData.grey200,
                                     onPress: () {
-                                      controller.addressAs.value = "Friends and Family";
+                                      controller.addressAs.value =
+                                          "Friends and Family";
                                     },
                                   ),
                                   CommonTile(
                                     title: "Other".tr,
                                     icon: "assets/icons/ic_map_pin.svg",
-                                    textColor: controller.addressAs.value == "Other"
-                                        ? AppThemeData.lightText
-                                        : themeChange.isDarkTheme()
-                                            ? AppThemeData.grey400
-                                            : AppThemeData.grey600,
-                                    iconColor: controller.addressAs.value == "Other"
-                                        ? AppThemeData.primaryWhite
-                                        : themeChange.isDarkTheme()
-                                            ? AppThemeData.grey400
-                                            : AppThemeData.grey600,
-                                    backgroundColor: controller.addressAs.value == "Other"
-                                        ? AppThemeData.secondary300
-                                        : themeChange.isDarkTheme()
-                                            ? AppThemeData.grey800
-                                            : AppThemeData.grey200,
+                                    textColor:
+                                        controller.addressAs.value == "Other"
+                                            ? AppThemeData.lightText
+                                            : themeChange.isDarkTheme()
+                                                ? AppThemeData.grey400
+                                                : AppThemeData.grey600,
+                                    iconColor:
+                                        controller.addressAs.value == "Other"
+                                            ? AppThemeData.primaryWhite
+                                            : themeChange.isDarkTheme()
+                                                ? AppThemeData.grey400
+                                                : AppThemeData.grey600,
+                                    backgroundColor:
+                                        controller.addressAs.value == "Other"
+                                            ? AppThemeData.secondary300
+                                            : themeChange.isDarkTheme()
+                                                ? AppThemeData.grey800
+                                                : AppThemeData.grey200,
                                     onPress: () {
                                       controller.addressAs.value = "Other";
                                     },
@@ -462,7 +591,8 @@ class AddAddressBottomSheet extends StatelessWidget {
                               children: [
                                 TextFieldWidget(
                                   title: "House / Flat / Floor / Building".tr,
-                                  hintText: "House / Flat / Floor / Building".tr,
+                                  hintText:
+                                      "House / Flat / Floor / Building".tr,
                                   controller: locationController,
                                   onPress: () {},
                                 ),
@@ -476,8 +606,10 @@ class AddAddressBottomSheet extends StatelessWidget {
                                         () async {
                                           dynamic value;
 
-                                          if (Constant.selectedMap == "Google Map") {
-                                            value = Get.to(LocationPickerScreen());
+                                          if (Constant.selectedMap ==
+                                              "Google Map") {
+                                            value =
+                                                Get.to(LocationPickerScreen());
                                           } else {
                                             Get.to(OSMLocationPickerScreen());
                                           }
@@ -485,18 +617,34 @@ class AddAddressBottomSheet extends StatelessWidget {
                                           if (value == null) return;
                                           final latLng = value.latLng;
 
-                                          final placeMark = await placemarkFromCoordinates(latLng.latitude, latLng.longitude);
+                                          final placeMark =
+                                              await placemarkFromCoordinates(
+                                                  latLng.latitude,
+                                                  latLng.longitude);
 
                                           if (placeMark.isEmpty) return;
                                           final result = placeMark.first;
-                                          addressController.text = "${result.name}, ${result.locality}, ${result.administrativeArea}, ${result.postalCode}, ${result.country}";
-                                          controller.addAddressModel.value.locality = result.locality;
-                                          controller.addAddressModel.value.landmark = result.subLocality;
-                                          controller.addAddressModel.value.location = LocationLatLng(latitude: latLng!.latitude, longitude: latLng!.longitude);
-                                          controller.addAddressModel.value.address = addressController.text;
-                                          controller.addAddressModel.value.id = Constant.getUuid();
-                                          controller.addAddressModel.value.isDefault = false;
-                                          controller.addAddressModel.value.name = Constant.userModel?.fullNameString();
+                                          addressController.text =
+                                              "${result.name}, ${result.locality}, ${result.administrativeArea}, ${result.postalCode}, ${result.country}";
+                                          controller.addAddressModel.value
+                                              .locality = result.locality;
+                                          controller.addAddressModel.value
+                                              .landmark = result.subLocality;
+                                          controller.addAddressModel.value
+                                                  .location =
+                                              LocationLatLng(
+                                                  latitude: latLng!.latitude,
+                                                  longitude: latLng!.longitude);
+                                          controller.addAddressModel.value
+                                              .address = addressController.text;
+                                          controller.addAddressModel.value.id =
+                                              Constant.getUuid();
+                                          controller.addAddressModel.value
+                                              .isDefault = false;
+                                          controller
+                                                  .addAddressModel.value.name =
+                                              Constant.userModel
+                                                  ?.fullNameString();
                                         },
                                       );
                                     }
@@ -508,22 +656,36 @@ class AddAddressBottomSheet extends StatelessWidget {
                                     buttonColor: AppThemeData.orange300,
                                     buttonTextColor: AppThemeData.primaryWhite,
                                     onTap: () async {
-                                      if (!controller.selectAddressFormKey.currentState!.validate()) return;
+                                      if (!controller
+                                          .selectAddressFormKey.currentState!
+                                          .validate()) return;
 
                                       final updatedAddress = addressModel!
                                         ..addressAs = controller.addressAs.value
-                                        ..address = "${locationController.text.trim()}, ${addressController.text.trim()}"
-                                        ..id = addressModel!.id ?? Constant.getUuid()
+                                        ..address =
+                                            "${locationController.text.trim()}, ${addressController.text.trim()}"
+                                        ..id = addressModel!.id ??
+                                            Constant.getUuid()
                                         ..isDefault = false
-                                        ..name = Constant.userModel?.fullNameString()
-                                        ..locality = controller.addAddressModel.value.locality ?? addressModel!.locality
-                                        ..landmark = controller.addAddressModel.value.landmark ?? addressModel!.landmark
-                                        ..location = controller.addAddressModel.value.location ?? addressModel!.location;
+                                        ..name =
+                                            Constant.userModel?.fullNameString()
+                                        ..locality = controller.addAddressModel
+                                                .value.locality ??
+                                            addressModel!.locality
+                                        ..landmark = controller.addAddressModel
+                                                .value.landmark ??
+                                            addressModel!.landmark
+                                        ..location = controller.addAddressModel
+                                                .value.location ??
+                                            addressModel!.location;
 
-                                      if (addressId == null || addressId!.isEmpty) {
-                                        await controller.saveAddress(updatedAddress);
+                                      if (addressId == null ||
+                                          addressId!.isEmpty) {
+                                        await controller
+                                            .saveAddress(updatedAddress);
                                       } else {
-                                        await controller.updateAddress(addressId!, updatedAddress);
+                                        await controller.updateAddress(
+                                            addressId!, updatedAddress);
                                       }
 
                                       Get.back(result: true);
@@ -554,7 +716,14 @@ class CommonTile extends StatelessWidget {
   Color? iconColor;
   Function() onPress;
 
-  CommonTile({super.key, this.title, this.icon, this.backgroundColor, this.textColor, this.iconColor, required this.onPress});
+  CommonTile(
+      {super.key,
+      this.title,
+      this.icon,
+      this.backgroundColor,
+      this.textColor,
+      this.iconColor,
+      required this.onPress});
 
   @override
   Widget build(BuildContext context) {
@@ -564,7 +733,8 @@ class CommonTile extends StatelessWidget {
         child: Container(
           margin: const EdgeInsets.only(right: 10),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(color: backgroundColor, borderRadius: BorderRadius.circular(20)),
+          decoration: BoxDecoration(
+              color: backgroundColor, borderRadius: BorderRadius.circular(20)),
           child: Row(
             children: [
               SvgPicture.asset(
@@ -572,7 +742,11 @@ class CommonTile extends StatelessWidget {
                 color: iconColor,
               ),
               spaceW(width: 8),
-              TextCustom(title: title!, fontFamily: FontFamily.medium, fontSize: 14, color: textColor),
+              TextCustom(
+                  title: title!,
+                  fontFamily: FontFamily.medium,
+                  fontSize: 14,
+                  color: textColor),
             ],
           ),
         ),

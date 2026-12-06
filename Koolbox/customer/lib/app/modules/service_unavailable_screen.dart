@@ -7,7 +7,9 @@ class ServiceUnavailableScreen extends StatelessWidget {
   final String message;
 
   const ServiceUnavailableScreen(
-      {super.key, this.message = "It looks like our service is currently not available in your area. We’re constantly expanding and hope to reach your location soon."});
+      {super.key,
+      this.message =
+          "It looks like our service is currently not available in your area. We’re constantly expanding and hope to reach your location soon."});
 
   @override
   Widget build(BuildContext context) {

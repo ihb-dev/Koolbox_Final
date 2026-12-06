@@ -28,11 +28,14 @@ class SplashScreenView extends GetView<SplashScreenController> {
             // color: AppColors.primary300,
             decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  stops: const [0.0, 0.0],
-                  colors: [const Color(0xffE7E7FD).withOpacity(0.65), Color(0xffE6FEF1)],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                )),
+              stops: const [0.0, 0.0],
+              colors: [
+                const Color(0xffE7E7FD).withOpacity(0.65),
+                Color(0xffE6FEF1)
+              ],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            )),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.center,

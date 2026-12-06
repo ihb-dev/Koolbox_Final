@@ -294,7 +294,7 @@ class DriverSettingsView extends GetView<DriverSettingsController> {
                                                 prefix: Padding(
                                                   padding: paddingEdgeInsets(vertical: 10, horizontal: 10),
                                                   child: TextCustom(
-                                                    title: '${Constant.currencyModel!.symbol}',
+                                                    title: '${Constant.currencyDisplaySymbol}',
                                                     color: AppThemeData.lynch500,
                                                     fontSize: 18,
                                                   ),
@@ -312,7 +312,7 @@ class DriverSettingsView extends GetView<DriverSettingsController> {
                                                 prefix: Padding(
                                                   padding: paddingEdgeInsets(vertical: 10, horizontal: 10),
                                                   child: TextCustom(
-                                                    title: '${Constant.currencyModel!.symbol}',
+                                                    title: '${Constant.currencyDisplaySymbol}',
                                                     color: AppThemeData.lynch500,
                                                     fontSize: 18,
                                                   ),
@@ -333,7 +333,7 @@ class DriverSettingsView extends GetView<DriverSettingsController> {
                                                 prefix: Padding(
                                                   padding: paddingEdgeInsets(vertical: 10, horizontal: 10),
                                                   child: TextCustom(
-                                                    title: '${Constant.currencyModel!.symbol}',
+                                                    title: '${Constant.currencyDisplaySymbol}',
                                                     color: AppThemeData.lynch500,
                                                     fontSize: 18,
                                                   ),
@@ -611,7 +611,7 @@ class DriverSettingsView extends GetView<DriverSettingsController> {
                                                 prefix: Padding(
                                                   padding: paddingEdgeInsets(vertical: 10, horizontal: 10),
                                                   child: TextCustom(
-                                                    title: '${Constant.currencyModel!.symbol}',
+                                                    title: '${Constant.currencyDisplaySymbol}',
                                                     color: AppThemeData.lynch500,
                                                     fontSize: 18,
                                                   ),
@@ -629,7 +629,7 @@ class DriverSettingsView extends GetView<DriverSettingsController> {
                                                 prefix: Padding(
                                                   padding: paddingEdgeInsets(vertical: 10, horizontal: 10),
                                                   child: TextCustom(
-                                                    title: '${Constant.currencyModel!.symbol}',
+                                                    title: '${Constant.currencyDisplaySymbol}',
                                                     color: AppThemeData.lynch500,
                                                     fontSize: 18,
                                                   ),
@@ -650,7 +650,7 @@ class DriverSettingsView extends GetView<DriverSettingsController> {
                                                 prefix: Padding(
                                                   padding: paddingEdgeInsets(vertical: 10, horizontal: 10),
                                                   child: TextCustom(
-                                                    title: '${Constant.currencyModel!.symbol}',
+                                                    title: '${Constant.currencyDisplaySymbol}',
                                                     color: AppThemeData.lynch500,
                                                     fontSize: 18,
                                                   ),

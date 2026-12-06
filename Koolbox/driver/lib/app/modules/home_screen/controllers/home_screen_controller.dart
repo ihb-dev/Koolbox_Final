@@ -9,7 +9,6 @@ import 'package:driver/app/models/customer_user_model.dart';
 import 'package:driver/app/models/order_model.dart';
 import 'package:driver/app/models/owner_model.dart';
 import 'package:driver/app/models/positions_model.dart';
-import 'package:driver/app/models/reject_driver_reason_model.dart';
 import 'package:driver/app/models/vendor_model.dart';
 import 'package:driver/app/modules/home_screen/views/widget/reject_order.dart';
 import 'package:driver/app/widget/global_widgets.dart';
@@ -54,7 +53,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
   RxBool isOrderDataLoading = true.obs;
   RxBool isRestaurantDataLoading = true.obs;
 
-  Rx<TextEditingController> otherRejectReasonController = TextEditingController().obs;
+  Rx<TextEditingController> otherRejectReasonController =
+      TextEditingController().obs;
   RxString selectedRejectOrderReason = "".obs;
 
   Rx<VendorModel> restaurantModel = VendorModel().obs;
@@ -176,20 +176,24 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
         OrderStatus.driverPickup,
       };
       final currentOrderStatus = orderModel.value.orderStatus;
-      if (currentOrderStatus != null && busyStatuses.contains(currentOrderStatus)) {
+      final hasActiveOrders =
+          (Constant.driverUserModel?.activeOrderIds?.isNotEmpty ?? false);
+      if ((currentOrderStatus != null &&
+              busyStatuses.contains(currentOrderStatus)) ||
+          hasActiveOrders) {
         return;
       }
       try {
         Constant.driverUserModel?.isOnline = false;
-        Constant.driverUserModel?.status = "free";
         Constant.isDriverOnline.value = false;
       } catch (_) {}
       FirebaseFirestore.instance
           .collection(CollectionName.driver)
           .doc(uid)
-          .update({'isOnline': false, 'status': 'free'});
+          .update({'isOnline': false});
     } catch (e, stack) {
-      developer.log('Error marking driver offline on app exit', error: e, stackTrace: stack);
+      developer.log('Error marking driver offline on app exit',
+          error: e, stackTrace: stack);
     }
   }
 
@@ -229,9 +233,12 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
 
   Future<void> addMarkerSetup() async {
     try {
-      final Uint8List dropUint8List = await Constant().getBytesFromAsset('assets/icons/ic_drop_in_map.png', 80);
-      final Uint8List bikeUint8List = await Constant().getBytesFromAsset('assets/icons/ic_bike.png', 80);
-      final Uint8List customerUint8List = await Constant().getBytesFromAsset('assets/icons/ic_customer.png', 80);
+      final Uint8List dropUint8List = await Constant()
+          .getBytesFromAsset('assets/icons/ic_drop_in_map.png', 80);
+      final Uint8List bikeUint8List =
+          await Constant().getBytesFromAsset('assets/icons/ic_bike.png', 80);
+      final Uint8List customerUint8List = await Constant()
+          .getBytesFromAsset('assets/icons/ic_customer.png', 80);
 
       dropIcon = BitmapDescriptor.fromBytes(dropUint8List);
       bikeIcon = BitmapDescriptor.fromBytes(bikeUint8List);
@@ -260,7 +267,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
       interval: 8000,
       // 🔥 FIX: avoid too-large distanceFilter blocking nearby updates
       distanceFilter: (() {
-        final parsed = double.tryParse(Constant.driverLocationUpdate.toString()) ?? 10.0;
+        final parsed =
+            double.tryParse(Constant.driverLocationUpdate.toString()) ?? 10.0;
         // cap to keep driver moving updates smooth in city
         return parsed > 25 ? 25.0 : parsed;
       })(),
@@ -274,20 +282,25 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
 
       // 🔥 allow updates even when accuracy fluctuates slightly
       if ((data.accuracy ?? 0) > 60) return;
-      locationDataConstant.value = LocationLatLng(latitude: data.latitude!, longitude: data.longitude!);
+      locationDataConstant.value =
+          LocationLatLng(latitude: data.latitude!, longitude: data.longitude!);
       await updateDriverFirestore(data);
     });
   }
 
   Future<void> updateDriverFirestore(loc.LocationData data) async {
-    if (DateTime.now().difference(_lastFirestoreUpdate) < firestoreThrottle) return;
+    if (DateTime.now().difference(_lastFirestoreUpdate) < firestoreThrottle)
+      return;
     _lastFirestoreUpdate = DateTime.now();
 
-    final driver = await FireStoreUtils.getDriverUserProfile(FireStoreUtils.getCurrentUid());
+    final driver = await FireStoreUtils.getDriverUserProfile(
+        FireStoreUtils.getCurrentUid());
     if (driver == null) return;
 
-    driver.location = LocationLatLng(latitude: data.latitude!, longitude: data.longitude!);
-    final GeoFirePoint geo = GeoFlutterFire().point(latitude: data.latitude!, longitude: data.longitude!);
+    driver.location =
+        LocationLatLng(latitude: data.latitude!, longitude: data.longitude!);
+    final GeoFirePoint geo = GeoFlutterFire()
+        .point(latitude: data.latitude!, longitude: data.longitude!);
     driver.position = Positions(geoPoint: geo.geoPoint, geohash: geo.hash);
     driver.rotation = data.heading;
 
@@ -306,7 +319,11 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
       // 🔥 cancel previous driver listener
       await _driverSub?.cancel();
 
-      _driverSub = FireStoreUtils.fireStore.collection(CollectionName.driver).doc(FireStoreUtils.getCurrentUid()).snapshots().listen((event) async {
+      _driverSub = FireStoreUtils.fireStore
+          .collection(CollectionName.driver)
+          .doc(FireStoreUtils.getCurrentUid())
+          .snapshots()
+          .listen((event) async {
         try {
           if (!event.exists) {
             _clearOrderState();
@@ -317,7 +334,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
           driverUserModel.value = DriverUserModel.fromJson(event.data()!);
 
           driverStatus.value = driverUserModel.value.isOnline ?? false;
-          Constant.isDriverOnline.value = driverUserModel.value.isOnline ?? false;
+          Constant.isDriverOnline.value =
+              driverUserModel.value.isOnline ?? false;
           Constant.driverUserModel = driverUserModel.value;
 
           final loc = driverUserModel.value.location;
@@ -342,7 +360,9 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
           // 🚀 LIVE NAVIGATION (RUNS ON EVERY DRIVER UPDATE)
           // =========================================================
 
-          if (_listeningOrderId != null && _listeningOrderId!.isNotEmpty && orderModel.value.id != null) {
+          if (_listeningOrderId != null &&
+              _listeningOrderId!.isNotEmpty &&
+              orderModel.value.id != null) {
             if (Constant.selectedMap == "Google Map") {
               // update marker always
               updateGoogleDriverMarker(driverLatLng);
@@ -354,7 +374,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
             } else {
               // OSM: update driver marker cheaply, throttle route API calls
               _updateOSMDriverMarker(driverLatLng);
-              if (DateTime.now().difference(_lastOsmRouteFetch) > _osmRouteThrottle) {
+              if (DateTime.now().difference(_lastOsmRouteFetch) >
+                  _osmRouteThrottle) {
                 await getOSMDirection();
               }
             }
@@ -369,7 +390,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
           // Sync listeners for all active orders
           _syncAllOrderListeners(allOrderIds);
 
-          final currentOrderId = allOrderIds.isNotEmpty ? allOrderIds.first : null;
+          final currentOrderId =
+              allOrderIds.isNotEmpty ? allOrderIds.first : null;
 
           // 🚫 no order assigned
           if (currentOrderId == null || currentOrderId.isEmpty) {
@@ -393,7 +415,11 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
           // =========================================================
           // 📦 ORDER LISTENER (ONLY ORDER STATE)
           // =========================================================
-          _orderSub = FireStoreUtils.fireStore.collection(CollectionName.orders).doc(currentOrderId).snapshots().listen((orderEvent) async {
+          _orderSub = FireStoreUtils.fireStore
+              .collection(CollectionName.orders)
+              .doc(currentOrderId)
+              .snapshots()
+              .listen((orderEvent) async {
             try {
               if (!orderEvent.exists) {
                 developer.log("📦 Order $currentOrderId does not exist");
@@ -402,17 +428,20 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
               }
 
               final newOrder = OrderModel.fromJson(orderEvent.data()!);
-              developer.log("📦 Order $currentOrderId status=${newOrder.orderStatus} driverId=${newOrder.driverId}");
+              developer.log(
+                  "📦 Order $currentOrderId status=${newOrder.orderStatus} driverId=${newOrder.driverId}");
 
               // 🚫 not my order (auto-rejected / reassigned)
               if (newOrder.driverId != FireStoreUtils.getCurrentUid()) {
-                developer.log("📦 Order $currentOrderId not my order — removing");
+                developer
+                    .log("📦 Order $currentOrderId not my order — removing");
                 _removeOrderAndSwitchNext(currentOrderId);
                 return;
               }
 
               // 🚫 completed/cancelled
-              if (newOrder.orderStatus == OrderStatus.orderComplete || newOrder.orderStatus == OrderStatus.orderCancel) {
+              if (newOrder.orderStatus == OrderStatus.orderComplete ||
+                  newOrder.orderStatus == OrderStatus.orderCancel) {
                 developer.log("📦 Order $currentOrderId finished — removing");
                 _removeOrderAndSwitchNext(currentOrderId);
                 return;
@@ -421,7 +450,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
               orderModel.value = newOrder;
 
               // Ensure primary order is in activeOrders immediately
-              final idx = activeOrders.indexWhere((o) => o.id == currentOrderId);
+              final idx =
+                  activeOrders.indexWhere((o) => o.id == currentOrderId);
               if (idx >= 0) {
                 activeOrders[idx] = newOrder;
               } else {
@@ -442,7 +472,9 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
                 _isRouteReady = false;
               }
 
-              await restaurantAndCustomerData(orderModel.value.vendorId.toString(), orderModel.value.customerId.toString());
+              await restaurantAndCustomerData(
+                  orderModel.value.vendorId.toString(),
+                  orderModel.value.customerId.toString());
 
               // Sync data maps for stacked UI
               if (restaurantModel.value.id != null) {
@@ -462,7 +494,9 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
               // Use fresh driver location (not stale closure value)
               // =========================================================
               final currentLoc = driverUserModel.value.location;
-              final currentDriverLatLng = (currentLoc != null && currentLoc.latitude != null && currentLoc.longitude != null)
+              final currentDriverLatLng = (currentLoc != null &&
+                      currentLoc.latitude != null &&
+                      currentLoc.longitude != null)
                   ? LatLng(currentLoc.latitude!, currentLoc.longitude!)
                   : null;
 
@@ -486,7 +520,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
               isOrderDataLoading.value = false;
               update();
             } catch (e, stack) {
-              developer.log("Order listener error", error: e, stackTrace: stack);
+              developer.log("Order listener error",
+                  error: e, stackTrace: stack);
             }
           });
 
@@ -551,7 +586,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
 
   void _syncAllOrderListeners(List<String> orderIds) {
     // Remove listeners for orders no longer active
-    final staleIds = _orderSubs.keys.where((id) => !orderIds.contains(id)).toList();
+    final staleIds =
+        _orderSubs.keys.where((id) => !orderIds.contains(id)).toList();
     for (final id in staleIds) {
       _orderSubs[id]?.cancel();
       _orderSubs.remove(id);
@@ -580,7 +616,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
             _removeOrderAndSwitchNext(orderId);
             return;
           }
-          if (order.orderStatus == OrderStatus.orderComplete || order.orderStatus == OrderStatus.orderCancel) {
+          if (order.orderStatus == OrderStatus.orderComplete ||
+              order.orderStatus == OrderStatus.orderCancel) {
             _removeOrderAndSwitchNext(orderId);
             return;
           }
@@ -594,11 +631,14 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
 
           // Load restaurant/customer data if not cached
           if (!restaurantDataMap.containsKey(orderId)) {
-            final restaurant = await FireStoreUtils.getRestaurant(order.vendorId.toString());
+            final restaurant =
+                await FireStoreUtils.getRestaurant(order.vendorId.toString());
             if (restaurant != null) restaurantDataMap[orderId] = restaurant;
-            final customer = await FireStoreUtils.getCustomerUserData(order.customerId.toString());
+            final customer = await FireStoreUtils.getCustomerUserData(
+                order.customerId.toString());
             if (customer != null) customerDataMap[orderId] = customer;
-            final owner = await FireStoreUtils.getOwnerProfile(restaurant?.ownerId.toString() ?? '');
+            final owner = await FireStoreUtils.getOwnerProfile(
+                restaurant?.ownerId.toString() ?? '');
             if (owner != null) ownerDataMap[orderId] = owner;
             activeOrders.refresh();
           }
@@ -611,30 +651,38 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
 
   Future<void> updateDriverIsOnline() async {
     try {
-      Constant.driverUserModel!.isOnline = driverStatus.value;
+      final driver = Constant.driverUserModel;
+      if (driver == null) return;
 
-      if (driverStatus.value == false) {
-        if (Constant.driverUserModel!.activeOrderIds != null && Constant.driverUserModel!.activeOrderIds!.isNotEmpty) {
-          orderModel.value.orderStatus = OrderStatus.driverRejected;
-          orderModel.value.driverId = null;
-          orderModel.value.rejectedDriverIds ??= [];
-          orderModel.value.rejectedDriverIds!.add(FireStoreUtils.getCurrentUid());
-          FireStoreUtils.updateOrder(orderModel.value);
-
-          /// REMOVE ORDER FROM DRIVER
-          Constant.driverUserModel!.activeOrderIds = [];
-          Constant.driverUserModel!.status = "free";
-        }
-
-        _clearOrderState();
+      if (!driverStatus.value && (driver.activeOrderIds?.isNotEmpty ?? false)) {
+        // Assignment state is server-owned. A driver must finish or explicitly
+        // reject every active order before going offline.
+        driverStatus.value = true;
+        Constant.isDriverOnline.value = true;
+        ShowToastDialog.showToast(
+            "Finish or reject your active orders before going offline.".tr);
         update();
-      } else {
-        updateCurrentLocation();
+        return;
       }
 
-      await FireStoreUtils.updateDriverUser(Constant.driverUserModel!);
+      final previousOnline = driver.isOnline ?? false;
+      driver.isOnline = driverStatus.value;
+      if (driverStatus.value) {
+        updateCurrentLocation();
+      } else {
+        _clearOrderState();
+        update();
+      }
+
+      if (!await FireStoreUtils.updateDriverUser(driver)) {
+        driver.isOnline = previousOnline;
+        driverStatus.value = previousOnline;
+        Constant.isDriverOnline.value = previousOnline;
+        update();
+      }
     } catch (e, stack) {
-      developer.log("Error in updateDriverIsOnline", error: e, stackTrace: stack);
+      developer.log("Error in updateDriverIsOnline",
+          error: e, stackTrace: stack);
     }
   }
 
@@ -643,7 +691,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
     try {
       String googleMapsUrl = "";
 
-      if (orderModel.value.orderStatus == OrderStatus.driverAssigned || orderModel.value.orderStatus == OrderStatus.driverAccepted) {
+      if (orderModel.value.orderStatus == OrderStatus.driverAssigned ||
+          orderModel.value.orderStatus == OrderStatus.driverAccepted) {
         googleMapsUrl =
             "https://www.google.com/maps/dir/?api=1&origin=${driverUserModel.value.location!.latitude},${driverUserModel.value.location!.longitude}&destination=${orderModel.value.vendorAddress!.location!.latitude},${orderModel.value.vendorAddress!.location!.longitude}&travelmode=driving";
       } else if (orderModel.value.orderStatus == OrderStatus.driverPickup) {
@@ -685,8 +734,12 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
       // =========================================================
       // 🚀 SMART CACHE GUARD (allow reroute if driver moved far)
       // =========================================================
-      if (!forceReroute && _cachedRouteTime != null && DateTime.now().difference(_cachedRouteTime!) < const Duration(minutes: 3)) {
-        if (_cachedPolylineCoordinates != null && _cachedPolylineCoordinates!.isNotEmpty) {
+      if (!forceReroute &&
+          _cachedRouteTime != null &&
+          DateTime.now().difference(_cachedRouteTime!) <
+              const Duration(minutes: 3)) {
+        if (_cachedPolylineCoordinates != null &&
+            _cachedPolylineCoordinates!.isNotEmpty) {
           final firstPoint = _cachedPolylineCoordinates!.first;
 
           final distFromRouteStart = calculateDistanceMeters(
@@ -713,19 +766,23 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
 
       switch (orderModel.value.orderStatus) {
         case OrderStatus.driverAssigned:
-          origin = PointLatLng(restaurantLoc.latitude!, restaurantLoc.longitude!);
-          destination = PointLatLng(customerLoc.latitude!, customerLoc.longitude!);
+          origin =
+              PointLatLng(restaurantLoc.latitude!, restaurantLoc.longitude!);
+          destination =
+              PointLatLng(customerLoc.latitude!, customerLoc.longitude!);
           break;
 
         case OrderStatus.driverAccepted:
         case OrderStatus.orderOnReady:
           origin = PointLatLng(driverLoc.latitude!, driverLoc.longitude!);
-          destination = PointLatLng(restaurantLoc.latitude!, restaurantLoc.longitude!);
+          destination =
+              PointLatLng(restaurantLoc.latitude!, restaurantLoc.longitude!);
           break;
 
         case OrderStatus.driverPickup:
           origin = PointLatLng(driverLoc.latitude!, driverLoc.longitude!);
-          destination = PointLatLng(customerLoc.latitude!, customerLoc.longitude!);
+          destination =
+              PointLatLng(customerLoc.latitude!, customerLoc.longitude!);
           break;
 
         default:
@@ -734,7 +791,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
 
       String round6(double v) => v.toStringAsFixed(4);
 
-      final routeHash = '${round6(origin.latitude)},${round6(origin.longitude)}-'
+      final routeHash =
+          '${round6(origin.latitude)},${round6(origin.longitude)}-'
           '${round6(destination.latitude)},${round6(destination.longitude)}';
       // =========================================================
       // 🚀 SERVE FROM CACHE
@@ -754,7 +812,9 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
       // =========================================================
       _lastRerouteTime = DateTime.now();
 
-      final polylineCoordinates = await Constant.fetchGoogleRoute(origin, destination, forceReroute, waypoints: []);
+      final polylineCoordinates = await Constant.fetchGoogleRoute(
+          origin, destination, forceReroute,
+          waypoints: []);
 
       if (polylineCoordinates.isEmpty) return;
 
@@ -838,7 +898,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
     }
 
     // 🛡️ FINAL SAFETY BEFORE ACCESS
-    if (_activeGoogleRoutePoints.isEmpty || nearestIndex >= _activeGoogleRoutePoints.length) {
+    if (_activeGoogleRoutePoints.isEmpty ||
+        nearestIndex >= _activeGoogleRoutePoints.length) {
       return;
     }
 
@@ -865,7 +926,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
 
     // 🚨 reroute if far away
     if (distFromRoute > _rerouteThreshold) {
-      if (DateTime.now().difference(_lastRerouteTime) > const Duration(seconds: 25)) {
+      if (DateTime.now().difference(_lastRerouteTime) >
+          const Duration(seconds: 25)) {
         _lastRerouteTime = DateTime.now();
         getDirections(forceReroute: true);
       }
@@ -911,18 +973,24 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
 
   double _deg2rad(double deg) => deg * (math.pi / 180);
 
-  double calculateDistanceMeters(double lat1, double lon1, double lat2, double lon2) {
+  double calculateDistanceMeters(
+      double lat1, double lon1, double lat2, double lon2) {
     const double R = 6371000; // meters
     final dLat = _deg2rad(lat2 - lat1);
     final dLon = _deg2rad(lon2 - lon1);
 
-    final a = sin(dLat / 2) * sin(dLat / 2) + cos(_deg2rad(lat1)) * cos(_deg2rad(lat2)) * sin(dLon / 2) * sin(dLon / 2);
+    final a = sin(dLat / 2) * sin(dLat / 2) +
+        cos(_deg2rad(lat1)) *
+            cos(_deg2rad(lat2)) *
+            sin(dLon / 2) *
+            sin(dLon / 2);
 
     final c = 2 * atan2(sqrt(a), sqrt(1 - a));
     return R * c;
   }
 
-  void _updateGoogleMarkers(LocationLatLng restaurantLoc, LocationLatLng customerLoc, LocationLatLng driverLoc) {
+  void _updateGoogleMarkers(LocationLatLng restaurantLoc,
+      LocationLatLng customerLoc, LocationLatLng driverLoc) {
     markers.clear();
 
     markers['driver'] = Marker(
@@ -942,7 +1010,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
       );
     }
 
-    if (orderModel.value.orderStatus == OrderStatus.driverAssigned || orderModel.value.orderStatus == OrderStatus.driverPickup) {
+    if (orderModel.value.orderStatus == OrderStatus.driverAssigned ||
+        orderModel.value.orderStatus == OrderStatus.driverPickup) {
       markers['customer'] = Marker(
         markerId: const MarkerId('customer'),
         position: LatLng(customerLoc.latitude!, customerLoc.longitude!),
@@ -956,17 +1025,28 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
   void updateGoogleDriverMarker(LatLng pos) {
     final LatLng from = _lastDriverPos ?? pos;
     if (_lastDriverPos == null) {
-      markers['driver'] = Marker(markerId: const MarkerId('driver'), position: pos, icon: bikeIcon ?? BitmapDescriptor.defaultMarker, anchor: const Offset(0.5, 0.5));
+      markers['driver'] = Marker(
+          markerId: const MarkerId('driver'),
+          position: pos,
+          icon: bikeIcon ?? BitmapDescriptor.defaultMarker,
+          anchor: const Offset(0.5, 0.5));
       _lastDriverPos = pos;
       update();
     } else {
-      final distance = _calculateDistanceMeters(from.latitude, from.longitude, pos.latitude, pos.longitude);
+      final distance = _calculateDistanceMeters(
+          from.latitude, from.longitude, pos.latitude, pos.longitude);
       if (distance < 2.0) {
-        markers['driver'] = Marker(markerId: const MarkerId('driver'), position: pos, icon: bikeIcon ?? BitmapDescriptor.defaultMarker, anchor: const Offset(0.5, 0.5));
+        markers['driver'] = Marker(
+            markerId: const MarkerId('driver'),
+            position: pos,
+            icon: bikeIcon ?? BitmapDescriptor.defaultMarker,
+            anchor: const Offset(0.5, 0.5));
         _lastDriverPos = pos;
         update();
       } else {
-        _animateDriverMarker(from, pos, steps: (distance > 50 ? 20 : 8), duration: const Duration(milliseconds: 600));
+        _animateDriverMarker(from, pos,
+            steps: (distance > 50 ? 20 : 8),
+            duration: const Duration(milliseconds: 600));
       }
     }
 
@@ -977,7 +1057,9 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _animateDriverMarker(LatLng from, LatLng to, {int steps = 8, Duration duration = const Duration(milliseconds: 600)}) async {
+  Future<void> _animateDriverMarker(LatLng from, LatLng to,
+      {int steps = 8,
+      Duration duration = const Duration(milliseconds: 600)}) async {
     _markerAnimId++;
     final int animId = _markerAnimId;
     final double latStep = (to.latitude - from.latitude) / steps;
@@ -986,8 +1068,13 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
 
     for (int i = 1; i <= steps; i++) {
       if (animId != _markerAnimId) return;
-      final LatLng pos = LatLng(from.latitude + latStep * i, from.longitude + lngStep * i);
-      markers['driver'] = Marker(markerId: const MarkerId('driver'), position: pos, icon: bikeIcon ?? BitmapDescriptor.defaultMarker, anchor: const Offset(0.5, 0.5));
+      final LatLng pos =
+          LatLng(from.latitude + latStep * i, from.longitude + lngStep * i);
+      markers['driver'] = Marker(
+          markerId: const MarkerId('driver'),
+          position: pos,
+          icon: bikeIcon ?? BitmapDescriptor.defaultMarker,
+          anchor: const Offset(0.5, 0.5));
       update();
       await Future.delayed(Duration(milliseconds: stepDelay));
     }
@@ -1005,11 +1092,15 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
       final restaurantLoc = orderModel.value.vendorAddress?.location;
       final customerLoc = orderModel.value.customerAddress?.location;
 
-      if (driverLoc == null || restaurantLoc == null || customerLoc == null) return;
+      if (driverLoc == null || restaurantLoc == null || customerLoc == null)
+        return;
 
-      final driverLatLng = latlang.LatLng(driverLoc.latitude!, driverLoc.longitude!);
-      final restaurantLatLng = latlang.LatLng(restaurantLoc.latitude!, restaurantLoc.longitude!);
-      final customerLatLng = latlang.LatLng(customerLoc.latitude!, customerLoc.longitude!);
+      final driverLatLng =
+          latlang.LatLng(driverLoc.latitude!, driverLoc.longitude!);
+      final restaurantLatLng =
+          latlang.LatLng(restaurantLoc.latitude!, restaurantLoc.longitude!);
+      final customerLatLng =
+          latlang.LatLng(customerLoc.latitude!, customerLoc.longitude!);
 
       late latlang.LatLng origin;
       late latlang.LatLng destination;
@@ -1017,7 +1108,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
       if (orderModel.value.orderStatus == OrderStatus.driverAssigned) {
         origin = restaurantLatLng;
         destination = customerLatLng;
-      } else if (orderModel.value.orderStatus == OrderStatus.driverAccepted || orderModel.value.orderStatus == OrderStatus.orderOnReady) {
+      } else if (orderModel.value.orderStatus == OrderStatus.driverAccepted ||
+          orderModel.value.orderStatus == OrderStatus.orderOnReady) {
         origin = driverLatLng;
         destination = restaurantLatLng;
       } else if (orderModel.value.orderStatus == OrderStatus.driverPickup) {
@@ -1031,7 +1123,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
 
       // Cache check — skip OSRM API if route hash unchanged and cache fresh
       String r4(double v) => v.toStringAsFixed(4);
-      final routeHash = '${r4(origin.latitude)},${r4(origin.longitude)}-${r4(destination.latitude)},${r4(destination.longitude)}';
+      final routeHash =
+          '${r4(origin.latitude)},${r4(origin.longitude)}-${r4(destination.latitude)},${r4(destination.longitude)}';
 
       if (!forceReroute &&
           _osmCachedRouteHash == routeHash &&
@@ -1060,7 +1153,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
   }
 
   void _updateOSMDriverMarker(LatLng driverLatLng) {
-    final osmDriver = latlang.LatLng(driverLatLng.latitude, driverLatLng.longitude);
+    final osmDriver =
+        latlang.LatLng(driverLatLng.latitude, driverLatLng.longitude);
     _setOSMMarker(
       key: const ValueKey('driver'),
       point: osmDriver,
@@ -1073,7 +1167,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
     }
   }
 
-  void _updateMarkers(latlang.LatLng driver, latlang.LatLng restaurant, latlang.LatLng customer) {
+  void _updateMarkers(latlang.LatLng driver, latlang.LatLng restaurant,
+      latlang.LatLng customer) {
     _setOSMMarker(
       key: const ValueKey('driver'),
       point: driver,
@@ -1091,7 +1186,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
       osmMarkers.removeWhere((m) => m.key == const ValueKey('restaurant'));
     }
 
-    if (orderModel.value.orderStatus == OrderStatus.driverAssigned || orderModel.value.orderStatus == OrderStatus.driverPickup) {
+    if (orderModel.value.orderStatus == OrderStatus.driverAssigned ||
+        orderModel.value.orderStatus == OrderStatus.driverPickup) {
       _setOSMMarker(
         key: const ValueKey('customer'),
         point: customer,
@@ -1102,9 +1198,14 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
     }
   }
 
-  void _setOSMMarker({required ValueKey key, required latlang.LatLng point, required Widget child, double size = 30}) {
+  void _setOSMMarker(
+      {required ValueKey key,
+      required latlang.LatLng point,
+      required Widget child,
+      double size = 30}) {
     final index = osmMarkers.indexWhere((m) => m.key == key);
-    final marker = osmMap.Marker(key: key, point: point, width: size, height: size, child: child);
+    final marker = osmMap.Marker(
+        key: key, point: point, width: size, height: size, child: child);
     if (index == -1) {
       osmMarkers.add(marker);
     } else {
@@ -1129,7 +1230,9 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
       final data = json.decode(response.body);
       final coords = data['routes'][0]['geometry']['coordinates'];
 
-      final points = coords.map<latlang.LatLng>((c) => latlang.LatLng(c[1], c[0])).toList();
+      final points = coords
+          .map<latlang.LatLng>((c) => latlang.LatLng(c[1], c[0]))
+          .toList();
 
       if (points.length < 2) {
         polyline.clear();
@@ -1148,7 +1251,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
   // -------------------- Smoothing helpers (RDP + densify) --------------------
   double _perpendicularDistanceMeters(LatLng p, LatLng a, LatLng b) {
     if (a.latitude == b.latitude && a.longitude == b.longitude) {
-      return _calculateDistanceMeters(p.latitude, p.longitude, a.latitude, a.longitude);
+      return _calculateDistanceMeters(
+          p.latitude, p.longitude, a.latitude, a.longitude);
     }
 
     final double A = p.latitude - a.latitude;
@@ -1183,7 +1287,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
     double maxDist = 0.0;
 
     for (int i = 1; i < points.length - 1; i++) {
-      final d = _perpendicularDistanceMeters(points[i], points.first, points.last);
+      final d =
+          _perpendicularDistanceMeters(points[i], points.first, points.last);
       if (d > maxDist) {
         index = i;
         maxDist = d;
@@ -1191,8 +1296,10 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
     }
 
     if (maxDist > epsilonMeters) {
-      final List<LatLng> res1 = _rdpSimplify(points.sublist(0, index + 1), epsilonMeters);
-      final List<LatLng> res2 = _rdpSimplify(points.sublist(index, points.length), epsilonMeters);
+      final List<LatLng> res1 =
+          _rdpSimplify(points.sublist(0, index + 1), epsilonMeters);
+      final List<LatLng> res2 =
+          _rdpSimplify(points.sublist(index, points.length), epsilonMeters);
       return [...res1.sublist(0, res1.length - 1), ...res2];
     } else {
       return [points.first, points.last];
@@ -1207,7 +1314,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
       final a = points[i];
       final b = points[i + 1];
       out.add(a);
-      final dist = _calculateDistanceMeters(a.latitude, a.longitude, b.latitude, b.longitude);
+      final dist = _calculateDistanceMeters(
+          a.latitude, a.longitude, b.latitude, b.longitude);
       if (dist > maxSegmentLengthMeters) {
         final int steps = (dist / maxSegmentLengthMeters).ceil();
         for (int s = 1; s < steps; s++) {
@@ -1224,11 +1332,16 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
 
   // -------------------- Utilities --------------------
 
-  double _calculateDistanceMeters(double lat1, double lon1, double lat2, double lon2) {
+  double _calculateDistanceMeters(
+      double lat1, double lon1, double lat2, double lon2) {
     const double R = 6371000;
     final double dLat = _deg2rad(lat2 - lat1);
     final double dLon = _deg2rad(lon2 - lon1);
-    final double a = math.sin(dLat / 2) * math.sin(dLat / 2) + math.cos(_deg2rad(lat1)) * math.cos(_deg2rad(lat2)) * math.sin(dLon / 2) * math.sin(dLon / 2);
+    final double a = math.sin(dLat / 2) * math.sin(dLat / 2) +
+        math.cos(_deg2rad(lat1)) *
+            math.cos(_deg2rad(lat2)) *
+            math.sin(dLon / 2) *
+            math.sin(dLon / 2);
     final double c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
     return R * c;
   }
@@ -1237,7 +1350,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
     if (_activeGoogleRoutePoints.length < 2) return 16.0;
     final first = _activeGoogleRoutePoints.first;
     final last = _activeGoogleRoutePoints.last;
-    final dist = _calculateDistanceMeters(first.latitude, first.longitude, last.latitude, last.longitude);
+    final dist = _calculateDistanceMeters(
+        first.latitude, first.longitude, last.latitude, last.longitude);
 
     if (dist > 50000) return 8.5;
     if (dist > 20000) return 10.5;
@@ -1274,7 +1388,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
       return;
     }
 
-    _stackedTimerInstances[orderId] = Timer.periodic(const Duration(seconds: 1), (t) {
+    _stackedTimerInstances[orderId] =
+        Timer.periodic(const Duration(seconds: 1), (t) {
       final current = stackedTimers[orderId] ?? 0;
       if (current <= 0) {
         t.cancel();
@@ -1308,7 +1423,9 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
       if (remainingSeconds.value <= 1) {
         t.cancel();
         stopTimer();
-        if (driverUserModel.value.vendorId != null && driverUserModel.value.vendorId!.isNotEmpty) autoRejectAssignedOrder(orderId);
+        if (driverUserModel.value.vendorId != null &&
+            driverUserModel.value.vendorId!.isNotEmpty)
+          autoRejectAssignedOrder(orderId);
       } else {
         remainingSeconds.value--;
       }
@@ -1365,7 +1482,10 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
 
   Future<void> autoRejectAssignedOrder(String orderId) async {
     try {
-      final orderDoc = await FireStoreUtils.fireStore.collection(CollectionName.orders).doc(orderId).get();
+      final orderDoc = await FireStoreUtils.fireStore
+          .collection(CollectionName.orders)
+          .doc(orderId)
+          .get();
       if (!orderDoc.exists) return;
       final order = OrderModel.fromJson(orderDoc.data()!);
       if (order.driverId != FireStoreUtils.getCurrentUid()) return;
@@ -1382,28 +1502,18 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
       _removeOrderAndSwitchNext(orderId);
       updateCurrentLocation();
     } catch (e, stack) {
-      developer.log("Error in autoRejectAssignedOrder", error: e, stackTrace: stack);
+      developer.log("Error in autoRejectAssignedOrder",
+          error: e, stackTrace: stack);
     }
   }
 
-  // Re-added: delete driver Firestore doc and delete Firebase Auth user
-  Future<void> deleteUserAccount() async {
-    try {
-      // Remove driver document from Firestore
-      await FirebaseFirestore.instance.collection(CollectionName.driver).doc(FireStoreUtils.getCurrentUid()).delete();
-
-      // Delete the Firebase Auth user if present
-      final user = FirebaseAuth.instance.currentUser;
-      if (user != null) {
-        await user.delete();
-      }
-    } catch (error, stack) {
-      developer.log("Error deleting account: $error", error: error, stackTrace: stack);
-      // show a simple user-facing error
-      try {
-        ShowToastDialog.showToast("Failed to delete account".tr);
-      } catch (_) {}
+  Future<bool> deleteUserAccount() async {
+    if (Constant.driverUserModel?.activeOrderIds?.isNotEmpty ?? false) {
+      ShowToastDialog.showToast(
+          "Finish or reject active orders before deleting your account.".tr);
+      return false;
     }
+    return FireStoreUtils.deleteDriverAccount();
   }
 
   // -------------------- Switch active order --------------------
@@ -1481,7 +1591,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
           isSaveNotification: true,
           token: customer.fcmToken.toString(),
           title: 'Driver Accept the Order 🏍️📦️'.tr,
-          body: 'Order #${order.id.toString().substring(0, 4)} Accepted by Driver.',
+          body:
+              'Order #${order.id.toString().substring(0, 4)} Accepted by Driver.',
           payload: {
             "orderId": order.id,
             "senderId": FireStoreUtils.getCurrentUid(),
@@ -1500,7 +1611,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
           isSaveNotification: true,
           token: owner.fcmToken.toString(),
           title: 'Driver Accept the Order 🏍️📦️'.tr,
-          body: 'Order #${order.id.toString().substring(0, 4)} Accepted by Driver.',
+          body:
+              'Order #${order.id.toString().substring(0, 4)} Accepted by Driver.',
           payload: {
             "orderId": order.id,
             "senderId": FireStoreUtils.getCurrentUid(),
@@ -1521,7 +1633,11 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
   }
 
   // -------------------- UI: Reject bottom sheet --------------------
-  StatefulBuilder rejectOrderBottomSheet(BuildContext context, HomeScreenController controller, DarkThemeProvider themeChange, OrderModel bookingModel) {
+  StatefulBuilder rejectOrderBottomSheet(
+      BuildContext context,
+      HomeScreenController controller,
+      DarkThemeProvider themeChange,
+      OrderModel bookingModel) {
     return StatefulBuilder(
       builder: (context, setState) {
         return SizedBox(
@@ -1540,12 +1656,21 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
                         margin: EdgeInsets.only(top: 20),
                         width: 72,
                         height: 8,
-                        decoration: BoxDecoration(color: AppThemeData.grey400, borderRadius: BorderRadius.circular(100)),
+                        decoration: BoxDecoration(
+                            color: AppThemeData.grey400,
+                            borderRadius: BorderRadius.circular(100)),
                       ),
                     ),
                     spaceH(height: 20),
-                    TextCustom(title: "Reject Order".tr, fontSize: 20, fontWeight: FontWeight.w700),
-                    TextCustom(title: "Choose a reason for Reject your order.".tr, fontSize: 16, fontWeight: FontWeight.w400, color: AppThemeData.grey600),
+                    TextCustom(
+                        title: "Reject Order".tr,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700),
+                    TextCustom(
+                        title: "Choose a reason for Reject your order.".tr,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
+                        color: AppThemeData.grey600),
                     spaceH(height: 24),
                     ListView.builder(
                       shrinkWrap: true,
@@ -1555,13 +1680,17 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
                         return Obx(
                           () => RadioListTile(
                             value: controller.rejectOrderList[index],
-                            groupValue: controller.selectedRejectOrderReason.value,
+                            groupValue:
+                                controller.selectedRejectOrderReason.value,
                             controlAffinity: ListTileControlAffinity.trailing,
                             contentPadding: EdgeInsets.zero,
                             activeColor: AppThemeData.primary300,
                             title: TextCustom(
-                              title: controller.rejectOrderList[index].toString(),
-                              color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack,
+                              title:
+                                  controller.rejectOrderList[index].toString(),
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.primaryWhite
+                                  : AppThemeData.primaryBlack,
                               fontSize: 16,
                               fontWeight: FontWeight.w400,
                               fontFamily: FontFamily.regular,
@@ -1569,8 +1698,10 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
                               maxLine: 2,
                             ),
                             onChanged: (value) {
-                              controller.selectedRejectOrderReason.value = value!;
-                              controller.otherRejectReasonController.value.text = '';
+                              controller.selectedRejectOrderReason.value =
+                                  value!;
+                              controller
+                                  .otherRejectReasonController.value.text = '';
                             },
                           ),
                         );
@@ -1584,20 +1715,27 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
                       activeColor: AppThemeData.primary300,
                       title: TextCustom(
                         title: "Other Reason".tr,
-                        color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.primaryWhite
+                            : AppThemeData.primaryBlack,
                         fontSize: 16,
                         fontWeight: FontWeight.w400,
                         fontFamily: FontFamily.regular,
                         textAlign: TextAlign.start,
                       ),
-                      onChanged: (value) => controller.selectedRejectOrderReason.value = value!,
+                      onChanged: (value) =>
+                          controller.selectedRejectOrderReason.value = value!,
                     ),
-                    if (controller.selectedRejectOrderReason.value == "Other Reason".tr)
+                    if (controller.selectedRejectOrderReason.value ==
+                        "Other Reason".tr)
                       TextFieldWidget(
                         title: "Enter other reason".tr,
                         hintText: "Enter other reason".tr,
-                        validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
-                        controller: controller.otherRejectReasonController.value,
+                        validator: (value) => value != null && value.isNotEmpty
+                            ? null
+                            : "This field required".tr,
+                        controller:
+                            controller.otherRejectReasonController.value,
                         onPress: () {},
                       ),
                     spaceH(height: 54),
@@ -1608,8 +1746,12 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
                           child: RoundShapeButton(
                             size: Size(173, ScreenSize.height(6, context)),
                             title: "Keep order".tr,
-                            buttonColor: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey200,
-                            buttonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey500 : AppThemeData.grey500,
+                            buttonColor: themeChange.isDarkTheme()
+                                ? AppThemeData.grey200
+                                : AppThemeData.grey200,
+                            buttonTextColor: themeChange.isDarkTheme()
+                                ? AppThemeData.grey500
+                                : AppThemeData.grey500,
                             onTap: () => Navigator.pop(context),
                           ),
                         ),
@@ -1620,36 +1762,42 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
                             title: "Reject order".tr,
                             buttonColor: AppThemeData.primary300,
                             buttonTextColor: AppThemeData.primaryWhite,
-                            onTap: () {
-                              if (controller.selectedRejectOrderReason.value == '') {
-                                return ShowToastDialog.showToast("Select Reject order reason".tr);
+                            onTap: () async {
+                              if (controller.selectedRejectOrderReason.value ==
+                                  '') {
+                                return ShowToastDialog.showToast(
+                                    "Select Reject order reason".tr);
                               }
-                              if (controller.selectedRejectOrderReason.value == 'Other Reason' && controller.otherRejectReasonController.value.text == '') {
-                                return ShowToastDialog.showToast("Enter Reject order reason".tr);
-                              }
-
-                              bookingModel.rejectedDriverReason ??= [];
-
-                              if (controller.selectedRejectOrderReason.value == "Other Reason".tr) {
-                                bookingModel.rejectedDriverReason!.add(
-                                  RejectDriverReasonModel(reason: controller.otherRejectReasonController.value.text, driverId: FireStoreUtils.getCurrentUid()),
-                                );
-                              } else {
-                                bookingModel.rejectedDriverReason!.add(
-                                  RejectDriverReasonModel(reason: controller.selectedRejectOrderReason.value, driverId: FireStoreUtils.getCurrentUid()),
-                                );
+                              if (controller.selectedRejectOrderReason.value ==
+                                      'Other Reason' &&
+                                  controller
+                                      .otherRejectReasonController.value.text
+                                      .trim()
+                                      .isEmpty) {
+                                return ShowToastDialog.showToast(
+                                    "Enter Reject order reason".tr);
                               }
 
-                              bookingModel.driverId = "";
-                              bookingModel.orderStatus = OrderStatus.driverRejected;
-                              bookingModel.rejectedDriverIds ??= [];
-                              bookingModel.rejectedDriverIds!.add(FireStoreUtils.getCurrentUid());
-                              driverUserModel.value.activeOrderIds = (driverUserModel.value.activeOrderIds ?? []).where((id) => id != bookingModel.id).toList();
-                              if (driverUserModel.value.activeOrderIds!.isEmpty) {
-                                driverUserModel.value.status = 'free';
+                              final reason = controller
+                                          .selectedRejectOrderReason.value ==
+                                      'Other Reason'
+                                  ? controller
+                                      .otherRejectReasonController.value.text
+                                      .trim()
+                                  : controller.selectedRejectOrderReason.value;
+                              bookingModel.orderStatus =
+                                  OrderStatus.driverRejected;
+                              ShowToastDialog.showLoader("Please Wait..".tr);
+                              final rejected = await FireStoreUtils.updateOrder(
+                                  bookingModel,
+                                  reason: reason);
+                              ShowToastDialog.closeLoader();
+                              if (!rejected) {
+                                ShowToastDialog.showToast(
+                                    "Could not reject this order. Refresh and try again."
+                                        .tr);
+                                return;
                               }
-                              FireStoreUtils.updateOrder(bookingModel);
-                              FireStoreUtils.updateDriverUser(driverUserModel.value);
                               Get.offAll(() => RejectOrderView());
                             },
                           ),
@@ -1666,7 +1814,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
     );
   }
 
-  Future<void> restaurantAndCustomerData(String restaurantID, String customerUserID) async {
+  Future<void> restaurantAndCustomerData(
+      String restaurantID, String customerUserID) async {
     try {
       isRestaurantDataLoading.value = true;
       final restaurant = await FireStoreUtils.getRestaurant(restaurantID);
@@ -1676,16 +1825,19 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
         restaurantModel.value = restaurant;
         customerModel.value = customer;
 
-        final owner = await FireStoreUtils.getOwnerProfile(restaurant.ownerId.toString());
+        final owner =
+            await FireStoreUtils.getOwnerProfile(restaurant.ownerId.toString());
         if (owner != null) ownerModel.value = owner;
 
         final reasons = await FireStoreUtils.getRejectOrderReason();
         rejectOrderList.value = reasons;
       } else {
-        ShowToastDialog.showToast("Failed to load restaurant or customer data.".tr);
+        ShowToastDialog.showToast(
+            "Failed to load restaurant or customer data.".tr);
       }
     } catch (e, stack) {
-      developer.log("Error in restaurantAndCustomerData", error: e, stackTrace: stack);
+      developer.log("Error in restaurantAndCustomerData",
+          error: e, stackTrace: stack);
     } finally {
       isRestaurantDataLoading.value = false;
       update();
@@ -1709,7 +1861,9 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
     if (orderTaxList != null && orderTaxList.isNotEmpty) {
       for (var element in orderTaxList) {
         restaurantTaxAmount.value += Constant.calculateTax(
-          amount: ((double.parse(orderModel.value.subTotal ?? '0.0')) - double.parse((orderModel.value.discount ?? '0.0').toString())).toString(),
+          amount: ((double.parse(orderModel.value.subTotal ?? '0.0')) -
+                  double.parse((orderModel.value.discount ?? '0.0').toString()))
+              .toString(),
           taxModel: element,
         );
       }
@@ -1721,12 +1875,15 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
         for (final t in itemTaxes) {
           if (t.active != true) continue;
           final rate = double.tryParse(t.value?.toString() ?? '0') ?? 0.0;
-          restaurantTaxAmount.value += t.isFix == true ? rate : (base * rate / 100);
+          restaurantTaxAmount.value +=
+              t.isFix == true ? rate : (base * rate / 100);
         }
       }
     }
 
-    if (Constant.isDeliveryCharge == true && orderModel.value.deliveryCharge != "0.0" && orderModel.value.deliveryCharge != "0") {
+    if (Constant.isDeliveryCharge == true &&
+        orderModel.value.deliveryCharge != "0.0" &&
+        orderModel.value.deliveryCharge != "0") {
       for (var element in (orderModel.value.deliveryTaxList ?? [])) {
         deliveryTaxAmount.value += Constant.calculateTax(
           amount: orderModel.value.deliveryCharge.toString(),
@@ -1742,6 +1899,8 @@ class HomeScreenController extends GetxController with WidgetsBindingObserver {
       );
     }
 
-    return restaurantTaxAmount.value + packagingTaxAmount.value + deliveryTaxAmount.value;
+    return restaurantTaxAmount.value +
+        packagingTaxAmount.value +
+        deliveryTaxAmount.value;
   }
 }

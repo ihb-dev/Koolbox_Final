@@ -4,14 +4,14 @@ import 'dart:developer' as developer;
 
 import 'package:geolocator/geolocator.dart';
 
-
 class Utils {
   static Future<Position> getCurrentLocation() async {
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       while (!serviceEnabled) {
         await Geolocator.openLocationSettings();
-        await Future.delayed(const Duration(seconds: 2)); // wait briefly before rechecking
+        await Future.delayed(
+            const Duration(seconds: 2)); // wait briefly before rechecking
         serviceEnabled = await Geolocator.isLocationServiceEnabled();
       }
 
@@ -28,10 +28,10 @@ class Utils {
       }
 
       return await Geolocator.getCurrentPosition();
-    } catch (e,stack) {
-      developer.log("Error getting current location: ", error: e, stackTrace: stack);
+    } catch (e, stack) {
+      developer.log("Error getting current location: ",
+          error: e, stackTrace: stack);
       rethrow;
     }
   }
-
 }

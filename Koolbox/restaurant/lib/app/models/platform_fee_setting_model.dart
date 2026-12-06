@@ -3,7 +3,8 @@ class PlatFormFeeSettingModel {
   bool? platformFeeActive;
   bool? packagingFeeActive;
 
-  PlatFormFeeSettingModel({this.platformFee, this.platformFeeActive,this.packagingFeeActive});
+  PlatFormFeeSettingModel(
+      {this.platformFee, this.platformFeeActive, this.packagingFeeActive});
 
   PlatFormFeeSettingModel.fromJson(Map<String, dynamic> json) {
     platformFee = json['platformFee'];

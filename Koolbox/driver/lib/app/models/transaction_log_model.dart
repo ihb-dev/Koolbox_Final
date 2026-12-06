@@ -13,10 +13,16 @@ class TransactionLogModel {
   String? amount;
   dynamic transactionLog;
 
-  TransactionLogModel({this.createdAt, this.type,
-    this.transactionId,
-    this.paymentType,
-    this.isCredit, this.userId, this.transactionLog, this.id, this.amount});
+  TransactionLogModel(
+      {this.createdAt,
+      this.type,
+      this.transactionId,
+      this.paymentType,
+      this.isCredit,
+      this.userId,
+      this.transactionLog,
+      this.id,
+      this.amount});
 
   TransactionLogModel.fromJson(Map<String, dynamic> json) {
     createdAt = json['createdAt'];

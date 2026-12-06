@@ -18,7 +18,8 @@ class EditProfileScreenController extends GetxController {
   Rx<TextEditingController> firstNameController = TextEditingController().obs;
   Rx<TextEditingController> lastNameController = TextEditingController().obs;
   Rx<TextEditingController> emailController = TextEditingController().obs;
-  Rx<TextEditingController> mobileNumberController = TextEditingController().obs;
+  Rx<TextEditingController> mobileNumberController =
+      TextEditingController().obs;
   Rx<String?> countryCode = Constant.countryCode.obs;
   Rx<bool> isLoading = false.obs;
   RxString profileImage = "".obs;
@@ -32,12 +33,18 @@ class EditProfileScreenController extends GetxController {
 
   Future<void> getData() async {
     try {
-      firstNameController.value.text = Constant.driverUserModel?.firstName?.toString() ?? '';
-      lastNameController.value.text = Constant.driverUserModel?.lastName?.toString() ?? '';
-      emailController.value.text = Constant.driverUserModel?.email?.toString() ?? '';
-      countryCode.value = Constant.driverUserModel?.countryCode?.toString() ?? Constant.countryCode;
-      mobileNumberController.value.text = Constant.driverUserModel?.phoneNumber?.toString() ?? '';
-      profileImage.value = Constant.driverUserModel?.profileImage?.toString() ?? '';
+      firstNameController.value.text =
+          Constant.driverUserModel?.firstName?.toString() ?? '';
+      lastNameController.value.text =
+          Constant.driverUserModel?.lastName?.toString() ?? '';
+      emailController.value.text =
+          Constant.driverUserModel?.email?.toString() ?? '';
+      countryCode.value = Constant.driverUserModel?.countryCode?.toString() ??
+          Constant.countryCode;
+      mobileNumberController.value.text =
+          Constant.driverUserModel?.phoneNumber?.toString() ?? '';
+      profileImage.value =
+          Constant.driverUserModel?.profileImage?.toString() ?? '';
     } catch (e, stack) {
       developer.log("Error in getData", error: e, stackTrace: stack);
     }
@@ -48,7 +55,8 @@ class EditProfileScreenController extends GetxController {
 
     try {
       // Upload image if it's a local file
-      if (profileImage.value.isNotEmpty && !Constant.hasValidUrl(profileImage.value)) {
+      if (profileImage.value.isNotEmpty &&
+          !Constant.hasValidUrl(profileImage.value)) {
         profileImage.value = await Constant.uploadUserImageToFireStorage(
           File(profileImage.value),
           "profileImage/${FireStoreUtils.getCurrentUid()}",
@@ -64,8 +72,10 @@ class EditProfileScreenController extends GetxController {
         ..email = emailController.value.text
         ..phoneNumber = mobileNumberController.value.text
         ..countryCode = countryCode.value
-        ..searchNameKeywords = Constant.generateKeywords(Constant.driverUserModel!.fullNameString())
-        ..searchEmailKeywords = Constant.generateKeywords(emailController.value.text);
+        ..searchNameKeywords = Constant.generateKeywords(
+            Constant.driverUserModel!.fullNameString())
+        ..searchEmailKeywords =
+            Constant.generateKeywords(emailController.value.text);
 
       // Update Firestore and reset form
       await FireStoreUtils.updateDriverUser(Constant.driverUserModel!);
@@ -93,11 +103,13 @@ class EditProfileScreenController extends GetxController {
     isLoading.value = true;
 
     try {
-      XFile? image = await imagePicker.pickImage(source: source, imageQuality: 100);
+      XFile? image =
+          await imagePicker.pickImage(source: source, imageQuality: 100);
       if (image != null) {
         Get.back(); // Close bottom sheet or dialog
 
-        Uint8List? compressedBytes = await FlutterImageCompress.compressWithFile(
+        Uint8List? compressedBytes =
+            await FlutterImageCompress.compressWithFile(
           image.path,
           quality: 25,
         );
@@ -112,7 +124,8 @@ class EditProfileScreenController extends GetxController {
       ShowToastDialog.showToast("${"Failed to pick".tr}:\n$e");
     } catch (e, stack) {
       developer.log("Error in pickFile", error: e, stackTrace: stack);
-      ShowToastDialog.showToast("Something went wrong while picking the image.".tr);
+      ShowToastDialog.showToast(
+          "Something went wrong while picking the image.".tr);
     } finally {
       isLoading.value = false;
     }

@@ -70,7 +70,8 @@ const Map<String, String> frFR = {
   "App Language": "Langue de l'application",
   "Delete Account": "Supprimer le compte",
   "Delete": "Supprimer",
-  "Your account will be deleted permanently. Your Data will not be Restored Again": "Votre compte sera supprimé définitivement. Vos données ne seront pas restaurées.",
+  "Your account will be deleted permanently. Your Data will not be Restored Again":
+      "Votre compte sera supprimé définitivement. Vos données ne seront pas restaurées.",
   "Cancel": "Annuler",
   "Logout": "Déconnexion",
   "yes": "oui",
@@ -107,20 +108,23 @@ const Map<String, String> frFR = {
   "Description": "Description",
   "Set as Feature": "Définir comme fonctionnalité",
   "Enable Pre-Payment": "Activer le prépaiement",
-  "This enables the service to be paid for in advance": "Cela permet de payer le service à l'avance.",
+  "This enables the service to be paid for in advance":
+      "Cela permet de payer le service à l'avance.",
   "Please Add Images": "Veuillez ajouter des images",
   "Fist Name": "Nom de poing",
   "Enter Email": "Entrez l'e-mail",
   "Password": "Mot de passe",
   "Enter Password": "Entrez le mot de passe",
-  "Please provide correct and complete information": "Veuillez fournir des informations exactes et complètes",
+  "Please provide correct and complete information":
+      "Veuillez fournir des informations exactes et complètes",
   "Monitor your wallet activity effortlessly. View transactions, add funds.":
       "Surveillez facilement l'activité de votre portefeuille. Consultez vos transactions, ajoutez des fonds.",
   "Total Amount": "Montant total",
   "Minimum Withdrawal will be a": "Le retrait minimum sera de",
   "Withdrawal": "Retrait",
   " Insufficient wallet balance.": "Solde insuffisant sur votre portefeuille.",
-  "Your bank details is not available.Please add bank details": "Vos coordonnées bancaires ne sont pas disponibles. Veuillez ajouter vos coordonnées bancaires.",
+  "Your bank details is not available.Please add bank details":
+      "Vos coordonnées bancaires ne sont pas disponibles. Veuillez ajouter vos coordonnées bancaires.",
   "Transaction History": "Historique des transactions",
   "Withdrawal History": "Historique des retraits",
   "Transaction not found": "Transaction introuvable",
@@ -130,13 +134,15 @@ const Map<String, String> frFR = {
   "Enter Amount": "Entrez le montant",
   "Note": "Note",
   "Enter Note": "Saisir une remarque",
-  "Maximum withdrawal amount will be a": "Le montant maximal de retrait sera de",
+  "Maximum withdrawal amount will be a":
+      "Le montant maximal de retrait sera de",
   "Bank Details": "Coordonnées bancaires",
   "Bank Name": "Nom de la banque",
   "A/c Number": "Numéro de climatisation",
   "IFSC Code": "Code IFSC",
   "Enter an amount to continue.": "Saisissez un montant pour continuer.",
-  "Withdrawal amount must meet the minimum limit": "Le montant du retrait doit respecter la limite minimale",
+  "Withdrawal amount must meet the minimum limit":
+      "Le montant du retrait doit respecter la limite minimale",
   "Request submitted to admin.": "Demande soumise à l'administrateur.",
   "Select Document": "Sélectionner un document",
   "Please Select Image": "Veuillez sélectionner une image",
@@ -144,7 +150,8 @@ const Map<String, String> frFR = {
   "Tax Name": "Nom de la taxe",
   "Value": "Valeur",
   "Country": "Pays",
-  "Your new password must be different from previous used password": "Votre nouveau mot de passe doit être différent de votre mot de passe précédent.",
+  "Your new password must be different from previous used password":
+      "Votre nouveau mot de passe doit être différent de votre mot de passe précédent.",
   "Old Password": "Ancien mot de passe",
   "Enter Old Password": "Entrez l'ancien mot de passe",
   "New Password": "Nouveau mot de passe",
@@ -176,9 +183,11 @@ const Map<String, String> frFR = {
   "Enter SWIFT/IFSC Code": "Saisissez le code SWIFT/IFSC",
   "SWIFT/IFSC Code": "Code SWIFT/IFSC",
   "Bank Account Number/IBAN": "Numéro de compte bancaire/IBAN",
-  "Enter Bank Account Number/IBAN": "Saisissez le numéro de compte bancaire/IBAN",
+  "Enter Bank Account Number/IBAN":
+      "Saisissez le numéro de compte bancaire/IBAN",
   "Bank Account Holder's Name": "Nom du titulaire du compte bancaire",
-  "Enter Bank Account Holder's Name": "Saisissez le nom du titulaire du compte bancaire",
+  "Enter Bank Account Holder's Name":
+      "Saisissez le nom du titulaire du compte bancaire",
   "View Details": "Afficher les détails",
   "All": "Tout",
   "Pending": "En attente",
@@ -196,9 +205,11 @@ const Map<String, String> frFR = {
   "Don’t have an Account?": "Vous n'avez pas de compte ?",
   "Sign Up": "S'inscrire",
   "Welcome Back!": "Bienvenue à nouveau !",
-  "You Have Been Missed For A Long Time": "Tu nous as manqué pendant longtemps.",
+  "You Have Been Missed For A Long Time":
+      "Tu nous as manqué pendant longtemps.",
   "Hello User !": "Bonjour Utilisateur !",
-  "Create Your Account For Better Experience": "Créez votre compte pour une meilleure expérience.",
+  "Create Your Account For Better Experience":
+      "Créez votre compte pour une meilleure expérience.",
   "I agree to the ": "J'accepte les ",
   "Terms of Service ": "Conditions d'Utilisation ",
   "Already have an account? ": "Vous avez déjà un compte ? ",
@@ -207,7 +218,8 @@ const Map<String, String> frFR = {
   "Forgot password": "Mot de passe oublié",
   "Send": "Envoyer",
   "Reset Password?": "Réinitialiser le mot de passe ?",
-  "A Reset Password Link will be Sent to the Above Entered E-mail Address": "Un lien de réinitialisation de mot de passe sera envoyé à l'adresse e-mail saisie ci-dessus.",
+  "A Reset Password Link will be Sent to the Above Entered E-mail Address":
+      "Un lien de réinitialisation de mot de passe sera envoyé à l'adresse e-mail saisie ci-dessus.",
   "Change Language": "Changer de langue",
   "Notification": "Notification",
   "Weekly Revenue": "Revenu hebdomadaire",
@@ -222,7 +234,8 @@ const Map<String, String> frFR = {
   "About Screen": "À propos de l'écran",
   "Add Bank": "Ajouter une banque",
   "Add Bank Account": "Ajouter un compte bancaire",
-  "Provide your bank details to enable withdrawals and payments.": "Fournissez vos coordonnées bancaires pour activer les retraits et les paiements.",
+  "Provide your bank details to enable withdrawals and payments.":
+      "Fournissez vos coordonnées bancaires pour activer les retraits et les paiements.",
   "Enter Bank Holder Name": "Entrez le nom du titulaire du compte bancaire",
   "Bank Holder Name": "Nom du titulaire du compte bancaire",
   "This field required": "Ce champ est requis.",
@@ -237,12 +250,14 @@ const Map<String, String> frFR = {
   "Continue": "Continuer",
   "Next": "Suivant",
   "Enter Basic Details": "Entrez les détails de base",
-  "Please enter your basic details to set up your profile.": "Veuillez entrer vos informations de base pour configurer votre profil.",
+  "Please enter your basic details to set up your profile.":
+      "Veuillez entrer vos informations de base pour configurer votre profil.",
   "Upload Bank Details": "Télécharger les détails bancaires",
   "Please provide your bank account information to enable secure payments for your deliveries.":
       "Veuillez fournir vos informations de compte bancaire pour permettre des paiements sécurisés pour vos livraisons.",
   "Upload Documents": "Télécharger des documents",
-  "Please upload a clear and legible photo of your Aadhaar card.": "Veuillez télécharger une photo claire et lisible de votre carte Aadhaar.",
+  "Please upload a clear and legible photo of your Aadhaar card.":
+      "Veuillez télécharger une photo claire et lisible de votre carte Aadhaar.",
   "image must be a .jpg, .jpeg": "l'image doit être un .jpg, .jpeg",
   "Browse Image": "Parcourir l'image",
   "Sent to verification": "Envoyé à la vérification",
@@ -260,30 +275,38 @@ const Map<String, String> frFR = {
   "Brows Image": "Image des sourcils",
   "Monthly": "Mensuel",
   "Earnings": "Gains",
-  "Track your daily, weekly, and monthly earnings with detailed.": "Suivez vos revenus quotidiens, hebdomadaires et mensuels de manière détaillée.",
+  "Track your daily, weekly, and monthly earnings with detailed.":
+      "Suivez vos revenus quotidiens, hebdomadaires et mensuels de manière détaillée.",
   "Total Earning": "Gain total",
   "Total Orders": "Total des commandes",
   "No data available": "Aucune donnée disponible",
-  "No data available for the selected timeframe.": "Aucune donnée disponible pour la période sélectionnée.",
+  "No data available for the selected timeframe.":
+      "Aucune donnée disponible pour la période sélectionnée.",
   "Save Successfully": "Guardar correctamente",
-  "Update your personal details and preferences here.": "Actualiza aquí tus datos personales y preferencias.",
+  "Update your personal details and preferences here.":
+      "Actualiza aquí tus datos personales y preferencias.",
   "Reject Order": "Rechazar pedido",
-  "Choose a reason for Reject your order.": "Seleccione un motivo para rechazar su pedido.",
+  "Choose a reason for Reject your order.":
+      "Seleccione un motivo para rechazar su pedido.",
   "Other Reason": "Otro motivo",
   "Enter other reason": "Introduzca otro motivo",
   "Keep order": "Conserver la commande",
   "Reject order": "Rejeter la commande",
-  "Select Reject order reason": "Sélectionnez le motif du refus de la commande.",
+  "Select Reject order reason":
+      "Sélectionnez le motif du refus de la commande.",
   "Enter Reject order reason": "Saisir le motif du refus de commande",
   "Your Account is not verify": "Votre compte n'est pas vérifié.",
   "Go to Map": "Accéder à la carte",
-  "Your Location To Pickup Point: ": "Votre lieu de départ par rapport au point de prise en charge :",
+  "Your Location To Pickup Point: ":
+      "Votre lieu de départ par rapport au point de prise en charge :",
   "Arrive to Pickup location": "Arriver au lieu de prise en charge",
   "Arrive to Drop location": "Arrivée au point de livraison",
   "Searching for Orders": "Recherche de commandes",
-  "We are finding new orders for you...": "Nous recherchons de nouvelles commandes pour vous...",
+  "We are finding new orders for you...":
+      "Nous recherchons de nouvelles commandes pour vous...",
   "You’re Offline": "Vous êtes hors ligne.",
-  "Go online to begin accepting new orders.": "Connectez-vous à votre compte en ligne pour commencer à accepter de nouvelles commandes.",
+  "Go online to begin accepting new orders.":
+      "Connectez-vous à votre compte en ligne pour commencer à accepter de nouvelles commandes.",
   "Food is not ready yet.": "Le repas n'est pas encore prêt.",
   "Please wait at the restaurant or nearby. You will be notified when the order is ready for pickup.":
       "Veuillez patienter au restaurant ou à proximité. Vous serez averti(e) lorsque votre commande sera prête à être récupérée.",
@@ -300,28 +323,35 @@ const Map<String, String> frFR = {
   "Payment is Not completed": "Le paiement n'est pas terminé",
   "Delivery Complete": "Livraison terminée",
   "Join Our -Delivery Heros": "Rejoignez nos héros de la livraison",
-  "Deliver food and make customers happy while maximizing your earnings.": "Livrez des repas et faites le bonheur des clients tout en maximisant vos revenus.",
+  "Deliver food and make customers happy while maximizing your earnings.":
+      "Livrez des repas et faites le bonheur des clients tout en maximisant vos revenus.",
   "Easy -Navigation": "Navigation facile",
   "Effortlessly find the best routes with our easy-to-use navigation system.":
       "Trouvez sans effort les meilleurs itinéraires grâce à notre système de navigation facile à utiliser.",
   "Easy -Documents Upload": "Téléchargement facile de documents",
-  "Submit your documents effortlessly with our easy upload feature.": "Soumettez vos documents sans effort grâce à notre fonction de téléchargement facile.",
-  "Deliver Faster, Smarter, and Easier.": "Livrez plus vite, plus intelligemment et plus facilement.",
+  "Submit your documents effortlessly with our easy upload feature.":
+      "Soumettez vos documents sans effort grâce à notre fonction de téléchargement facile.",
+  "Deliver Faster, Smarter, and Easier.":
+      "Livrez plus vite, plus intelligemment et plus facilement.",
   "Continue with Google": "Continuer avec Google",
   "Continue with Apple": "Continuer avec Apple",
   "Select Language": "Sélectionnez la langue",
-  "Choose your preferred language for the app interface.": "Choisissez la langue de votre choix pour l'interface de l'application.",
+  "Choose your preferred language for the app interface.":
+      "Choisissez la langue de votre choix pour l'interface de l'application.",
   "Invalid Phone Number": "Numéro de téléphone invalide",
   "Multiple Time Request": "Demande multiple",
   "something went wrong!": "quelque chose s'est mal passé !",
   "Something Went Wrong": "Quelque chose s'est mal passé",
   "Please Wait..": "S'il vous plaît, attendez..",
-  "Unable to Log In?  Please Contact the Admin for Assistance": "Impossible de vous connecter ? Veuillez contacter l’administrateur pour obtenir de l’aide.",
-  "This Account doesn't match with this app": "Ce compte ne correspond pas à cette application",
+  "Unable to Log In?  Please Contact the Admin for Assistance":
+      "Impossible de vous connecter ? Veuillez contacter l’administrateur pour obtenir de l’aide.",
+  "This Account doesn't match with this app":
+      "Ce compte ne correspond pas à cette application",
   "Get OTP": "Obtenir OTP",
   "Please enter a valid number": "Veuillez saisir un numéro valide",
   "Enter Your Mobile Number": "Entrez votre numéro de mobile",
-  "Provide your mobile number for order updates.": "Veuillez indiquer votre numéro de téléphone portable pour recevoir les mises à jour concernant votre commande.",
+  "Provide your mobile number for order updates.":
+      "Veuillez indiquer votre numéro de téléphone portable pour recevoir les mises à jour concernant votre commande.",
   "Resend OTP": "Renvoyer OTP",
   "Didn’t received it? Retry in ": "Vous ne l'avez pas reçu ? Réessayez dans",
   "Verify OTP": "Vérifier OTP",
@@ -332,32 +362,39 @@ const Map<String, String> frFR = {
   "Change Number": "Changer le numéro",
   "Bank Detail deleted...!": "Coordonnées bancaires supprimées… !",
   "My Banks": "Mes Banques",
-  "View and manage your linked bank accounts for withdrawals and transactions.": "Consultez et gérez vos comptes bancaires liés pour les retraits et les transactions.",
+  "View and manage your linked bank accounts for withdrawals and transactions.":
+      "Consultez et gérez vos comptes bancaires liés pour les retraits et les transactions.",
   "Add New Bank": "Ajouter une nouvelle banque",
   "Edit": "Modifier",
   "My Documents": "Mes Documents",
   "Documents": "Documents",
   "Delete Document": "Supprimer le document",
-  "Are you sure you want to delete this document?": "Êtes-vous sûr de vouloir supprimer ce document ?",
+  "Are you sure you want to delete this document?":
+      "Êtes-vous sûr de vouloir supprimer ce document ?",
   "Yes": "Oui",
   "No": "Non",
   "Amount added to your wallet.": "Montant ajouté à votre portefeuille.",
-  "Something went wrong. Please contact support.": "Quelque chose s'est mal passé.  Veuillez contacter le support.",
+  "Something went wrong. Please contact support.":
+      "Quelque chose s'est mal passé.  Veuillez contacter le support.",
   "Payment completed successfully.": "Paiement effectué avec succès.",
   " Payment processed successfully.": "Paiement traité avec succès.",
   "Payment failed or was canceled.": "Le paiement a échoué ou a été annulé.",
-  "Transaction failed. Please try again.": "La transaction a échoué.  Veuillez réessayer.",
+  "Transaction failed. Please try again.":
+      "La transaction a échoué.  Veuillez réessayer.",
   "Payment processed successfully.": "  Paiement traité avec succès.",
   "Payment failed!": "Paiement échoué !",
   "Transaction error occurred.": "Une erreur de transaction s'est produite.",
-  " Unable to process the request. Please try again.": "  Impossible de traiter la demande.  Veuillez réessayer.",
+  " Unable to process the request. Please try again.":
+      "  Impossible de traiter la demande.  Veuillez réessayer.",
   "My Wallet": "Mon Portefeuille",
-  "Manage your earnings and transactions in one place.": "Gérez vos gains et transactions en un seul endroit.",
+  "Manage your earnings and transactions in one place.":
+      "Gérez vos gains et transactions en un seul endroit.",
   "Withdraw": "Retirer",
   "Add Money": "Ajouter de l'argent",
   "No Data View": "Aucune donnée à afficher",
   "No Data": "Aucune donnée",
-  "View the full details of the customer’s order below.": "Consultez les détails complets de la commande du client ci-dessous.",
+  "View the full details of the customer’s order below.":
+      "Consultez les détails complets de la commande du client ci-dessous.",
   "Order ID": "ID de commande",
   "Stay updated with the latest offers, order updates, and important notifications.":
       "Restez informé des dernières offres, des mises à jour de commande et des notifications importantes.",
@@ -369,7 +406,8 @@ const Map<String, String> frFR = {
   "Customer Not add review": "Client  Pas d'avis ajouté",
   "New Order": "Nouvelle commande",
   "Orders": "Commandes",
-  "Track your order history and stay updated on your current deliveries.": "Suivez votre historique de commandes et restez informé de vos livraisons actuelles.",
+  "Track your order history and stay updated on your current deliveries.":
+      "Suivez votre historique de commandes et restez informé de vos livraisons actuelles.",
   "Koolbox": "Koolbox",
   "Quick Bites, Big Delights": "Petites bouchées, grandes délices",
   "Notifications": "Notifications",
@@ -378,10 +416,12 @@ const Map<String, String> frFR = {
   "App Settings": "Paramètres de l'application",
   "Language": "Langue",
   "Dark Mode": "Mode sombre",
-  "Logging out will require you to sign in again to access your account.": "Se déconnecter vous obligera à vous reconnecter pour accéder à votre compte.",
+  "Logging out will require you to sign in again to access your account.":
+      "Se déconnecter vous obligera à vous reconnecter pour accéder à votre compte.",
   "Log out": "Déconnexion",
   "Order Rejected": "Commande rejetée",
-  "Your order has been Rejected. The request has been removed from your list.": "Votre commande a été rejetée.  La demande a été retirée de votre liste.",
+  "Your order has been Rejected. The request has been removed from your list.":
+      "Votre commande a été rejetée.  La demande a été retirée de votre liste.",
   "Back to home": "Retour à l'accueil",
   "My Bank": "Ma Banque",
   "Order Statement": "Relevé de commande",
@@ -393,7 +433,8 @@ const Map<String, String> frFR = {
   "Select your preferred order type, choose a date range and download your order statement":
       "Sélectionnez votre type de commande préféré, choisissez une plage de dates et téléchargez votre relevé de commande.",
   "Select Time": "Sélectionnez l'heure",
-  "Select Star date to End Date": "Sélectionnez la date de début à la date de fin",
+  "Select Star date to End Date":
+      "Sélectionnez la date de début à la date de fin",
   "Download": "Télécharger",
   "Select Order Booking Date": "Sélectionnez la date de réservation",
   "Customer Reviews": "Avis clients",
@@ -402,128 +443,176 @@ const Map<String, String> frFR = {
   "Continue with mobile number": "Continuer avec le numéro de téléphone mobile",
   "Create account": "Créer un compte",
   "Forgot Your Password?": "Mot de passe oublié ?",
-  "Enter the email to recover the password": "Entrez l'email pour récupérer le mot de passe",
+  "Enter the email to recover the password":
+      "Entrez l'email pour récupérer le mot de passe",
   "Back to Sign In": "Retour à la connexion",
   "Didn’t have an account? ": "Vous n'avez pas de compte ? ",
-  "Forgot password link send successfully": "Lien de réinitialisation du mot de passe envoyé avec succès",
+  "Forgot password link send successfully":
+      "Lien de réinitialisation du mot de passe envoyé avec succès",
   "Please enter a valid email": "Veuillez entrer une adresse e-mail valide.",
-  "Please enter mobile number": "Veuillez saisir un numéro de téléphone mobile.",
-  "Minimum password length should be 6": "La longueur minimale du mot de passe doit être de 6 caractères.",
-  "Confirm password is required.": "La confirmation du mot de passe est requise.",
+  "Please enter mobile number":
+      "Veuillez saisir un numéro de téléphone mobile.",
+  "Minimum password length should be 6":
+      "La longueur minimale du mot de passe doit être de 6 caractères.",
+  "Confirm password is required.":
+      "La confirmation du mot de passe est requise.",
   "Login to manage your Account.": "Connectez-vous pour gérer votre compte.",
   "Login Successful!": "Connexion réussie !",
   "Email and Password is Invalid": "Email et mot de passe invalides",
   "Invalid Email & Password": "Email et mot de passe invalides",
   "This email is already in use.": "Cet email est déjà utilisé.",
-  "Please enter a valid email address.": "Veuillez entrer une adresse e-mail valide.",
-  "The password is too weak. Try using a stronger password.": "Le mot de passe est trop faible.  Essayez d'utiliser un mot de passe plus fort.",
-  "Unexpected error during registration.": "Erreur inattendue lors de l'inscription.",
-  "Registration failed. Please try again.": "L'inscription a échoué.  Veuillez réessayer.",
-  "Something went wrong. Please try again later.": "Quelqu'un a choisi s'est mal passé.  Veuillez réessayer plus tard.",
-  "Please enter the Verification code, we sent to": "Veuillez saisir le code de vérification que nous vous avons envoyé à",
+  "Please enter a valid email address.":
+      "Veuillez entrer une adresse e-mail valide.",
+  "The password is too weak. Try using a stronger password.":
+      "Le mot de passe est trop faible.  Essayez d'utiliser un mot de passe plus fort.",
+  "Unexpected error during registration.":
+      "Erreur inattendue lors de l'inscription.",
+  "Registration failed. Please try again.":
+      "L'inscription a échoué.  Veuillez réessayer.",
+  "Something went wrong. Please try again later.":
+      "Quelqu'un a choisi s'est mal passé.  Veuillez réessayer plus tard.",
+  "Please enter the Verification code, we sent to":
+      "Veuillez saisir le code de vérification que nous vous avons envoyé à",
   "No Reviews Found": "Aucun avis trouvé",
   "Refer & Earn": "Parrainez et gagnez",
   "Create Your Referral Code": "Créez votre code de parrainage",
   "You haven't created a referral code yet. Generate your code now and start inviting friends to earn rewards!":
       "Vous n'avez pas encore créé de code de parrainage. Générez-le maintenant et invitez vos amis pour gagner des récompenses !",
   "Create Refer Code": "Créer un code de parrainage",
-  "Refer others & earn credits": "Parrainez d'autres personnes et gagnez des crédits.",
+  "Refer others & earn credits":
+      "Parrainez d'autres personnes et gagnez des crédits.",
   "Invite friends to use our app and earn exclusive rewards for every successful referral. Share the benefits today!":
       "Invitez vos amis à utiliser notre application et gagnez des récompenses exclusives pour chaque parrainage réussi. Partagez les avantages dès aujourd'hui !",
   "Tap To Copy": "Appuyez pour copier",
   "Copied": "Copié",
   "How it Works": "Comment ça marche ?",
   "Refer Friends": "Parrainer des amis",
-  "Invite friends and family to join the app and experience our services.": "Invitez vos amis et votre famille à rejoindre l'application et à découvrir nos services.",
+  "Invite friends and family to join the app and experience our services.":
+      "Invitez vos amis et votre famille à rejoindre l'application et à découvrir nos services.",
   "Earn Credits": "Gagnez des crédits",
-  "Get app credits for every friend who signs up with your code.": "Obtenez des crédits pour l'application pour chaque ami qui s'inscrit avec votre code.",
+  "Get app credits for every friend who signs up with your code.":
+      "Obtenez des crédits pour l'application pour chaque ami qui s'inscrit avec votre code.",
   "Refer Now": "Référez maintenant",
   "Pickup Point": "Point de ramassage",
   "Weekly": "Hebdomadaire",
   "From Last": "Depuis la dernière",
-  "Something went wrong while picking the image.": "Quelque chose s'est mal passé lors de la sélection de l'image.",
-  "Something went wrong. Please try again.": "Quelque chose s'est mal passé.  Veuillez réessayer.",
-  "Failed to load restaurant or customer data.": "Impossible de charger les données du restaurant ou du client.",
+  "Something went wrong while picking the image.":
+      "Quelque chose s'est mal passé lors de la sélection de l'image.",
+  "Something went wrong. Please try again.":
+      "Quelque chose s'est mal passé.  Veuillez réessayer.",
+  "Failed to load restaurant or customer data.":
+      "Impossible de charger les données du restaurant ou du client.",
   "Failed to add marker:": "Impossible d'ajouter le marqueur :",
-  "Failed to load marker icons:": "Impossible de charger les icônes de marqueur :",
-  "Background location permission denied.": "Autorisation de localisation en arrière-plan refusée.",
+  "Failed to load marker icons:":
+      "Impossible de charger les icônes de marqueur :",
+  "Background location permission denied.":
+      "Autorisation de localisation en arrière-plan refusée.",
   "Location permission denied.": "Autorisation de localisation refusée.",
-  "Please enable location services.": "Veuillez activer les services de localisation.",
-  "Something went wrong while processing wallet transaction.": "Une erreur s'est produite lors du traitement de la transaction du portefeuille.",
+  "Please enable location services.":
+      "Veuillez activer les services de localisation.",
+  "Something went wrong while processing wallet transaction.":
+      "Une erreur s'est produite lors du traitement de la transaction du portefeuille.",
   "Get Next Order": "Obtenir la prochaine commande",
-  "Thank you! The order has been successfully delivered to the customer.": "Merci ! La commande a bien été livrée au client.",
+  "Thank you! The order has been successfully delivered to the customer.":
+      "Merci ! La commande a bien été livrée au client.",
   "Order Delivered": "Commande livrée",
   "Account Deleted Successfully..": "Compte supprimé avec succès.",
-  "Your account will be deleted permanently. Your Data will not be Restored Again.": "Votre compte sera supprimé définitivement. Vos données ne seront pas restaurées.",
+  "Your account will be deleted permanently. Your Data will not be Restored Again.":
+      "Votre compte sera supprimé définitivement. Vos données ne seront pas restaurées.",
   "Accept in": "Accepter",
   "Reject": "Refuser",
   "Payment Type": "Type de paiement",
-  "Not enough balance in your wallet. Minimum amount required is not met.": "Solde insuffisant dans votre portefeuille. Le montant minimum requis n'est pas atteint.",
+  "Not enough balance in your wallet. Minimum amount required is not met.":
+      "Solde insuffisant dans votre portefeuille. Le montant minimum requis n'est pas atteint.",
   "Note: ": "Note:",
   "Insufficient Wallet Balance": "Solde insuffisant dans votre portefeuille",
-  "Your Location To Drop Point: ": "Votre position par rapport au point de largage :",
+  "Your Location To Drop Point: ":
+      "Votre position par rapport au point de largage :",
   "For Cash on Delivery (COD) orders, your wallet balance must be equal to or greater than the total order amount, otherwise you cannot accept the order.":
       "Pour les commandes en espèces à la livraison (COD), le solde de votre portefeuille doit être égal ou supérieur au montant total de la commande, sinon vous ne pourrez pas accepter la commande.",
   "ID": "IDENTIFIANT",
   "Apple Sign-in Failed": "Échec de la connexion à Apple",
-  "Apple sign-in failed. Try again.": "Échec de la connexion à Apple. Veuillez réessayer.",
+  "Apple sign-in failed. Try again.":
+      "Échec de la connexion à Apple. Veuillez réessayer.",
   "Skip": "Sauter",
-  "Invalid credentials. Please try again.": "Identifiants invalides. Veuillez réessayer.",
+  "Invalid credentials. Please try again.":
+      "Identifiants invalides. Veuillez réessayer.",
   "The email address is not valid.": "L'adresse e-mail n'est pas valide.",
-  "This user account has been disabled.": "Ce compte utilisateur a été désactivé.",
-  "No account found for this email.": "Aucun compte n'a été trouvé pour cette adresse e-mail.",
-  "Incorrect password. Please try again.": "Mot de passe incorrect. Veuillez réessayer.",
-  "Too many login attempts. Please try again later.": "Trop de tentatives de connexion. Veuillez réessayer plus tard.",
+  "This user account has been disabled.":
+      "Ce compte utilisateur a été désactivé.",
+  "No account found for this email.":
+      "Aucun compte n'a été trouvé pour cette adresse e-mail.",
+  "Incorrect password. Please try again.":
+      "Mot de passe incorrect. Veuillez réessayer.",
+  "Too many login attempts. Please try again later.":
+      "Trop de tentatives de connexion. Veuillez réessayer plus tard.",
   "Login Failed": "La connexion a échoué",
   "Or": "Ou",
   "Image compression failed.": "La compression de l'image a échoué.",
   "Upload Document": "Télécharger un document",
   "Failed to upload image:": "Échec du chargement de l'image:",
   "Something went wrong:": "Quelque chose s'est mal passé:",
-  "An error occurred. Please try again.": "Une erreur s'est produite. Veuillez réessayer.",
-  "Failed to initiate payment. Please try again.": "Le paiement n'a pas pu être initié. Veuillez réessayer.",
+  "An error occurred. Please try again.":
+      "Une erreur s'est produite. Veuillez réessayer.",
+  "Failed to initiate payment. Please try again.":
+      "Le paiement n'a pas pu être initié. Veuillez réessayer.",
   "Payment unsuccessful!": "Paiement échoué !",
-  "Failed to add amount to wallet.": "Impossible d'ajouter le montant au portefeuille.",
+  "Failed to add amount to wallet.":
+      "Impossible d'ajouter le montant au portefeuille.",
   "Recommended": "Recommandé",
   "Min. Add money amount will be a": "Le montant minimum à ajouter sera de",
-  "Top up your wallet by adding funds from your bank account or card.": "Rechargez votre portefeuille en y ajoutant des fonds depuis votre compte bancaire ou votre carte.",
-  "Unable to process the request. Please try again.": "Impossible de traiter votre demande. Veuillez réessayer.",
-  "Your wallet has been successfully topped up with the added funds.": "Votre portefeuille a été crédité avec succès des fonds ajoutés.",
+  "Top up your wallet by adding funds from your bank account or card.":
+      "Rechargez votre portefeuille en y ajoutant des fonds depuis votre compte bancaire ou votre carte.",
+  "Unable to process the request. Please try again.":
+      "Impossible de traiter votre demande. Veuillez réessayer.",
+  "Your wallet has been successfully topped up with the added funds.":
+      "Votre portefeuille a été crédité avec succès des fonds ajoutés.",
   "Select a payment method.": "Choisissez un mode de paiement.",
-  "Please enter at least the minimum amount.": "Veuillez saisir au moins le montant minimum.",
-  "Minimum amount required is not met.": "Le montant minimum requis n'est pas atteint.",
+  "Please enter at least the minimum amount.":
+      "Veuillez saisir au moins le montant minimum.",
+  "Minimum amount required is not met.":
+      "Le montant minimum requis n'est pas atteint.",
   "Payment Method": "Mode de paiement",
   "Money Added Successfully!": "Argent ajouté avec succès !",
   "Your withdrawal request has been processed successfully. The amount will be credited to your bank account shortly.":
       "Votre demande de retrait a bien été traitée. Le montant sera crédité sur votre compte bancaire prochainement.",
   "Withdrawal Successful!": "Retrait réussi !",
   "Enter Withdraw Amount": "Entrez le montant du retrait",
-  "Enter the amount you wish to withdraw from your wallet.": "Entrez le montant que vous souhaitez retirer de votre portefeuille.",
+  "Enter the amount you wish to withdraw from your wallet.":
+      "Entrez le montant que vous souhaitez retirer de votre portefeuille.",
   "Withdraw Amount": "Montant du retrait",
   "Min. Withdrawal amount will be a": "Min.  Le montant du retrait sera un",
   "Select Bank": "Sélectionnez une banque",
   "Insufficient wallet balance.": "Solde de portefeuille insuffisant.",
-  "Minimum withdrawal amount not met.": "Montant minimum de retrait non atteint.",
+  "Minimum withdrawal amount not met.":
+      "Montant minimum de retrait non atteint.",
   "Restaurant Details": "Détails du restaurant",
   "Please enter a note.": "Veuillez entrer une note.",
-  "Not enough balance in your wallet. Minimum amount is": "Pas assez de solde dans votre portefeuille.  Le montant minimum est",
+  "Not enough balance in your wallet. Minimum amount is":
+      "Pas assez de solde dans votre portefeuille.  Le montant minimum est",
   "No New Order Found": "Aucune nouvelle commande trouvée",
   "Passwords do not match": "Les mots de passe ne correspondent pas.",
   "Please confirm your password": "Veuillez confirmer votre mot de passe.",
   "Please enter your password": "Veuillez entrer votre mot de passe.",
   "Please enter your email": "Veuillez entrer votre email.",
-  "Please enter your mobile number": "Veuillez entrer votre numéro de téléphone portable.",
+  "Please enter your mobile number":
+      "Veuillez entrer votre numéro de téléphone portable.",
   "Please enter your last name": "Veuillez entrer votre nom de famille.",
   "Please enter your first name": "Veuillez entrer votre prénom.",
   "Enter Refer Code": "Entrez le code de référence",
   "Refer Code": "Code de parrainage",
-  "Upload required legal document images": "Téléchargez les images des documents légaux requis",
-  "Access to your account has been disabled. please contact to the admin.": "L'accès à votre compte a été désactivé.  Veuillez contacter l'administrateur.",
+  "Upload required legal document images":
+      "Téléchargez les images des documents légaux requis",
+  "Access to your account has been disabled. please contact to the admin.":
+      "L'accès à votre compte a été désactivé.  Veuillez contacter l'administrateur.",
   "Your Account Has Been Disabled": "Votre compte a été désactivé.",
   "Select Date": "Sélectionnez la date",
-  "Failed to generate report. Please try again.": "Échec de la génération du rapport.  Veuillez réessayer.",
-  "No data found for the selected date range.": "Aucune donnée trouvée pour la plage de dates sélectionnée.",
-  "wallet_balance_message": "Le solde de votre portefeuille est actuellement de @amount. Vous devez disposer d'un solde positif pour accepter de nouvelles commandes.",
+  "Failed to generate report. Please try again.":
+      "Échec de la génération du rapport.  Veuillez réessayer.",
+  "No data found for the selected date range.":
+      "Aucune donnée trouvée pour la plage de dates sélectionnée.",
+  "wallet_balance_message":
+      "Le solde de votre portefeuille est actuellement de @amount. Vous devez disposer d'un solde positif pour accepter de nouvelles commandes.",
   "Order Amount Credited": "Montant de la commande crédité",
   "Admin Commission Debited": "Commission administrative débitée",
   "Delivery Charge": "Frais de livraison",
@@ -540,7 +629,8 @@ const Map<String, String> frFR = {
   "Product Issue": "Problème de produit",
   "choose Image": "choisissez Image",
   "No support tickets found": "Aucun ticket d'assistance trouvé",
-  "View and manage all your support conversations in one place.": "Consultez et gérez toutes vos conversations d'assistance au même endroit.",
+  "View and manage all your support conversations in one place.":
+      "Consultez et gérez toutes vos conversations d'assistance au même endroit.",
   "All Support Tickets": "Tous les tickets d'assistance",
   "CHAT WITH US": "DISCUTEZ AVEC NOUS",
   "No conversation found": "Aucune conversation trouvée",
@@ -556,7 +646,8 @@ const Map<String, String> frFR = {
   "Help": "Aide",
   "Issues with Previous Orders": "Problèmes avec les commandes précédentes",
   "CONVERSATION ARCHIVE": "ARCHIVES DES CONVERSATIONS",
-  "We're here to help you with any issues or questions you may have.": "Nous sommes là pour vous aider en cas de problème ou de question.",
+  "We're here to help you with any issues or questions you may have.":
+      "Nous sommes là pour vous aider en cas de problème ou de question.",
   "PAST CONVERSATIONS": "CONVERSATIONS PASSÉES",
   "To provide food delivery services smoothly, we need access to the following on your device.":
       "Pour assurer un service de livraison de repas sans encombre, nous avons besoin d'accéder aux éléments suivants sur votre appareil.",
@@ -570,13 +661,17 @@ const Map<String, String> frFR = {
           "• Sans cela, le système ne peut pas savoir quelles commandes vous pouvez accepter efficacement.\n\n"
           "• La géolocalisation permet au système de privilégier les chauffeurs les plus proches du restaurant ou du client, ce qui améliore la rapidité de livraison.",
   "Allow Permission": "Autoriser l'autorisation",
-  "All permissions granted and background mode enabled.": "Toutes les autorisations sont accordées et le mode en arrière-plan est activé.",
-  "Background mode is not enabled. Please enable it in settings.": "Le mode arrière-plan n'est pas activé. Veuillez l'activer dans les paramètres.",
+  "All permissions granted and background mode enabled.":
+      "Toutes les autorisations sont accordées et le mode en arrière-plan est activé.",
+  "Background mode is not enabled. Please enable it in settings.":
+      "Le mode arrière-plan n'est pas activé. Veuillez l'activer dans les paramètres.",
   "All permissions granted.": "Toutes les autorisations sont accordées.",
   "Background location permission is denied. Please allow 'Always' access for full functionality.":
       "L'autorisation d'accès à la localisation en arrière-plan est refusée. Veuillez autoriser l'accès «Toujours» pour bénéficier de toutes les fonctionnalités.",
-  "Location services are disabled. Please turn on GPS to continue.": "Les services de localisation sont désactivés. Veuillez activer le GPS pour continuer.",
-  "Location permission denied. Please allow access to continue.": "Autorisation d'accès à la localisation refusée. Veuillez autoriser l'accès pour continuer.",
+  "Location services are disabled. Please turn on GPS to continue.":
+      "Les services de localisation sont désactivés. Veuillez activer le GPS pour continuer.",
+  "Location permission denied. Please allow access to continue.":
+      "Autorisation d'accès à la localisation refusée. Veuillez autoriser l'accès pour continuer.",
   "Close At: ": "Fermer à:",
   "Open At: ": "Ouvert à:",
   "Order ID: ": "Numéro de commande:",
@@ -593,14 +688,18 @@ const Map<String, String> frFR = {
       "Veuillez saisir le code OTP à 6 chiffres communiqué par le client pour confirmer la bonne réception de la livraison.",
   "Please enter 6 digit OTP": "Veuillez saisir le code OTP à 6 chiffres",
   "Invalid OTP": "OTP invalide",
-  "Not enough balance in your wallet.": "Votre portefeuille est insuffisamment approvisionné.",
+  "Not enough balance in your wallet.":
+      "Votre portefeuille est insuffisamment approvisionné.",
   "Tax & Other Details": "Taxes et autres détails",
   "Platform Fee": "Frais de plateforme",
   "Restaurant Packaging Fee": "Frais d'emballage du restaurant",
-  "(Packaging may vary depending on the restaurant.)": "(L'emballage peut varier selon le restaurant.)",
+  "(Packaging may vary depending on the restaurant.)":
+      "(L'emballage peut varier selon le restaurant.)",
   "Delivery Zones": "Zones de livraison",
-  "Zone removed. Please select another zone to continue receiving orders.": "Zone supprimée. Veuillez sélectionner une autre zone pour continuer à recevoir des commandes.",
-  "Manage your wallet balance and view your transaction history easily.": "Gérez le solde de votre portefeuille et consultez facilement l’historique de vos transactions.",
+  "Zone removed. Please select another zone to continue receiving orders.":
+      "Zone supprimée. Veuillez sélectionner une autre zone pour continuer à recevoir des commandes.",
+  "Manage your wallet balance and view your transaction history easily.":
+      "Gérez le solde de votre portefeuille et consultez facilement l’historique de vos transactions.",
   "Account Created Successfully": "Compte créé avec succès",
   "Your account has been created successfully. You can now continue and start using all the features of the app.":
       "Votre compte a été créé avec succès. Vous pouvez maintenant continuer et commencer à utiliser toutes les fonctionnalités de l’application.",

@@ -38,8 +38,11 @@ class VerifyOtpView extends GetView<VerifyOtpController> {
         init: VerifyOtpController(),
         builder: (controller) {
           return Scaffold(
-            backgroundColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
-            appBar: UiInterface.customAppBar(context, themeChange, "", backgroundColor: Colors.transparent),
+            backgroundColor: themeChange.isDarkTheme()
+                ? AppThemeData.grey1000
+                : AppThemeData.grey50,
+            appBar: UiInterface.customAppBar(context, themeChange, "",
+                backgroundColor: Colors.transparent),
             body: Form(
               key: controller.verifyOTPFormKey,
               child: SingleChildScrollView(
@@ -56,7 +59,8 @@ class VerifyOtpView extends GetView<VerifyOtpController> {
                             ? Center(
                                 child: GestureDetector(
                                   onTap: () {
-                                    controller.enterMobileNumberController.sendCode();
+                                    controller.enterMobileNumberController
+                                        .sendCode();
                                   },
                                   child: TextCustom(
                                     title: "Resend OTP".tr,
@@ -73,12 +77,16 @@ class VerifyOtpView extends GetView<VerifyOtpController> {
                                     text: "Didn’t received it? Retry in ".tr,
                                     style: TextStyle(
                                       fontFamily: FontFamily.regular,
-                                      color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey200
+                                          : AppThemeData.grey800,
                                       fontSize: 16,
                                     ),
                                     children: [
                                       TextSpan(
-                                        text: "00:${controller.secondsRemaining.value.toString().padLeft(2, '0')} sec".tr,
+                                        text:
+                                            "00:${controller.secondsRemaining.value.toString().padLeft(2, '0')} sec"
+                                                .tr,
                                         style: const TextStyle(
                                           fontSize: 16,
                                           color: AppThemeData.accent300,
@@ -97,74 +105,115 @@ class VerifyOtpView extends GetView<VerifyOtpController> {
                             child: Obx(
                               () => RoundShapeButton(
                                 title: "Verify OTP".tr,
-                                buttonColor: controller.isVerifyOTPButtonEnabled.value
-                                    ? AppThemeData.orange300
-                                    : themeChange.isDarkTheme()
-                                        ? AppThemeData.grey800
-                                        : AppThemeData.grey200,
-                                buttonTextColor: controller.isVerifyOTPButtonEnabled.value ? AppThemeData.grey50 : AppThemeData.grey500,
+                                buttonColor:
+                                    controller.isVerifyOTPButtonEnabled.value
+                                        ? AppThemeData.orange300
+                                        : themeChange.isDarkTheme()
+                                            ? AppThemeData.grey800
+                                            : AppThemeData.grey200,
+                                buttonTextColor:
+                                    controller.isVerifyOTPButtonEnabled.value
+                                        ? AppThemeData.grey50
+                                        : AppThemeData.grey500,
                                 onTap: () async {
                                   if (controller.otpCode.value.length == 6) {
                                     ShowToastDialog.showLoader("Verify".tr);
                                     try {
                                       PhoneAuthCredential credential =
-                                          PhoneAuthProvider.credential(verificationId: controller.verificationId.value, smsCode: controller.otpCode.value);
-                                      String fcmToken = await NotificationService.getToken();
+                                          PhoneAuthProvider.credential(
+                                              verificationId: controller
+                                                  .verificationId.value,
+                                              smsCode:
+                                                  controller.otpCode.value);
+                                      String fcmToken =
+                                          await NotificationService.getToken();
 
-                                      final signInCredential = await FirebaseAuth.instance.signInWithCredential(credential);
+                                      final signInCredential =
+                                          await FirebaseAuth.instance
+                                              .signInWithCredential(credential);
                                       // ------------------ New User ------------------
-                                      if (signInCredential.additionalUserInfo!.isNewUser) {
+                                      if (signInCredential
+                                          .additionalUserInfo!.isNewUser) {
                                         UserModel userModel = UserModel();
-                                        userModel.id = signInCredential.user!.uid;
-                                        userModel.countryCode = controller.countryCode.value;
-                                        userModel.phoneNumber = controller.mobileNumberController.value.text;
-                                        userModel.loginType = Constant.phoneLoginType;
+                                        userModel.id =
+                                            signInCredential.user!.uid;
+                                        userModel.countryCode =
+                                            controller.countryCode.value;
+                                        userModel.phoneNumber = controller
+                                            .mobileNumberController.value.text;
+                                        userModel.loginType =
+                                            Constant.phoneLoginType;
                                         userModel.fcmToken = fcmToken;
                                         ShowToastDialog.closeLoader();
-                                        Get.off(SignupScreenView(), arguments: {"userModel": userModel});
+                                        Get.off(SignupScreenView(), arguments: {
+                                          "userModel": userModel
+                                        });
                                         return;
                                       }
                                       // ------------------ Existing User ------------------
-                                      final userExist = await FireStoreUtils.userExistOrNot(signInCredential.user!.uid);
+                                      final userExist =
+                                          await FireStoreUtils.userExistOrNot(
+                                              signInCredential.user!.uid);
                                       if (!userExist) {
                                         UserModel userModel = UserModel();
-                                        userModel.id = signInCredential.user!.uid;
-                                        userModel.countryCode = controller.countryCode.value;
-                                        userModel.phoneNumber = controller.mobileNumberController.value.text;
-                                        userModel.loginType = Constant.phoneLoginType;
+                                        userModel.id =
+                                            signInCredential.user!.uid;
+                                        userModel.countryCode =
+                                            controller.countryCode.value;
+                                        userModel.phoneNumber = controller
+                                            .mobileNumberController.value.text;
+                                        userModel.loginType =
+                                            Constant.phoneLoginType;
                                         userModel.fcmToken = fcmToken;
-                                        Get.off(SignupScreenView(), arguments: {"userModel": userModel});
+                                        Get.off(SignupScreenView(), arguments: {
+                                          "userModel": userModel
+                                        });
                                         return;
                                       }
-                                      UserModel? userModel = await FireStoreUtils.getUserProfile(signInCredential.user!.uid);
+                                      UserModel? userModel =
+                                          await FireStoreUtils.getUserProfile(
+                                              signInCredential.user!.uid);
                                       if (userModel == null) {
                                         UserModel userModel = UserModel();
-                                        userModel.id = signInCredential.user!.uid;
-                                        userModel.countryCode = controller.countryCode.value;
-                                        userModel.phoneNumber = controller.mobileNumberController.value.text;
-                                        userModel.loginType = Constant.phoneLoginType;
+                                        userModel.id =
+                                            signInCredential.user!.uid;
+                                        userModel.countryCode =
+                                            controller.countryCode.value;
+                                        userModel.phoneNumber = controller
+                                            .mobileNumberController.value.text;
+                                        userModel.loginType =
+                                            Constant.phoneLoginType;
                                         userModel.fcmToken = fcmToken;
-                                        Get.off(SignupScreenView(), arguments: {"userModel": userModel});
+                                        Get.off(SignupScreenView(), arguments: {
+                                          "userModel": userModel
+                                        });
                                         return;
                                       }
 
                                       Constant.userModel = userModel;
                                       userModel.fcmToken = fcmToken;
-                                      await FireStoreUtils.updateUser(userModel);
+                                      await FireStoreUtils.updateUser(
+                                          userModel);
                                       if (userModel.isActive == true) {
-                                        Preferences.setBoolean(Preferences.isFinishOnBoardingKey, true);
+                                        Preferences.setBoolean(
+                                            Preferences.isFinishOnBoardingKey,
+                                            true);
                                         await Constant.getAddress();
-                                        Get.offAll(const DashboardScreenView());
+                                        Get.offAll(
+                                            () => DashboardScreenView());
                                       } else {
-                                        Get.offAll(const AccountDisabledScreen());
+                                        Get.offAll(
+                                            const AccountDisabledScreen());
                                       }
                                     } catch (e) {
-                                      ShowToastDialog.showToast("Invalid verification code.".tr);
+                                      ShowToastDialog.showToast(
+                                          "Invalid verification code.".tr);
                                     } finally {
                                       ShowToastDialog.closeLoader();
                                     }
                                   } else {
-                                    ShowToastDialog.showToast("Please enter a valid OTP.".tr);
+                                    ShowToastDialog.showToast(
+                                        "Please enter a valid OTP.".tr);
                                   }
                                 },
                                 size: Size(358, ScreenSize.height(6, context)),
@@ -189,17 +238,22 @@ class VerifyOtpView extends GetView<VerifyOtpController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TextCustom(
-              title: "Verify Your Mobile Number".tr,
+            title: "Verify Your Mobile Number".tr,
             fontFamily: FontFamily.bold,
             fontSize: 24,
-            color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey900,),
+            color: themeChange.isDarkTheme()
+                ? AppThemeData.grey50
+                : AppThemeData.grey900,
+          ),
           RichText(
             text: TextSpan(
               text:
                   "${"Please enter the Verification code, we sent to".tr} \n${Constant.maskMobileNumber(countryCode: controller.countryCode.value, mobileNumber: controller.mobileNumberController.value.text)} ",
               style: TextStyle(
                 fontFamily: FontFamily.regular,
-                color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                color: themeChange.isDarkTheme()
+                    ? AppThemeData.grey400
+                    : AppThemeData.grey600,
                 fontSize: 16,
               ),
               children: [
@@ -207,7 +261,8 @@ class VerifyOtpView extends GetView<VerifyOtpController> {
                   text: "Change Number".tr,
                   style: TextStyle(
                     fontSize: 16,
-                    color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
+                    color: AppThemeData.accessibleBrandAccent(
+                        isDarkTheme: themeChange.isDarkTheme()),
                     fontFamily: FontFamily.regular,
                     decoration: TextDecoration.underline,
                   ),
@@ -231,10 +286,18 @@ class VerifyOtpView extends GetView<VerifyOtpController> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       cursorColor: AppThemeData.orange300,
       borderRadius: BorderRadius.circular(10),
-      borderColor: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
-      enabledBorderColor: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
-      disabledBorderColor: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
-      fillColor: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50,
+      borderColor: themeChange.isDarkTheme()
+          ? AppThemeData.grey600
+          : AppThemeData.grey400,
+      enabledBorderColor: themeChange.isDarkTheme()
+          ? AppThemeData.grey600
+          : AppThemeData.grey400,
+      disabledBorderColor: themeChange.isDarkTheme()
+          ? AppThemeData.grey600
+          : AppThemeData.grey400,
+      fillColor: themeChange.isDarkTheme()
+          ? AppThemeData.grey900
+          : AppThemeData.grey50,
       focusedBorderColor: AppThemeData.orange300,
       showFieldAsBox: true,
       onSubmit: (value) {

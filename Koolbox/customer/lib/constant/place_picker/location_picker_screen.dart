@@ -34,9 +34,12 @@ class LocationPickerScreen extends StatelessWidget {
                 },
                 child: Container(
                   width: Responsive.width(100, context),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   decoration: BoxDecoration(
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey900
+                        : AppThemeData.grey50,
                     borderRadius: BorderRadius.circular(60),
                   ),
                   child: Row(
@@ -45,7 +48,9 @@ class LocationPickerScreen extends StatelessWidget {
                       SizedBox(width: 8),
                       Expanded(
                         child: TextCustom(
-                          title: controller.address.value.isEmpty ? "Search place..." : controller.address.value,
+                          title: controller.address.value.isEmpty
+                              ? "Search place..."
+                              : controller.address.value,
                           maxLine: 1,
                           textOverflow: TextOverflow.ellipsis,
                           fontSize: 14,
@@ -74,13 +79,16 @@ class LocationPickerScreen extends StatelessWidget {
                         ),
                         children: [
                           TileLayer(
-                            urlTemplate: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+                            urlTemplate:
+                                'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
                             subdomains: const ['a', 'b', 'c'],
                             userAgentPackageName: 'com.koolbox.customer',
                           ),
                         ],
                       ),
-                      Center(child: Icon(Icons.location_pin, size: 40, color: Colors.red)),
+                      Center(
+                          child: Icon(Icons.location_pin,
+                              size: 40, color: Colors.red)),
                       Positioned(
                         bottom: 40,
                         left: 20,
@@ -88,7 +96,9 @@ class LocationPickerScreen extends StatelessWidget {
                         child: Container(
                           padding: EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: themeChange.isDarkTheme() ? AppThemeData.primaryBlack : AppThemeData.primaryWhite,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.primaryBlack
+                                : AppThemeData.primaryWhite,
                             borderRadius: BorderRadius.circular(10),
                             boxShadow: [
                               BoxShadow(color: Colors.black26, blurRadius: 5),
@@ -102,7 +112,9 @@ class LocationPickerScreen extends StatelessWidget {
                                   textAlign: TextAlign.center,
                                   fontSize: 16,
                                   fontFamily: FontFamily.medium,
-                                  color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack)),
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.primaryWhite
+                                      : AppThemeData.primaryBlack)),
                               SizedBox(height: 10),
                               RoundShapeButton(
                                 title: "Confirm Location".tr,

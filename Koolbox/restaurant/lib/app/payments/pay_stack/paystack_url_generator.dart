@@ -9,7 +9,11 @@ import 'package:restaurant/app/models/payment_method_model.dart';
 import 'package:restaurant/app/payments/pay_stack/pay_stack_url_model.dart';
 
 class PayStackURLGen {
-  static Future payStackURLGen({required String amount, required String secretKey, required String currency, required OwnerModel userModel}) async {
+  static Future payStackURLGen(
+      {required String amount,
+      required String secretKey,
+      required String currency,
+      required OwnerModel userModel}) async {
     const url = "https://api.paystack.co/transaction/initialize";
     final response = await http.post(Uri.parse(url), body: {
       "email": userModel.email,
@@ -51,8 +55,12 @@ class PayStackURLGen {
     //PayPalClientSettleModel.fromJson(data);
   }
 
-  static Future<String> getPayHTML({required String amount, required PayFast payFastSettingData, required OwnerModel userModel}) async {
-    String newUrl = 'https://${payFastSettingData.isSandbox == false ? "www" : "sandbox"}.payfast.co.za/eng/process';
+  static Future<String> getPayHTML(
+      {required String amount,
+      required PayFast payFastSettingData,
+      required OwnerModel userModel}) async {
+    String newUrl =
+        'https://${payFastSettingData.isSandbox == false ? "www" : "sandbox"}.payfast.co.za/eng/process';
     Map body = {
       'merchant_id': payFastSettingData.merchantId,
       'merchant_key': payFastSettingData.merchantKey,

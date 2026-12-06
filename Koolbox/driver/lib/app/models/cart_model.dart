@@ -49,13 +49,13 @@ class CartModel {
     addOns = json['addOns'] == "null" || json['addOns'] == null
         ? null
         : "String" == json['addOns'].runtimeType.toString()
-        ? List<dynamic>.from(jsonDecode(json['addOns']))
-        : List<dynamic>.from(json['addOns']);
+            ? List<dynamic>.from(jsonDecode(json['addOns']))
+            : List<dynamic>.from(json['addOns']);
     variation = json['variation'] == "null" || json['variation'] == null
         ? null
         : "String" == json['variation'].runtimeType.toString()
-        ? VariationModel.fromJson(jsonDecode(json['variation']))
-        : VariationModel.fromJson(json['variation']);
+            ? VariationModel.fromJson(jsonDecode(json['variation']))
+            : VariationModel.fromJson(json['variation']);
     vendorId = json['vendorId'];
     preparationTime = json['preparationTime'];
     // Taxes may be present as a JSON-encoded string or a List.
@@ -67,10 +67,14 @@ class CartModel {
         taxes = null;
       } else {
         final decoded = jsonDecode(rawTaxes) as List<dynamic>;
-        taxes = decoded.map((v) => TaxModel.fromJson(Map<String, dynamic>.from(v as Map))).toList();
+        taxes = decoded
+            .map((v) => TaxModel.fromJson(Map<String, dynamic>.from(v as Map)))
+            .toList();
       }
     } else if (rawTaxes is List) {
-      taxes = rawTaxes.map((v) => TaxModel.fromJson(Map<String, dynamic>.from(v as Map))).toList();
+      taxes = rawTaxes
+          .map((v) => TaxModel.fromJson(Map<String, dynamic>.from(v as Map)))
+          .toList();
     } else {
       taxes = null;
     }

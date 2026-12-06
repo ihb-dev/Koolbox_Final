@@ -36,7 +36,9 @@ class NoDataView extends StatelessWidget {
             title: title ?? "No Data Found",
             fontSize: 18,
             fontFamily: FontFamily.bold,
-            color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+            color: themeChange.isDarkTheme()
+                ? AppThemeData.grey200
+                : AppThemeData.grey800,
           ),
         ],
       ),

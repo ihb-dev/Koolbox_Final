@@ -42,6 +42,27 @@ import '../constant/collection_name.dart';
 
 class FireStoreUtils {
   static final FirebaseFirestore fireStore = FirebaseFirestore.instance;
+  static final Map<String, Future<String?>> _deliveryOtpFutures = {};
+
+  static Future<String?> getOrderDeliveryOtp(String orderId) {
+    final id = orderId.trim();
+    if (id.isEmpty) return Future<String?>.value(null);
+    return _deliveryOtpFutures.putIfAbsent(id, () async {
+      try {
+        final response =
+            await FirebaseFunctions.instanceFor(region: 'us-central1')
+                .httpsCallable('getOrderDeliveryOtp')
+                .call<Map<String, dynamic>>({'orderId': id});
+        final otp = response.data['otp'];
+        return otp is String && RegExp(r'^\d{4}$').hasMatch(otp) ? otp : null;
+      } catch (error, stack) {
+        _deliveryOtpFutures.remove(id);
+        developer.log('Unable to load order delivery code',
+            error: error, stackTrace: stack);
+        return null;
+      }
+    });
+  }
 
   static String? getCurrentUid() {
     return FirebaseAuth.instance.currentUser?.uid;
@@ -260,13 +281,18 @@ class FireStoreUtils {
 
   Future<CurrencyModel?> getCurrency() async {
     try {
-      var value = await fireStore
+      final value = await fireStore
           .collection(CollectionName.currencies)
           .where("active", isEqualTo: true)
+          .limit(2)
           .get();
 
-      if (value.docs.isNotEmpty) {
-        return CurrencyModel.fromJson(value.docs.first.data());
+      if (value.docs.length == 1) {
+        return CurrencyModel.fromJson(value.docs.single.data());
+      }
+      if (value.docs.length > 1) {
+        developer.log(
+            "Multiple active currencies are configured; refusing to choose one.");
       }
     } catch (e) {
       developer.log("Error fetching currency: $e");
@@ -475,34 +501,6 @@ class FireStoreUtils {
       return true;
     } catch (e) {
       developer.log("Failed to update restaurant: $e");
-      return false;
-    }
-  }
-
-  static Future<bool> updateDriver(DriverUserModel driverModel) async {
-    try {
-      await _safeWrite(() => fireStore
-          .collection(CollectionName.driver)
-          .doc(driverModel.driverId)
-          .set(driverModel.toJson()));
-      // await fireStore.collection(CollectionName.driver).doc(driverModel.driverId).set(driverModel.toJson());
-      return true;
-    } catch (e) {
-      developer.log("Failed to update driver: $e");
-      return false;
-    }
-  }
-
-  static Future<bool> addUser(UserModel userModel) async {
-    try {
-      await _safeWrite(() => fireStore
-          .collection(CollectionName.customers)
-          .doc(userModel.id)
-          .set(userModel.toJson(), SetOptions(merge: true)));
-      Constant.userModel = userModel;
-      return true;
-    } catch (e) {
-      developer.log("Failed to add user: $e");
       return false;
     }
   }
@@ -977,16 +975,9 @@ class FireStoreUtils {
   }
 
   static Future<bool> setOrder(OrderModel bookingModel) async {
-    try {
-      await _safeWrite(() => fireStore
-          .collection(CollectionName.orders)
-          .doc(bookingModel.id)
-          .set(bookingModel.toJson(), SetOptions(merge: true)));
-      return true;
-    } catch (e) {
-      developer.log("Failed to set order: $e");
-      return false;
-    }
+    developer
+        .log("Direct order writes are disabled; use the createOrder callable.");
+    return false;
   }
 
   static Future<List<OrderModel>> getOrderListForStatement(
@@ -1367,7 +1358,10 @@ class FireStoreUtils {
       QuerySnapshot<Map<String, dynamic>> snapshot = await fireStore
           .collection(CollectionName.orders)
           .where('customerId', isEqualTo: getCurrentUid())
-          .where('orderStatus', isEqualTo: OrderStatus.orderComplete)
+          .where('orderStatus', whereIn: [
+            OrderStatus.orderComplete,
+            OrderStatus.lifecycleCompleted
+          ])
           .orderBy('createdAt', descending: true)
           .limit(1)
           .get();
@@ -1416,16 +1410,16 @@ class FireStoreUtils {
   }
 
   static Future<void> deleteUserAccount() async {
-    try {
-      await _safeWrite(() => fireStore
-          .collection(CollectionName.customers)
-          .doc(FireStoreUtils.getCurrentUid())
-          .delete());
-      await FirebaseAuth.instance.currentUser!.delete();
-    } on FirebaseAuthException catch (error) {
-      developer.log("Firebase Auth Exception : $error");
-    } catch (error) {
-      developer.log("Error : $error");
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      throw StateError("Sign in to delete your account.");
+    }
+
+    final response = await FirebaseFunctions.instanceFor(region: 'us-central1')
+        .httpsCallable('deleteCustomerAccount')
+        .call<Map<String, dynamic>>();
+    if (response.data['success'] != true) {
+      throw StateError("The account deletion request was not completed.");
     }
   }
 }

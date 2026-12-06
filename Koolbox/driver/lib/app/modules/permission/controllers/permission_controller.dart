@@ -18,30 +18,39 @@ class PermissionController extends GetxController {
     bool serviceEnabled = await Constant.isLocationServiceEnabled();
 
     if (permissionStatus == loc.PermissionStatus.granted && serviceEnabled) {
-      bool isBackgroundPermissionGranted = await requestBackgroundLocationPermission();
+      bool isBackgroundPermissionGranted =
+          await requestBackgroundLocationPermission();
 
       if (isBackgroundPermissionGranted) {
         if (Platform.isAndroid) {
           location.enableBackgroundMode(enable: true).then((value) {
             if (value) {
-              ShowToastDialog.showToast("All permissions granted and background mode enabled.".tr);
-              Get.offAll(const HomeScreenView());
+              ShowToastDialog.showToast(
+                  "All permissions granted and background mode enabled.".tr);
+              Get.offAll(() => HomeScreenView());
             } else {
-              ShowToastDialog.showToast("Background mode is not enabled. Please enable it in settings.".tr);
+              ShowToastDialog.showToast(
+                  "Background mode is not enabled. Please enable it in settings."
+                      .tr);
             }
           });
         } else {
           ShowToastDialog.showToast("All permissions granted.".tr);
-          Get.offAll(const HomeScreenView());
+          Get.offAll(() => HomeScreenView());
         }
       } else {
-        ShowToastDialog.showToast("Background location permission is denied. Please allow 'Always' access for full functionality.".tr);
+        ShowToastDialog.showToast(
+            "Background location permission is denied. Please allow 'Always' access for full functionality."
+                .tr);
       }
     } else {
       if (!serviceEnabled) {
-        ShowToastDialog.showToast("Location services are disabled. Please turn on GPS to continue.".tr);
+        ShowToastDialog.showToast(
+            "Location services are disabled. Please turn on GPS to continue."
+                .tr);
       } else {
-        ShowToastDialog.showToast("Location permission denied. Please allow access to continue.".tr);
+        ShowToastDialog.showToast(
+            "Location permission denied. Please allow access to continue.".tr);
       }
     }
 
@@ -50,10 +59,12 @@ class PermissionController extends GetxController {
 
   Future<bool> requestBackgroundLocationPermission() async {
     if (Platform.isAndroid) {
-      perm.PermissionStatus backgroundPermissionStatus = await perm.Permission.locationAlways.status;
+      perm.PermissionStatus backgroundPermissionStatus =
+          await perm.Permission.locationAlways.status;
 
       if (backgroundPermissionStatus != perm.PermissionStatus.granted) {
-        backgroundPermissionStatus = await perm.Permission.locationAlways.request();
+        backgroundPermissionStatus =
+            await perm.Permission.locationAlways.request();
       }
 
       return backgroundPermissionStatus == perm.PermissionStatus.granted;

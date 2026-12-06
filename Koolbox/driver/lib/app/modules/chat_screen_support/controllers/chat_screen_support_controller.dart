@@ -40,7 +40,8 @@ class ChatScreenSupportController extends GetxController {
       // receiverUserModel.value = EmployeeModel(id: helpSupportChatModel.value.employeeId);
       // canChat.value = true;
 
-      canChat.value = helpSupportChatModel.value.employeeId != null && helpSupportChatModel.value.closeAt == null;
+      canChat.value = helpSupportChatModel.value.employeeId != null &&
+          helpSupportChatModel.value.closeAt == null;
       if (canChat.value) {
         await _loadEmployee(helpSupportChatModel.value.employeeId!);
       }
@@ -58,9 +59,13 @@ class ChatScreenSupportController extends GetxController {
   Future<void> sendStaticIssueIfNotExists() async {
     if (issue.value.trim().isEmpty) return;
 
-    final chatRef = FireStoreUtils.fireStore.collection(CollectionName.helpSupportChat).doc(supportChatId).collection("chats");
+    final chatRef = FireStoreUtils.fireStore
+        .collection(CollectionName.helpSupportChat)
+        .doc(supportChatId)
+        .collection("chats");
 
-    final existing = await chatRef.where("type", isEqualTo: "issue").limit(1).get();
+    final existing =
+        await chatRef.where("type", isEqualTo: "issue").limit(1).get();
 
     if (existing.docs.isNotEmpty) return;
 
@@ -92,10 +97,17 @@ class ChatScreenSupportController extends GetxController {
 
     messageController.value.clear();
 
-    await FireStoreUtils.fireStore.collection(CollectionName.helpSupportChat).doc(supportChatId).collection("chats").add(data);
+    await FireStoreUtils.fireStore
+        .collection(CollectionName.helpSupportChat)
+        .doc(supportChatId)
+        .collection("chats")
+        .add(data);
 
-    EmployeeModel? employeeModel = await FireStoreUtils.getEmployeeProfile(helpSupportChatModel.value.employeeId!);
-    if (employeeModel != null && employeeModel.fcmToken != null && employeeModel.fcmToken!.isNotEmpty) {
+    EmployeeModel? employeeModel = await FireStoreUtils.getEmployeeProfile(
+        helpSupportChatModel.value.employeeId!);
+    if (employeeModel != null &&
+        employeeModel.fcmToken != null &&
+        employeeModel.fcmToken!.isNotEmpty) {
       log("Sending notification to employee: ${employeeModel.fullNameString()} with token: ${employeeModel.fcmToken}");
       await SendNotification.sendOneNotification(
         isSaveNotification: false,

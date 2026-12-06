@@ -69,6 +69,8 @@ class WithdrawModel {
     type = json['type'];
     createdDate = json['createdDate'];
     paymentDate = json['paymentDate'];
-    bankDetails = json['bank_details'] != null ? BankDetailsModel.fromJson(json['bank_details']) : null;
+    bankDetails = json['bank_details'] != null
+        ? BankDetailsModel.fromJson(json['bank_details'])
+        : null;
   }
 }

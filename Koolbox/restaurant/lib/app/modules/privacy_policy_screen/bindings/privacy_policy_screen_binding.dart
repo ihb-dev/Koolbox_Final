@@ -4,6 +4,7 @@ import 'package:restaurant/app/modules/privacy_policy_screen/controllers/privacy
 class PrivacyPolicyScreenBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<PrivacyPolicyScreenController>(() => PrivacyPolicyScreenController());
+    Get.lazyPut<PrivacyPolicyScreenController>(
+        () => PrivacyPolicyScreenController());
   }
 }

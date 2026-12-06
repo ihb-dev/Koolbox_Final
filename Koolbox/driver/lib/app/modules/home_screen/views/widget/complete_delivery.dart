@@ -26,14 +26,20 @@ class CompleteDeliveryView extends StatelessWidget {
             width: ScreenSize.width(100, context),
             decoration: BoxDecoration(
                 gradient: themeChange.isDarkTheme()
-                    ? LinearGradient(colors: [
-                        Color(0xff04BF55),
-                        Color(0xff9AE9BD),
-                      ], begin: Alignment.topCenter, end: Alignment.bottomCenter)
-                    : LinearGradient(colors: [
-                        Color(0xff04BF55),
-                        Color(0xff025024),
-                      ], begin: Alignment.topCenter, end: Alignment.bottomCenter)),
+                    ? LinearGradient(
+                        colors: [
+                            Color(0xff04BF55),
+                            Color(0xff9AE9BD),
+                          ],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter)
+                    : LinearGradient(
+                        colors: [
+                            Color(0xff04BF55),
+                            Color(0xff025024),
+                          ],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter)),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -51,7 +57,9 @@ class CompleteDeliveryView extends StatelessWidget {
                   child: TextCustom(
                     title: "Order Delivered".tr,
                     maxLine: 2,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey1000
+                        : AppThemeData.grey100,
                     fontSize: 24,
                     fontFamily: FontFamily.bold,
                   ),
@@ -59,9 +67,13 @@ class CompleteDeliveryView extends StatelessWidget {
                 Padding(
                   padding: paddingEdgeInsets(horizontal: 50, vertical: 0),
                   child: TextCustom(
-                    title: "Thank you! The order has been successfully delivered to the customer.".tr,
+                    title:
+                        "Thank you! The order has been successfully delivered to the customer."
+                            .tr,
                     maxLine: 3,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey1000
+                        : AppThemeData.grey100,
                     fontSize: 16,
                     fontFamily: FontFamily.regular,
                   ),
@@ -75,10 +87,14 @@ class CompleteDeliveryView extends StatelessWidget {
                         child: RoundShapeButton(
                             size: Size(0, ScreenSize.height(6, context)),
                             title: "Get Next Order".tr,
-                            buttonColor: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack,
-                            buttonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100,
+                            buttonColor: themeChange.isDarkTheme()
+                                ? AppThemeData.primaryWhite
+                                : AppThemeData.primaryBlack,
+                            buttonTextColor: themeChange.isDarkTheme()
+                                ? AppThemeData.grey1000
+                                : AppThemeData.grey100,
                             onTap: () {
-                              Get.offAll(() => const HomeScreenView());
+                              Get.offAll(() => HomeScreenView());
                             }),
                       ),
                     ),

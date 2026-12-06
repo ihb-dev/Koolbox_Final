@@ -28,12 +28,20 @@ class PaymentModel {
     wallet = json['wallet'] != null ? Wallet.fromJson(json['wallet']) : null;
     cash = json['cash'] != null ? Wallet.fromJson(json['cash']) : null;
     paypal = json['paypal'] != null ? Paypal.fromJson(json['paypal']) : null;
-    razorpay = json['razorpay'] != null ? Razorpay.fromJson(json['razorpay']) : null;
-    payStack = json['payStack'] != null ? PayStack.fromJson(json['payStack']) : null;
-    mercadoPago = json['mercadoPago'] != null ? MercadoPago.fromJson(json['mercadoPago']) : null;
-    payFast = json['payFast'] != null ? PayFast.fromJson(json['payFast']) : null;
-    flutterWave = json['flutterWave'] != null ? FlutterWave.fromJson(json['flutterWave']) : null;
-    midtrans = json['midtrans'] != null ? Midtrans.fromJson(json['midtrans']) : null;
+    razorpay =
+        json['razorpay'] != null ? Razorpay.fromJson(json['razorpay']) : null;
+    payStack =
+        json['payStack'] != null ? PayStack.fromJson(json['payStack']) : null;
+    mercadoPago = json['mercadoPago'] != null
+        ? MercadoPago.fromJson(json['mercadoPago'])
+        : null;
+    payFast =
+        json['payFast'] != null ? PayFast.fromJson(json['payFast']) : null;
+    flutterWave = json['flutterWave'] != null
+        ? FlutterWave.fromJson(json['flutterWave'])
+        : null;
+    midtrans =
+        json['midtrans'] != null ? Midtrans.fromJson(json['midtrans']) : null;
     xendit = json['xendit'] != null ? Xendit.fromJson(json['xendit']) : null;
   }
 
@@ -85,7 +93,14 @@ class Midtrans {
   String? callbackUrl;
   bool? isSandbox;
 
-  Midtrans({this.name, this.isActive, this.isSandbox, this.midtransClientKey, this.midtransSecretKey, this.midtransId, this.callbackUrl});
+  Midtrans(
+      {this.name,
+      this.isActive,
+      this.isSandbox,
+      this.midtransClientKey,
+      this.midtransSecretKey,
+      this.midtransId,
+      this.callbackUrl});
 
   Midtrans.fromJson(Map<String, dynamic> json) {
     isActive = json['isActive'];
@@ -118,7 +133,12 @@ class Xendit {
   String? callbackUrl;
   bool? isSandbox;
 
-  Xendit({this.name, this.isActive, this.isSandbox, this.xenditSecretKey, this.callbackUrl});
+  Xendit(
+      {this.name,
+      this.isActive,
+      this.isSandbox,
+      this.xenditSecretKey,
+      this.callbackUrl});
 
   Xendit.fromJson(Map<String, dynamic> json) {
     isActive = json['isActive'];
@@ -253,7 +273,11 @@ class MercadoPago {
   String? mercadoPagoAccessToken;
   String? callBackUrl;
 
-  MercadoPago({this.name, this.isActive, this.mercadoPagoAccessToken, this.callBackUrl});
+  MercadoPago(
+      {this.name,
+      this.isActive,
+      this.mercadoPagoAccessToken,
+      this.callBackUrl});
 
   @override
   String toString() {
@@ -289,7 +313,16 @@ class PayFast {
   String? merchantKey;
   String? callBackUrl;
 
-  PayFast({this.merchantId, this.isActive, this.name, this.returnUrl, this.notifyUrl, this.isSandbox, this.cancelUrl, this.merchantKey, this.callBackUrl});
+  PayFast(
+      {this.merchantId,
+      this.isActive,
+      this.name,
+      this.returnUrl,
+      this.notifyUrl,
+      this.isSandbox,
+      this.cancelUrl,
+      this.merchantKey,
+      this.callBackUrl});
 
   PayFast.fromJson(Map<String, dynamic> json) {
     merchantId = json['merchantId'];
@@ -326,7 +359,13 @@ class FlutterWave {
   String? callBackUrl;
   bool? isSandBox;
 
-  FlutterWave({this.name, this.isActive, this.publicKey, this.secretKey, this.isSandBox, this.callBackUrl});
+  FlutterWave(
+      {this.name,
+      this.isActive,
+      this.publicKey,
+      this.secretKey,
+      this.isSandBox,
+      this.callBackUrl});
 
   @override
   String toString() {

@@ -66,10 +66,14 @@ class CartModel {
         taxes = null;
       } else {
         final decoded = jsonDecode(rawTaxes) as List<dynamic>;
-        taxes = decoded.map((v) => TaxModel.fromJson(Map<String, dynamic>.from(v as Map))).toList();
+        taxes = decoded
+            .map((v) => TaxModel.fromJson(Map<String, dynamic>.from(v as Map)))
+            .toList();
       }
     } else if (rawTaxes is List) {
-      taxes = rawTaxes.map((v) => TaxModel.fromJson(Map<String, dynamic>.from(v as Map))).toList();
+      taxes = rawTaxes
+          .map((v) => TaxModel.fromJson(Map<String, dynamic>.from(v as Map)))
+          .toList();
     } else {
       taxes = null;
     }

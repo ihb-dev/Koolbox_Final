@@ -15,7 +15,17 @@ class WalletTransactionModel {
   bool? isCredit;
   AdminCommission? adminCommission;
 
-  WalletTransactionModel({this.amount, this.createdDate, this.id, this.userId, this.transactionId, this.paymentType, this.note, this.type, this.isCredit, this.adminCommission});
+  WalletTransactionModel(
+      {this.amount,
+      this.createdDate,
+      this.id,
+      this.userId,
+      this.transactionId,
+      this.paymentType,
+      this.note,
+      this.type,
+      this.isCredit,
+      this.adminCommission});
 
   WalletTransactionModel.fromJson(Map<String, dynamic> json) {
     amount = json['amount'];
@@ -27,7 +37,9 @@ class WalletTransactionModel {
     note = json['note'];
     isCredit = json['isCredit'];
     type = json['type'];
-    adminCommission = json["adminCommission"] == null ? null : AdminCommission.fromJson(json["adminCommission"]);
+    adminCommission = json["adminCommission"] == null
+        ? null
+        : AdminCommission.fromJson(json["adminCommission"]);
   }
 
   Map<String, dynamic> toJson() {

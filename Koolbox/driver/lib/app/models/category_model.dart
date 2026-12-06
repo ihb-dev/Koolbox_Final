@@ -4,7 +4,6 @@ class CategoryModel {
   String? image;
   bool? active;
 
-
   CategoryModel({this.id, this.categoryName, this.active, this.image});
 
   CategoryModel.fromJson(Map<String, dynamic> json) {

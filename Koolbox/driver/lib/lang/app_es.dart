@@ -70,7 +70,8 @@ const Map<String, String> esES = {
   "App Language": "Idioma de la app",
   "Delete Account": "Eliminar cuenta",
   "Delete": "Borrar",
-  "Your account will be deleted permanently. Your Data will not be Restored Again": "Tu cuenta será eliminada permanentemente. Tus datos no se podrán recuperar.",
+  "Your account will be deleted permanently. Your Data will not be Restored Again":
+      "Tu cuenta será eliminada permanentemente. Tus datos no se podrán recuperar.",
   "Cancel": "Cancelar",
   "Logout": "Cerrar sesión",
   "yes": "Sí",
@@ -107,19 +108,23 @@ const Map<String, String> esES = {
   "Description": "Description",
   "Set as Feature": "Set as Feature",
   "Enable Pre-Payment": "Enable Pre-Payment",
-  "This enables the service to be paid for in advance": "This enables the service to be paid for in advance",
+  "This enables the service to be paid for in advance":
+      "This enables the service to be paid for in advance",
   "Please Add Images": "Please Add Images",
   "Fist Name": "Fist Name",
   "Enter Email": "Enter Email",
   "Password": "Password",
   "Enter Password": "Enter Password",
-  "Please provide correct and complete information": "Please provide correct and complete information",
-  "Monitor your wallet activity effortlessly. View transactions, add funds.": "Monitor your wallet activity effortlessly. View transactions, add funds.",
+  "Please provide correct and complete information":
+      "Please provide correct and complete information",
+  "Monitor your wallet activity effortlessly. View transactions, add funds.":
+      "Monitor your wallet activity effortlessly. View transactions, add funds.",
   "Total Amount": "Total Amount",
   "Minimum Withdrawal will be a": "Minimum Withdrawal will be a",
   "Withdrawal": "Withdrawal",
   " Insufficient wallet balance.": " Insufficient wallet balance.",
-  "Your bank details is not available.Please add bank details": "Your bank details is not available.Please add bank details",
+  "Your bank details is not available.Please add bank details":
+      "Your bank details is not available.Please add bank details",
   "Transaction History": "Transaction History",
   "Withdrawal History": "Withdrawal History",
   "Transaction not found": "Transaction not found",
@@ -135,7 +140,8 @@ const Map<String, String> esES = {
   "A/c Number": "A/c Number",
   "IFSC Code": "IFSC Code",
   "Enter an amount to continue.": "Enter an amount to continue.",
-  "Withdrawal amount must meet the minimum limit": "Withdrawal amount must meet the minimum limit",
+  "Withdrawal amount must meet the minimum limit":
+      "Withdrawal amount must meet the minimum limit",
   "Request submitted to admin.": "Request submitted to admin.",
   "Select Document": "Select Document",
   "Please Select Image": "Please Select Image",
@@ -143,7 +149,8 @@ const Map<String, String> esES = {
   "Tax Name": "Tax Name",
   "Value": "Value",
   "Country": "Country",
-  "Your new password must be different from previous used password": "Your new password must be different from previous used password",
+  "Your new password must be different from previous used password":
+      "Your new password must be different from previous used password",
   "Old Password": "Old Password",
   "Enter Old Password": "Enter Old Password",
   "New Password": "New Password",
@@ -195,9 +202,11 @@ const Map<String, String> esES = {
   "Don’t have an Account?": "Don’t have an Account?",
   "Sign Up": "Sign Up",
   "Welcome Back!": "Welcome Back!",
-  "You Have Been Missed For A Long Time": "You Have Been Missed For A Long Time",
+  "You Have Been Missed For A Long Time":
+      "You Have Been Missed For A Long Time",
   "Hello User !": "Hello User !",
-  "Create Your Account For Better Experience": "Create Your Account For Better Experience",
+  "Create Your Account For Better Experience":
+      "Create Your Account For Better Experience",
   "I agree to the ": "I agree to the ",
   "Terms of Service ": "Terms of Service ",
   "Already have an account? ": "Already have an account? ",
@@ -206,7 +215,8 @@ const Map<String, String> esES = {
   "Forgot password": "Forgot password",
   "Send": "Send",
   "Reset Password?": "Reset Password?",
-  "A Reset Password Link will be Sent to the Above Entered E-mail Address": "A Reset Password Link will be Sent to the Above Entered E-mail Address",
+  "A Reset Password Link will be Sent to the Above Entered E-mail Address":
+      "A Reset Password Link will be Sent to the Above Entered E-mail Address",
   "Change Language": "Change Language",
   "Notification": "Notification",
   "Weekly Revenue": "Weekly Revenue",
@@ -222,7 +232,8 @@ const Map<String, String> esES = {
   "About Screen": "About Screen",
   "Add Bank": "Add Bank",
   "Add Bank Account": "Add Bank Account",
-  "Provide your bank details to enable withdrawals and payments.": "Provide your bank details to enable withdrawals and payments.",
+  "Provide your bank details to enable withdrawals and payments.":
+      "Provide your bank details to enable withdrawals and payments.",
   "Enter Bank Holder Name": "Enter Bank Holder Name",
   "Bank Holder Name": "Bank Holder Name",
   "This field required": "This field required",
@@ -237,12 +248,14 @@ const Map<String, String> esES = {
   "Continue": "Continue",
   "Next": "Next",
   "Enter Basic Details": "Enter Basic Details",
-  "Please enter your basic details to set up your profile.": "Please enter your basic details to set up your profile.",
+  "Please enter your basic details to set up your profile.":
+      "Please enter your basic details to set up your profile.",
   "Upload Bank Details": "Upload Bank Details",
   "Please provide your bank account information to enable secure payments for your deliveries.":
       "Please provide your bank account information to enable secure payments for your deliveries.",
   "Upload Documents": "Upload Documents",
-  "Please upload a clear and legible photo of your Aadhaar card.": "Please upload a clear and legible photo of your Aadhaar card.",
+  "Please upload a clear and legible photo of your Aadhaar card.":
+      "Please upload a clear and legible photo of your Aadhaar card.",
   "image must be a .jpg, .jpeg": "image must be a .jpg, .jpeg",
   "Browse Image": "Browse Image",
   "Sent to verification": "Sent to verification",
@@ -260,15 +273,19 @@ const Map<String, String> esES = {
   "Brows Image": "Brows Image",
   "Monthly": "Monthly",
   "Earnings": "Earnings",
-  "Track your daily, weekly, and monthly earnings with detailed.": "Track your daily, weekly, and monthly earnings with detailed.",
+  "Track your daily, weekly, and monthly earnings with detailed.":
+      "Track your daily, weekly, and monthly earnings with detailed.",
   "Total Earning": "Total Earning",
   "Total Orders": "Total Orders",
   "No data available": "No data available",
-  "No data available for the selected timeframe.": "No data available for the selected timeframe.",
+  "No data available for the selected timeframe.":
+      "No data available for the selected timeframe.",
   "Save Successfully": "Save Successfully",
-  "Update your personal details and preferences here.": "Update your personal details and preferences here.",
+  "Update your personal details and preferences here.":
+      "Update your personal details and preferences here.",
   "Reject Order": "Reject Order",
-  "Choose a reason for Reject your order.": "Choose a reason for Reject your order.",
+  "Choose a reason for Reject your order.":
+      "Choose a reason for Reject your order.",
   "Other Reason": "Other Reason",
   "Enter other reason": "Enter other reason",
   "Keep order": "Keep order",
@@ -281,9 +298,11 @@ const Map<String, String> esES = {
   "Arrive to Pickup location": "Arrive to Pickup location",
   "Arrive to Drop location": "Arrive to Drop location",
   "Searching for Orders": "Searching for Orders",
-  "We are finding new orders for you...": "We are finding new orders for you...",
+  "We are finding new orders for you...":
+      "We are finding new orders for you...",
   "You’re Offline": "You’re Offline",
-  "Go online to begin accepting new orders.": "Go online to begin accepting new orders.",
+  "Go online to begin accepting new orders.":
+      "Go online to begin accepting new orders.",
   "Food is not ready yet.": "Food is not ready yet.",
   "Please wait at the restaurant or nearby. You will be notified when the order is ready for pickup.":
       "Please wait at the restaurant or nearby. You will be notified when the order is ready for pickup.",
@@ -300,27 +319,35 @@ const Map<String, String> esES = {
   "Payment is Not completed": "Payment is Not completed",
   "Delivery Complete": "Delivery Complete",
   "Join Our -Delivery Heros": "Join Our -Delivery Heros",
-  "Deliver food and make customers happy while maximizing your earnings.": "Deliver food and make customers happy while maximizing your earnings.",
+  "Deliver food and make customers happy while maximizing your earnings.":
+      "Deliver food and make customers happy while maximizing your earnings.",
   "Easy -Navigation": "Easy -Navigation",
-  "Effortlessly find the best routes with our easy-to-use navigation system.": "Effortlessly find the best routes with our easy-to-use navigation system.",
+  "Effortlessly find the best routes with our easy-to-use navigation system.":
+      "Effortlessly find the best routes with our easy-to-use navigation system.",
   "Easy -Documents Upload": "Easy -Documents Upload",
-  "Submit your documents effortlessly with our easy upload feature.": "Submit your documents effortlessly with our easy upload feature.",
-  "Deliver Faster, Smarter, and Easier.": "Deliver Faster, Smarter, and Easier.",
+  "Submit your documents effortlessly with our easy upload feature.":
+      "Submit your documents effortlessly with our easy upload feature.",
+  "Deliver Faster, Smarter, and Easier.":
+      "Deliver Faster, Smarter, and Easier.",
   "Continue with Google": "Continue with Google",
   "Continue with Apple": "Continue with Apple",
   "Select Language": "Select Language",
-  "Choose your preferred language for the app interface.": "Choose your preferred language for the app interface.",
+  "Choose your preferred language for the app interface.":
+      "Choose your preferred language for the app interface.",
   "Invalid Phone Number": "Invalid Phone Number",
   "Multiple Time Request": "Multiple Time Request",
   "something went wrong!": "something went wrong!",
   "Something Went Wrong": "Something Went Wrong",
   "Please Wait..": "Please Wait..",
-  "Unable to Log In?  Please Contact the Admin for Assistance": "Unable to Log In?  Please Contact the Admin for Assistance",
-  "This Account doesn't match with this app": "This Account doesn't match with this app",
+  "Unable to Log In?  Please Contact the Admin for Assistance":
+      "Unable to Log In?  Please Contact the Admin for Assistance",
+  "This Account doesn't match with this app":
+      "This Account doesn't match with this app",
   "Get OTP": "Get OTP",
   "Please enter a valid number": "Please enter a valid number",
   "Enter Your Mobile Number": "Enter Your Mobile Number",
-  "Provide your mobile number for order updates.": "Provide your mobile number for order updates.",
+  "Provide your mobile number for order updates.":
+      "Provide your mobile number for order updates.",
   "Resend OTP": "Resend OTP",
   "Didn’t received it? Retry in ": "Didn’t received it? Retry in ",
   "Verify OTP": "Verify OTP",
@@ -331,34 +358,42 @@ const Map<String, String> esES = {
   "Change Number": "Change Number",
   "Bank Detail deleted...!": "Bank Detail deleted...!",
   "My Banks": "My Banks",
-  "View and manage your linked bank accounts for withdrawals and transactions.": "View and manage your linked bank accounts for withdrawals and transactions.",
+  "View and manage your linked bank accounts for withdrawals and transactions.":
+      "View and manage your linked bank accounts for withdrawals and transactions.",
   "Add New Bank": "Add New Bank",
   "Edit": "Edit",
   "My Documents": "My Documents",
   "Documents": "Documents",
   "Delete Document": "Delete Document",
-  "Are you sure you want to delete this document?": "Are you sure you want to delete this document?",
+  "Are you sure you want to delete this document?":
+      "Are you sure you want to delete this document?",
   "Yes": "Yes",
   "No": "No",
   "Amount added to your wallet.": "Amount added to your wallet.",
-  "Something went wrong. Please contact support.": "Something went wrong. Please contact support.",
+  "Something went wrong. Please contact support.":
+      "Something went wrong. Please contact support.",
   "Payment completed successfully.": "Payment completed successfully.",
   " Payment processed successfully.": " Payment processed successfully.",
   "Payment failed or was canceled.": "Payment failed or was canceled.",
-  "Transaction failed. Please try again.": "Transaction failed. Please try again.",
+  "Transaction failed. Please try again.":
+      "Transaction failed. Please try again.",
   "Payment processed successfully.": " Payment processed successfully.",
   "Payment failed!": "Payment failed!",
   "Transaction error occurred.": "Transaction error occurred.",
-  " Unable to process the request. Please try again.": " Unable to process the request. Please try again.",
+  " Unable to process the request. Please try again.":
+      " Unable to process the request. Please try again.",
   "My Wallet": "My Wallet",
-  "Manage your earnings and transactions in one place.": "Manage your earnings and transactions in one place.",
+  "Manage your earnings and transactions in one place.":
+      "Manage your earnings and transactions in one place.",
   "Withdraw": "Withdraw",
   "Add Money": "Add Money",
   "No Data View": "No Data View",
   "No Data": "No Data",
-  "View the full details of the customer’s order below.": "View the full details of the customer’s order below.",
+  "View the full details of the customer’s order below.":
+      "View the full details of the customer’s order below.",
   "Order ID": "Order ID",
-  "Stay updated with the latest offers, order updates, and important notifications.": "Stay updated with the latest offers, order updates, and important notifications.",
+  "Stay updated with the latest offers, order updates, and important notifications.":
+      "Stay updated with the latest offers, order updates, and important notifications.",
   "No Available Notification": "No Available Notification",
   "Date": "Date",
   "Customer Details": "Customer Details",
@@ -367,7 +402,8 @@ const Map<String, String> esES = {
   "Customer Not add review": "Customer Not add review",
   "New Order": "New Order",
   "Orders": "Orders",
-  "Track your order history and stay updated on your current deliveries.": "Track your order history and stay updated on your current deliveries.",
+  "Track your order history and stay updated on your current deliveries.":
+      "Track your order history and stay updated on your current deliveries.",
   "Koolbox": "Koolbox",
   "Quick Bites, Big Delights": "Quick Bites, Big Delights",
   "Notifications": "Notifications",
@@ -376,10 +412,12 @@ const Map<String, String> esES = {
   "App Settings": "App Settings",
   "Language": "Language",
   "Dark Mode": "Dark Mode",
-  "Logging out will require you to sign in again to access your account.": "Logging out will require you to sign in again to access your account.",
+  "Logging out will require you to sign in again to access your account.":
+      "Logging out will require you to sign in again to access your account.",
   "Log out": "Log out",
   "Order Rejected": "Order Rejected",
-  "Your order has been Rejected. The request has been removed from your list.": "Your order has been Rejected. The request has been removed from your list.",
+  "Your order has been Rejected. The request has been removed from your list.":
+      "Your order has been Rejected. The request has been removed from your list.",
   "Back to home": "Back to home",
   "My Bank": "My Bank",
   "Order Statement": "Order Statement",
@@ -400,10 +438,12 @@ const Map<String, String> esES = {
   "Continue with mobile number": "Continue with mobile number",
   "Create account": "Create account",
   "Forgot Your Password?": "Forgot Your Password?",
-  "Enter the email to recover the password": "Enter the email to recover the password",
+  "Enter the email to recover the password":
+      "Enter the email to recover the password",
   "Back to Sign In": "Back to Sign In",
   "Didn’t have an account? ": "Didn’t have an account? ",
-  "Forgot password link send successfully": "Forgot password link send successfully",
+  "Forgot password link send successfully":
+      "Forgot password link send successfully",
   "Please enter a valid email": "Please enter a valid email",
   "Please enter mobile number": "Please enter mobile number",
   "Minimum password length should be 6": "Minimum password length should be 6",
@@ -414,11 +454,16 @@ const Map<String, String> esES = {
   "Invalid Email & Password": "Invalid Email & Password",
   "This email is already in use.": "This email is already in use.",
   "Please enter a valid email address.": "Please enter a valid email address.",
-  "The password is too weak. Try using a stronger password.": "The password is too weak. Try using a stronger password.",
-  "Unexpected error during registration.": "Unexpected error during registration.",
-  "Registration failed. Please try again.": "Registration failed. Please try again.",
-  "Something went wrong. Please try again later.": "Something went wrong. Please try again later.",
-  "Please enter the Verification code, we sent to": "Please enter the Verification code, we sent to",
+  "The password is too weak. Try using a stronger password.":
+      "The password is too weak. Try using a stronger password.",
+  "Unexpected error during registration.":
+      "Unexpected error during registration.",
+  "Registration failed. Please try again.":
+      "Registration failed. Please try again.",
+  "Something went wrong. Please try again later.":
+      "Something went wrong. Please try again later.",
+  "Please enter the Verification code, we sent to":
+      "Please enter the Verification code, we sent to",
   "No Reviews Found": "No Reviews Found",
   "Refer & Earn": "Refer & Earn",
   "Create Your Referral Code": "Create Your Referral Code",
@@ -432,31 +477,41 @@ const Map<String, String> esES = {
   "Copied": "Copied",
   "How it Works": "How it Works",
   "Refer Friends": "Refer Friends",
-  "Invite friends and family to join the app and experience our services.": "Invite friends and family to join the app and experience our services.",
+  "Invite friends and family to join the app and experience our services.":
+      "Invite friends and family to join the app and experience our services.",
   "Earn Credits": "Earn Credits",
-  "Get app credits for every friend who signs up with your code.": "Get app credits for every friend who signs up with your code.",
+  "Get app credits for every friend who signs up with your code.":
+      "Get app credits for every friend who signs up with your code.",
   "Refer Now": "Refer Now",
   "Pickup Point": "Pickup Point",
   "Weekly": "Weekly",
   "From Last": "From Last",
-  "Something went wrong while picking the image.": "Something went wrong while picking the image.",
-  "Something went wrong. Please try again.": "Something went wrong. Please try again.",
-  "Failed to load restaurant or customer data.": "Failed to load restaurant or customer data.",
+  "Something went wrong while picking the image.":
+      "Something went wrong while picking the image.",
+  "Something went wrong. Please try again.":
+      "Something went wrong. Please try again.",
+  "Failed to load restaurant or customer data.":
+      "Failed to load restaurant or customer data.",
   "Failed to add marker:": "Failed to add marker:",
   "Failed to load marker icons:": "Failed to load marker icons:",
-  "Background location permission denied.": "Background location permission denied.",
+  "Background location permission denied.":
+      "Background location permission denied.",
   "Location permission denied.": "Location permission denied.",
   "Please enable location services.": "Please enable location services.",
-  "Something went wrong while processing wallet transaction.": "Something went wrong while processing wallet transaction.",
+  "Something went wrong while processing wallet transaction.":
+      "Something went wrong while processing wallet transaction.",
   "Get Next Order": "Get Next Order",
-  "Thank you! The order has been successfully delivered to the customer.": "Thank you! The order has been successfully delivered to the customer.",
+  "Thank you! The order has been successfully delivered to the customer.":
+      "Thank you! The order has been successfully delivered to the customer.",
   "Order Delivered": "Order Delivered",
   "Account Deleted Successfully..": "Account Deleted Successfully..",
-  "Your account will be deleted permanently. Your Data will not be Restored Again.": "Your account will be deleted permanently. Your Data will not be Restored Again.",
+  "Your account will be deleted permanently. Your Data will not be Restored Again.":
+      "Your account will be deleted permanently. Your Data will not be Restored Again.",
   "Accept in": "Accept in",
   "Reject": "Reject",
   "Payment Type": "Payment Type",
-  "Not enough balance in your wallet. Minimum amount required is not met.": "Not enough balance in your wallet. Minimum amount required is not met.",
+  "Not enough balance in your wallet. Minimum amount required is not met.":
+      "Not enough balance in your wallet. Minimum amount required is not met.",
   "Note: ": "Note: ",
   "Insufficient Wallet Balance": "Insufficient Wallet Balance",
   "Your Location To Drop Point: ": "Your Location To Drop Point: ",
@@ -466,29 +521,39 @@ const Map<String, String> esES = {
   "Apple Sign-in Failed": "Apple Sign-in Failed",
   "Apple sign-in failed. Try again.": "Apple sign-in failed. Try again.",
   "Skip": "Skip",
-  "Invalid credentials. Please try again.": "Invalid credentials. Please try again.",
+  "Invalid credentials. Please try again.":
+      "Invalid credentials. Please try again.",
   "The email address is not valid.": "The email address is not valid.",
-  "This user account has been disabled.": "This user account has been disabled.",
+  "This user account has been disabled.":
+      "This user account has been disabled.",
   "No account found for this email.": "No account found for this email.",
-  "Incorrect password. Please try again.": "Incorrect password. Please try again.",
-  "Too many login attempts. Please try again later.": "Too many login attempts. Please try again later.",
+  "Incorrect password. Please try again.":
+      "Incorrect password. Please try again.",
+  "Too many login attempts. Please try again later.":
+      "Too many login attempts. Please try again later.",
   "Login Failed": "Login Failed",
   "Or": "Or",
   "Image compression failed.": "Image compression failed.",
   "Upload Document": "Upload Document",
   "Failed to upload image:": "Failed to upload image:",
   "Something went wrong:": "Something went wrong:",
-  "An error occurred. Please try again.": "An error occurred. Please try again.",
-  "Failed to initiate payment. Please try again.": "Failed to initiate payment. Please try again.",
+  "An error occurred. Please try again.":
+      "An error occurred. Please try again.",
+  "Failed to initiate payment. Please try again.":
+      "Failed to initiate payment. Please try again.",
   "Payment unsuccessful!": "Payment unsuccessful!",
   "Failed to add amount to wallet.": "Failed to add amount to wallet.",
   "Recommended": "Recommended",
   "Min. Add money amount will be a": "Min. Add money amount will be a",
-  "Top up your wallet by adding funds from your bank account or card.": "Top up your wallet by adding funds from your bank account or card.",
-  "Unable to process the request. Please try again.": "Unable to process the request. Please try again.",
-  "Your wallet has been successfully topped up with the added funds.": "Your wallet has been successfully topped up with the added funds.",
+  "Top up your wallet by adding funds from your bank account or card.":
+      "Top up your wallet by adding funds from your bank account or card.",
+  "Unable to process the request. Please try again.":
+      "Unable to process the request. Please try again.",
+  "Your wallet has been successfully topped up with the added funds.":
+      "Your wallet has been successfully topped up with the added funds.",
   "Select a payment method.": "Select a payment method.",
-  "Please enter at least the minimum amount.": "Please enter at least the minimum amount.",
+  "Please enter at least the minimum amount.":
+      "Please enter at least the minimum amount.",
   "Minimum amount required is not met.": "Minimum amount required is not met.",
   "Payment Method": "Payment Method",
   "Money Added Successfully!": "Money Added Successfully!",
@@ -496,7 +561,8 @@ const Map<String, String> esES = {
       "Your withdrawal request has been processed successfully. The amount will be credited to your bank account shortly.",
   "Withdrawal Successful!": "Withdrawal Successful!",
   "Enter Withdraw Amount": "Enter Withdraw Amount",
-  "Enter the amount you wish to withdraw from your wallet.": "Enter the amount you wish to withdraw from your wallet.",
+  "Enter the amount you wish to withdraw from your wallet.":
+      "Enter the amount you wish to withdraw from your wallet.",
   "Withdraw Amount": "Withdraw Amount",
   "Min. Withdrawal amount will be a": "Min. Withdrawal amount will be a",
   "Select Bank": "Select Bank",
@@ -504,7 +570,8 @@ const Map<String, String> esES = {
   "Minimum withdrawal amount not met.": "Minimum withdrawal amount not met.",
   "Restaurant Details": "Restaurant Details",
   "Please enter a note.": "Please enter a note.",
-  "Not enough balance in your wallet. Minimum amount is": "Not enough balance in your wallet. Minimum amount is",
+  "Not enough balance in your wallet. Minimum amount is":
+      "Not enough balance in your wallet. Minimum amount is",
   "No New Order Found": "No New Order Found",
   "Passwords do not match": "Passwords do not match",
   "Please confirm your password": "Please confirm your password",
@@ -515,13 +582,18 @@ const Map<String, String> esES = {
   "Please enter your first name": "Please enter your first name",
   "Enter Refer Code": "Enter Refer Code",
   "Refer Code": "Refer Code",
-  "Upload required legal document images": "Upload required legal document images",
-  "Access to your account has been disabled. please contact to the admin.": "Access to your account has been disabled. please contact to the admin.",
+  "Upload required legal document images":
+      "Upload required legal document images",
+  "Access to your account has been disabled. please contact to the admin.":
+      "Access to your account has been disabled. please contact to the admin.",
   "Your Account Has Been Disabled": "Your Account Has Been Disabled",
   "Select Date": "Select Date",
-  "Failed to generate report. Please try again.": "No se pudo generar el informe. Por favor, inténtelo de nuevo.",
-  "No data found for the selected date range.": "No se encontraron datos para el rango de fechas seleccionado.",
-  "wallet_balance_message": "Your wallet balance is currently @amount. You must have a positive balance to accept new orders.",
+  "Failed to generate report. Please try again.":
+      "No se pudo generar el informe. Por favor, inténtelo de nuevo.",
+  "No data found for the selected date range.":
+      "No se encontraron datos para el rango de fechas seleccionado.",
+  "wallet_balance_message":
+      "Your wallet balance is currently @amount. You must have a positive balance to accept new orders.",
   "Something Went Wrong!": "Something Went Wrong!",
   "Support Ticket Saved": "Support Ticket Saved",
   "Share Product Images": "Share Product Images",
@@ -533,7 +605,8 @@ const Map<String, String> esES = {
   "Product Issue": "Product Issue",
   "choose Image": "choose Image",
   "No support tickets found": "No support tickets found",
-  "View and manage all your support conversations in one place.": "View and manage all your support conversations in one place.",
+  "View and manage all your support conversations in one place.":
+      "View and manage all your support conversations in one place.",
   "All Support Tickets": "All Support Tickets",
   "CHAT WITH US": "CHAT WITH US",
   "No conversation found": "No conversation found",
@@ -543,12 +616,15 @@ const Map<String, String> esES = {
   "Type here..": "Type here..",
   "Help & Support": "Help & Support",
   "RECENT ORDER": "RECENT ORDER",
-  "No recent completed orders available": "No recent completed orders available",
-  "Get assistance with your orders, payments, deliveries, and account-related queries.": "Get assistance with your orders, payments, deliveries, and account-related queries.",
+  "No recent completed orders available":
+      "No recent completed orders available",
+  "Get assistance with your orders, payments, deliveries, and account-related queries.":
+      "Get assistance with your orders, payments, deliveries, and account-related queries.",
   "Help": "Help",
   "Issues with Previous Orders": "Issues with Previous Orders",
   "CONVERSATION ARCHIVE": "CONVERSATION ARCHIVE",
-  "We're here to help you with any issues or questions you may have.": "We're here to help you with any issues or questions you may have.",
+  "We're here to help you with any issues or questions you may have.":
+      "We're here to help you with any issues or questions you may have.",
   "PAST CONVERSATIONS": "PAST CONVERSATIONS",
   "To provide food delivery services smoothly, we need access to the following on your device.":
       "To provide food delivery services smoothly, we need access to the following on your device.",
@@ -562,20 +638,25 @@ const Map<String, String> esES = {
           "• Without it, the system can’t know which orders you can accept efficiently.\n\n"
           "• Location helps the system prioritize drivers closest to the restaurant or customer, which improves delivery speed.",
   "Allow Permission": "Allow Permission",
-  "All permissions granted and background mode enabled.": "All permissions granted and background mode enabled.",
-  "Background mode is not enabled. Please enable it in settings.": "Background mode is not enabled. Please enable it in settings.",
+  "All permissions granted and background mode enabled.":
+      "All permissions granted and background mode enabled.",
+  "Background mode is not enabled. Please enable it in settings.":
+      "Background mode is not enabled. Please enable it in settings.",
   "All permissions granted.": "All permissions granted.",
   "Background location permission is denied. Please allow 'Always' access for full functionality.":
       "Background location permission is denied. Please allow 'Always' access for full functionality.",
-  "Location services are disabled. Please turn on GPS to continue.": "Location services are disabled. Please turn on GPS to continue.",
-  "Location permission denied. Please allow access to continue.": "Location permission denied. Please allow access to continue.",
+  "Location services are disabled. Please turn on GPS to continue.":
+      "Location services are disabled. Please turn on GPS to continue.",
+  "Location permission denied. Please allow access to continue.":
+      "Location permission denied. Please allow access to continue.",
   "Close At: ": "Close At: ",
   "Open At: ": "Open At: ",
   "Order ID: ": "Order ID: ",
   "Opened on : ": "Opened on : ",
   "Closed on : ": "Closed on : ",
   "Language Changed Successfully.": "El idioma se cambió correctamente.",
-  "See what customers say about your delivery service, timing, and professionalism.": "Vea lo que dicen los clientes sobre su servicio de entrega, puntualidad y profesionalismo.",
+  "See what customers say about your delivery service, timing, and professionalism.":
+      "Vea lo que dicen los clientes sobre su servicio de entrega, puntualidad y profesionalismo.",
   "Tax & Other": "Impuestos y otros cargos",
   "Delivery Fee": "Gastos de envío",
   "Item Total": "Total del artículo",
@@ -588,10 +669,13 @@ const Map<String, String> esES = {
   "Tax & Other Details": "Impuestos y otros detalles",
   "Platform Fee": "Comisión de la plataforma",
   "Restaurant Packaging Fee": "Comisión por empaquetado del restaurante",
-  "(Packaging may vary depending on the restaurant.)": "(El empaquetado puede variar según el restaurante).",
+  "(Packaging may vary depending on the restaurant.)":
+      "(El empaquetado puede variar según el restaurante).",
   "Delivery Zones": "Zonas de entrega",
-  "Zone removed. Please select another zone to continue receiving orders.": "Zona eliminada. Por favor, seleccione otra zona para continuar recibiendo pedidos.",
-  "Manage your wallet balance and view your transaction history easily.": "Administra el saldo de tu billetera y consulta fácilmente tu historial de transacciones.",
+  "Zone removed. Please select another zone to continue receiving orders.":
+      "Zona eliminada. Por favor, seleccione otra zona para continuar recibiendo pedidos.",
+  "Manage your wallet balance and view your transaction history easily.":
+      "Administra el saldo de tu billetera y consulta fácilmente tu historial de transacciones.",
   "Account Created Successfully": "Cuenta creada con éxito",
   "Your account has been created successfully. You can now continue and start using all the features of the app.":
       "Tu cuenta ha sido creada con éxito. Ahora puedes continuar y empezar a usar todas las funciones de la aplicación.",

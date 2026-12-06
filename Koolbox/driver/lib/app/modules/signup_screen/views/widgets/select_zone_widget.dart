@@ -2,7 +2,6 @@ import 'package:driver/app/models/zone_model.dart';
 import 'package:driver/app/modules/signup_screen/controllers/signup_screen_controller.dart';
 import 'package:driver/app/widget/global_widgets.dart';
 import 'package:driver/app/widget/text_widget.dart';
-import 'package:driver/constant/show_toast_dialogue.dart';
 import 'package:driver/constant_widget/no_data_view.dart';
 import 'package:driver/constant_widget/round_shape_button.dart';
 import 'package:driver/themes/app_colors.dart';
@@ -31,7 +30,9 @@ class _SelectZoneWidgetState extends State<SelectZoneWidget> {
   void initState() {
     super.initState();
     // Safely obtain controller instance
-    controller = Get.isRegistered<SignupScreenController>() ? Get.find<SignupScreenController>() : Get.put(SignupScreenController());
+    controller = Get.isRegistered<SignupScreenController>()
+        ? Get.find<SignupScreenController>()
+        : Get.put(SignupScreenController());
 
     // If opened in edit mode, ensure zones and selected ids are loaded
     if (widget.editMode) {
@@ -56,7 +57,9 @@ class _SelectZoneWidgetState extends State<SelectZoneWidget> {
           ? BoxDecoration(
               gradient: LinearGradient(
                 stops: const [0.1, 0.3],
-                colors: themeChange.isDarkTheme() ? [const Color(0xff01190B), const Color(0xff1C1C22)] : [const Color(0xffE6FEF1), const Color(0xffFFFFFF)],
+                colors: themeChange.isDarkTheme()
+                    ? [const Color(0xff01190B), const Color(0xff1C1C22)]
+                    : [const Color(0xffE6FEF1), const Color(0xffFFFFFF)],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
               ),
@@ -79,21 +82,27 @@ class _SelectZoneWidgetState extends State<SelectZoneWidget> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               TextCustom(
-                title: "Select Delivery Zones".tr,
+                title: "Assigned Delivery Zones".tr,
                 fontSize: 24,
                 maxLine: 2,
                 textAlign: TextAlign.start,
                 fontFamily: FontFamily.bold,
-                color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                color: themeChange.isDarkTheme()
+                    ? AppThemeData.grey100
+                    : AppThemeData.grey1000,
               ),
               spaceH(height: 2),
               TextCustom(
-                title: "Choose the zones where you are available to deliver orders. You will receive delivery requests only from the selected zones.".tr,
+                title:
+                    "Delivery zones are assigned by an administrator after registration. You can review your current assignments here."
+                        .tr,
                 fontSize: 14,
                 maxLine: 3,
                 fontFamily: FontFamily.regular,
                 textAlign: TextAlign.start,
-                color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                color: themeChange.isDarkTheme()
+                    ? AppThemeData.grey400
+                    : AppThemeData.grey600,
               ),
               spaceH(height: 16),
               Expanded(
@@ -113,27 +122,20 @@ class _SelectZoneWidgetState extends State<SelectZoneWidget> {
                             margin: const EdgeInsets.only(bottom: 10),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(12),
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey900
+                                  : AppThemeData.grey100,
                             ),
                             child: Obx(() => CheckboxListTile(
-                                  value: controller.selectedZoneIds.contains(zone.id?.toString()),
+                                  value: controller.selectedZoneIds
+                                      .contains(zone.id?.toString()),
                                   title: TextCustom(
                                     title: zone.name ?? "",
                                     textAlign: TextAlign.start,
                                   ),
                                   activeColor: AppThemeData.primary300,
                                   checkColor: Colors.white,
-                                  onChanged: (value) {
-                                    String zoneId = zone.id.toString();
-                                    if (value == true) {
-                                      if (!controller.selectedZoneIds.contains(zoneId)) {
-                                        controller.selectedZoneIds.add(zoneId);
-                                      }
-                                    } else {
-                                      controller.selectedZoneIds.remove(zoneId);
-                                    }
-                                    controller.selectedZoneIds.refresh();
-                                  },
+                                  onChanged: null,
                                 )));
                       },
                     );
@@ -145,32 +147,16 @@ class _SelectZoneWidgetState extends State<SelectZoneWidget> {
         ),
         bottomNavigationBar: Obx(
           () {
-            if (controller.zoneList.isEmpty) {
-              return const SizedBox();
-            }
-            final bool hasSelection = controller.selectedZoneIds.isNotEmpty;
-
             return Padding(
               padding: paddingEdgeInsets(vertical: 12),
               child: RoundShapeButton(
-                title: widget.editMode ? "Save".tr : "Next".tr,
-                buttonColor: widget.editMode
-                    ? (hasSelection ? AppThemeData.primary300 : (themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.grey200))
-                    : (hasSelection ? AppThemeData.primary300 : (themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.grey200)),
-                buttonTextColor: widget.editMode ? (hasSelection ? AppThemeData.primaryWhite : AppThemeData.grey500) : (hasSelection ? AppThemeData.grey50 : AppThemeData.grey500),
-                // buttonTextColor: widget.editMode ? AppThemeData.primaryWhite : (controller.selectedZoneIds.isNotEmpty ? AppThemeData.grey50 : AppThemeData.grey500),
+                title: widget.editMode ? "Done".tr : "Continue".tr,
+                buttonColor: AppThemeData.primary300,
+                buttonTextColor: AppThemeData.grey50,
                 onTap: () async {
                   if (widget.editMode) {
-                    if (controller.selectedZoneIds.isEmpty) {
-                      ShowToastDialog.showToast("Please select at least one zone".tr);
-                      return;
-                    }
-                    await controller.updateZones();
+                    Get.back();
                   } else {
-                    if (controller.selectedZoneIds.isEmpty) {
-                      ShowToastDialog.showToast("Please select at least one zone".tr);
-                      return;
-                    }
                     controller.nextStep();
                   }
                 },

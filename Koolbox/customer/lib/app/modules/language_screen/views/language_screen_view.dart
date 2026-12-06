@@ -66,7 +66,7 @@ class LanguageScreenView extends GetView {
                       );
 
                       if (isFirstTime) {
-                        Get.offAll(const IntroScreenView());
+                        Get.offAll(() => IntroScreenView());
                       } else {
                         Get.back();
                       }
@@ -90,65 +90,71 @@ class LanguageScreenView extends GetView {
                       "Choose your preferred language for the app interface."
                           .tr),
                   spaceH(height: 32),
-                  controller.isLoading.value
-                      ? Constant.loader()
-                      : GridView.builder(
-                          shrinkWrap: true,
-                          physics: NeverScrollableScrollPhysics(),
-                          gridDelegate:
-                              SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 2,
-                                  crossAxisSpacing: 16,
-                                  mainAxisSpacing: 16,
-                                  childAspectRatio: 2.5),
-                          itemCount: controller.languageList.length,
-                          itemBuilder: (context, index) {
-                            final bgColor = themeChange.isDarkTheme()
-                                ? controller.darkModeColors[
-                                    index % controller.darkModeColors.length]
-                                : controller.lightModeColors[
-                                    index % controller.lightModeColors.length];
-                            return Obx(
-                              () => Container(
-                                padding: EdgeInsets.only(left: 12),
-                                decoration: BoxDecoration(
-                                  color: bgColor,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Center(
-                                    child: RadioGroup<LanguageModel>(
-                                  groupValue: controller.selectedLanguage.value,
-                                  onChanged: (value) {
-                                    controller.selectedLanguage.value = value!;
-                                  },
-                                  child: RadioListTile(
-                                    dense: true,
-                                    value: controller.languageList[index],
-                                    contentPadding: EdgeInsets.zero,
-                                    controlAffinity:
-                                        ListTileControlAffinity.trailing,
-                                    activeColor: controller.activeColor[
-                                        index % controller.activeColor.length],
-                                    title: TextCustom(
-                                      title: controller.languageList[index].name
-                                          .toString(),
-                                      textAlign: TextAlign.start,
-                                      fontSize: 16,
-                                      color: themeChange.isDarkTheme()
-                                          ? controller.textColorDarkMode[index %
-                                              controller
-                                                  .textColorDarkMode.length]
-                                          : controller.textColorLightMode[
-                                              index %
-                                                  controller.textColorLightMode
-                                                      .length],
-                                      fontFamily: FontFamily.medium,
-                                    ),
+                  Expanded(
+                    child: controller.isLoading.value
+                        ? Constant.loader()
+                        : GridView.builder(
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 2,
+                                    crossAxisSpacing: 16,
+                                    mainAxisSpacing: 16,
+                                    childAspectRatio: 2.5),
+                            itemCount: controller.languageList.length,
+                            itemBuilder: (context, index) {
+                              final bgColor = themeChange.isDarkTheme()
+                                  ? controller.darkModeColors[
+                                      index % controller.darkModeColors.length]
+                                  : controller.lightModeColors[index %
+                                      controller.lightModeColors.length];
+                              return Obx(
+                                () => Container(
+                                  padding: EdgeInsets.only(left: 12),
+                                  decoration: BoxDecoration(
+                                    color: bgColor,
+                                    borderRadius: BorderRadius.circular(12),
                                   ),
-                                )),
-                              ),
-                            );
-                          })
+                                  child: Center(
+                                      child: RadioGroup<LanguageModel>(
+                                    groupValue:
+                                        controller.selectedLanguage.value,
+                                    onChanged: (value) {
+                                      controller.selectedLanguage.value =
+                                          value!;
+                                    },
+                                    child: RadioListTile(
+                                      dense: true,
+                                      value: controller.languageList[index],
+                                      contentPadding: EdgeInsets.zero,
+                                      controlAffinity:
+                                          ListTileControlAffinity.trailing,
+                                      activeColor: controller.activeColor[
+                                          index %
+                                              controller.activeColor.length],
+                                      title: TextCustom(
+                                        title: controller
+                                            .languageList[index].name
+                                            .toString(),
+                                        textAlign: TextAlign.start,
+                                        fontSize: 16,
+                                        color: themeChange.isDarkTheme()
+                                            ? controller.textColorDarkMode[
+                                                index %
+                                                    controller.textColorDarkMode
+                                                        .length]
+                                            : controller.textColorLightMode[
+                                                index %
+                                                    controller
+                                                        .textColorLightMode
+                                                        .length],
+                                        fontFamily: FontFamily.medium,
+                                      ),
+                                    ),
+                                  )),
+                                ),
+                              );
+                            }),
+                  ),
                 ],
               ),
             ),

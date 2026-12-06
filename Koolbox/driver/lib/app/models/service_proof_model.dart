@@ -5,7 +5,8 @@ class ServiceProofModel {
   String? bookingId;
   List<dynamic>? image;
 
-  ServiceProofModel({this.title, this.description, this.id, this.bookingId, this.image});
+  ServiceProofModel(
+      {this.title, this.description, this.id, this.bookingId, this.image});
 
   ServiceProofModel.fromJson(Map<String, dynamic> json) {
     title = json['title'];

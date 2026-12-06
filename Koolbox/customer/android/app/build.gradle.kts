@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // START: FlutterFire Configuration
@@ -5,6 +7,27 @@ plugins {
     // END: FlutterFire Configuration
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+val signingProperties = Properties()
+val signingPropertiesFile = rootProject.file("key.properties")
+if (signingPropertiesFile.isFile) {
+    signingPropertiesFile.inputStream().use { input -> signingProperties.load(input) }
+}
+val releaseStorePath = signingProperties.getProperty("storeFile")?.trim()?.takeIf { it.isNotEmpty() }
+val releaseStoreFile = releaseStorePath?.let { rootProject.file(it) }
+val hasReleaseSigning = releaseStoreFile?.isFile == true &&
+    listOf("storePassword", "keyAlias", "keyPassword").all {
+        !signingProperties.getProperty(it).isNullOrBlank()
+    }
+
+gradle.taskGraph.whenReady {
+    val releaseArtifactRequested = allTasks.any {
+        it.path == ":app:assembleRelease" || it.path == ":app:bundleRelease"
+    }
+    if (releaseArtifactRequested && !hasReleaseSigning) {
+        throw GradleException("Release builds require the existing signing key. Configure android/key.properties with the current production key; no replacement key is generated.")
+    }
 }
 
 android {
@@ -29,9 +52,20 @@ android {
 //        versionCode = flutter.versionCode
 //        versionName = flutter.versionName
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
         multiDexEnabled = true
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = releaseStoreFile!!
+                storePassword = signingProperties.getProperty("storePassword")
+                keyAlias = signingProperties.getProperty("keyAlias")
+                keyPassword = signingProperties.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -41,7 +75,7 @@ android {
 //            isDebuggable = true
 //        }
         release {
-            signingConfig = signingConfigs.getByName("debug")
+            if (hasReleaseSigning) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = false
             isShrinkResources = false
 //            isDebuggable = false

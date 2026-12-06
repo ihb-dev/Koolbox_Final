@@ -148,33 +148,6 @@ class DriverRatingScreenView extends GetView {
                   buttonTextColor: AppThemeData.primaryWhite,
                   onTap: () async {
                     ShowToastDialog.showLoader("Please Wait..".tr);
-                    DriverUserModel? driverModel;
-                    final driver = await FireStoreUtils.getDriverUserProfile(
-                        controller.bookingModel.value.driverId.toString());
-                    if (driver != null) {
-                      driverModel = driver;
-                      if (controller.reviewModel.value.id != null) {
-                        driverModel.reviewSum =
-                            (double.parse(driverModel.reviewSum.toString()) -
-                                    double.parse(controller
-                                        .reviewModel.value.rating
-                                        .toString()))
-                                .toString();
-
-                        driverModel.reviewCount =
-                            (double.parse(driverModel.reviewCount.toString()) -
-                                    1)
-                                .toString();
-                      }
-                      driverModel.reviewSum = (double.parse(
-                                  driverModel.reviewSum.toString()) +
-                              double.parse(controller.rating.value.toString()))
-                          .toString();
-                      driverModel.reviewCount =
-                          (double.parse(driverModel.reviewCount.toString()) + 1)
-                              .toString();
-                      await FireStoreUtils.updateDriver(driverModel);
-                    }
 
                     controller.reviewModel.value.id =
                         controller.bookingModel.value.id;

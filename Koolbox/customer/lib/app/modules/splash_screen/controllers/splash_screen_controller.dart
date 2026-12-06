@@ -9,6 +9,12 @@ import 'package:customer/app/models/language_model.dart';
 import 'package:customer/app/modules/account_disabled_screen.dart';
 import 'package:customer/app/modules/dashboard_screen/views/dashboard_screen_view.dart';
 import 'package:customer/app/modules/language_screen/views/language_screen_view.dart';
+import 'package:customer/app/modules/login_screen/views/login_screen_view.dart';
+import 'package:customer/app/modules/signup_screen/views/signup_screen_view.dart';
+import 'package:customer/app/models/user_model.dart';
+import 'package:customer/app/models/add_address_model.dart';
+import 'package:customer/constant/collection_name.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' hide Constant;
 import 'package:customer/app/modules/signup_screen/views/enter_location_view.dart';
 import 'package:customer/app/widget/text_widget.dart';
 import 'package:customer/constant/constant.dart';
@@ -45,49 +51,85 @@ class SplashScreenController extends GetxController {
 
       final savedLang = Preferences.getString(Preferences.languageCodeKey);
       if (savedLang == "null" || savedLang.isEmpty) {
-        Get.offAll(() => const LanguageScreenView(isFirstTime: true));
+        Get.offAll(() => LanguageScreenView(isFirstTime: true));
         return;
       } else {
         final lang = LanguageModel.fromJson(jsonDecode(savedLang));
         LocalizationService().changeLocale(lang.code ?? "en");
       }
 
-      bool isLogin = await FireStoreUtils.isLogin();
-      if (!isLogin) {
-        await FirebaseAuth.instance.signOut();
-        Get.to(EnterLocationView(isRedirectDashboard: true));
+      final authUser = FirebaseAuth.instance.currentUser;
+      if (authUser == null) {
+        final saved = Preferences.getString(Preferences.selectedAddressKey);
+        if (saved.isNotEmpty) {
+          try {
+            final address = AddAddressModel.fromJson(
+                jsonDecode(saved) as Map<String, dynamic>);
+            if (address.location?.latitude != null &&
+                address.location?.longitude != null) {
+              Constant.currentLocation.value = address;
+              Get.offAll(() => DashboardScreenView());
+              return;
+            }
+          } catch (_) {
+            // Malformed local data is not a usable address.
+          }
+        }
+        Get.offAll(() => EnterLocationView(isRedirectDashboard: true));
         return;
       }
 
-      Constant.userModel = await FireStoreUtils.getUserProfile(FireStoreUtils.getCurrentUid()!);
-      if (Constant.userModel == null) {
-        await FirebaseAuth.instance.signOut();
-        Get.to(EnterLocationView(isRedirectDashboard: true));
+      // Only a confirmed server-side absence is eligible for profile repair.
+      // An offline or denied read must not sign the user out or create data.
+      final snapshot = await FireStoreUtils.fireStore
+          .collection(CollectionName.customers)
+          .doc(authUser.uid)
+          .get(const GetOptions(source: Source.server))
+          .timeout(const Duration(seconds: 15));
+      if (FirebaseAuth.instance.currentUser?.uid != authUser.uid) return;
+      final data = snapshot.data();
+      if (!snapshot.exists) {
+        if (authUser.providerData.any((p) => p.providerId == 'password')) {
+          Get.offAll(() => SignupScreenView(), arguments: {
+            'type': Constant.emailLoginType,
+            'email': authUser.email ?? '',
+          });
+        } else {
+          Get.offAll(() => LoginScreenView());
+        }
         return;
       }
-
-      if (Constant.userModel!.isActive != true) {
-        Get.offAll(const AccountDisabledScreen());
+      if (data == null) throw StateError('Customer profile is empty.');
+      final profile = UserModel.fromJson(data);
+      Constant.userModel = profile;
+      if (profile.isActive != true) {
+        Get.offAll(() => AccountDisabledScreen());
         return;
       }
-
-      if (Constant.userModel!.addAddresses == null || Constant.userModel!.addAddresses!.isEmpty) {
-        Get.to(EnterLocationView(isRedirectDashboard: true));
-        return;
+      final addresses = profile.addAddresses ?? [];
+      final valid = addresses
+          .where((a) =>
+              a.location?.latitude != null && a.location?.longitude != null)
+          .toList();
+      if (valid.isNotEmpty) {
+        Constant.currentLocation.value = valid
+            .firstWhere((a) => a.isDefault == true, orElse: () => valid.first);
       }
-
-      Get.offAll(const DashboardScreenView());
+      // Do not force returning signed-in users to choose a location again.
+      Get.offAll(() => DashboardScreenView());
     } catch (e, stack) {
       developer.log("Error in redirectScreen: ", error: e, stackTrace: stack);
-      Get.to(EnterLocationView(isRedirectDashboard: true));
+      Get.offAll(() => LoginScreenView());
     }
   }
 
   /// Compare two semantic version strings (e.g. "1.2.3")
   /// Returns true if [current] is older than [minimum]
   bool _isVersionOutdated(String current, String minimum) {
-    final currentParts = current.split('.').map((e) => int.tryParse(e) ?? 0).toList();
-    final minimumParts = minimum.split('.').map((e) => int.tryParse(e) ?? 0).toList();
+    final currentParts =
+        current.split('.').map((e) => int.tryParse(e) ?? 0).toList();
+    final minimumParts =
+        minimum.split('.').map((e) => int.tryParse(e) ?? 0).toList();
 
     // Pad to 3 parts
     while (currentParts.length < 3) currentParts.add(0);
@@ -120,23 +162,40 @@ class SplashScreenController extends GetxController {
       PopScope(
         canPop: false,
         child: AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: TextCustom(title: "Update Required".tr, fontSize: 20, fontWeight: FontWeight.w700),
-          content: TextCustom(title: "A new version of the app is available. Please update to continue using the app.".tr, fontSize: 15, maxLine: 3),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: TextCustom(
+              title: "Update Required".tr,
+              fontSize: 20,
+              fontWeight: FontWeight.w700),
+          content: TextCustom(
+              title:
+                  "A new version of the app is available. Please update to continue using the app."
+                      .tr,
+              fontSize: 15,
+              maxLine: 3),
           actions: [
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppThemeData.orange300,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
                 onPressed: () {
-                  final url = Platform.isIOS ? 'https://apps.apple.com/app/$packageName' : 'https://play.google.com/store/apps/details?id=$packageName';
-                  launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+                  final url = Platform.isIOS
+                      ? 'https://apps.apple.com/app/$packageName'
+                      : 'https://play.google.com/store/apps/details?id=$packageName';
+                  launchUrl(Uri.parse(url),
+                      mode: LaunchMode.externalApplication);
                 },
-                child: TextCustom(title: "Update Now".tr, fontSize: 16, fontWeight: FontWeight.w600, color: AppThemeData.primaryWhite),
+                child: TextCustom(
+                    title: "Update Now".tr,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppThemeData.primaryWhite),
               ),
             ),
           ],

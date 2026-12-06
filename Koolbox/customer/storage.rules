@@ -30,6 +30,13 @@ service firebase.storage {
         && firestore.get(/databases/(default)/documents/vendors/$(vendorId)).data.ownerId == request.auth.uid;
     }
 
+    function isKoolboxSuperAdmin() {
+      return request.auth != null
+        && firestore.get(/databases/(default)/documents/admin/$(request.auth.uid)).data.isActive == true
+        && firestore.get(/databases/(default)/documents/admin/$(request.auth.uid)).data.roleId
+          == 'e6b30c67-8bcf-4971-aaf7-b5e23284b77b';
+    }
+
     // Avatars are rendered on cross-facing screens in all four apps:
     // any signed-in user may read, only the owner may upload or replace.
     match /profileImage/{userId}/{fileName} {
@@ -80,6 +87,17 @@ service firebase.storage {
       allow read: if true;
       allow create, update: if ownsVendor(vendorId) && validImageUpload(fileName);
       allow delete: if ownsVendor(vendorId);
+    }
+
+    // Published landing-page images are public, but only the active,
+    // owner-provisioned administrator may upload or replace them.
+    match /landing_page/{folder}/{fileName} {
+      allow get: if folder in ['logo', 'favicon', 'hero', 'about', 'app_mockup', 'steps', 'testimonials'];
+      allow list: if false;
+      allow create, update: if folder in ['logo', 'favicon', 'hero', 'about', 'app_mockup', 'steps', 'testimonials']
+        && isKoolboxSuperAdmin()
+        && validImageUpload(fileName);
+      allow delete: if false;
     }
 
     match /{allPaths=**} {

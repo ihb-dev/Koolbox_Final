@@ -125,7 +125,10 @@ class AllSupportTicketView extends GetView<AllSupportTicketController> {
                                       ),
                                       child: Icon(
                                         Icons.support_agent,
-                                        color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
+                                        color:
+                                            AppThemeData.accessibleBrandAccent(
+                                                isDarkTheme:
+                                                    themeChange.isDarkTheme()),
                                       ),
                                     ),
                                     const SizedBox(width: 10),

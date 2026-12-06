@@ -35,7 +35,9 @@ class MyDocumentsView extends GetView<MyDocumentController> {
           decoration: BoxDecoration(
               gradient: LinearGradient(
                   stops: const [0.1, 0.3],
-                  colors: themeChange.isDarkTheme() ? [const Color(0xff01190B), const Color(0xff1C1C22)] : [const Color(0xffE6FEF1), const Color(0xffFFFFFF)],
+                  colors: themeChange.isDarkTheme()
+                      ? [const Color(0xff01190B), const Color(0xff1C1C22)]
+                      : [const Color(0xffE6FEF1), const Color(0xffFFFFFF)],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter)),
           child: Scaffold(
@@ -53,14 +55,18 @@ class MyDocumentsView extends GetView<MyDocumentController> {
                   child: Container(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey900
+                          : AppThemeData.grey100,
                     ),
                     child: Padding(
                       padding: const EdgeInsets.only(right: 3),
                       child: Icon(
                         Icons.arrow_back_ios_new,
                         size: 20,
-                        color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey100
+                            : AppThemeData.grey900,
                       ),
                     ),
                   ),
@@ -81,28 +87,37 @@ class MyDocumentsView extends GetView<MyDocumentController> {
                                 title: "My Documents".tr,
                                 fontSize: 28,
                                 maxLine: 2,
-                                color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey100
+                                    : AppThemeData.grey1000,
                                 fontFamily: FontFamily.bold,
                                 textAlign: TextAlign.start,
                               ),
                               spaceH(height: 2),
                               TextCustom(
-                                title: "View and manage your linked bank accounts for withdrawals and transactions.".tr,
+                                title:
+                                    "View and manage your linked bank accounts for withdrawals and transactions."
+                                        .tr,
                                 fontSize: 16,
                                 maxLine: 2,
-                                color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey400
+                                    : AppThemeData.grey600,
                                 fontFamily: FontFamily.regular,
                                 textAlign: TextAlign.start,
                               ),
                               spaceH(height: 32),
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   TextCustom(
                                     title: "Documents".tr,
                                     fontSize: 16,
                                     fontFamily: FontFamily.regular,
-                                    color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                    color: themeChange.isDarkTheme()
+                                        ? AppThemeData.grey100
+                                        : AppThemeData.grey900,
                                   ),
                                 ],
                               ),
@@ -112,20 +127,35 @@ class MyDocumentsView extends GetView<MyDocumentController> {
                                   padding: EdgeInsets.zero,
                                   physics: const NeverScrollableScrollPhysics(),
                                   shrinkWrap: true,
-                                  itemCount: controller.verifyDocumentList.length,
+                                  itemCount:
+                                      controller.verifyDocumentList.length,
                                   itemBuilder: (context, index) {
-                                    bool isVerified =
-                                        controller.verifyDocumentList[index].isVerify == true && (controller.verifyDocumentList[index].documentImage?.isNotEmpty ?? false);
+                                    bool isVerified = controller
+                                                .verifyDocumentList[index]
+                                                .isVerify ==
+                                            true &&
+                                        (controller.verifyDocumentList[index]
+                                                .documentImage?.isNotEmpty ??
+                                            false);
                                     return Padding(
-                                      padding: paddingEdgeInsets(vertical: 4, horizontal: 0),
+                                      padding: paddingEdgeInsets(
+                                          vertical: 4, horizontal: 0),
                                       child: Row(
-                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
                                         children: [
                                           Container(
                                             height: 44,
                                             width: 44,
-                                            padding: paddingEdgeInsets(horizontal: 10, vertical: 10),
-                                            decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(width: 1, color: AppThemeData.grey300)),
+                                            padding: paddingEdgeInsets(
+                                                horizontal: 10, vertical: 10),
+                                            decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(10),
+                                                border: Border.all(
+                                                    width: 1,
+                                                    color:
+                                                        AppThemeData.grey300)),
                                             child: SvgPicture.asset(
                                               "assets/icons/ic_idproof.svg",
                                               width: 24,
@@ -134,19 +164,31 @@ class MyDocumentsView extends GetView<MyDocumentController> {
                                           ),
                                           spaceW(),
                                           Expanded(
-                                            child: FutureBuilder<DocumentModel?>(
-                                              future: FireStoreUtils.getDocument(controller.verifyDocumentList[index].documentId.toString()),
-                                              builder: (context, AsyncSnapshot<DocumentModel?> snapshot) {
+                                            child:
+                                                FutureBuilder<DocumentModel?>(
+                                              future: FireStoreUtils
+                                                  .getDocument(controller
+                                                      .verifyDocumentList[index]
+                                                      .documentId
+                                                      .toString()),
+                                              builder: (context,
+                                                  AsyncSnapshot<DocumentModel?>
+                                                      snapshot) {
                                                 if (!snapshot.hasData) {
                                                   return Container();
                                                 }
-                                                DocumentModel documentModel = snapshot.data!;
+                                                DocumentModel documentModel =
+                                                    snapshot.data!;
                                                 return TextCustom(
-                                                  title: documentModel.title.toString(),
+                                                  title: documentModel.title
+                                                      .toString(),
                                                   fontSize: 14,
                                                   maxLine: 2,
                                                   textAlign: TextAlign.start,
-                                                  color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                  color: themeChange
+                                                          .isDarkTheme()
+                                                      ? AppThemeData.grey50
+                                                      : AppThemeData.grey1000,
                                                 );
                                               },
                                             ),
@@ -154,63 +196,125 @@ class MyDocumentsView extends GetView<MyDocumentController> {
                                           spaceW(width: 8),
                                           Container(
                                             height: 30,
-                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 10, vertical: 6),
                                             decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(4),
+                                              borderRadius:
+                                                  BorderRadius.circular(4),
                                               color: isVerified
-                                                  ? (themeChange.isDarkTheme() ? AppThemeData.success600 : AppThemeData.success50)
-                                                  : (themeChange.isDarkTheme() ? AppThemeData.pending600 : AppThemeData.pending50),
+                                                  ? (themeChange.isDarkTheme()
+                                                      ? AppThemeData.success600
+                                                      : AppThemeData.success50)
+                                                  : (themeChange.isDarkTheme()
+                                                      ? AppThemeData.pending600
+                                                      : AppThemeData.pending50),
                                             ),
                                             alignment: Alignment.center,
                                             child: TextCustom(
-                                              title: isVerified ? "Verified" : "Not Verified",
+                                              title: isVerified
+                                                  ? "Verified"
+                                                  : "Not Verified",
                                               fontSize: 12,
                                               fontWeight: FontWeight.w500,
-                                              color: isVerified ? AppThemeData.success300 : AppThemeData.pending500,
+                                              color: isVerified
+                                                  ? AppThemeData.success300
+                                                  : AppThemeData.pending500,
                                             ),
                                           ),
                                           const SizedBox(width: 8),
                                           GestureDetector(
                                             onTap: () {
-                                              if (controller.verifyDocumentList[index].documentImage == null || controller.verifyDocumentList[index].documentImage!.isEmpty) {
-                                                ShowToastDialog.showToast("No document image uploaded yet.".tr);
+                                              if (controller
+                                                          .verifyDocumentList[
+                                                              index]
+                                                          .documentImage ==
+                                                      null ||
+                                                  controller
+                                                      .verifyDocumentList[index]
+                                                      .documentImage!
+                                                      .isEmpty) {
+                                                ShowToastDialog.showToast(
+                                                    "No document image uploaded yet."
+                                                        .tr);
                                                 return;
                                               }
                                               showDialog(
                                                 context: context,
                                                 barrierDismissible: true,
-                                                builder: (BuildContext context) {
+                                                builder:
+                                                    (BuildContext context) {
                                                   return Dialog(
-                                                    backgroundColor: Colors.transparent,
-                                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                                    backgroundColor:
+                                                        Colors.transparent,
+                                                    shape:
+                                                        RoundedRectangleBorder(
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .circular(
+                                                                        12)),
                                                     child: Column(
-                                                      mainAxisSize: MainAxisSize.min,
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
                                                       children: [
                                                         SizedBox(
                                                             height: 180,
-                                                            width: double.infinity,
-                                                            child: NetworkImageWidget(
+                                                            width:
+                                                                double.infinity,
+                                                            child:
+                                                                NetworkImageWidget(
                                                               borderRadius: 12,
-                                                              progressIndicator: Center(
-                                                                child: Constant.loader(),
+                                                              progressIndicator:
+                                                                  Center(
+                                                                child: Constant
+                                                                    .loader(),
                                                               ),
-                                                              imageUrl: controller.verifyDocumentList[index].documentImage![0].toString().trim(),
+                                                              imageUrl: controller
+                                                                  .verifyDocumentList[
+                                                                      index]
+                                                                  .documentImage![
+                                                                      0]
+                                                                  .toString()
+                                                                  .trim(),
                                                               isProfile: false,
                                                             )),
-                                                        if (controller.verifyDocumentList[index].isTwoSide == true &&
-                                                            controller.verifyDocumentList[index].documentImage!.length > 1)
+                                                        if (controller
+                                                                    .verifyDocumentList[
+                                                                        index]
+                                                                    .isTwoSide ==
+                                                                true &&
+                                                            controller
+                                                                    .verifyDocumentList[
+                                                                        index]
+                                                                    .documentImage!
+                                                                    .length >
+                                                                1)
                                                           Padding(
-                                                            padding: const EdgeInsets.only(top: 10),
+                                                            padding:
+                                                                const EdgeInsets
+                                                                    .only(
+                                                                    top: 10),
                                                             child: SizedBox(
                                                                 height: 180,
-                                                                width: double.infinity,
-                                                                child: NetworkImageWidget(
-                                                                  borderRadius: 12,
-                                                                  progressIndicator: Center(
-                                                                    child: Constant.loader(),
+                                                                width: double
+                                                                    .infinity,
+                                                                child:
+                                                                    NetworkImageWidget(
+                                                                  borderRadius:
+                                                                      12,
+                                                                  progressIndicator:
+                                                                      Center(
+                                                                    child: Constant
+                                                                        .loader(),
                                                                   ),
-                                                                  imageUrl: controller.verifyDocumentList[index].documentImage![1].toString().trim(),
-                                                                  isProfile: false,
+                                                                  imageUrl: controller
+                                                                      .verifyDocumentList[
+                                                                          index]
+                                                                      .documentImage![
+                                                                          1]
+                                                                      .toString()
+                                                                      .trim(),
+                                                                  isProfile:
+                                                                      false,
                                                                 )),
                                                           ),
                                                       ],
@@ -222,12 +326,20 @@ class MyDocumentsView extends GetView<MyDocumentController> {
                                             child: Container(
                                               height: 38,
                                               width: 38,
-                                              padding: paddingEdgeInsets(horizontal: 10, vertical: 10),
-                                              decoration:
-                                                  BoxDecoration(color: themeChange.isDarkTheme() ? AppThemeData.secondary600 : AppThemeData.secondary50, shape: BoxShape.circle),
+                                              padding: paddingEdgeInsets(
+                                                  horizontal: 10, vertical: 10),
+                                              decoration: BoxDecoration(
+                                                  color:
+                                                      themeChange.isDarkTheme()
+                                                          ? AppThemeData
+                                                              .secondary600
+                                                          : AppThemeData
+                                                              .secondary50,
+                                                  shape: BoxShape.circle),
                                               child: SvgPicture.asset(
                                                 "assets/icons/ic_eye.svg",
-                                                color: AppThemeData.secondary300,
+                                                color:
+                                                    AppThemeData.secondary300,
                                               ),
                                             ),
                                           ),

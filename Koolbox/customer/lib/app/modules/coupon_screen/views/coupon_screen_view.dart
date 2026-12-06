@@ -30,7 +30,8 @@ class CouponScreenView extends GetView {
       init: CouponScreenController(),
       builder: (controller) {
         return Scaffold(
-          appBar: UiInterface.customAppBar(context, themeChange, "", backgroundColor: Colors.transparent),
+          appBar: UiInterface.customAppBar(context, themeChange, "",
+              backgroundColor: Colors.transparent),
           body: Padding(
             padding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
             child: SingleChildScrollView(
@@ -40,7 +41,8 @@ class CouponScreenView extends GetView {
                   buildTopWidget(
                     context,
                     "Coupons".tr,
-                    "Apply your coupons here to enjoy exclusive discounts and savings on your favorite meals!".tr,
+                    "Apply your coupons here to enjoy exclusive discounts and savings on your favorite meals!"
+                        .tr,
                   ),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,10 +67,13 @@ class CouponScreenView extends GetView {
                               buttonColor: AppThemeData.orange300,
                               buttonTextColor: AppThemeData.primaryWhite,
                               onTap: () async {
-                                final code = controller.couponCodeController.value.text.trim();
+                                final code = controller
+                                    .couponCodeController.value.text
+                                    .trim();
 
                                 if (code.isEmpty) {
-                                  ShowToastDialog.showToast("Please enter a coupon code.".tr);
+                                  ShowToastDialog.showToast(
+                                      "Please enter a coupon code.".tr);
                                   return;
                                 }
 
@@ -87,14 +92,17 @@ class CouponScreenView extends GetView {
                   controller.isLoading.value
                       ? Constant.loader()
                       : controller.couponList.isEmpty
-                          ? NoDataView(themeChange: themeChange, title: "No Coupons Available".tr)
+                          ? NoDataView(
+                              themeChange: themeChange,
+                              title: "No Coupons Available".tr)
                           : ListView.builder(
                               shrinkWrap: true,
                               reverse: true,
                               itemCount: controller.couponList.length,
                               physics: NeverScrollableScrollPhysics(),
                               itemBuilder: (BuildContext context, int index) {
-                                CouponModel couponModel = controller.couponList[index];
+                                CouponModel couponModel =
+                                    controller.couponList[index];
                                 return Padding(
                                   padding: const EdgeInsets.only(bottom: 14),
                                   child: CouponCard(
@@ -102,25 +110,43 @@ class CouponScreenView extends GetView {
                                       curveAxis: Axis.vertical,
                                       firstChild: Container(
                                         width: 93,
-                                        decoration: BoxDecoration(color: themeChange.isDarkTheme() ? AppThemeData.success500 : AppThemeData.success100),
+                                        decoration: BoxDecoration(
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.success500
+                                                : AppThemeData.success100),
                                         child: Column(
-                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
                                           children: [
                                             Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 16),
                                               child: Column(
                                                 children: [
                                                   TextCustom(
-                                                    title: couponModel.isFix == true ? Constant.amountShow(amount: couponModel.amount) : "${couponModel.amount}%",
+                                                    title: couponModel.isFix ==
+                                                            true
+                                                        ? Constant.amountShow(
+                                                            amount: couponModel
+                                                                .amount)
+                                                        : "${couponModel.amount}%",
                                                     fontSize: 20,
                                                     fontFamily: FontFamily.bold,
-                                                    color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                    color: themeChange
+                                                            .isDarkTheme()
+                                                        ? AppThemeData.grey50
+                                                        : AppThemeData.grey1000,
                                                   ),
                                                   TextCustom(
                                                     title: "Discount".tr,
                                                     fontSize: 14,
-                                                    fontFamily: FontFamily.light,
-                                                    color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                    fontFamily:
+                                                        FontFamily.light,
+                                                    color: themeChange
+                                                            .isDarkTheme()
+                                                        ? AppThemeData.grey50
+                                                        : AppThemeData.grey1000,
                                                   ),
                                                 ],
                                               ),
@@ -130,45 +156,64 @@ class CouponScreenView extends GetView {
                                       ),
                                       secondChild: Container(
                                         width: double.maxFinite,
-                                        decoration: BoxDecoration(color: themeChange.isDarkTheme() ? AppThemeData.surface1000 : AppThemeData.surface50),
+                                        decoration: BoxDecoration(
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.surface1000
+                                                : AppThemeData.surface50),
                                         child: Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 12, vertical: 16),
                                           child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
                                               Row(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
                                                 children: [
                                                   Expanded(
                                                     child: TextCustom(
-                                                      title: couponModel.code.toString(),
+                                                      title: couponModel.code
+                                                          .toString(),
                                                       fontSize: 16,
-                                                      fontFamily: FontFamily.bold,
-                                                      textAlign: TextAlign.start,
-                                                      color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                      fontFamily:
+                                                          FontFamily.bold,
+                                                      textAlign:
+                                                          TextAlign.start,
+                                                      color: themeChange
+                                                              .isDarkTheme()
+                                                          ? AppThemeData.grey50
+                                                          : AppThemeData
+                                                              .grey1000,
                                                     ),
                                                   ),
                                                   GestureDetector(
                                                     onTap: () {
-                                                      Get.back(result: couponModel);
+                                                      Get.back(
+                                                          result: couponModel);
                                                     },
                                                     child: TextCustom(
                                                       title: "Apply".tr,
                                                       fontSize: 16,
-                                                      fontFamily: FontFamily.bold,
-                                                      color: AppThemeData.orange300,
+                                                      fontFamily:
+                                                          FontFamily.bold,
+                                                      color: AppThemeData
+                                                          .orange300,
                                                     ),
                                                   )
                                                 ],
                                               ),
                                               spaceH(height: 4),
                                               TextCustom(
-                                                title: couponModel.title.toString(),
+                                                title: couponModel.title
+                                                    .toString(),
                                                 fontSize: 14,
                                                 fontFamily: FontFamily.light,
                                                 maxLine: 3,
                                                 textAlign: TextAlign.start,
-                                                color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey50
+                                                    : AppThemeData.grey1000,
                                               ),
                                             ],
                                           ),

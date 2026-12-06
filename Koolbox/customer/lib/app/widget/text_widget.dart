@@ -17,15 +17,16 @@ class TextCustom extends StatelessWidget {
   final FontWeight? fontWeight;
   const TextCustom(
       {super.key,
-        this.isUnderLine = false,
-        required this.title,
-        this.islineThrough = false,
-        this.maxLine,
-        this.fontSize = 14,
-        this.fontFamily = FontFamily.regular,
-        this.color,
-        this.textAlign = TextAlign.center,
-        this.textOverflow,this.fontWeight});
+      this.isUnderLine = false,
+      required this.title,
+      this.islineThrough = false,
+      this.maxLine,
+      this.fontSize = 14,
+      this.fontFamily = FontFamily.regular,
+      this.color,
+      this.textAlign = TextAlign.center,
+      this.textOverflow,
+      this.fontWeight});
 
   @override
   Widget build(BuildContext context) {
@@ -38,13 +39,19 @@ class TextCustom extends StatelessWidget {
             overflow: textOverflow,
             fontSize: fontSize,
             fontWeight: fontWeight,
-            color: color ?? (themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack),
-            decorationColor: color ?? (themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack),
+            color: color ??
+                (themeChange.isDarkTheme()
+                    ? AppThemeData.primaryWhite
+                    : AppThemeData.primaryBlack),
+            decorationColor: color ??
+                (themeChange.isDarkTheme()
+                    ? AppThemeData.primaryWhite
+                    : AppThemeData.primaryBlack),
             decoration: islineThrough
                 ? TextDecoration.lineThrough
                 : isUnderLine
-                ? TextDecoration.underline
-                : null,
+                    ? TextDecoration.underline
+                    : null,
             fontFamily: fontFamily));
   }
 }
@@ -59,7 +66,14 @@ class TitleTextCustom extends StatelessWidget {
   final String? fontFamily;
 
   const TitleTextCustom(
-      {super.key, this.isUnderLine = false, required this.title, this.islineThrough = false, this.maxLine, this.fontSize = 12, this.fontFamily = FontFamily.bold, this.color});
+      {super.key,
+      this.isUnderLine = false,
+      required this.title,
+      this.islineThrough = false,
+      this.maxLine,
+      this.fontSize = 12,
+      this.fontFamily = FontFamily.bold,
+      this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -73,8 +87,8 @@ class TitleTextCustom extends StatelessWidget {
             decoration: islineThrough
                 ? TextDecoration.lineThrough
                 : isUnderLine
-                ? TextDecoration.underline
-                : null,
+                    ? TextDecoration.underline
+                    : null,
             fontFamily: fontFamily));
   }
 }

@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 class DriverRatingScreenBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<DriverRatingScreenController>(() => DriverRatingScreenController());
+    Get.lazyPut<DriverRatingScreenController>(
+        () => DriverRatingScreenController());
   }
 }

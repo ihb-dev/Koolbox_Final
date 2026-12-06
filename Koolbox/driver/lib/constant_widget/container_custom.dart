@@ -29,7 +29,9 @@ class ContainerCustom extends StatelessWidget {
         padding: padding ?? paddingEdgeInsets(),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          color: themeChange.isDarkTheme() ? AppThemeData.darkBackGroundColor : AppThemeData.primaryWhite,
+          color: themeChange.isDarkTheme()
+              ? AppThemeData.darkBackGroundColor
+              : AppThemeData.primaryWhite,
         ),
         child: child);
   }
@@ -66,7 +68,9 @@ class ContainerCustomSub extends StatelessWidget {
         padding: padding ?? paddingEdgeInsets(horizontal: 10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
-          color: themeChange.isDarkTheme() ? AppThemeData.primaryBlack : AppThemeData.grey100,
+          color: themeChange.isDarkTheme()
+              ? AppThemeData.primaryBlack
+              : AppThemeData.grey100,
         ),
         child: child);
   }

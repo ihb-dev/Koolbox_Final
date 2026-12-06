@@ -1,81 +1,54 @@
-// ignore_for_file: depend_on_referenced_packages
+import 'dart:developer' as developer;
 
-import 'package:cloud_firestore/cloud_firestore.dart' hide Constant;
-import 'package:flutter/foundation.dart';
-import 'package:mailer/mailer.dart';
-import 'package:mailer/smtp_server.dart';
-import 'package:restaurant/app/models/email_template_model.dart';
-import 'package:restaurant/app/models/smtp_setting_model.dart';
-import 'package:restaurant/constant/collection_name.dart';
-import 'package:restaurant/constant/constant.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 
 class EmailTemplateService {
+  /// Queues an allowlisted transactional email through trusted server code.
+  /// The client-provided recipient and variables are retained for call-site
+  /// compatibility only; recipients and template values are resolved server-side.
   static Future<void> sendEmail({
     required String type,
-    required Map<String, String> variables,
-    required String toEmail,
+    String? toEmail,
+    Map<String, String> variables = const <String, String>{},
+    String? referralCode,
+    String? vendorId,
+    String? orderId,
   }) async {
-    try {
-      // 1. Load SMTP settings from Firestore
-      DocumentSnapshot smtpSnapshot = await FirebaseFirestore.instance.collection(CollectionName.settings).doc('smtp_settings').get();
-
-      SMTPSettingModel smtp = SMTPSettingModel.fromJson(smtpSnapshot.data() as Map<String, dynamic>);
-
-      // 2. Load the email template
-      QuerySnapshot templateSnapshot = await FirebaseFirestore.instance.collection(CollectionName.emailTemplate).where('type', isEqualTo: type).get();
-
-      if (templateSnapshot.docs.isEmpty) {
-        if (kDebugMode) {
-          print('No email template found for type: $type');
-        }
-        return;
-      }
-
-      EmailTemplateModel template = EmailTemplateModel.fromJson(templateSnapshot.docs.first.data() as Map<String, dynamic>);
-
-      if (template.status != true) {
-        if (kDebugMode) {
-          print('Email template for "$type" is inactive. Skipping send.');
-        }
-        return;
-      }
-
-      // 3. Replace placeholders with dynamic values
-      String subject = _replacePlaceholders(template.subject ?? '', variables);
-      String body = _replacePlaceholders(template.body ?? '', variables);
-
-      // 4. Setup mailer using Gmail helper
-      final smtpServer = SmtpServer(smtp.smtpHost.toString(),
-          username: smtp.username.toString(),
-          password: smtp.password.toString(),
-          port: int.parse(smtp.smtpPort ?? '587'),
-          ignoreBadCertificate: false,
-          ssl: smtp.encryption == "SSL" ? true : true,
-          allowInsecure: true);
-
-      final message = Message()
-        ..from = Address(smtp.username!, Constant.appName.toString())
-        ..recipients.add(toEmail)
-        ..subject = subject
-        ..html = body;
-
-      // 5. Send email
-      final sendReport = await send(message, smtpServer);
-      if (kDebugMode) {
-        print('Email sent: ${sendReport.toString()}');
-      }
-    } catch (e) {
-      if (kDebugMode) {
-        print('Email sending error: $e');
-      }
+    if (toEmail?.isNotEmpty == true || variables.isNotEmpty) {
+      developer
+          .log('Ignoring client-supplied email recipient and template values.');
     }
-  }
+    if (type == 'wallet_topup') {
+      // Wallet top-ups are not currently finalized by a trusted payment
+      // operation, so do not send a client-asserted balance notification.
+      developer.log(
+          'Skipped wallet top-up email without verified server settlement.');
+      return;
+    }
 
-  static String _replacePlaceholders(String text, Map<String, String> variables) {
-    String updated = text;
-    variables.forEach((key, value) {
-      updated = updated.replaceAll('{{$key}}', value);
-    });
-    return updated;
+    final request = <String, Object>{'type': type};
+    if (referralCode != null && referralCode.trim().isNotEmpty) {
+      request['referralCode'] = referralCode.trim();
+    }
+    if (vendorId != null && vendorId.trim().isNotEmpty) {
+      request['vendorId'] = vendorId.trim();
+    }
+    if (orderId != null && orderId.trim().isNotEmpty) {
+      request['orderId'] = orderId.trim();
+    }
+
+    try {
+      await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('queueAccountEmail')
+          .call<Map<String, dynamic>>(request);
+    } on FirebaseFunctionsException catch (error, stackTrace) {
+      developer.log(
+        'Transactional email was not queued (${error.code}).',
+        stackTrace: stackTrace,
+      );
+    } catch (error, stackTrace) {
+      developer.log('Transactional email queue request failed.',
+          error: error, stackTrace: stackTrace);
+    }
   }
 }

@@ -215,19 +215,9 @@ class OrdersController extends GetxController {
   }
 
   Future<void> removeOrder(OrderModel orderModel) async {
-    try {
-      Constant.waitingLoader();
-      if (orderModel.driverId != null && orderModel.driverId!.isNotEmpty) {
-        await FirebaseFirestore.instance.collection(CollectionName.driver).doc(orderModel.driverId).update({"activeOrderIds": []});
-      }
-      await FirebaseFirestore.instance.collection(CollectionName.orders).doc(orderModel.id).delete();
-      Get.back();
-      ShowToastDialog.successToast("Order deleted successfully".tr);
-      getOrders();
-    } catch (e) {
-      Get.back();
-      ShowToastDialog.errorToast("Something went wrong".tr);
-    }
+    // Order deletion bypasses lifecycle, refund, and driver-assignment cleanup.
+    // Keep the record and direct administrators to the authorized order flow.
+    ShowToastDialog.errorToast("Order records cannot be deleted directly. Resolve the order through its status workflow or contact support.".tr);
   }
 
   Future<void> getOrders() async {
@@ -267,231 +257,22 @@ class OrdersController extends GetxController {
   }
 
   Future<void> completeOrder(OrderModel order) async {
-    try {
-      DriverUserModel? driverUserModel = await FireStoreUtils.getDriverByDriverID(order.driverId.toString());
-      OwnerModel? ownerModel;
-      await FireStoreUtils.getRestaurantByRestaurantId(order.vendorId.toString()).then(
-        (value) async {
-          if (value != null) {
-            await FireStoreUtils.getOwnerByOwnerId(value.ownerId.toString()).then(
-              (value) {
-                if (value != null) {
-                  ownerModel = value;
-                }
-              },
-            );
-          }
-        },
-      );
-      log("addPaymentInWallet called");
-
-      double orderSubTotalAmount = double.parse(order.subTotal!);
-      double restaurantTaxAmount = 0.0;
-      double packagingFee = double.tryParse(order.packagingFee ?? "0") ?? 0;
-      double platformFee = double.tryParse(order.platFormFee ?? "0") ?? 0;
-      double packagingTaxAmount = 0.0;
-      double discountAmount = 0;
-
-      double deliveryCharge = double.parse(order.deliveryCharge!);
-      double deliveryTip = double.tryParse(order.deliveryTip ?? "0") ?? 0;
-      double deliveryTaxAmount = 0.0;
-
-      if (order.coupon != null && order.coupon!.isVendorOffer == true) {
-        discountAmount = double.tryParse(order.discount ?? "0") ?? 0;
-      }
-
-      for (var taxModel in order.taxList!) {
-        restaurantTaxAmount += double.parse(Constant.calculateTax(amount: orderSubTotalAmount.toString(), taxModel: taxModel).toString());
-      }
-
-      if (Constant.isDeliveryCharge == true && deliveryCharge > 0 && order.deliveryTaxList != null) {
-        for (var taxModel in order.deliveryTaxList!) {
-          deliveryTaxAmount += double.tryParse(Constant.calculateTax(amount: deliveryCharge.toString(), taxModel: taxModel).toString()) ?? 0.0;
-        }
-      } else {
-        deliveryTaxAmount = 0.0;
-      }
-
-      if (order.packagingFee != null && order.packagingFee != "0.0" && order.packagingFee != "0") {
-        for (var taxModel in order.packagingTaxList!) {
-          packagingTaxAmount += double.parse(Constant.calculateTax(amount: packagingFee.toString(), taxModel: taxModel).toString());
-        }
-      }
-
-      double ownerWalletTopAmount = (orderSubTotalAmount - discountAmount) + restaurantTaxAmount + packagingFee + packagingTaxAmount;
-
-      // Owner Amount
-      await FireStoreUtils.setWalletTransaction(
-        WalletTransactionModel(
-          id: Constant.getUuid(),
-          amount: ownerWalletTopAmount.toStringAsFixed(2),
-          createdDate: Timestamp.now(),
-          paymentType: order.paymentType,
-          transactionId: DateTime.now().millisecondsSinceEpoch.toString(),
-          userId: ownerModel!.id.toString(),
-          isCredit: true,
-          type: Constant.owner,
-          note: "Order Amount Credited".tr,
-        ),
-      );
-
-      await FireStoreUtils.updateOwnerWallet(amount: ownerWalletTopAmount.toStringAsFixed(2), userId: ownerModel!.id.toString());
-
-      if (order.adminCommissionVendor != null && order.adminCommissionVendor!.active == true) {
-        // Admin Commission
-        double vendorCommission = Constant.calculateAdminCommission(
-          amount: (orderSubTotalAmount - discountAmount).toStringAsFixed(2),
-          adminCommission: order.adminCommissionVendor,
-        );
-        await FireStoreUtils.setWalletTransaction(
-          WalletTransactionModel(
-            id: Constant.getUuid(),
-            amount: vendorCommission.toString(),
-            createdDate: Timestamp.now(),
-            paymentType: order.paymentType,
-            transactionId: order.transactionPaymentId,
-            userId: ownerModel!.id.toString(),
-            isCredit: false,
-            type: Constant.owner,
-            note: "Admin Commission Debited".tr,
-          ),
-        );
-        await FireStoreUtils.updateOwnerWallet(amount: "-${vendorCommission.toString()}", userId: ownerModel!.id.toString());
-      }
-
-      if (order.paymentType == "Cash on Delivery") {
-        // Driver tips
-        if (order.deliveryTip != null && order.deliveryTip!.isNotEmpty && order.deliveryTip != '0.0' && order.deliveryTip != '0') {
-          await FireStoreUtils.setWalletTransaction(
-            WalletTransactionModel(
-              id: Constant.getUuid(),
-              amount: deliveryTip.toString(),
-              createdDate: Timestamp.now(),
-              paymentType: order.paymentType,
-              transactionId: order.transactionPaymentId,
-              userId: driverUserModel!.driverId.toString(),
-              isCredit: true,
-              type: Constant.driver,
-              note: "Delivery Tip".tr,
-            ),
-          );
-        }
-
-        await FireStoreUtils.updateDriverWallet(amount: (deliveryTip).toString(), userId: driverUserModel!.driverId.toString());
-
-        // Driver Commission Deduction
-        if (order.adminCommissionDriver != null || order.adminCommissionDriver!.active == true) {
-          double driverCommission = Constant.calculateAdminCommission(amount: order.deliveryCharge.toString(), adminCommission: order.adminCommissionDriver);
-
-          await FireStoreUtils.setWalletTransaction(
-            WalletTransactionModel(
-              id: Constant.getUuid(),
-              amount: driverCommission.toString(),
-              createdDate: Timestamp.now(),
-              paymentType: order.paymentType,
-              transactionId: order.transactionPaymentId,
-              userId: driverUserModel.driverId.toString(),
-              isCredit: false,
-              type: Constant.driver,
-              note: "Admin Commission Debited".tr,
-            ),
-          );
-
-          await FireStoreUtils.updateDriverWallet(amount: "-${driverCommission.toString()}", userId: driverUserModel.driverId.toString());
-        }
-        // Order Amount Deduction from Driver Wallet order is COD
-        await FireStoreUtils.setWalletTransaction(
-          WalletTransactionModel(
-            id: Constant.getUuid(),
-            amount: (ownerWalletTopAmount + platformFee).toStringAsFixed(2),
-            createdDate: Timestamp.now(),
-            paymentType: order.paymentType,
-            transactionId: DateTime.now().millisecondsSinceEpoch.toString(),
-            userId: driverUserModel.driverId.toString(),
-            isCredit: false,
-            type: Constant.driver,
-            note: "Order Amount Debited".tr,
-          ),
-        );
-
-        await FireStoreUtils.updateDriverWallet(amount: "-${(ownerWalletTopAmount + platformFee).toString()}", userId: driverUserModel.driverId.toString());
-      } else {
-        // Driver amount
-        if (Constant.isDeliveryCharge == true && deliveryCharge > 0 && order.deliveryTaxList != null) {
-          await FireStoreUtils.setWalletTransaction(
-            WalletTransactionModel(
-              id: Constant.getUuid(),
-              amount: (deliveryCharge + deliveryTaxAmount).toString(),
-              createdDate: Timestamp.now(),
-              paymentType: order.paymentType,
-              transactionId: order.transactionPaymentId,
-              userId: driverUserModel!.driverId.toString(),
-              isCredit: true,
-              type: Constant.driver,
-              note: "Delivery Charge".tr,
-            ),
-          );
-        }
-
-        await FireStoreUtils.updateDriverWallet(amount: (deliveryCharge + deliveryTaxAmount).toString(), userId: driverUserModel!.driverId.toString());
-
-        // Driver tips
-        if (order.deliveryTip != null && order.deliveryTip!.isNotEmpty && order.deliveryTip != '0.0' && order.deliveryTip != '0') {
-          await FireStoreUtils.setWalletTransaction(
-            WalletTransactionModel(
-              id: Constant.getUuid(),
-              amount: deliveryTip.toString(),
-              createdDate: Timestamp.now(),
-              paymentType: order.paymentType,
-              transactionId: order.transactionPaymentId,
-              userId: driverUserModel.driverId.toString(),
-              isCredit: true,
-              type: Constant.driver,
-              note: "Delivery Tip".tr,
-            ),
-          );
-
-          await FireStoreUtils.updateDriverWallet(amount: deliveryTip.toString(), userId: driverUserModel.driverId.toString());
-        }
-
-        // Driver Commission Deduction
-        if (order.adminCommissionDriver != null || order.adminCommissionDriver!.active == true) {
-          double driverCommission = Constant.calculateAdminCommission(amount: order.deliveryCharge.toString(), adminCommission: order.adminCommissionDriver);
-
-          await FireStoreUtils.setWalletTransaction(
-            WalletTransactionModel(
-              id: Constant.getUuid(),
-              amount: driverCommission.toString(),
-              createdDate: Timestamp.now(),
-              paymentType: order.paymentType,
-              transactionId: order.transactionPaymentId,
-              userId: driverUserModel.driverId.toString(),
-              isCredit: false,
-              type: Constant.driver,
-              note: "Admin Commission Debited".tr,
-            ),
-          );
-
-          await FireStoreUtils.updateDriverWallet(amount: "-${driverCommission.toString()}", userId: driverUserModel.driverId.toString());
-        }
-      }
-
-      await FirebaseFirestore.instance.collection(CollectionName.orders).doc(order.id.toString()).update({"orderStatus": OrderStatus.orderComplete});
-      await FirebaseFirestore.instance.collection(CollectionName.driver).doc(order.driverId).update({"status": "free", "activeOrderIds": []});
-      getOrders();
-
-      ShowToastDialog.successToast("Order completed successfully".tr);
-    } catch (e) {
-      log("Error completing order: $e");
-      ShowToastDialog.errorToast("Failed to complete order".tr);
-    }
+    ShowToastDialog.errorToast(
+      "Order completion is confirmed through the customer and driver lifecycle.".tr,
+    );
   }
 
   Future<void> getNearestDrivers(double restaurantLat, double restaurantLng) async {
     try {
       availableDriverList.clear();
 
-      QuerySnapshot driverSnapshot = await FirebaseFirestore.instance.collection(CollectionName.driver).where('isOnline', isEqualTo: true).where('status', isEqualTo: 'free').get();
+      QuerySnapshot driverSnapshot = await FirebaseFirestore.instance
+          .collection(CollectionName.driver)
+          .where('isOnline', isEqualTo: true)
+          .where('active', isEqualTo: true)
+          .where('isVerified', isEqualTo: true)
+          .where('status', isEqualTo: 'free')
+          .get();
 
       log("Driver count: ${driverSnapshot.docs.length}");
 
@@ -539,46 +320,41 @@ class OrdersController extends GetxController {
   }
 
   Future<void> assignDriverWithReplace(BuildContext context, OrderModel order) async {
+    Navigator.pop(context);
+    Constant.waitingLoader();
     try {
-      Navigator.pop(context);
-      Constant.waitingLoader();
-      String orderId = order.id!;
-      String newDriverId = filteredSelectDriver.value.driverId!;
-      String? oldDriverId = order.driverId;
-
-      if (oldDriverId != null && oldDriverId.isNotEmpty && oldDriverId != newDriverId) {
-        await FirebaseFirestore.instance.collection(CollectionName.driver).doc(oldDriverId).update({
-          "status": "free",
-          "activeOrderIds": [],
-        });
+      final orderId = order.id?.trim() ?? '';
+      final newDriverId = filteredSelectDriver.value.driverId?.trim() ?? '';
+      final oldDriverId = order.driverId?.trim() ?? '';
+      if (orderId.isEmpty || newDriverId.isEmpty) {
+        throw StateError('Order and driver IDs are required for assignment.');
+      }
+      if (oldDriverId.isNotEmpty && oldDriverId != newDriverId) {
+        ShowToastDialog.errorToast(
+          "An assigned driver cannot be replaced through this action.".tr,
+        );
+        return;
       }
 
-      await FirebaseFirestore.instance.collection(CollectionName.driver).doc(newDriverId).update({
-        "status": "busy",
-        "activeOrderIds": [orderId],
-      });
-
-      List<String> rejectedIds = List<String>.from(order.rejectedDriverIds ?? []);
-
-      if (oldDriverId != null && oldDriverId.isNotEmpty && oldDriverId != newDriverId) {
-        if (!rejectedIds.contains(oldDriverId)) {
-          rejectedIds.add(oldDriverId);
-        }
+      // The callable validates the operator claim and driver eligibility, then
+      // updates the order plus activeOrderIds/status atomically on the server.
+      if (!await FireStoreUtils.assignOrderDriver(
+        orderId: orderId,
+        driverId: newDriverId,
+      )) {
+        ShowToastDialog.errorToast(
+          "Driver assignment failed. Check operator access and refresh the order.".tr,
+        );
+        return;
       }
 
-      await FirebaseFirestore.instance.collection(CollectionName.orders).doc(orderId).update({
-        "driverId": newDriverId,
-        "orderStatus": OrderStatus.driverAssigned,
-        "rejectedDriverIds": rejectedIds,
-      });
-
-      Get.back();
       getOrders();
       ShowToastDialog.successToast("Driver assigned successfully".tr);
     } catch (e) {
       log("Assign Driver Error => $e");
-      Get.back();
       ShowToastDialog.errorToast("Something went wrong".tr);
+    } finally {
+      Get.back();
     }
   }
 
@@ -654,7 +430,7 @@ class OrdersController extends GetxController {
         ..estimatedDeliveryAt = Timestamp.fromDate(estimatedAt)
         ..lastUpdated = Timestamp.now();
 
-      FireStoreUtils.updateOrder(order);
+      // ETA is display-only; order documents are server-managed.
 
       if (kDebugMode) {
         print('computeAndSaveEtaLocalFallback: wrote ETA for order ${order.id} -> '
@@ -668,91 +444,11 @@ class OrdersController extends GetxController {
   }
 
   Future<void> addPaymentInWalletForRestaurant(OrderModel orderModel) async {
-    OwnerModel? ownerModel;
-    await FireStoreUtils.getRestaurantByRestaurantId(orderModel.vendorId.toString()).then(
-      (value) async {
-        if (value != null) {
-          await FireStoreUtils.getOwnerByOwnerId(value.ownerId.toString()).then(
-            (value) {
-              if (value != null) {
-                ownerModel = value;
-              }
-            },
-          );
-        }
-      },
+    // Wallet settlement is server-owned. Do not create ledger entries or
+    // mutate balances from the Admin client.
+    ShowToastDialog.errorToast(
+      "Wallet settlement is handled by the server.".tr,
     );
-    try {
-      double orderSubTotalAmount = double.tryParse(orderModel.subTotal ?? "0") ?? 0;
-      int discount = double.tryParse(orderModel.discount ?? "0")?.toInt() ?? 0;
-      double tax = 0;
-
-      tax = double.parse(Constant.calculateTax(amount: orderSubTotalAmount.toString(), taxModel: orderModel.taxList![0]).toString());
-
-      double finalOwnerAmount = 0;
-      double commissionBaseAmount = 0;
-
-      if (orderModel.coupon != null && orderModel.coupon!.isVendorOffer == true) {
-        finalOwnerAmount = orderSubTotalAmount + tax - discount;
-        commissionBaseAmount = orderSubTotalAmount - discount;
-      } else {
-        finalOwnerAmount = orderSubTotalAmount + tax;
-        commissionBaseAmount = orderSubTotalAmount;
-      }
-
-      /// --- ADMIN COMMISSION AMOUNT ---
-      String commissionAmount = Constant.calculateAdminCommission(
-        amount: commissionBaseAmount.toStringAsFixed(2),
-        adminCommission: orderModel.adminCommissionVendor,
-      ).toString();
-
-      /// --- ADMIN COMMISSION TRANSACTION ---
-      WalletTransactionModel adminCommissionTransaction = WalletTransactionModel(
-        id: Constant.getUuid(),
-        amount: commissionAmount,
-        createdDate: Timestamp.now(),
-        paymentType: orderModel.paymentType,
-        transactionId: orderModel.transactionPaymentId,
-        userId: ownerModel!.id.toString(),
-        isCredit: false,
-        type: Constant.owner,
-        note: "Admin Commission",
-      );
-
-      /// --- COMMISSION DEDUCTION ---
-      bool? debitSuccess = await FireStoreUtils.setWalletTransaction(adminCommissionTransaction);
-      if (debitSuccess!) {
-        await FireStoreUtils.updateOwnerWalletDebited(
-          amount: commissionAmount,
-          ownerID: ownerModel!.id.toString(),
-        );
-      }
-
-      if (orderModel.paymentType != "Cash on Delivery") {
-        WalletTransactionModel ownerTransaction = WalletTransactionModel(
-          id: Constant.getUuid(),
-          amount: finalOwnerAmount.toStringAsFixed(2),
-          createdDate: Timestamp.now(),
-          paymentType: orderModel.paymentType,
-          transactionId: orderModel.transactionPaymentId,
-          userId: ownerModel!.id.toString(),
-          isCredit: true,
-          type: Constant.owner,
-          note: "Order Amount",
-        );
-
-        bool? creditSuccess = await FireStoreUtils.setWalletTransaction(ownerTransaction);
-        if (creditSuccess!) {
-          await FireStoreUtils.updateOwnerWallet(
-            amount: finalOwnerAmount.toStringAsFixed(2),
-            userId: ownerModel!.id.toString(),
-          );
-        }
-      }
-    } catch (e, stacktrace) {
-      debugPrint("Error in addPaymentInWalletForRestaurant: $e");
-      debugPrint("Stacktrace: $stacktrace");
-    }
   }
 
   List<String> getNextValidStatuses({required String currentStatus, required String deliveryType}) {
@@ -768,7 +464,7 @@ class OrdersController extends GetxController {
         if (deliveryType == "take_away") {
           return [OrderStatus.orderOnReady];
         } else {
-          return [];
+          return [OrderStatus.driverAssigned];
         }
 
       case OrderStatus.driverAccepted:
@@ -799,7 +495,7 @@ class OrdersController extends GetxController {
         log("Vendor not found");
         return;
       }
-      List<DriverUserModel>? drivers = await FireStoreUtils.getDriverByVendorId(vendor.id.toString());
+      List<DriverUserModel>? drivers = await FireStoreUtils.getAvailableSelfDeliveryDriversByVendorId(vendor.id.toString());
       if (drivers != null && drivers.isNotEmpty) {
         selfDeliveryDriverList.assignAll(drivers);
         log("Self Drivers Count => ${drivers.length}");
@@ -885,7 +581,7 @@ class OrdersController extends GetxController {
         ..estimatedDeliveryAt = Timestamp.fromDate(estimatedAt)
         ..lastUpdated = Timestamp.now();
 
-      FireStoreUtils.updateOrder(order);
+      // ETA is display-only; order documents are server-managed.
 
       if (kDebugMode) {
         print('computeAndSaveEtaLocalFallback: wrote ETA for order ${order.id} -> '

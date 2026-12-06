@@ -30,19 +30,21 @@ class PopularRestaurantController extends GetxController {
     super.onInit();
   }
 
-
   Future<void> topRatedRestaurants() async {
     isLoading.value = true;
 
     final allRestaurants = await FireStoreUtils.getAllRestaurant(
       latitude: Constant.currentLocation.value!.location!.latitude!.toDouble(),
-      longitude: Constant.currentLocation.value!.location!.longitude!.toDouble(),
+      longitude:
+          Constant.currentLocation.value!.location!.longitude!.toDouble(),
       radiusKm: Constant.restaurantRadius.toDouble(),
     );
 
     List<VendorModel> validRestaurants = allRestaurants.where((restaurant) {
-      final reviewCount = double.tryParse(restaurant.reviewCount?.toString() ?? '0') ?? 0;
-      final reviewSum = double.tryParse(restaurant.reviewSum?.toString() ?? '0') ?? 0.0;
+      final reviewCount =
+          double.tryParse(restaurant.reviewCount?.toString() ?? '0') ?? 0;
+      final reviewSum =
+          double.tryParse(restaurant.reviewSum?.toString() ?? '0') ?? 0.0;
       return reviewCount > 0 && reviewSum > 0;
     }).toList();
 
@@ -61,9 +63,11 @@ class PopularRestaurantController extends GetxController {
 
     allTopRatedRestaurantList.value = validRestaurants;
 
-    vegRestaurantList.value = validRestaurants.where((r) => r.vendorType == "Veg").toList();
+    vegRestaurantList.value =
+        validRestaurants.where((r) => r.vendorType == "Veg").toList();
 
-    nonVegRestaurantList.value = validRestaurants.where((r) => r.vendorType == "Non veg").toList();
+    nonVegRestaurantList.value =
+        validRestaurants.where((r) => r.vendorType == "Non veg").toList();
 
     sortRestaurantList(allTopRatedRestaurantList);
     sortRestaurantList(vegRestaurantList);
@@ -92,13 +96,15 @@ class PopularRestaurantController extends GetxController {
       return;
     }
     String query = searchText.value.toLowerCase();
-    filteredAllRestaurantList.value = allTopRatedRestaurantList.where((restaurant) {
+    filteredAllRestaurantList.value =
+        allTopRatedRestaurantList.where((restaurant) {
       return (restaurant.vendorName ?? '').toLowerCase().contains(query);
     }).toList();
     filteredVegRestaurantList.value = vegRestaurantList.where((restaurant) {
       return (restaurant.vendorName ?? '').toLowerCase().contains(query);
     }).toList();
-    filteredNonVegRestaurantList.value = nonVegRestaurantList.where((restaurant) {
+    filteredNonVegRestaurantList.value =
+        nonVegRestaurantList.where((restaurant) {
       return (restaurant.vendorName ?? '').toLowerCase().contains(query);
     }).toList();
   }

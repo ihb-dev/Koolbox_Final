@@ -22,6 +22,7 @@ class OrderTransitionService {
     String? reason,
     String? failureReason,
     String? resolution,
+    String? deliveryOtp,
   }) async {
     final callable = _functions.httpsCallable('transitionOrder');
     await callable.call<Map<String, dynamic>>({
@@ -32,6 +33,7 @@ class OrderTransitionService {
       if (reason != null && reason.isNotEmpty) 'reason': reason,
       if (failureReason != null) 'failureReason': failureReason,
       if (resolution != null) 'resolution': resolution,
+      if (deliveryOtp != null) 'deliveryOtp': deliveryOtp,
     });
   }
 }

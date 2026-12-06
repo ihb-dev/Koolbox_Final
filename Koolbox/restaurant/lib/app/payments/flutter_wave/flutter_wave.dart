@@ -51,7 +51,8 @@ class _FlutterWaveScreenState extends State<FlutterWaveScreen> {
             Map<String, String> params = uri.queryParameters;
             var txRef = params['tx_ref'];
             var transactionId = params['transaction_id'];
-            final url = Uri.parse("https://api.ravepay.co/flwv3-pug/getpaidx/api/v2/verify");
+            final url = Uri.parse(
+                "https://api.ravepay.co/flwv3-pug/getpaidx/api/v2/verify");
             final headers = {
               'Content-Type': 'application/json',
             };
@@ -62,7 +63,8 @@ class _FlutterWaveScreenState extends State<FlutterWaveScreen> {
             });
 
             try {
-              final response = await http.post(url, headers: headers, body: body);
+              final response =
+                  await http.post(url, headers: headers, body: body);
 
               log('===============> Response status code: ${response.statusCode}');
               log('===============> Response body: ${response.body}');
@@ -72,7 +74,12 @@ class _FlutterWaveScreenState extends State<FlutterWaveScreen> {
                 log('===============>  response in payment screen of flutter wave to string ${response.toString()}');
                 if (navigation.url.contains("${widget.callBackUrl}/success")) {
                   ShowToastDialog.closeLoader();
-                  Get.back(result: {"status": true, "transaction_id": transactionId, "tx_ref": txRef, "response": jsonResponse});
+                  Get.back(result: {
+                    "status": true,
+                    "transaction_id": transactionId,
+                    "tx_ref": txRef,
+                    "response": jsonResponse
+                  });
                 }
               } else {
                 log('===============> Error: ${response.body}');
@@ -81,7 +88,8 @@ class _FlutterWaveScreenState extends State<FlutterWaveScreen> {
               log('===============> Exception: $e');
             }
 
-            if (navigation.url.contains("${widget.callBackUrl}/failure") || navigation.url.contains("${widget.callBackUrl}/pending")) {
+            if (navigation.url.contains("${widget.callBackUrl}/failure") ||
+                navigation.url.contains("${widget.callBackUrl}/pending")) {
               ShowToastDialog.closeLoader();
               Get.back(result: {
                 "status": false,

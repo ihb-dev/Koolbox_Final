@@ -9,11 +9,29 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == customerId;
     }
 
+    function isActiveAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admin/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admin/$(request.auth.uid)).data.isActive == true;
+    }
+
+    // Only the fixed, owner-provisioned Koolbox administrator role may edit
+    // landing-page content. Ordinary admin accounts must not publish public
+    // copy merely because they can sign in to the admin panel.
+    function isKoolboxSuperAdmin() {
+      return isActiveAdmin()
+        && get(/databases/$(database)/documents/admin/$(request.auth.uid)).data.roleId
+          == 'e6b30c67-8bcf-4971-aaf7-b5e23284b77b';
+    }
+
+    function walletAdministrator() {
+      return signedIn() && request.auth.token.walletAdmin == true;
+    }
+
     function orderAdministrator() {
       return signedIn() && (
         request.auth.token.orderAdmin == true
         || request.auth.token.orderOperator == true
-        || request.auth.token.walletAdmin == true
       );
     }
 
@@ -31,6 +49,16 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/vendors/$(orderData.vendorId)).data.ownerId == request.auth.uid;
     }
 
+    function ownsActiveVerifiedRestaurant(vendorId) {
+      return signedIn()
+        && vendorId is string
+        && exists(/databases/$(database)/documents/vendors/$(vendorId))
+        && get(/databases/$(database)/documents/vendors/$(vendorId)).data.ownerId == request.auth.uid
+        && exists(/databases/$(database)/documents/owner/$(request.auth.uid))
+        && get(/databases/$(database)/documents/owner/$(request.auth.uid)).data.active == true
+        && get(/databases/$(database)/documents/owner/$(request.auth.uid)).data.isVerified == true;
+    }
+
     function ownsNotification(notificationData) {
       return signedIn() && (
         notificationData.customerId == request.auth.uid
@@ -40,12 +68,42 @@ service cloud.firestore {
       );
     }
 
+    // The admin client must first read its own server-provisioned account and
+    // role to authenticate its UI. This does not grant operational access;
+    // role records and admin accounts remain server-managed.
+    match /admin/{adminId} {
+      allow get: if signedIn() && request.auth.uid == adminId;
+      // Admins may refresh only their own push token; identity, activation,
+      // role assignment, and every other account field remain server-managed.
+      allow update: if signedIn() && request.auth.uid == adminId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fcmToken']);
+      allow list, create, delete: if false;
+    }
+
+    match /role_permissions/{roleId} {
+      // Active admins need role metadata to render their assigned permissions,
+      // employee role labels, and the role selector. Reading these records does
+      // not grant the ability to change them.
+      allow get, list: if isActiveAdmin();
+      // Only the fixed owner-provisioned super-admin may manage roles, and the
+      // root role itself can never be replaced or removed from the client.
+      allow create: if isKoolboxSuperAdmin()
+        && roleId != 'e6b30c67-8bcf-4971-aaf7-b5e23284b77b';
+      allow update, delete: if isKoolboxSuperAdmin()
+        && roleId != 'e6b30c67-8bcf-4971-aaf7-b5e23284b77b';
+    }
+
     match /customers/{customerId} {
       allow read: if ownsCustomer(customerId);
       allow create: if ownsCustomer(customerId)
         && request.resource.data.userType == 'user'
-        && request.resource.data.walletAmount in ['0', '0.0', '0.00', null];
+        && request.resource.data.get('id', customerId) == customerId
+        && request.resource.data.get('uid', customerId) == customerId
+        && request.resource.data.walletAmount in ['0', '0.0', '0.00', null]
+        && request.resource.data.get('rewardPoints', null) in [null, '0', '0.0', 0];
       allow update: if ownsCustomer(customerId)
+        && request.resource.data.get('id', customerId) == customerId
+        && request.resource.data.get('uid', customerId) == customerId
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasAny(['walletAmount', 'userType', 'isActive', 'rewardPoints']) == false;
       allow delete: if false;
@@ -87,14 +145,22 @@ service cloud.firestore {
 
     match /product/{productId} {
       allow read: if true;
-      // Menu items belong to a vendor: only that vendor's owner (or an
-      // authorized operator claim) may manage them.
-      allow create: if signedIn()
-        && request.resource.data.vendorId is string
-        && get(/databases/$(database)/documents/vendors/$(request.resource.data.vendorId)).data.ownerId == request.auth.uid;
-      allow update, delete: if signedIn()
-        && resource.data.vendorId is string
-        && get(/databases/$(database)/documents/vendors/$(resource.data.vendorId)).data.ownerId == request.auth.uid;
+      // New products are created through createRestaurantProduct so the
+      // subscription quota is decremented atomically with the menu write.
+      allow create: if false;
+      // Existing products remain editable by their active, verified restaurant
+      // owner, but ratings, likes, identity, and creation metadata are not
+      // client-controlled. Only menu-content fields may be changed directly.
+      allow update: if ownsActiveVerifiedRestaurant(resource.data.vendorId)
+        && request.resource.data.vendorId == resource.data.vendorId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'productName', 'categoryId', 'categoryModel', 'subCategoryId',
+          'subCategoryModel', 'foodType', 'discountType', 'maxQuantity',
+          'inStock', 'price', 'discount', 'description', 'productImage',
+          'addonsList', 'variationList', 'itemTag', 'searchKeywords',
+          'preparationTime', 'taxes'
+        ]);
+      allow delete: if ownsActiveVerifiedRestaurant(resource.data.vendorId);
     }
 
     match /category/{documentId} {
@@ -113,7 +179,20 @@ service cloud.firestore {
     }
 
     match /settings/{documentId} {
-      allow read: if documentId in [
+      // Landing content is public only after an explicit publish action.
+      // The owner-admin may still read drafts from the server in the editor.
+      allow get: if (documentId == 'demo_setting' && isActiveAdmin()) || documentId in [
+        'admin_commission',
+        'batching_setting',
+        'cancelling_reason',
+        'globalValue',
+        'help_support',
+        'platform_fee_settings',
+        'reward_setting'
+      ] || (documentId == 'landing_page' && (
+        isKoolboxSuperAdmin() || resource.data.get('isPublished', false) == true
+      ));
+      allow list: if documentId in [
         'admin_commission',
         'batching_setting',
         'cancelling_reason',
@@ -122,7 +201,8 @@ service cloud.firestore {
         'platform_fee_settings',
         'reward_setting'
       ];
-      allow write: if false;
+      allow create, update: if documentId == 'landing_page' && isKoolboxSuperAdmin();
+      allow delete: if false;
     }
 
     match /languages/{documentId} {
@@ -216,6 +296,48 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Bank account details contain payout PII. Owners and drivers may manage
+    // only their own records; the wallet-admin claim is required for review.
+    match /bank_details/{bankDetailId} {
+      allow read: if signedIn() && (
+        walletAdministrator()
+        || resource.data.get('ownerId', null) == request.auth.uid
+        || resource.data.get('driverId', null) == request.auth.uid
+      );
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'id', 'ownerId', 'driverId', 'holderName', 'accountNumber', 'swiftCode',
+          'ifscCode', 'bankName', 'branchCity', 'branchCountry'
+        ])
+        && request.resource.data.id == bankDetailId
+        && ((request.resource.data.get('ownerId', null) == request.auth.uid
+              && request.resource.data.get('driverId', null) == null)
+          || (request.resource.data.get('driverId', null) == request.auth.uid
+              && request.resource.data.get('ownerId', null) == null));
+      allow update: if signedIn()
+        && (resource.data.get('ownerId', null) == request.auth.uid
+          || resource.data.get('driverId', null) == request.auth.uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'holderName', 'accountNumber', 'swiftCode', 'ifscCode', 'bankName',
+          'branchCity', 'branchCountry'
+        ]);
+      allow delete: if signedIn() && (
+        resource.data.get('ownerId', null) == request.auth.uid
+        || resource.data.get('driverId', null) == request.auth.uid
+      );
+    }
+
+    // Payout requests are server-created and terminal status changes are
+    // processed transactionally by updateWithdrawalStatus.
+    match /withdrawal_history/{withdrawalId} {
+      allow read: if signedIn() && (
+        walletAdministrator()
+        || resource.data.get('ownerId', null) == request.auth.uid
+        || resource.data.get('driverId', null) == request.auth.uid
+      );
+      allow create, update, delete: if false;
+    }
+
     match /wallet_operations/{operationId} {
       allow read: if signedIn()
         && (resource.data.senderId == request.auth.uid
@@ -231,6 +353,13 @@ service cloud.firestore {
     }
 
     match /order_action_operations/{operationId} {
+      allow read, write: if false;
+    }
+
+    // Delivery codes are read only by the customer through a callable that
+    // checks order ownership; drivers and direct Firestore clients cannot
+    // retrieve or modify the secret.
+    match /order_delivery_secrets/{orderId} {
       allow read, write: if false;
     }
 
@@ -261,7 +390,7 @@ service cloud.firestore {
     // ------------------------------------------------------------
     // Driver self-service: availability, live location, device token and
     // profile text only. Wallet balance, verification state, assignment
-    // (activeOrderIds/rotation/vendorId) are server-managed and protected.
+    // (status/activeOrderIds/rotation/vendorId) are server-managed and protected.
     // ------------------------------------------------------------
     match /driver/{driverId} {
       allow read: if signedIn() && (
@@ -272,22 +401,22 @@ service cloud.firestore {
         || (resource.data.vendorId is string
           && get(/databases/$(database)/documents/vendors/$(resource.data.vendorId)).data.ownerId == request.auth.uid)
       );
-      allow create: if signedIn() && request.auth.uid == driverId
-        && request.resource.data.userType == 'driver'
-        && request.resource.data.walletAmount in ['0', '0.0', '0.00', null]
-        && request.resource.data.active != true
-        && request.resource.data.isVerified != true;
+      // Driver registration and restaurant/admin provisioning go through
+      // manageDriverAccount so account status, verification and wallet fields
+      // are initialized by trusted code.
+      allow create: if false;
       allow update: if signedIn() && request.auth.uid == driverId
-        && request.resource.data.diff(resource.data).affectedKeys()
-          .hasAny(['walletAmount', 'active', 'isVerified', 'activeOrderIds',
-                   'rotation', 'reviewSum', 'reviewCount', 'vendorId',
-                   'driverId', 'userType']) == false;
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'firstName', 'lastName', 'slug', 'countryCode', 'phoneNumber',
+          'profileImage', 'fcmToken', 'isOnline', 'location', 'position',
+          'searchNameKeywords', 'searchEmailKeywords'
+        ]);
       allow delete: if false;
     }
 
     // ------------------------------------------------------------
-    // Restaurant owner account. Own-doc profile updates allowed; wallet
-    // balance and the subscription order quota are server-managed.
+    // Restaurant owner account. Own-doc profile updates are allowed, but
+    // wallet balances and all subscription entitlements are server-managed.
     // ------------------------------------------------------------
     match /owner/{ownerId} {
       allow read: if signedIn() && (
@@ -297,12 +426,31 @@ service cloud.firestore {
           || request.auth.token.walletAdmin == true)
       );
       allow create: if signedIn() && request.auth.uid == ownerId
+        && request.resource.data.keys().hasOnly([
+          'id', 'vendorId', 'firstName', 'lastName', 'slug', 'email', 'countryCode',
+          'phoneNumber', 'userType', 'loginType', 'active', 'isOpen', 'profileImage',
+          'fcmToken', 'walletAmount', 'createdAt', 'isVerified', 'verifyDocument',
+          'searchNameKeywords', 'searchEmailKeywords', 'subscriptionPlanId',
+          'subscriptionPlan', 'subscriptionExpiryDate', 'remainingOrders', 'remainingProducts'
+        ])
         && request.resource.data.userType == 'owner'
-        && request.resource.data.walletAmount in ['0', '0.0', '0.00', null];
+        && request.resource.data.get('vendorId', '') in ['', null]
+        && request.resource.data.walletAmount in ['0', '0.0', '0.00', null]
+        && request.resource.data.get('subscriptionPlanId', null) in [null, '']
+        && request.resource.data.get('subscriptionPlan', null) == null
+        && request.resource.data.get('subscriptionExpiryDate', null) == null
+        && request.resource.data.get('remainingOrders', null) in [null, '']
+        && request.resource.data.get('remainingProducts', null) in [null, ''];
       allow update: if signedIn() && request.auth.uid == ownerId
-        && request.resource.data.diff(resource.data).affectedKeys()
-          .hasAny(['walletAmount', 'remainingOrders', 'active', 'isVerified',
-                   'userType']) == false;
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'firstName', 'lastName', 'slug', 'email', 'countryCode', 'phoneNumber',
+          'isOpen', 'profileImage', 'fcmToken', 'verifyDocument',
+          'searchNameKeywords', 'searchEmailKeywords', 'vendorId'
+        ])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['vendorId'])
+          || (request.resource.data.vendorId is string
+            && exists(/databases/$(database)/documents/vendors/$(request.resource.data.vendorId))
+            && get(/databases/$(database)/documents/vendors/$(request.resource.data.vendorId)).data.ownerId == request.auth.uid));
       allow delete: if false;
     }
 

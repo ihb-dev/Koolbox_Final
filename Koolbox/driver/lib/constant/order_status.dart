@@ -70,9 +70,13 @@ class OrderStatus {
       } else if (status == orderAccepted || status == driverAssigned) {
         color = AppThemeData.pending300;
       } else if (status == orderCancel) {
-        color = themeChange.isDarkTheme() ? AppThemeData.danger200 : AppThemeData.danger400;
+        color = themeChange.isDarkTheme()
+            ? AppThemeData.danger200
+            : AppThemeData.danger400;
       } else if (status == orderComplete) {
-        color = themeChange.isDarkTheme() ? AppThemeData.success200 : AppThemeData.success400;
+        color = themeChange.isDarkTheme()
+            ? AppThemeData.success200
+            : AppThemeData.success400;
       } else if (status == orderRejected) {
         color = AppThemeData.primary300;
       } else if (status == driverAccepted) {
@@ -85,12 +89,14 @@ class OrderStatus {
 
       return color;
     } catch (e, stack) {
-      developer.log("Error getting order status title color", error: e, stackTrace: stack);
+      developer.log("Error getting order status title color",
+          error: e, stackTrace: stack);
       return const Color(0xff9d9d9d);
     }
   }
 
-  static Color getOrderStatusBackgroundColor(String status, BuildContext context) {
+  static Color getOrderStatusBackgroundColor(
+      String status, BuildContext context) {
     try {
       Color color = const Color(0xff00B2CB);
       final themeChange = Provider.of<DarkThemeProvider>(context);
@@ -126,10 +132,10 @@ class OrderStatus {
       }
 
       return color;
-    } catch (e,stack) {
-      developer.log("Error in getOrderStatusBackgroundColor", error: e, stackTrace: stack);
+    } catch (e, stack) {
+      developer.log("Error in getOrderStatusBackgroundColor",
+          error: e, stackTrace: stack);
     }
-      return const Color(0xff00B2CB);
-    }
+    return const Color(0xff00B2CB);
   }
-
+}

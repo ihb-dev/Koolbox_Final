@@ -13,7 +13,8 @@ class ReviewScreenController extends GetxController {
 
   Future<void> getReview() async {
     try {
-      final value = await FireStoreUtils.getDriverReview(FireStoreUtils.getCurrentUid());
+      final value =
+          await FireStoreUtils.getDriverReview(FireStoreUtils.getCurrentUid());
       if (value != null) {
         reviewList.addAll(value);
       }

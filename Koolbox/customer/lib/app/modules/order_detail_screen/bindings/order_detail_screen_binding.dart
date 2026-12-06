@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 class OrderDetailScreenBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<OrderDetailScreenController>(() => OrderDetailScreenController());
+    Get.lazyPut<OrderDetailScreenController>(
+        () => OrderDetailScreenController());
   }
 }

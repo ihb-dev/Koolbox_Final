@@ -67,5 +67,4 @@ class DefaultFirebaseOptions {
     iosClientId: 'YOUR_IOS_CLIENT_ID',
     iosBundleId: 'YOUR_IOS_BUNDLE_ID',
   );
-
 }

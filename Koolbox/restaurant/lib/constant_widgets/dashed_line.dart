@@ -26,7 +26,8 @@ class DashedLine extends StatelessWidget {
             height: thickness,
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final dashCount = (constraints.maxWidth / (dashWidth + dashSpacing)).floor();
+                final dashCount =
+                    (constraints.maxWidth / (dashWidth + dashSpacing)).floor();
 
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -48,7 +49,8 @@ class DashedLine extends StatelessWidget {
             width: thickness,
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final dashCount = (constraints.maxHeight / (dashWidth + dashSpacing)).floor();
+                final dashCount =
+                    (constraints.maxHeight / (dashWidth + dashSpacing)).floor();
 
                 return Column(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,

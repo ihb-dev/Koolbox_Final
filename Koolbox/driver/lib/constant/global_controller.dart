@@ -38,7 +38,8 @@ class GlobalController extends GetxController {
 
       if (FirebaseAuth.instance.currentUser != null) {
         try {
-          DriverUserModel? driverUserModel = await FireStoreUtils.getDriverUserProfile(
+          DriverUserModel? driverUserModel =
+              await FireStoreUtils.getDriverUserProfile(
             FireStoreUtils.getCurrentUid(),
           );
 
@@ -47,14 +48,14 @@ class GlobalController extends GetxController {
             await FireStoreUtils.updateDriverUser(driverUserModel);
           }
         } catch (e, stack) {
-          developer.log("Error updating FCM token", error: e, stackTrace: stack);
+          developer.log("Error updating FCM token",
+              error: e, stackTrace: stack);
         }
       }
     } catch (e, stack) {
       developer.log("Error in notificationInit", error: e, stackTrace: stack);
     }
   }
-
 }
 
 extension HexColor on Color {

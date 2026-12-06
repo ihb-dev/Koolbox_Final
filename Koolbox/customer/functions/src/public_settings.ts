@@ -45,3 +45,30 @@ export const getPublicCustomerSettings = onCall(
     return sanitizePublicCustomerSettings(snapshot.data() ?? {});
   },
 );
+
+/**
+ * Legal text is intentionally public and must be readable by the static
+ * website before a user can authenticate or provide App Check. This endpoint
+ * has a strict two-field allowlist and does not grant Firestore document
+ * access or expose the rest of settings/constant.
+ */
+export function sanitizePublicLegalContent(
+  source: Record<string, unknown>,
+): Record<string, string> {
+  return {
+    privacyPolicy: typeof source.privacyPolicy === "string" ? source.privacyPolicy : "",
+    termsAndConditions: typeof source.termsAndConditions === "string" ? source.termsAndConditions : "",
+  };
+}
+
+export const getPublicLegalContent = onCall(
+  {enforceAppCheck: false, maxInstances: 3},
+  async () => {
+    const snapshot = await getFirestore().collection("settings").doc("constant").get();
+    if (!snapshot.exists) {
+      throw new HttpsError("failed-precondition", "Public legal content is not configured.");
+    }
+
+    return sanitizePublicLegalContent(snapshot.data() ?? {});
+  },
+);

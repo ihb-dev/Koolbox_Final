@@ -32,9 +32,13 @@ class ForgotPassword extends GetView<LoginScreenController> {
       builder: (controller) {
         return Scaffold(
           appBar: AppBar(
-            backgroundColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+            backgroundColor: themeChange.isDarkTheme()
+                ? AppThemeData.grey1000
+                : AppThemeData.grey50,
           ),
-          backgroundColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+          backgroundColor: themeChange.isDarkTheme()
+              ? AppThemeData.grey1000
+              : AppThemeData.grey50,
           body: Form(
             key: controller.forgotPasswordFormKey,
             child: SingleChildScrollView(
@@ -55,19 +59,27 @@ class ForgotPassword extends GetView<LoginScreenController> {
                           buttonTextColor: AppThemeData.primaryWhite,
                           onTap: () async {
                             ShowToastDialog.showLoader("Please Wait..".tr);
-                            if (controller.resetEmailController.value.text.isNotEmpty) {
-                              await controller.resetPassword(controller.resetEmailController.value.text).then((value) {
+                            if (controller
+                                .resetEmailController.value.text.isNotEmpty) {
+                              await controller
+                                  .resetPassword(controller
+                                      .resetEmailController.value.text)
+                                  .then((value) {
                                 ShowToastDialog.closeLoader();
-                                ShowToastDialog.showToast("Forgot password link send successfully".tr);
+                                ShowToastDialog.showToast(
+                                    "Forgot password link send successfully"
+                                        .tr);
                                 Get.offAllNamed(Routes.LOGIN_SCREEN);
                               }).catchError((e, stack) {
-                                developer.log("Error in reset password", error: e, stackTrace: stack);
+                                developer.log("Error in reset password",
+                                    error: e, stackTrace: stack);
                                 ShowToastDialog.showToast("Error");
                                 log("Error : $e");
                                 ShowToastDialog.closeLoader();
                               });
                             } else {
-                              ShowToastDialog.showToast("Please enter a valid email".tr);
+                              ShowToastDialog.showToast(
+                                  "Please enter a valid email".tr);
                             }
                           },
                           size: const Size(350, 55),
@@ -82,7 +94,9 @@ class ForgotPassword extends GetView<LoginScreenController> {
                       child: TextCustom(
                         title: "Back to Sign In".tr,
                         fontFamily: FontFamily.regular,
-                        color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey100
+                            : AppThemeData.grey1000,
                         isUnderLine: true,
                         textAlign: TextAlign.right,
                       ),
@@ -100,12 +114,23 @@ class ForgotPassword extends GetView<LoginScreenController> {
                 RichText(
                   text: TextSpan(
                       text: "Didn’t have an account? ".tr,
-                      style: TextStyle(fontSize: 14, color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800, fontFamily: FontFamily.light),
+                      style: TextStyle(
+                          fontSize: 14,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey200
+                              : AppThemeData.grey800,
+                          fontFamily: FontFamily.light),
                       children: [
                         TextSpan(
                           text: "Sign Up".tr,
-                          style: TextStyle(fontSize: 14, color: themeChange.isDarkTheme() ? AppThemeData.primary200 : AppThemeData.primary500, fontFamily: FontFamily.medium),
-                          recognizer: TapGestureRecognizer()..onTap = () => Get.to(() => LoginScreenView()),
+                          style: TextStyle(
+                              fontSize: 14,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.primary200
+                                  : AppThemeData.primary500,
+                              fontFamily: FontFamily.medium),
+                          recognizer: TapGestureRecognizer()
+                            ..onTap = () => Get.to(() => LoginScreenView()),
                         )
                       ]),
                 ),
@@ -124,15 +149,20 @@ class ForgotPassword extends GetView<LoginScreenController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TextCustom(
-              title: "Forgot Your Password?".tr,
+            title: "Forgot Your Password?".tr,
             fontFamily: FontFamily.bold,
             fontSize: 24,
-            color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey900,),
+            color: themeChange.isDarkTheme()
+                ? AppThemeData.grey50
+                : AppThemeData.grey900,
+          ),
           TextCustom(
               title: "Enter the email to recover the password".tr,
               fontSize: 14,
               fontFamily: FontFamily.regular,
-              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey900,
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.grey50
+                  : AppThemeData.grey900,
               textAlign: TextAlign.center),
           spaceH(height: 18),
         ],

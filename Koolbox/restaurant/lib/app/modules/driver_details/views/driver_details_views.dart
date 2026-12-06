@@ -37,7 +37,9 @@ class DriverDetailsViews extends GetView<DriverDetailsControllers> {
           decoration: BoxDecoration(
               gradient: LinearGradient(
                   stops: const [0.1, 0.3],
-                  colors: themeChange.isDarkTheme() ? [const Color(0xff1C1C22), const Color(0xff1C1C22)] : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
+                  colors: themeChange.isDarkTheme()
+                      ? [const Color(0xff1C1C22), const Color(0xff1C1C22)]
+                      : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter)),
           child: Scaffold(
@@ -58,16 +60,22 @@ class DriverDetailsViews extends GetView<DriverDetailsControllers> {
                       title: "Driver List".tr,
                       fontSize: 28,
                       maxLine: 2,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey100
+                          : AppThemeData.grey1000,
                       fontFamily: FontFamily.bold,
                       textAlign: TextAlign.start,
                     ),
                     spaceH(height: 2),
                     TextCustom(
-                      title: "Here you can see all registered drivers and manage their details.".tr,
+                      title:
+                          "Here you can see all registered drivers and manage their details."
+                              .tr,
                       fontSize: 16,
                       maxLine: 2,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey400
+                          : AppThemeData.grey600,
                       fontFamily: FontFamily.regular,
                       textAlign: TextAlign.start,
                     ),
@@ -75,10 +83,13 @@ class DriverDetailsViews extends GetView<DriverDetailsControllers> {
                     Obx(
                       () {
                         if (controller.isLoading.value) {
-                          return const Center(child: CircularProgressIndicator());
+                          return const Center(
+                              child: CircularProgressIndicator());
                         }
                         if (controller.driverList.isEmpty) {
-                          return NoDataView(themeChange: themeChange, title: "No drivers found".tr);
+                          return NoDataView(
+                              themeChange: themeChange,
+                              title: "No drivers found".tr);
                         }
                         return ListView.builder(
                           shrinkWrap: true,
@@ -90,16 +101,20 @@ class DriverDetailsViews extends GetView<DriverDetailsControllers> {
                               margin: const EdgeInsets.symmetric(vertical: 8),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(12),
-                                color: themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.grey100,
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey800
+                                    : AppThemeData.grey100,
                               ),
                               padding: const EdgeInsets.all(16),
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Row(
                                           children: [
@@ -107,14 +122,18 @@ class DriverDetailsViews extends GetView<DriverDetailsControllers> {
                                               title: "Name : ".tr,
                                               fontFamily: FontFamily.regular,
                                               textAlign: TextAlign.start,
-                                              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey900,
+                                              color: themeChange.isDarkTheme()
+                                                  ? AppThemeData.grey50
+                                                  : AppThemeData.grey900,
                                               fontSize: 16,
                                             ),
                                             Expanded(
                                               child: TextCustom(
                                                 title: driver.slug.toString(),
                                                 fontFamily: FontFamily.regular,
-                                                color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey500,
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey400
+                                                    : AppThemeData.grey500,
                                                 fontSize: 14,
                                                 textAlign: TextAlign.start,
                                                 maxLine: 1,
@@ -128,14 +147,18 @@ class DriverDetailsViews extends GetView<DriverDetailsControllers> {
                                               title: "Email : ".tr,
                                               fontFamily: FontFamily.regular,
                                               textAlign: TextAlign.start,
-                                              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey900,
+                                              color: themeChange.isDarkTheme()
+                                                  ? AppThemeData.grey50
+                                                  : AppThemeData.grey900,
                                               fontSize: 16,
                                             ),
                                             Expanded(
                                               child: TextCustom(
                                                 title: driver.email.toString(),
                                                 fontFamily: FontFamily.regular,
-                                                color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey500,
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey400
+                                                    : AppThemeData.grey500,
                                                 fontSize: 14,
                                                 maxLine: 1,
                                                 textAlign: TextAlign.start,
@@ -149,14 +172,19 @@ class DriverDetailsViews extends GetView<DriverDetailsControllers> {
                                               title: "Phone No. : ".tr,
                                               fontFamily: FontFamily.regular,
                                               textAlign: TextAlign.start,
-                                              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey900,
+                                              color: themeChange.isDarkTheme()
+                                                  ? AppThemeData.grey50
+                                                  : AppThemeData.grey900,
                                               fontSize: 16,
                                             ),
                                             Expanded(
                                               child: TextCustom(
-                                                title: "${driver.countryCode} ${driver.phoneNumber}",
+                                                title:
+                                                    "${driver.countryCode} ${driver.phoneNumber}",
                                                 fontFamily: FontFamily.regular,
-                                                color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey500,
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey400
+                                                    : AppThemeData.grey500,
                                                 fontSize: 14,
                                                 maxLine: 1,
                                                 textAlign: TextAlign.start,
@@ -170,14 +198,21 @@ class DriverDetailsViews extends GetView<DriverDetailsControllers> {
                                               title: "Model Name : ".tr,
                                               textAlign: TextAlign.start,
                                               fontFamily: FontFamily.regular,
-                                              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey900,
+                                              color: themeChange.isDarkTheme()
+                                                  ? AppThemeData.grey50
+                                                  : AppThemeData.grey900,
                                               fontSize: 16,
                                             ),
                                             Expanded(
                                               child: TextCustom(
-                                                title: driver.driverVehicleDetails!.modelName.toString(),
+                                                title: driver
+                                                    .driverVehicleDetails!
+                                                    .modelName
+                                                    .toString(),
                                                 fontFamily: FontFamily.regular,
-                                                color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey500,
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey400
+                                                    : AppThemeData.grey500,
                                                 fontSize: 14,
                                                 maxLine: 1,
                                                 textAlign: TextAlign.start,
@@ -190,15 +225,22 @@ class DriverDetailsViews extends GetView<DriverDetailsControllers> {
                                             TextCustom(
                                               title: "Vehicle Type : ".tr,
                                               fontFamily: FontFamily.regular,
-                                              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey900,
+                                              color: themeChange.isDarkTheme()
+                                                  ? AppThemeData.grey50
+                                                  : AppThemeData.grey900,
                                               fontSize: 16,
                                               textAlign: TextAlign.start,
                                             ),
                                             Expanded(
                                               child: TextCustom(
-                                                title: driver.driverVehicleDetails!.vehicleTypeName.toString(),
+                                                title: driver
+                                                    .driverVehicleDetails!
+                                                    .vehicleTypeName
+                                                    .toString(),
                                                 fontFamily: FontFamily.regular,
-                                                color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey500,
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey400
+                                                    : AppThemeData.grey500,
                                                 fontSize: 14,
                                                 maxLine: 1,
                                                 textAlign: TextAlign.start,
@@ -211,15 +253,22 @@ class DriverDetailsViews extends GetView<DriverDetailsControllers> {
                                             TextCustom(
                                               title: "Vehicle Number : ".tr,
                                               fontFamily: FontFamily.regular,
-                                              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey900,
+                                              color: themeChange.isDarkTheme()
+                                                  ? AppThemeData.grey50
+                                                  : AppThemeData.grey900,
                                               fontSize: 16,
                                               textAlign: TextAlign.start,
                                             ),
                                             Expanded(
                                               child: TextCustom(
-                                                title: driver.driverVehicleDetails!.vehicleNumber.toString(),
+                                                title: driver
+                                                    .driverVehicleDetails!
+                                                    .vehicleNumber
+                                                    .toString(),
                                                 fontFamily: FontFamily.regular,
-                                                color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey500,
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey400
+                                                    : AppThemeData.grey500,
                                                 fontSize: 14,
                                                 maxLine: 1,
                                                 textAlign: TextAlign.start,
@@ -235,8 +284,10 @@ class DriverDetailsViews extends GetView<DriverDetailsControllers> {
                                     crossAxisAlignment: CrossAxisAlignment.end,
                                     children: [
                                       Container(
-                                        margin: const EdgeInsets.only(bottom: 12),
-                                        padding: paddingEdgeInsets(horizontal: 8, vertical: 4),
+                                        margin:
+                                            const EdgeInsets.only(bottom: 12),
+                                        padding: paddingEdgeInsets(
+                                            horizontal: 8, vertical: 4),
                                         decoration: BoxDecoration(
                                             color: driver.status == 'free'
                                                 ? themeChange.isDarkTheme()
@@ -245,10 +296,15 @@ class DriverDetailsViews extends GetView<DriverDetailsControllers> {
                                                 : themeChange.isDarkTheme()
                                                     ? AppThemeData.danger600
                                                     : AppThemeData.danger50,
-                                            borderRadius: BorderRadius.circular(4)),
+                                            borderRadius:
+                                                BorderRadius.circular(4)),
                                         child: TextCustom(
-                                          title: driver.status == 'free' ? "Available".tr : "On Order".tr,
-                                          color: driver.status == 'free' ? AppThemeData.success300 : AppThemeData.danger300,
+                                          title: driver.status == 'free'
+                                              ? "Available".tr
+                                              : "On Order".tr,
+                                          color: driver.status == 'free'
+                                              ? AppThemeData.success300
+                                              : AppThemeData.danger300,
                                           fontSize: 12,
                                           fontFamily: FontFamily.bold,
                                         ),
@@ -258,10 +314,12 @@ class DriverDetailsViews extends GetView<DriverDetailsControllers> {
                                         children: [
                                           GestureDetector(
                                             onTap: () async {
-                                              await Get.to(() => AddDriverView(), arguments: {
-                                                "driverModel": driver,
-                                                'isEditing': true,
-                                              });
+                                              await Get.to(
+                                                  () => AddDriverView(),
+                                                  arguments: {
+                                                    "driverModel": driver,
+                                                    'isEditing': true,
+                                                  });
                                               controller.getData();
                                             },
                                             child: SvgPicture.asset(
@@ -274,7 +332,8 @@ class DriverDetailsViews extends GetView<DriverDetailsControllers> {
                                             onTap: () {
                                               showDialog(
                                                   context: context,
-                                                  builder: (BuildContext context) {
+                                                  builder:
+                                                      (BuildContext context) {
                                                     return CustomDialogBox(
                                                       img: Image.asset(
                                                         "assets/animation/am_delete.gif",
@@ -283,23 +342,58 @@ class DriverDetailsViews extends GetView<DriverDetailsControllers> {
                                                       ),
                                                       themeChange: themeChange,
                                                       title: "Driver Delete".tr,
-                                                      descriptions: "Are you sure you want to delete your driver account? This action is permanent and cannot be undone.".tr,
+                                                      descriptions:
+                                                          "Are you sure you want to delete your driver account? This action is permanent and cannot be undone."
+                                                              .tr,
                                                       positiveString: "Yes".tr,
                                                       negativeString: "No".tr,
                                                       positiveClick: () async {
-                                                        ShowToastDialog.showLoader("Please Wait..".tr);
-                                                        controller.deleteUserAccount(driver.driverId.toString());
-                                                        ShowToastDialog.closeLoader();
+                                                        ShowToastDialog
+                                                            .showLoader(
+                                                                "Please Wait.."
+                                                                    .tr);
+                                                        controller
+                                                            .deleteUserAccount(
+                                                                driver.driverId
+                                                                    .toString());
+                                                        ShowToastDialog
+                                                            .closeLoader();
                                                         Navigator.pop(context);
                                                       },
                                                       negativeClick: () {
                                                         Navigator.pop(context);
                                                       },
-                                                      positiveButtonColor: AppThemeData.danger300,
-                                                      negativeButtonColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
-                                                      positiveButtonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
-                                                      negativeButtonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
-                                                      negativeButtonBorderColor: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
+                                                      positiveButtonColor:
+                                                          AppThemeData
+                                                              .danger300,
+                                                      negativeButtonColor:
+                                                          themeChange
+                                                                  .isDarkTheme()
+                                                              ? AppThemeData
+                                                                  .grey1000
+                                                              : AppThemeData
+                                                                  .grey50,
+                                                      positiveButtonTextColor:
+                                                          themeChange
+                                                                  .isDarkTheme()
+                                                              ? AppThemeData
+                                                                  .grey1000
+                                                              : AppThemeData
+                                                                  .grey50,
+                                                      negativeButtonTextColor:
+                                                          themeChange
+                                                                  .isDarkTheme()
+                                                              ? AppThemeData
+                                                                  .grey100
+                                                              : AppThemeData
+                                                                  .grey900,
+                                                      negativeButtonBorderColor:
+                                                          themeChange
+                                                                  .isDarkTheme()
+                                                              ? AppThemeData
+                                                                  .grey600
+                                                              : AppThemeData
+                                                                  .grey400,
                                                     );
                                                   });
                                             },
@@ -330,7 +424,8 @@ class DriverDetailsViews extends GetView<DriverDetailsControllers> {
                 buttonColor: AppThemeData.primary300,
                 buttonTextColor: AppThemeData.primaryWhite,
                 onTap: () async {
-                  if (Constant.isSelfDelivery == true && Constant.vendorModel!.isSelfDelivery == true) {
+                  if (Constant.isSelfDelivery == true &&
+                      Constant.vendorModel!.isSelfDelivery == true) {
                     bool result = await Get.to(AddDriverView());
                     if (result == true) {
                       controller.getData();

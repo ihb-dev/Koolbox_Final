@@ -21248,7 +21248,7 @@
       "paypal": {
         "isActive": true,
         "name": "Paypal",
-        "paypalSecret": "-HxYdBeK6koxjoDDGrLN8fpz6BzUXa_",
+        "paypalSecret": "",
         "isSandbox": true,
         "paypalClient": "-nOstuN0vYmnFeKDVwx5N9TB7R",
         "callbackUrl": "https://koolboxweb.elaynetechapp.com"
@@ -21272,7 +21272,7 @@
         "isActive": true,
         "name": "Flutter Wave",
         "publicKey": "FLWPUBK_TEST--X",
-        "secretKey": "--X",
+        "secretKey": "",
         "isSandBox": true,
         "callBackUrl": "https://koolboxweb.elaynetechapp.com"
       },

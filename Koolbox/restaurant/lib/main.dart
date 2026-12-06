@@ -27,7 +27,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   Preferences.initPref();
   try {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform);
   } catch (_) {
     // Native SDK already initialized via google-services.json — use existing instance
   }
@@ -35,9 +36,11 @@ Future<void> main() async {
   // ============================================================
   // EMULATOR MODE: pass --dart-define=USE_EMULATORS=true
   // ============================================================
-  const useEmulators = bool.fromEnvironment('USE_EMULATORS', defaultValue: false);
+  const useEmulators =
+      bool.fromEnvironment('USE_EMULATORS', defaultValue: false);
   if (useEmulators) {
-    const String host = String.fromEnvironment('EMULATOR_HOST', defaultValue: '10.0.2.2');
+    const String host =
+        String.fromEnvironment('EMULATOR_HOST', defaultValue: '10.0.2.2');
     const int authPort = 9099;
     const int firestorePort = 8180;
     const int functionsPort = 5001;
@@ -46,7 +49,8 @@ Future<void> main() async {
     try {
       await FirebaseAuth.instance.useAuthEmulator(host, authPort);
       FirebaseFirestore.instance.useFirestoreEmulator(host, firestorePort);
-      FirebaseFunctions.instanceFor(region: 'us-central1').useFunctionsEmulator(host, functionsPort);
+      FirebaseFunctions.instanceFor(region: 'us-central1')
+          .useFunctionsEmulator(host, functionsPort);
       FirebaseStorage.instance.useStorageEmulator(host, storagePort);
     } catch (e) {
       debugPrint('EMULATOR CONNECTION FAILED: $e');
@@ -54,11 +58,17 @@ Future<void> main() async {
   }
 
   // Enable persistence in both debug and release modes for better performance
-  FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: true, cacheSizeBytes: 104857600);
+  FirebaseFirestore.instance.settings =
+      const Settings(persistenceEnabled: true, cacheSizeBytes: 104857600);
 
-  // Use appropriate Firebase App Check providers based on build mode
-  // Debug provider requires registered token in Firebase Console — without it, ALL reads/writes get blocked
-  if (!kDebugMode) {
+  // Use the debug provider for development (register its token in Firebase
+  // Console) so enforced callable requests work outside the emulators too.
+  if (kDebugMode) {
+    await FirebaseAppCheck.instance.activate(
+      providerAndroid: AndroidDebugProvider(),
+      providerApple: AppleDebugProvider(),
+    );
+  } else {
     await FirebaseAppCheck.instance.activate(
       providerAndroid: const AndroidPlayIntegrityProvider(),
       providerApple: const AppleAppAttestProvider(),
@@ -96,7 +106,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   }
 
   void getCurrentAppTheme() async {
-    themeChangeProvider.darkTheme = await themeChangeProvider.darkThemePreference.isDarkTheme();
+    themeChangeProvider.darkTheme =
+        await themeChangeProvider.darkThemePreference.isDarkTheme();
   }
 
   Future<void> getSettingData() async {
@@ -137,7 +148,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
               fallbackLocale: LocalizationService.locale,
               translations: LocalizationService(),
               builder: (context, child) {
-                return SafeArea(bottom: true, top: false, child: EasyLoading.init()(context, child));
+                return SafeArea(
+                    bottom: true,
+                    top: false,
+                    child: EasyLoading.init()(context, child));
               },
               initialRoute: AppPages.initial,
               getPages: AppPages.routes,

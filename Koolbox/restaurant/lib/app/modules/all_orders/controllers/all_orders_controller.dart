@@ -31,8 +31,11 @@ class AllOrdersController extends GetxController {
   RxList<OrderModel> completedOrderList = <OrderModel>[].obs;
   RxList<OrderModel> cancelledOrderList = <OrderModel>[].obs;
 
-  Rx<DateTimeRange> selectedDateRange =
-      (DateTimeRange(start: DateTime(DateTime.now().year, DateTime.january, 1), end: DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day, 23, 59, 0, 0))).obs;
+  Rx<DateTimeRange> selectedDateRange = (DateTimeRange(
+          start: DateTime(DateTime.now().year, DateTime.january, 1),
+          end: DateTime(DateTime.now().year, DateTime.now().month,
+              DateTime.now().day, 23, 59, 0, 0)))
+      .obs;
   DateTime? startDate;
   DateTime? endDate;
 
@@ -41,7 +44,8 @@ class AllOrdersController extends GetxController {
     clearOrderLists();
     getOrdersData('All', selectedDateRange.value);
     scrollController.addListener(() {
-      if (scrollController.position.pixels == scrollController.position.maxScrollExtent) {
+      if (scrollController.position.pixels ==
+          scrollController.position.maxScrollExtent) {
         getAllOrders();
       }
     });
@@ -64,15 +68,19 @@ class AllOrdersController extends GetxController {
       cancelledOrderList.clear();
       visibleItemCount.value = 8;
     } catch (e, stack) {
-      developer.log("Error clearing order lists: $e", error: e, stackTrace: stack);
+      developer.log("Error clearing order lists: $e",
+          error: e, stackTrace: stack);
     }
   }
 
-  Future<void> getOrdersData(String status, DateTimeRange? dateTimeRange) async {
+  Future<void> getOrdersData(
+      String status, DateTimeRange? dateTimeRange) async {
     isLoading.value = true;
 
     try {
-      var query = FireStoreUtils.fireStore.collection(CollectionName.orders).where('vendorId', isEqualTo: Constant.vendorModel!.id);
+      var query = FireStoreUtils.fireStore
+          .collection(CollectionName.orders)
+          .where('vendorId', isEqualTo: Constant.vendorModel!.id);
 
       if (status != 'All' && dateTimeRange != null) {
         query = query.where(

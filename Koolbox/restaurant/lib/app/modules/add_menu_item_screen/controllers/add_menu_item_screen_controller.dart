@@ -29,16 +29,21 @@ class AddMenuItemsScreenController extends GetxController {
 
   RxString isSelected = "".obs;
   Rx<TextEditingController> itemNameController = TextEditingController().obs;
-  Rx<TextEditingController> itemDescriptionController = TextEditingController().obs;
-  Rx<TextEditingController> preparationTimeController = TextEditingController().obs;
+  Rx<TextEditingController> itemDescriptionController =
+      TextEditingController().obs;
+  Rx<TextEditingController> preparationTimeController =
+      TextEditingController().obs;
   Rx<TextEditingController> priceController = TextEditingController().obs;
   Rx<TextEditingController> addonsNameController = TextEditingController().obs;
   Rx<TextEditingController> addonsPriceController = TextEditingController().obs;
   Rx<TextEditingController> discountController = TextEditingController().obs;
   Rx<TextEditingController> maxQuantityController = TextEditingController().obs;
-  Rx<TextEditingController> variationNameController = TextEditingController().obs;
-  RxList<TextEditingController> optionNameController = <TextEditingController>[].obs;
-  RxList<TextEditingController> optionPriceController = <TextEditingController>[].obs;
+  Rx<TextEditingController> variationNameController =
+      TextEditingController().obs;
+  RxList<TextEditingController> optionNameController =
+      <TextEditingController>[].obs;
+  RxList<TextEditingController> optionPriceController =
+      <TextEditingController>[].obs;
   RxBool itemInStock = true.obs;
   RxBool addonsInStock = true.obs;
   RxBool variationInStock = true.obs;
@@ -49,14 +54,21 @@ class AddMenuItemsScreenController extends GetxController {
   RxList<CategoryModel> categoryList = <CategoryModel>[].obs;
   Rx<SubCategoryModel> selectedSubCategory = SubCategoryModel().obs;
   RxList<SubCategoryModel> subCategoryList = <SubCategoryModel>[].obs;
-  RxList<SubCategoryModel> subCategoryWithoutCategoryList = <SubCategoryModel>[].obs;
+  RxList<SubCategoryModel> subCategoryWithoutCategoryList =
+      <SubCategoryModel>[].obs;
   RxList<AddonsModel> addonsList = <AddonsModel>[].obs;
   RxList<VariationModel> variationList = <VariationModel>[].obs;
   RxList<String> tagsList = <String>[].obs;
   RxString selectedTags = "".obs;
   List<String> discountType = ["Fixed", "Percentage"];
   RxString selectedDiscountType = "".obs;
-  RxList<String> pageList = <String>["Add Menu Item", "Add Price Details", "Add Addons Details", "Add Variations Details", "Select Tags"].obs;
+  RxList<String> pageList = <String>[
+    "Add Menu Item",
+    "Add Price Details",
+    "Add Addons Details",
+    "Add Variations Details",
+    "Select Tags"
+  ].obs;
   var currentStep = 0.obs;
   RxString productModelId = "".obs;
   Rx<ProductModel> productModel = ProductModel().obs;
@@ -90,7 +102,8 @@ class AddMenuItemsScreenController extends GetxController {
         );
       }
     } catch (e, stack) {
-      developer.log("Error setting option list from controller:", error: e, stackTrace: stack);
+      developer.log("Error setting option list from controller:",
+          error: e, stackTrace: stack);
     }
     return optionList;
   }
@@ -101,11 +114,14 @@ class AddMenuItemsScreenController extends GetxController {
       optionPriceController.value = [];
 
       for (var option in optionList) {
-        optionNameController.add(TextEditingController(text: option.name.toString()));
-        optionPriceController.add(TextEditingController(text: option.price.toString()));
+        optionNameController
+            .add(TextEditingController(text: option.name.toString()));
+        optionPriceController
+            .add(TextEditingController(text: option.price.toString()));
       }
     } catch (e, stack) {
-      developer.log("Error setting option controllers from list:", error: e, stackTrace: stack);
+      developer.log("Error setting option controllers from list:",
+          error: e, stackTrace: stack);
     }
     update();
   }
@@ -115,7 +131,8 @@ class AddMenuItemsScreenController extends GetxController {
       optionNameController.add(TextEditingController());
       optionPriceController.add(TextEditingController());
     } catch (e, stack) {
-      developer.log("Error adding option controller:", error: e, stackTrace: stack);
+      developer.log("Error adding option controller:",
+          error: e, stackTrace: stack);
     }
     update();
   }
@@ -127,7 +144,8 @@ class AddMenuItemsScreenController extends GetxController {
         optionPriceController.removeAt(optionPriceController.length - 1);
       }
     } catch (e, stack) {
-      developer.log("Error removing option controller:", error: e, stackTrace: stack);
+      developer.log("Error removing option controller:",
+          error: e, stackTrace: stack);
     }
     update();
   }
@@ -159,7 +177,8 @@ class AddMenuItemsScreenController extends GetxController {
 
   bool areAllDetailsFilledOfAddonsDetails() {
     try {
-      return addonsNameController.value.text.isNotEmpty && addonsPriceController.value.text.isNotEmpty;
+      return addonsNameController.value.text.isNotEmpty &&
+          addonsPriceController.value.text.isNotEmpty;
     } catch (e, stack) {
       developer.log("Error All Details Filled:", error: e, stackTrace: stack);
       return false;
@@ -176,16 +195,19 @@ class AddMenuItemsScreenController extends GetxController {
           categoryList.value = categories;
         }
       } catch (e, stack) {
-        developer.log("Error fetching category list:", error: e, stackTrace: stack);
+        developer.log("Error fetching category list:",
+            error: e, stackTrace: stack);
       }
 
       try {
-        final subCategories = await FireStoreUtils.getSubCategoryListWithoutCategoryId();
+        final subCategories =
+            await FireStoreUtils.getSubCategoryListWithoutCategoryId();
         if (subCategories != null) {
           subCategoryWithoutCategoryList.value = subCategories;
         }
       } catch (e, stack) {
-        developer.log("Error fetching category list:", error: e, stackTrace: stack);
+        developer.log("Error fetching category list:",
+            error: e, stackTrace: stack);
       }
 
       try {
@@ -202,17 +224,20 @@ class AddMenuItemsScreenController extends GetxController {
       try {
         Constant.taxMode = await FireStoreUtils.getTaxMode();
         if (Constant.taxMode == 'product_wise') {
-          productWiseTaxOptions.value = await FireStoreUtils.getProductWiseTaxList();
+          productWiseTaxOptions.value =
+              await FireStoreUtils.getProductWiseTaxList();
         } else {
           productWiseTaxOptions.clear();
         }
       } catch (e, stack) {
-        developer.log("Error loading tax mode / product-wise tax pool:", error: e, stackTrace: stack);
+        developer.log("Error loading tax mode / product-wise tax pool:",
+            error: e, stackTrace: stack);
       }
 
       getArgument();
 
-      final products = await FireStoreUtils.getProductList(Constant.vendorModel!.id);
+      final products =
+          await FireStoreUtils.getProductList(Constant.vendorModel!.id);
       if (products != null) {
         productList.value = products;
       }
@@ -229,13 +254,15 @@ class AddMenuItemsScreenController extends GetxController {
       if (argumentData['productModelId'] != null) {
         productModelId.value = argumentData['productModelId'];
         try {
-          final value = await FireStoreUtils.getProduct(productModelId.toString());
+          final value =
+              await FireStoreUtils.getProduct(productModelId.toString());
           if (value != null) {
             productModel.value = value;
             await _applyValuesFromSource(value);
           }
         } catch (e, stack) {
-          developer.log("Error fetching product data:", error: e, stackTrace: stack);
+          developer.log("Error fetching product data:",
+              error: e, stackTrace: stack);
         }
       }
     } finally {
@@ -253,13 +280,15 @@ class AddMenuItemsScreenController extends GetxController {
     foodType.value = value.foodType == "Veg" ? FoodType.veg : FoodType.nonVeg;
     itemImage.value = value.productImage ?? '';
 
-    int index = categoryList.indexWhere((element) => element.id == value.categoryId);
+    int index =
+        categoryList.indexWhere((element) => element.id == value.categoryId);
     if (index != -1) {
       selectedCategory.value = categoryList[index];
       await getSubCategory(selectedCategory.value.id.toString());
     }
 
-    int index1 = subCategoryList.indexWhere((element) => element.id == value.subCategoryId);
+    int index1 = subCategoryList
+        .indexWhere((element) => element.id == value.subCategoryId);
     if (index1 != -1) {
       selectedSubCategory.value = subCategoryList[index1];
     }
@@ -353,7 +382,8 @@ class AddMenuItemsScreenController extends GetxController {
     ShowToastDialog.showLoader("Please Wait..".tr);
     try {
       bool isNewProduct = productModel.value.id == null;
-      if (productModel.value.id == null || productModel.value.vendorId == null) {
+      if (productModel.value.id == null ||
+          productModel.value.vendorId == null) {
         productModel.value.id = Constant.getUuid();
         productModel.value.vendorId = Constant.vendorModel!.id;
       }
@@ -363,7 +393,8 @@ class AddMenuItemsScreenController extends GetxController {
       productModel.value.categoryModel = selectedCategory.value;
       productModel.value.subCategoryId = selectedSubCategory.value.id;
       productModel.value.subCategoryModel = selectedSubCategory.value;
-      productModel.value.searchKeywords = Constant.generateKeywords(itemNameController.value.text);
+      productModel.value.searchKeywords =
+          Constant.generateKeywords(itemNameController.value.text);
       if (!Constant.hasValidUrl(itemImage.value)) {
         productModel.value.productImage = await Constant.uploadRestaurantImage(
           itemImage.value,
@@ -393,25 +424,17 @@ class AddMenuItemsScreenController extends GetxController {
       // Persist product-wise taxes. Only meaningful when admin has enabled
       // product-wise mode; in order-wise mode we write null so the product
       // doc stays clean.
-      productModel.value.taxes = (Constant.taxMode == 'product_wise' && selectedTaxes.isNotEmpty)
-          ? List<TaxModel>.from(selectedTaxes)
-          : null;
+      productModel.value.taxes =
+          (Constant.taxMode == 'product_wise' && selectedTaxes.isNotEmpty)
+              ? List<TaxModel>.from(selectedTaxes)
+              : null;
 
-      bool isUpdate = await FireStoreUtils.updateProduct(productModel.value);
+      final isUpdate = await FireStoreUtils.updateProduct(productModel.value);
       if (isUpdate) {
         Get.back(result: true);
-        if (isNewProduct) {
-          if (Constant.isSubscriptionEnable == true &&
-              Constant.ownerModel!.subscriptionPlanId != null &&
-              Constant.ownerModel!.subscriptionPlanId!.isNotEmpty &&
-              Constant.ownerModel!.remainingProducts != '0' &&
-              Constant.ownerModel!.remainingProducts != '-1' &&
-              Constant.ownerModel!.remainingProducts != null) {
-            int remainingProducts = int.parse(Constant.ownerModel!.remainingProducts!) - 1;
-
-            Constant.ownerModel!.remainingProducts = remainingProducts.toString();
-            await FireStoreUtils.updateOwner(Constant.ownerModel!);
-          }
+        if (isNewProduct && Constant.ownerModel?.id != null) {
+          // The server transaction decrements quota with product creation.
+          await FireStoreUtils.getOwnerProfile(Constant.ownerModel!.id!);
         }
       }
     } catch (e, stack) {
@@ -428,14 +451,19 @@ class AddMenuItemsScreenController extends GetxController {
     }
     try {
       generateVariationDataGenerated.value = true;
-      final jsonString = await ApiServices().generateBasicInfo(itemNameController.value.text, categoryList, subCategoryWithoutCategoryList);
+      final jsonString = await ApiServices().generateBasicInfo(
+          itemNameController.value.text,
+          categoryList,
+          subCategoryWithoutCategoryList);
       final Map<String, dynamic> decoded = jsonDecode(jsonString);
       log("Generated Product ::::::::::::::::: $decoded");
       itemNameController.value.text = decoded['itemName'];
       itemDescriptionController.value.text = decoded['description'];
-      selectedCategory.value = categoryList.firstWhere((element) => element.id == decoded['categoryModel']['id']);
+      selectedCategory.value = categoryList.firstWhere(
+          (element) => element.id == decoded['categoryModel']['id']);
       await getSubCategory(selectedCategory.value.id.toString());
-      selectedSubCategory.value = subCategoryList.firstWhere((element) => element.id == decoded['subCategoryModel']['id']);
+      selectedSubCategory.value = subCategoryList.firstWhere(
+          (element) => element.id == decoded['subCategoryModel']['id']);
     } catch (e, stack) {
       developer.log("Error generating product:", error: e, stackTrace: stack);
       ShowToastDialog.toast("Failed to generate product details: $e");
@@ -469,9 +497,12 @@ class AddMenuItemsScreenController extends GetxController {
     try {
       generateVariationDataGenerated.value = true;
 
-      final jsonString = await ApiServices().generateAddons(itemNameController.value.text);
+      final jsonString =
+          await ApiServices().generateAddons(itemNameController.value.text);
       final List<dynamic> decoded = jsonDecode(jsonString);
-      final generatedAddons = decoded.map((addon) => AddonsModel.fromJson(addon as Map<String, dynamic>)).toList();
+      final generatedAddons = decoded
+          .map((addon) => AddonsModel.fromJson(addon as Map<String, dynamic>))
+          .toList();
       addonsList.value = generatedAddons;
       log("Addons::::::::::::::::::::::${generatedAddons.toString()}");
     } catch (e, stack) {
@@ -485,7 +516,8 @@ class AddMenuItemsScreenController extends GetxController {
   Future<void> generateVariations() async {
     try {
       generateVariationDataGenerated.value = true;
-      final jsonString = await ApiServices().generateVariations(itemNameController.value.text);
+      final jsonString =
+          await ApiServices().generateVariations(itemNameController.value.text);
       final cleaned = jsonString.trim();
       final jsonStart = cleaned.indexOf('[');
       final jsonEnd = cleaned.lastIndexOf(']');
@@ -494,7 +526,9 @@ class AddMenuItemsScreenController extends GetxController {
       }
       final validJson = cleaned.substring(jsonStart, jsonEnd + 1);
       final List<dynamic> decoded = jsonDecode(validJson);
-      final generateVariation = decoded.map((v) => VariationModel.fromJson(v as Map<String, dynamic>)).toList();
+      final generateVariation = decoded
+          .map((v) => VariationModel.fromJson(v as Map<String, dynamic>))
+          .toList();
       variationList.value = generateVariation;
       log("variationList::::::::::::::::::::::${generateVariation.toString()}");
     } catch (e, stack) {

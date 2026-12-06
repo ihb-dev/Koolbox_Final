@@ -10,7 +10,8 @@ import 'package:intl/intl.dart';
 import 'package:open_file/open_file.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 
-Future<void> generateOrdersExcelSheet(List<OrderModel> orderList, DateTimeRange selectedRange) async {
+Future<void> generateOrdersExcelSheet(
+    List<OrderModel> orderList, DateTimeRange selectedRange) async {
   if (orderList.isEmpty) {
     ShowToastDialog.showToast("No data found for the selected date range.".tr);
     return;
@@ -30,7 +31,8 @@ Future<void> generateOrdersExcelSheet(List<OrderModel> orderList, DateTimeRange 
     return;
   }
 
-  String formattedStartDate = DateFormat('dd-MM-yyyy').format(selectedRange.start);
+  String formattedStartDate =
+      DateFormat('dd-MM-yyyy').format(selectedRange.start);
   String formattedEndDate = DateFormat('dd-MM-yyyy').format(selectedRange.end);
 
   final workbook = xlsio.Workbook();
@@ -59,7 +61,10 @@ Future<void> generateOrdersExcelSheet(List<OrderModel> orderList, DateTimeRange 
 
   String formatItems(List<CartModel>? items) {
     if (items == null || items.isEmpty) return '-';
-    return items.map((item) => "${item.productName ?? 'Unknown'} (${item.quantity ?? 0})").join("\n");
+    return items
+        .map((item) =>
+            "${item.productName ?? 'Unknown'} (${item.quantity ?? 0})")
+        .join("\n");
   }
 
   String formatCartIds(List<CartModel>? items) {
@@ -77,18 +82,29 @@ Future<void> generateOrdersExcelSheet(List<OrderModel> orderList, DateTimeRange 
 
   int rowIndex = 2;
   for (var order in orderList) {
-    sheet.getRangeByIndex(rowIndex, 1).setText(order.id?.substring(0, 5) ?? '-');
-    sheet.getRangeByIndex(rowIndex, 2).setText(order.vendorAddress?.address ?? '-');
-    sheet.getRangeByIndex(rowIndex, 3).setText(order.customerAddress?.address ?? '-');
+    sheet
+        .getRangeByIndex(rowIndex, 1)
+        .setText(order.id?.substring(0, 5) ?? '-');
+    sheet
+        .getRangeByIndex(rowIndex, 2)
+        .setText(order.vendorAddress?.address ?? '-');
+    sheet
+        .getRangeByIndex(rowIndex, 3)
+        .setText(order.customerAddress?.address ?? '-');
     sheet.getRangeByIndex(rowIndex, 4).setText(order.totalAmount ?? '-');
     sheet.getRangeByIndex(rowIndex, 5).setText(order.paymentType ?? '-');
-    sheet.getRangeByIndex(rowIndex, 6).setText(order.paymentStatus == true ? "Paid" : "Unpaid");
+    sheet
+        .getRangeByIndex(rowIndex, 6)
+        .setText(order.paymentStatus == true ? "Paid" : "Unpaid");
     sheet.getRangeByIndex(rowIndex, 7).setText(order.deliveryCharge ?? '-');
     sheet.getRangeByIndex(rowIndex, 8).setText(formatItems(order.items));
     sheet.getRangeByIndex(rowIndex, 9).setText(formatCartIds(order.items));
     sheet.getRangeByIndex(rowIndex, 10).setText(formatAddOns(order.items));
     sheet.getRangeByIndex(rowIndex, 11).setText(
-          order.createdAt != null ? DateFormat('dd MMM, yyyy  hh:mm a').format(order.createdAt!.toDate()) : "-",
+          order.createdAt != null
+              ? DateFormat('dd MMM, yyyy  hh:mm a')
+                  .format(order.createdAt!.toDate())
+              : "-",
         );
 
     rowIndex++;
@@ -109,7 +125,8 @@ Future<void> generateOrdersExcelSheet(List<OrderModel> orderList, DateTimeRange 
       await directory.create(recursive: true);
     }
 
-    final filePath = '${directory.path}/Orders_${formattedStartDate}_to_$formattedEndDate.xlsx';
+    final filePath =
+        '${directory.path}/Orders_${formattedStartDate}_to_$formattedEndDate.xlsx';
     final file = File(filePath);
     await file.writeAsBytes(bytes, flush: true);
 

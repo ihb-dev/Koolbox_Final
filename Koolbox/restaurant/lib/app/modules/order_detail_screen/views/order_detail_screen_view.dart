@@ -44,7 +44,9 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
           decoration: BoxDecoration(
               gradient: LinearGradient(
                   stops: const [0.1, 0.3],
-                  colors: themeChange.isDarkTheme() ? [const Color(0xff1C1C22), const Color(0xff1C1C22)] : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
+                  colors: themeChange.isDarkTheme()
+                      ? [const Color(0xff1C1C22), const Color(0xff1C1C22)]
+                      : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter)),
           child: Scaffold(
@@ -67,12 +69,16 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                   child: Container(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey900
+                          : AppThemeData.grey100,
                     ),
                     child: Icon(
                       Icons.arrow_back_ios_sharp,
                       size: 20,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey100
+                          : AppThemeData.grey900,
                     ),
                   ),
                 ),
@@ -110,7 +116,9 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                                     title: "Order Details".tr,
                                     fontSize: 28,
                                     maxLine: 2,
-                                    color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                                    color: themeChange.isDarkTheme()
+                                        ? AppThemeData.grey100
+                                        : AppThemeData.grey1000,
                                     fontFamily: FontFamily.bold,
                                     textAlign: TextAlign.start,
                                   ),
@@ -118,7 +126,10 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                                 spaceW(width: 12),
                                 GestureDetector(
                                   onTap: () {
-                                    Get.to(const HelpSupportView(), arguments: {"orderId": controller.bookingModel.value.id});
+                                    Get.to(const HelpSupportView(), arguments: {
+                                      "orderId":
+                                          controller.bookingModel.value.id
+                                    });
                                   },
                                   child: TextCustom(
                                     title: "Help".tr,
@@ -133,17 +144,23 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                             ),
                             spaceH(height: 2),
                             TextCustom(
-                              title: "View the full details of the customer’s order below.".tr,
+                              title:
+                                  "View the full details of the customer’s order below."
+                                      .tr,
                               fontSize: 16,
                               maxLine: 2,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey400
+                                  : AppThemeData.grey600,
                               fontFamily: FontFamily.regular,
                               textAlign: TextAlign.start,
                             ),
                             spaceH(height: 32),
                             TextCustom(
                               title: "Item Details".tr,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey100
+                                  : AppThemeData.grey900,
                               fontFamily: FontFamily.medium,
                               fontSize: 16,
                             ),
@@ -151,9 +168,11 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                                 child: ListView.builder(
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
-                              itemCount: controller.bookingModel.value.items!.length,
+                              itemCount:
+                                  controller.bookingModel.value.items!.length,
                               itemBuilder: (context, index) {
-                                CartModel cartModel = controller.bookingModel.value.items![index];
+                                CartModel cartModel =
+                                    controller.bookingModel.value.items![index];
 
                                 return Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -168,7 +187,9 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                                         spaceW(width: 5),
                                         TextCustom(
                                           title: '${cartModel.quantity}x ',
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey50
+                                              : AppThemeData.grey1000,
                                           fontFamily: FontFamily.bold,
                                           fontSize: 16,
                                         ),
@@ -179,47 +200,68 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                                             fontSize: 16,
                                             fontFamily: FontFamily.bold,
                                             textAlign: TextAlign.start,
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey50
+                                                : AppThemeData.grey1000,
                                             maxLine: 3,
                                           ),
                                         ),
                                         spaceW(width: 12),
                                         TextCustom(
-                                          title: Constant.amountShow(amount: cartModel.totalAmount.toString()),
+                                          title: Constant.amountShow(
+                                              amount: cartModel.totalAmount
+                                                  .toString()),
                                           fontSize: 16,
                                           fontFamily: FontFamily.medium,
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey50
+                                              : AppThemeData.grey1000,
                                         ),
                                       ],
                                     ),
                                     if (cartModel.variation != null &&
-                                        cartModel.variation!.name?.trim().isNotEmpty == true &&
-                                        (cartModel.variation!.optionList?.isNotEmpty ?? false))
+                                        cartModel.variation!.name
+                                                ?.trim()
+                                                .isNotEmpty ==
+                                            true &&
+                                        (cartModel.variation!.optionList
+                                                ?.isNotEmpty ??
+                                            false))
                                       Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           TextCustom(
-                                              title: "${cartModel.variation!.name} : ",
+                                              title:
+                                                  "${cartModel.variation!.name} : ",
                                               fontSize: 14,
                                               fontFamily: FontFamily.light,
                                               textAlign: TextAlign.start,
                                               maxLine: 1,
-                                              color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600),
+                                              color: themeChange.isDarkTheme()
+                                                  ? AppThemeData.grey400
+                                                  : AppThemeData.grey600),
                                           Expanded(
                                             child: TextCustom(
-                                              title: cartModel.variation!.optionList!.first.name ?? '',
+                                              title: cartModel.variation!
+                                                      .optionList!.first.name ??
+                                                  '',
                                               fontSize: 14,
                                               maxLine: 2,
                                               fontFamily: FontFamily.regular,
                                               textAlign: TextAlign.start,
-                                              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                              color: themeChange.isDarkTheme()
+                                                  ? AppThemeData.grey50
+                                                  : AppThemeData.grey1000,
                                             ),
                                           ),
                                         ],
                                       ),
-                                    if (cartModel.addOns != null && cartModel.addOns!.isNotEmpty)
+                                    if (cartModel.addOns != null &&
+                                        cartModel.addOns!.isNotEmpty)
                                       Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           TextCustom(
                                               title: "Addons : ",
@@ -227,21 +269,30 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                                               fontFamily: FontFamily.light,
                                               textAlign: TextAlign.start,
                                               maxLine: 1,
-                                              color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600),
+                                              color: themeChange.isDarkTheme()
+                                                  ? AppThemeData.grey400
+                                                  : AppThemeData.grey600),
                                           Expanded(
                                             child: TextCustom(
-                                              title: cartModel.addOns!.map((addon) => addon['name']).join(", "),
+                                              title: cartModel.addOns!
+                                                  .map((addon) => addon['name'])
+                                                  .join(", "),
                                               fontSize: 14,
                                               maxLine: 4,
                                               fontFamily: FontFamily.regular,
                                               textAlign: TextAlign.start,
-                                              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                              color: themeChange.isDarkTheme()
+                                                  ? AppThemeData.grey50
+                                                  : AppThemeData.grey1000,
                                             ),
                                           ),
                                         ],
                                       ),
                                     // Per-item tax breakdown (product_wise orders only)
-                                    if (controller.bookingModel.value.taxMode == 'product_wise' && cartModel.taxes != null && cartModel.taxes!.isNotEmpty)
+                                    if (controller.bookingModel.value.taxMode ==
+                                            'product_wise' &&
+                                        cartModel.taxes != null &&
+                                        cartModel.taxes!.isNotEmpty)
                                       Padding(
                                         padding: const EdgeInsets.only(top: 4),
                                         child: RichText(
@@ -250,15 +301,28 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                                               TextSpan(
                                                   text: "Taxes : ".tr,
                                                   style: TextStyle(
-                                                      fontSize: 14, fontFamily: FontFamily.light, color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600)),
+                                                      fontSize: 14,
+                                                      fontFamily:
+                                                          FontFamily.light,
+                                                      color: themeChange
+                                                              .isDarkTheme()
+                                                          ? AppThemeData.grey400
+                                                          : AppThemeData
+                                                              .grey600)),
                                               TextSpan(
                                                 text: cartModel.taxes!
-                                                    .map((t) => t.isFix == true ? "${t.name ?? ''} (${t.value ?? '0'})" : "${t.name ?? ''} (${t.value ?? '0'}%)")
+                                                    .map((t) => t.isFix == true
+                                                        ? "${t.name ?? ''} (${t.value ?? '0'})"
+                                                        : "${t.name ?? ''} (${t.value ?? '0'}%)")
                                                     .join(", "),
                                                 style: TextStyle(
                                                   fontSize: 14,
-                                                  fontFamily: FontFamily.regular,
-                                                  color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                  fontFamily:
+                                                      FontFamily.regular,
+                                                  color: themeChange
+                                                          .isDarkTheme()
+                                                      ? AppThemeData.grey50
+                                                      : AppThemeData.grey1000,
                                                 ),
                                               ),
                                             ],
@@ -267,21 +331,33 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
-                                    if (index != controller.bookingModel.value.items!.length - 1)
+                                    if (index !=
+                                        controller.bookingModel.value.items!
+                                                .length -
+                                            1)
                                       Padding(
-                                        padding: paddingEdgeInsets(vertical: 12, horizontal: 12),
+                                        padding: paddingEdgeInsets(
+                                            vertical: 12, horizontal: 12),
                                         child: LayoutBuilder(
                                           builder: (context, constraints) {
                                             return Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
                                               children: List.generate(
-                                                (constraints.constrainWidth() / 6).floor(),
+                                                (constraints.constrainWidth() /
+                                                        6)
+                                                    .floor(),
                                                 (index) => SizedBox(
                                                   width: 3,
                                                   height: 1,
                                                   child: DecoratedBox(
                                                     decoration: BoxDecoration(
-                                                      color: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey300,
+                                                      color: themeChange
+                                                              .isDarkTheme()
+                                                          ? AppThemeData.grey700
+                                                          : AppThemeData
+                                                              .grey300,
                                                     ),
                                                   ),
                                                 ),
@@ -297,7 +373,9 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                             spaceH(height: 10),
                             TextCustom(
                               title: "Order Details".tr,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey100
+                                  : AppThemeData.grey900,
                               fontFamily: FontFamily.medium,
                               fontSize: 16,
                             ),
@@ -305,17 +383,24 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                                 child: Column(
                               children: [
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     TextCustom(
                                       title: "Order ID".tr,
-                                      color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey400
+                                          : AppThemeData.grey600,
                                       fontSize: 16,
                                       fontFamily: FontFamily.medium,
                                     ),
                                     TextCustom(
-                                      title: Constant.showId(controller.bookingModel.value.id.toString()),
-                                      color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                      title: Constant.showId(controller
+                                          .bookingModel.value.id
+                                          .toString()),
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey100
+                                          : AppThemeData.grey900,
                                       fontSize: 16,
                                       fontFamily: FontFamily.medium,
                                     ),
@@ -323,17 +408,24 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                                 ),
                                 spaceH(height: 8),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     TextCustom(
                                       title: "Date".tr,
-                                      color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey400
+                                          : AppThemeData.grey600,
                                       fontSize: 16,
                                       fontFamily: FontFamily.medium,
                                     ),
                                     TextCustom(
-                                      title: Constant.timestampToDateWithTime(controller.bookingModel.value.createdAt!),
-                                      color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                      title: Constant.timestampToDateWithTime(
+                                          controller
+                                              .bookingModel.value.createdAt!),
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey100
+                                          : AppThemeData.grey900,
                                       fontSize: 16,
                                       fontFamily: FontFamily.medium,
                                     ),
@@ -341,17 +433,23 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                                 ),
                                 spaceH(height: 8),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     TextCustom(
                                       title: "Payment".tr,
-                                      color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey400
+                                          : AppThemeData.grey600,
                                       fontSize: 16,
                                       fontFamily: FontFamily.medium,
                                     ),
                                     TextCustom(
-                                      title: controller.bookingModel.value.paymentType!,
-                                      color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                      title: controller
+                                          .bookingModel.value.paymentType!,
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey100
+                                          : AppThemeData.grey900,
                                       fontSize: 16,
                                       fontFamily: FontFamily.medium,
                                     ),
@@ -359,21 +457,30 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                                 ),
                                 spaceH(height: 8),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     TextCustom(
                                       title: "Delivery Type".tr,
                                       fontSize: 16,
                                       textAlign: TextAlign.start,
                                       fontFamily: FontFamily.medium,
-                                      color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey400
+                                          : AppThemeData.grey600,
                                     ),
                                     const Spacer(),
                                     TextCustom(
-                                      title: controller.bookingModel.value.deliveryType == 'take_away' ? "Take Away".tr : "Home Delivery".tr,
+                                      title: controller.bookingModel.value
+                                                  .deliveryType ==
+                                              'take_away'
+                                          ? "Take Away".tr
+                                          : "Home Delivery".tr,
                                       fontSize: 16,
                                       fontFamily: FontFamily.medium,
-                                      color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey100
+                                          : AppThemeData.grey900,
                                     ),
                                   ],
                                 ),
@@ -382,26 +489,35 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                             spaceH(height: 10),
                             TextCustom(
                               title: "Delivery Address".tr,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey100
+                                  : AppThemeData.grey900,
                               fontFamily: FontFamily.medium,
                               fontSize: 16,
                             ),
                             spaceH(height: 8),
                             PickDropPointView(
-                                pickUpAddress: Constant.vendorModel!.address!.address!,
-                                dropOutAddress: "${controller.bookingModel.value.customerAddress!.address!} ${controller.bookingModel.value.customerAddress!.locality!}"),
+                                pickUpAddress:
+                                    Constant.vendorModel!.address!.address!,
+                                dropOutAddress:
+                                    "${controller.bookingModel.value.customerAddress!.address!} ${controller.bookingModel.value.customerAddress!.locality!}"),
                             spaceH(height: 10),
                             TextCustom(
                               title: "Customer Details".tr,
                               fontSize: 16,
                               fontFamily: FontFamily.medium,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey50
+                                  : AppThemeData.grey1000,
                             ),
                             spaceH(height: 8),
                             Container(
                               padding: const EdgeInsets.all(16),
-                              decoration:
-                                  BoxDecoration(borderRadius: BorderRadius.circular(12), color: themeChange.isDarkTheme() ? AppThemeData.surface1000 : AppThemeData.surface50),
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.surface1000
+                                      : AppThemeData.surface50),
                               child: Row(
                                 children: [
                                   SizedBox(
@@ -409,35 +525,46 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                                       width: 46,
                                       child: NetworkImageWidget(
                                         borderRadius: 2000,
-                                        imageUrl: controller.customerUserModel.value.profilePic!,
+                                        imageUrl: controller.customerUserModel
+                                            .value.profilePic!,
                                         isProfile: true,
                                       )),
                                   spaceW(width: 8),
                                   Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       TextCustom(
-                                        title: "${controller.customerUserModel.value.firstName!} ${controller.customerUserModel.value.lastName} ",
+                                        title:
+                                            "${controller.customerUserModel.value.firstName!} ${controller.customerUserModel.value.lastName} ",
                                         fontSize: 16,
                                         fontFamily: FontFamily.bold,
-                                        color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                        color: themeChange.isDarkTheme()
+                                            ? AppThemeData.grey100
+                                            : AppThemeData.grey900,
                                       ),
                                       TextCustom(
-                                        title: "${controller.customerUserModel.value.countryCode!} ${controller.customerUserModel.value.phoneNumber!}",
+                                        title:
+                                            "${controller.customerUserModel.value.countryCode!} ${controller.customerUserModel.value.phoneNumber!}",
                                         fontSize: 14,
                                         fontFamily: FontFamily.regular,
-                                        color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                        color: themeChange.isDarkTheme()
+                                            ? AppThemeData.grey400
+                                            : AppThemeData.grey600,
                                       )
                                     ],
                                   ),
                                   const Spacer(),
                                   GestureDetector(
                                     onTap: () async {
-                                      String phoneNumber = controller.customerUserModel.value.phoneNumber!;
-                                      String countryCode = controller.customerUserModel.value.countryCode!;
+                                      String phoneNumber = controller
+                                          .customerUserModel.value.phoneNumber!;
+                                      String countryCode = controller
+                                          .customerUserModel.value.countryCode!;
 
                                       if (phoneNumber.startsWith(countryCode)) {
-                                        phoneNumber = phoneNumber.substring(countryCode.length);
+                                        phoneNumber = phoneNumber
+                                            .substring(countryCode.length);
                                       }
 
                                       final Uri launchUri = Uri(
@@ -453,20 +580,33 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                                     child: Container(
                                       height: 40,
                                       width: 40,
-                                      padding: paddingEdgeInsets(vertical: 8, horizontal: 8),
-                                      decoration: BoxDecoration(color: AppThemeData.primary300, shape: BoxShape.circle),
-                                      child: SvgPicture.asset("assets/icons/ic_call.svg", color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryWhite),
+                                      padding: paddingEdgeInsets(
+                                          vertical: 8, horizontal: 8),
+                                      decoration: BoxDecoration(
+                                          color: AppThemeData.primary300,
+                                          shape: BoxShape.circle),
+                                      child: SvgPicture.asset(
+                                          "assets/icons/ic_call.svg",
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.primaryWhite
+                                              : AppThemeData.primaryWhite),
                                     ),
                                   )
                                 ],
                               ),
                             ),
-                            if (controller.bookingModel.value.driverId != null &&
-                                controller.bookingModel.value.driverId!.isNotEmpty &&
-                                (controller.bookingModel.value.orderStatus == OrderStatus.orderOnReady ||
-                                    controller.bookingModel.value.orderStatus == OrderStatus.driverAccepted ||
-                                    controller.bookingModel.value.orderStatus == OrderStatus.driverPickup ||
-                                    controller.bookingModel.value.orderStatus == OrderStatus.orderComplete))
+                            if (controller.bookingModel.value.driverId !=
+                                    null &&
+                                controller
+                                    .bookingModel.value.driverId!.isNotEmpty &&
+                                (controller.bookingModel.value.orderStatus ==
+                                        OrderStatus.orderOnReady ||
+                                    controller.bookingModel.value.orderStatus ==
+                                        OrderStatus.driverAccepted ||
+                                    controller.bookingModel.value.orderStatus ==
+                                        OrderStatus.driverPickup ||
+                                    controller.bookingModel.value.orderStatus ==
+                                        OrderStatus.orderComplete))
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -475,52 +615,92 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                                     title: "Driver Details".tr,
                                     fontSize: 16,
                                     fontFamily: FontFamily.medium,
-                                    color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                    color: themeChange.isDarkTheme()
+                                        ? AppThemeData.grey50
+                                        : AppThemeData.grey1000,
                                   ),
                                   ContainerCustom(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         FutureBuilder<DriverUserModel?>(
-                                          future: FireStoreUtils.getDriverUserProfile(controller.bookingModel.value.driverId ?? ''),
+                                          future: FireStoreUtils
+                                              .getDriverUserProfile(controller
+                                                      .bookingModel
+                                                      .value
+                                                      .driverId ??
+                                                  ''),
                                           builder: (context, snapshot) {
                                             if (!snapshot.hasData) {
                                               return Container();
                                             }
-                                            DriverUserModel driverUserModel = snapshot.data ?? DriverUserModel();
+                                            DriverUserModel driverUserModel =
+                                                snapshot.data ??
+                                                    DriverUserModel();
                                             return Row(
                                               children: [
                                                 Expanded(
                                                   child: Row(
-                                                    mainAxisSize: MainAxisSize.min,
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
                                                     children: [
                                                       SizedBox(
                                                           height: 45,
                                                           width: 45,
-                                                          child: NetworkImageWidget(
-                                                            imageUrl: driverUserModel.profileImage.toString(),
+                                                          child:
+                                                              NetworkImageWidget(
+                                                            imageUrl:
+                                                                driverUserModel
+                                                                    .profileImage
+                                                                    .toString(),
                                                             borderRadius: 50,
                                                           )),
                                                       spaceW(width: 8),
                                                       Expanded(
                                                         child: Column(
-                                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                                          crossAxisAlignment:
+                                                              CrossAxisAlignment
+                                                                  .start,
                                                           children: [
                                                             TextCustom(
-                                                              title: driverUserModel.fullNameString().toString(),
+                                                              title: driverUserModel
+                                                                  .fullNameString()
+                                                                  .toString(),
                                                               fontSize: 16,
-                                                              fontFamily: FontFamily.bold,
-                                                              textAlign: TextAlign.start,
-                                                              color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                                              fontFamily:
+                                                                  FontFamily
+                                                                      .bold,
+                                                              textAlign:
+                                                                  TextAlign
+                                                                      .start,
+                                                              color: themeChange
+                                                                      .isDarkTheme()
+                                                                  ? AppThemeData
+                                                                      .grey100
+                                                                  : AppThemeData
+                                                                      .grey900,
                                                             ),
                                                             TextCustom(
-                                                              title: "${driverUserModel.countryCode!.toString()} ${driverUserModel.phoneNumber}",
+                                                              title:
+                                                                  "${driverUserModel.countryCode!.toString()} ${driverUserModel.phoneNumber}",
                                                               fontSize: 14,
                                                               maxLine: 1,
-                                                              textOverflow: TextOverflow.ellipsis,
-                                                              textAlign: TextAlign.start,
-                                                              fontFamily: FontFamily.regular,
-                                                              color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                                              textOverflow:
+                                                                  TextOverflow
+                                                                      .ellipsis,
+                                                              textAlign:
+                                                                  TextAlign
+                                                                      .start,
+                                                              fontFamily:
+                                                                  FontFamily
+                                                                      .regular,
+                                                              color: themeChange
+                                                                      .isDarkTheme()
+                                                                  ? AppThemeData
+                                                                      .grey100
+                                                                  : AppThemeData
+                                                                      .grey900,
                                                             )
                                                           ],
                                                         ),
@@ -531,8 +711,10 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                                                 spaceW(width: 8),
                                                 GestureDetector(
                                                   onTap: () async {
-                                                    final fullPhoneNumber = '${driverUserModel.countryCode}${driverUserModel.phoneNumber}';
-                                                    final url = 'tel:$fullPhoneNumber';
+                                                    final fullPhoneNumber =
+                                                        '${driverUserModel.countryCode}${driverUserModel.phoneNumber}';
+                                                    final url =
+                                                        'tel:$fullPhoneNumber';
                                                     if (await canLaunch(url)) {
                                                       await launch(url);
                                                     } else {}
@@ -540,10 +722,21 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                                                   child: Container(
                                                     height: 40,
                                                     width: 40,
-                                                    padding: paddingEdgeInsets(vertical: 8, horizontal: 8),
-                                                    decoration: BoxDecoration(color: AppThemeData.primary300, shape: BoxShape.circle),
-                                                    child: SvgPicture.asset("assets/icons/ic_call.svg",
-                                                        color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryWhite),
+                                                    padding: paddingEdgeInsets(
+                                                        vertical: 8,
+                                                        horizontal: 8),
+                                                    decoration: BoxDecoration(
+                                                        color: AppThemeData
+                                                            .primary300,
+                                                        shape: BoxShape.circle),
+                                                    child: SvgPicture.asset(
+                                                        "assets/icons/ic_call.svg",
+                                                        color: themeChange
+                                                                .isDarkTheme()
+                                                            ? AppThemeData
+                                                                .primaryWhite
+                                                            : AppThemeData
+                                                                .primaryWhite),
                                                   ),
                                                 )
                                               ],
@@ -551,18 +744,30 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                                           },
                                         ),
                                         Padding(
-                                          padding: const EdgeInsets.only(left: 50),
+                                          padding:
+                                              const EdgeInsets.only(left: 50),
                                           child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.start,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.start,
                                             children: [
-                                              SvgPicture.asset("assets/icons/ic_star.svg"),
+                                              SvgPicture.asset(
+                                                  "assets/icons/ic_star.svg"),
                                               spaceW(width: 4),
                                               TextCustom(
                                                 title: Constant.calculateReview(
-                                                    reviewCount: controller.driverModel.value.reviewCount, reviewSum: controller.driverModel.value.reviewSum),
+                                                    reviewCount: controller
+                                                        .driverModel
+                                                        .value
+                                                        .reviewCount,
+                                                    reviewSum: controller
+                                                        .driverModel
+                                                        .value
+                                                        .reviewSum),
                                                 fontSize: 14,
                                                 fontFamily: FontFamily.regular,
-                                                color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey50
+                                                    : AppThemeData.grey1000,
                                               ),
                                             ],
                                           ),
@@ -573,22 +778,32 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                                 ],
                               ),
                             spaceH(height: 10),
-                            if (controller.bookingModel.value.cookingInstruction != null && controller.bookingModel.value.cookingInstruction!.isNotEmpty) ...[
+                            if (controller.bookingModel.value
+                                        .cookingInstruction !=
+                                    null &&
+                                controller.bookingModel.value
+                                    .cookingInstruction!.isNotEmpty) ...[
                               TextCustom(
                                 title: "Cooking Instruction".tr,
                                 fontSize: 16,
                                 fontFamily: FontFamily.medium,
-                                color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey50
+                                    : AppThemeData.grey1000,
                               ),
                               ContainerCustom(
                                 alignment: AlignmentGeometry.centerStart,
                                 child: TextCustom(
-                                  title: controller.bookingModel.value.cookingInstruction.toString(),
+                                  title: controller
+                                      .bookingModel.value.cookingInstruction
+                                      .toString(),
                                   fontSize: 16,
                                   maxLine: 3,
                                   fontFamily: FontFamily.bold,
                                   textAlign: TextAlign.start,
-                                  color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.grey100
+                                      : AppThemeData.grey900,
                                 ),
                               ),
                               spaceH(height: 10),
@@ -597,49 +812,84 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                               title: "Bill Details".tr,
                               fontSize: 16,
                               fontFamily: FontFamily.medium,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey50
+                                  : AppThemeData.grey1000,
                             ),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 ContainerCustom(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       PriceRowView(
                                           title: "Item Total".tr,
-                                          price: Constant.amountShow(amount: controller.bookingModel.value.subTotal.toString()),
-                                          priceColor: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                          price: Constant.amountShow(
+                                              amount: controller
+                                                  .bookingModel.value.subTotal
+                                                  .toString()),
+                                          priceColor: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey100
+                                              : AppThemeData.grey900,
                                           titleColor: const Color(0xff656565)),
                                       spaceH(height: 12),
                                       PriceRowView(
                                           title: "Discount".tr,
-                                          price: "-${Constant.amountShow(amount: controller.bookingModel.value.discount ?? '0.0')}",
-                                          priceColor: themeChange.isDarkTheme() ? AppThemeData.success200 : AppThemeData.success400,
+                                          price:
+                                              "-${Constant.amountShow(amount: controller.bookingModel.value.discount ?? '0.0')}",
+                                          priceColor: themeChange.isDarkTheme()
+                                              ? AppThemeData.success200
+                                              : AppThemeData.success400,
                                           titleColor: const Color(0xff656565)),
                                       spaceH(height: 12),
                                       PriceRowView(
                                           title: "Delivery Fee".tr,
-                                          price: controller.bookingModel.value.deliveryCharge == null ||
-                                                  controller.bookingModel.value.deliveryCharge == "0.0" ||
-                                                  controller.bookingModel.value.deliveryCharge == "0"
-                                              ? "Free".tr
-                                              : Constant.amountShow(amount: controller.bookingModel.value.deliveryCharge.toString()),
+                                          price:
+                                              controller.bookingModel.value
+                                                              .deliveryCharge ==
+                                                          null ||
+                                                      controller
+                                                              .bookingModel
+                                                              .value
+                                                              .deliveryCharge ==
+                                                          "0.0" ||
+                                                      controller
+                                                              .bookingModel
+                                                              .value
+                                                              .deliveryCharge ==
+                                                          "0"
+                                                  ? "Free".tr
+                                                  : Constant.amountShow(
+                                                      amount: controller
+                                                          .bookingModel
+                                                          .value
+                                                          .deliveryCharge
+                                                          .toString()),
                                           priceColor: AppThemeData.secondary300,
                                           titleColor: const Color(0xff656565)),
                                       Padding(
-                                          padding: const EdgeInsets.symmetric(vertical: 8),
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 8),
                                           child: DashedLine(
                                             width: 320,
                                             dashWidth: 6,
                                             dashSpacing: 4,
                                             thickness: 1.5,
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey300,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey700
+                                                : AppThemeData.grey300,
                                           )),
-                                      if (controller.bookingModel.value.deliveryType != "take_away") ...[
+                                      if (controller.bookingModel.value
+                                              .deliveryType !=
+                                          "take_away") ...[
                                         PriceRowView(
                                           title: "Delivery Tip".tr,
-                                          price: Constant.amountShow(amount: controller.bookingModel.value.deliveryTip.toString()),
+                                          price: Constant.amountShow(
+                                              amount: controller.bookingModel
+                                                  .value.deliveryTip
+                                                  .toString()),
                                           priceColor: AppThemeData.secondary300,
                                           titleColor: const Color(0xff656565),
                                         ),
@@ -651,26 +901,47 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                                             context: context,
                                             builder: (_) => GSTDetailsPopup(
                                               controller: controller,
-                                              coupon: controller.bookingModel.value.discount == null || controller.bookingModel.value.discount.toString().isEmpty
+                                              coupon: controller.bookingModel
+                                                              .value.discount ==
+                                                          null ||
+                                                      controller.bookingModel
+                                                          .value.discount
+                                                          .toString()
+                                                          .isEmpty
                                                   ? "0"
-                                                  : controller.bookingModel.value.discount.toString(),
+                                                  : controller.bookingModel
+                                                      .value.discount
+                                                      .toString(),
                                               themeChange: themeChange,
                                             ),
                                           );
                                         },
                                         child: Obx(() {
-                                          double totalTax = controller.restaurantTaxAmount.value +
-                                              controller.deliveryTaxAmount.value +
-                                              controller.packagingTaxAmount.value +
-                                              double.parse(controller.bookingModel.value.packagingFee!) +
-                                              double.parse(controller.bookingModel.value.platFormFee.toString());
+                                          double totalTax = controller
+                                                  .restaurantTaxAmount.value +
+                                              controller
+                                                  .deliveryTaxAmount.value +
+                                              controller
+                                                  .packagingTaxAmount.value +
+                                              double.parse(controller
+                                                  .bookingModel
+                                                  .value
+                                                  .packagingFee!) +
+                                              double.parse(controller
+                                                  .bookingModel
+                                                  .value
+                                                  .platFormFee
+                                                  .toString());
 
                                           return PriceRowView(
                                             title: "".tr,
                                             price: Constant.amountShow(
                                               amount: totalTax.toString(),
                                             ),
-                                            priceColor: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                            priceColor:
+                                                themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey100
+                                                    : AppThemeData.grey900,
                                             titleColor: const Color(0xff656565),
                                             titleWidget: Row(
                                               mainAxisSize: MainAxisSize.min,
@@ -693,21 +964,35 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                                         }),
                                       ),
                                       Padding(
-                                          padding: const EdgeInsets.symmetric(vertical: 8),
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 8),
                                           child: DashedLine(
                                             width: 320,
                                             dashWidth: 6,
                                             dashSpacing: 4,
                                             thickness: 1.5,
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey300,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey700
+                                                : AppThemeData.grey300,
                                           )),
                                       Row(
                                         children: [
-                                          TextCustom(title: "Total".tr, fontSize: 16, textAlign: TextAlign.start, fontFamily: FontFamily.regular, color: AppThemeData.orange300),
+                                          TextCustom(
+                                              title: "Total".tr,
+                                              fontSize: 16,
+                                              textAlign: TextAlign.start,
+                                              fontFamily: FontFamily.regular,
+                                              color: AppThemeData.orange300),
                                           const Spacer(),
                                           Obx(
                                             () => TextCustom(
-                                              title: Constant.amountShow(amount: Constant.calculateFinalAmount(controller.bookingModel.value).toString()),
+                                              title: Constant.amountShow(
+                                                  amount: Constant
+                                                          .calculateFinalAmount(
+                                                              controller
+                                                                  .bookingModel
+                                                                  .value)
+                                                      .toString()),
                                               fontSize: 16,
                                               fontFamily: FontFamily.bold,
                                               color: AppThemeData.orange300,
@@ -758,8 +1043,12 @@ class GSTDetailsPopup extends StatelessWidget {
             Container(
               padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               decoration: BoxDecoration(
-                color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey200,
-                borderRadius: BorderRadius.only(topLeft: Radius.circular(16), topRight: Radius.circular(16)),
+                color: themeChange.isDarkTheme()
+                    ? AppThemeData.grey900
+                    : AppThemeData.grey200,
+                borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(16),
+                    topRight: Radius.circular(16)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -773,7 +1062,9 @@ class GSTDetailsPopup extends StatelessWidget {
                     child: Icon(
                       Icons.close,
                       size: 22,
-                      color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.primaryWhite
+                          : AppThemeData.primaryBlack,
                     ),
                   )
                 ],
@@ -786,28 +1077,38 @@ class GSTDetailsPopup extends StatelessWidget {
                 children: [
                   if (controller.bookingModel.value.deliveryCharge != "0.0" &&
                       controller.bookingModel.value.deliveryCharge != "0" &&
-                      (controller.bookingModel.value.deliveryTaxList ?? []).isNotEmpty)
+                      (controller.bookingModel.value.deliveryTaxList ?? [])
+                          .isNotEmpty)
                     ListView.builder(
                       shrinkWrap: true,
                       physics: NeverScrollableScrollPhysics(),
-                      itemCount: controller.bookingModel.value.deliveryTaxList!.length,
+                      itemCount:
+                          controller.bookingModel.value.deliveryTaxList!.length,
                       itemBuilder: (context, index) {
-                        TaxModel tax = controller.bookingModel.value.deliveryTaxList![index];
+                        TaxModel tax = controller
+                            .bookingModel.value.deliveryTaxList![index];
                         double amount = Constant.calculateTax(
-                          amount: controller.bookingModel.value.deliveryCharge.toString(),
+                          amount: controller.bookingModel.value.deliveryCharge
+                              .toString(),
                           taxModel: tax,
                         );
                         return PriceRowView(
-                          title: "${tax.name} (${tax.isFix == true ? Constant.amountShow(amount: tax.value) : "${tax.value}%"} )",
+                          title:
+                              "${tax.name} (${tax.isFix == true ? Constant.amountShow(amount: tax.value) : "${tax.value}%"} )",
                           price: Constant.amountShow(amount: amount.toString()),
-                          priceColor: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
-                          titleColor: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                          priceColor: themeChange.isDarkTheme()
+                              ? AppThemeData.grey100
+                              : AppThemeData.grey900,
+                          titleColor: themeChange.isDarkTheme()
+                              ? AppThemeData.grey400
+                              : AppThemeData.grey600,
                         );
                       },
                     ),
                   if (controller.bookingModel.value.deliveryCharge != "0.0" &&
                       controller.bookingModel.value.deliveryCharge != "0" &&
-                      (controller.bookingModel.value.deliveryTaxList ?? []).isNotEmpty &&
+                      (controller.bookingModel.value.deliveryTaxList ?? [])
+                          .isNotEmpty &&
                       (controller.bookingModel.value.taxList ?? []).isNotEmpty)
                     Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -816,7 +1117,9 @@ class GSTDetailsPopup extends StatelessWidget {
                           dashWidth: 6,
                           dashSpacing: 4,
                           thickness: 1.5,
-                          color: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey300,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey700
+                              : AppThemeData.grey300,
                         )),
                   Builder(builder: (_) {
                     final taxList = controller.bookingModel.value.taxList;
@@ -827,17 +1130,30 @@ class GSTDetailsPopup extends StatelessWidget {
                         itemCount: taxList.length,
                         itemBuilder: (context, index) {
                           TaxModel tax = taxList[index];
-                          double discountValue = double.tryParse(coupon.toString()) ?? 0.0;
-                          double taxableAmount = controller.bookingModel.value.subTotal.toDouble() - discountValue;
-                          double amount = Constant.calculateTax(amount: taxableAmount.toString(), taxModel: tax);
-                          final bool isProductTaxTotal = tax.id == 'product_tax_total' || (tax.name ?? '').toLowerCase() == 'product tax';
-                          final String title =
-                              isProductTaxTotal ? (tax.name ?? 'Product Tax'.tr) : "${tax.name} (${tax.isFix == true ? Constant.amountShow(amount: tax.value) : "${tax.value}%"} )";
+                          double discountValue =
+                              double.tryParse(coupon.toString()) ?? 0.0;
+                          double taxableAmount = controller
+                                  .bookingModel.value.subTotal
+                                  .toDouble() -
+                              discountValue;
+                          double amount = Constant.calculateTax(
+                              amount: taxableAmount.toString(), taxModel: tax);
+                          final bool isProductTaxTotal = tax.id ==
+                                  'product_tax_total' ||
+                              (tax.name ?? '').toLowerCase() == 'product tax';
+                          final String title = isProductTaxTotal
+                              ? (tax.name ?? 'Product Tax'.tr)
+                              : "${tax.name} (${tax.isFix == true ? Constant.amountShow(amount: tax.value) : "${tax.value}%"} )";
                           return PriceRowView(
                             title: title,
-                            price: Constant.amountShow(amount: amount.toString()),
-                            priceColor: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
-                            titleColor: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                            price:
+                                Constant.amountShow(amount: amount.toString()),
+                            priceColor: themeChange.isDarkTheme()
+                                ? AppThemeData.grey100
+                                : AppThemeData.grey900,
+                            titleColor: themeChange.isDarkTheme()
+                                ? AppThemeData.grey400
+                                : AppThemeData.grey600,
                           );
                         },
                       );
@@ -852,24 +1168,37 @@ class GSTDetailsPopup extends StatelessWidget {
                       final base = item.totalAmount ?? 0.0;
                       for (final t in itemTaxes) {
                         if (t.active != true) continue;
-                        final rate = double.tryParse(t.value?.toString() ?? '0') ?? 0.0;
-                        productTaxTotal += t.isFix == true ? rate : (base * rate / 100);
+                        final rate =
+                            double.tryParse(t.value?.toString() ?? '0') ?? 0.0;
+                        productTaxTotal +=
+                            t.isFix == true ? rate : (base * rate / 100);
                       }
                     }
                     if (productTaxTotal <= 0) return const SizedBox.shrink();
                     return PriceRowView(
                       title: "Product Tax".tr,
-                      price: Constant.amountShow(amount: productTaxTotal.toStringAsFixed(2)),
-                      priceColor: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
-                      titleColor: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                      price: Constant.amountShow(
+                          amount: productTaxTotal.toStringAsFixed(2)),
+                      priceColor: themeChange.isDarkTheme()
+                          ? AppThemeData.grey100
+                          : AppThemeData.grey900,
+                      titleColor: themeChange.isDarkTheme()
+                          ? AppThemeData.grey400
+                          : AppThemeData.grey600,
                     );
                   }),
-                  if (controller.bookingModel.value.platFormFee != null && controller.bookingModel.value.platFormFee != '0.0' && controller.bookingModel.value.platFormFee != '0')
+                  if (controller.bookingModel.value.platFormFee != null &&
+                      controller.bookingModel.value.platFormFee != '0.0' &&
+                      controller.bookingModel.value.platFormFee != '0')
                     PriceRowView(
                       title: "Platform Fee".tr,
-                      price: Constant.amountShow(amount: controller.bookingModel.value.platFormFee.toString()),
+                      price: Constant.amountShow(
+                          amount: controller.bookingModel.value.platFormFee
+                              .toString()),
                       priceColor: AppThemeData.secondary300,
-                      titleColor: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                      titleColor: themeChange.isDarkTheme()
+                          ? AppThemeData.grey400
+                          : AppThemeData.grey600,
                     ).paddingOnly(top: 10),
                   if (controller.bookingModel.value.packagingFee != null &&
                       controller.bookingModel.value.packagingFee != '0.0' &&
@@ -880,14 +1209,19 @@ class GSTDetailsPopup extends StatelessWidget {
                         PriceRowView(
                           title: "Restaurant Packaging Fee".tr,
                           price: Constant.amountShow(
-                            amount: controller.bookingModel.value.packagingFee.toString(),
+                            amount: controller.bookingModel.value.packagingFee
+                                .toString(),
                           ),
                           priceColor: AppThemeData.secondary300,
-                          titleColor: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                          titleColor: themeChange.isDarkTheme()
+                              ? AppThemeData.grey400
+                              : AppThemeData.grey600,
                         ),
                         SizedBox(height: 4),
                         TextCustom(
-                          title: "(Packaging may vary depending on the restaurant.)".tr,
+                          title:
+                              "(Packaging may vary depending on the restaurant.)"
+                                  .tr,
                           fontSize: 12,
                           maxLine: 2,
                           textAlign: TextAlign.start,
@@ -901,18 +1235,26 @@ class GSTDetailsPopup extends StatelessWidget {
                     ListView.builder(
                       shrinkWrap: true,
                       physics: NeverScrollableScrollPhysics(),
-                      itemCount: controller.bookingModel.value.packagingTaxList!.length,
+                      itemCount: controller
+                          .bookingModel.value.packagingTaxList!.length,
                       itemBuilder: (context, index) {
-                        TaxModel tax = controller.bookingModel.value.packagingTaxList![index];
+                        TaxModel tax = controller
+                            .bookingModel.value.packagingTaxList![index];
                         double amount = Constant.calculateTax(
-                          amount: controller.bookingModel.value.packagingFee.toString(),
+                          amount: controller.bookingModel.value.packagingFee
+                              .toString(),
                           taxModel: tax,
                         );
                         return PriceRowView(
-                          title: "${tax.name} (${tax.isFix == true ? Constant.amountShow(amount: tax.value) : "${tax.value}%"} )",
+                          title:
+                              "${tax.name} (${tax.isFix == true ? Constant.amountShow(amount: tax.value) : "${tax.value}%"} )",
                           price: Constant.amountShow(amount: amount.toString()),
-                          priceColor: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
-                          titleColor: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                          priceColor: themeChange.isDarkTheme()
+                              ? AppThemeData.grey100
+                              : AppThemeData.grey900,
+                          titleColor: themeChange.isDarkTheme()
+                              ? AppThemeData.grey400
+                              : AppThemeData.grey600,
                         );
                       },
                     ).paddingOnly(bottom: 10),

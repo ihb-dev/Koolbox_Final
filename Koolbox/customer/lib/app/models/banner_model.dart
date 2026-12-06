@@ -3,7 +3,7 @@ class BannerModel {
   String? image;
   bool? isEnable;
 
-  BannerModel({this.id,this.image, this.isEnable});
+  BannerModel({this.id, this.image, this.isEnable});
 
   BannerModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];

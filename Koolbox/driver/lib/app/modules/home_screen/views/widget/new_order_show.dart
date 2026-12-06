@@ -35,7 +35,10 @@ class NewOrderWidget extends StatelessWidget {
 
         final vendorLoc = order.vendorAddress?.location;
         final driverLoc = Constant.driverUserModel?.location;
-        final hasLocations = vendorLoc?.latitude != null && vendorLoc?.longitude != null && driverLoc?.latitude != null && driverLoc?.longitude != null;
+        final hasLocations = vendorLoc?.latitude != null &&
+            vendorLoc?.longitude != null &&
+            driverLoc?.latitude != null &&
+            driverLoc?.longitude != null;
 
         return ContainerCustom(
           margin: const EdgeInsets.all(16),
@@ -68,7 +71,10 @@ class NewOrderWidget extends StatelessWidget {
                     color: AppThemeData.secondary300,
                   ),
                   TextCustom(
-                    title: Constant.amountShow(amount: order.paymentType == "Cash on Delivery" ? order.totalAmount.toString() : order.deliveryCharge.toString()),
+                    title: Constant.amountShow(
+                        amount: order.paymentType == "Cash on Delivery"
+                            ? order.totalAmount.toString()
+                            : order.deliveryCharge.toString()),
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                   )
@@ -112,28 +118,42 @@ class NewOrderWidget extends StatelessWidget {
                   ],
                 ),
               spaceH(height: 8),
-              if (order.vendorAddress?.address != null && order.customerAddress?.address != null)
-                PickDropPointView(pickUpAddress: order.vendorAddress!.address!, dropOutAddress: order.customerAddress!.address!),
+              if (order.vendorAddress?.address != null &&
+                  order.customerAddress?.address != null)
+                PickDropPointView(
+                    pickUpAddress: order.vendorAddress!.address!,
+                    dropOutAddress: order.customerAddress!.address!),
               spaceH(height: 16),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  controller.driverUserModel.value.vendorId != null && controller.driverUserModel.value.vendorId!.isNotEmpty
+                  controller.driverUserModel.value.vendorId != null &&
+                          controller.driverUserModel.value.vendorId!.isNotEmpty
                       ? const SizedBox()
                       : Expanded(
                           child: RoundShapeButton(
                               size: Size(0, ScreenSize.height(6, context)),
                               title: "Reject".tr,
                               textSize: 14,
-                              buttonColor: themeChange.isDarkTheme() ? AppThemeData.danger300 : AppThemeData.danger300,
-                              buttonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey50,
+                              buttonColor: themeChange.isDarkTheme()
+                                  ? AppThemeData.danger300
+                                  : AppThemeData.danger300,
+                              buttonTextColor: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey50
+                                  : AppThemeData.grey50,
                               onTap: () {
                                 showModalBottomSheet(
                                     context: context,
                                     isScrollControlled: true,
-                                    backgroundColor: themeChange.isDarkTheme() ? AppThemeData.darkBackGroundColor : AppThemeData.primaryWhite,
+                                    backgroundColor: themeChange.isDarkTheme()
+                                        ? AppThemeData.darkBackGroundColor
+                                        : AppThemeData.primaryWhite,
                                     builder: (context) {
-                                      return controller.rejectOrderBottomSheet(context, controller, themeChange, controller.orderModel.value);
+                                      return controller.rejectOrderBottomSheet(
+                                          context,
+                                          controller,
+                                          themeChange,
+                                          controller.orderModel.value);
                                     });
                               }).paddingOnly(right: 10),
                         ),
@@ -142,59 +162,97 @@ class NewOrderWidget extends StatelessWidget {
                       child: RoundShapeButton(
                           size: Size(0, ScreenSize.height(6, context)),
                           buttonColor: AppThemeData.success300,
-                          title: "${"Accept in".tr} ${controller.formatSeconds(controller.remainingSeconds.value)}",
+                          title:
+                              "${"Accept in".tr} ${controller.formatSeconds(controller.remainingSeconds.value)}",
                           textSize: 14,
-                          buttonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey1000,
+                          buttonTextColor: themeChange.isDarkTheme()
+                              ? AppThemeData.grey1000
+                              : AppThemeData.grey1000,
                           onTap: () async {
-                            if (controller.orderModel.value.paymentStatus != true && controller.orderModel.value.paymentType == 'Cash on Delivery') {
-                              double orderAmount = double.tryParse(controller.orderModel.value.totalAmount!) ?? 0;
-                              double walletAmount = double.tryParse(Constant.driverUserModel!.walletAmount!) ?? 0;
+                            if (controller.orderModel.value.paymentStatus !=
+                                    true &&
+                                controller.orderModel.value.paymentType ==
+                                    'Cash on Delivery') {
+                              double orderAmount = double.tryParse(controller
+                                      .orderModel.value.totalAmount!) ??
+                                  0;
+                              double walletAmount = double.tryParse(Constant
+                                      .driverUserModel!.walletAmount!) ??
+                                  0;
                               if (walletAmount < orderAmount) {
                                 return ShowToastDialog.showToast(
                                     "${"Not enough balance in your wallet. Minimum amount required is not met.".tr} ${Constant.amountShow(amount: orderAmount.toStringAsFixed(2))}.");
                               }
                             }
 
-                            if (controller.orderModel.value.paymentStatus == true && controller.orderModel.value.paymentType != 'Cash on Delivery') {
-                              double walletAmount = double.tryParse(Constant.driverUserModel!.walletAmount!) ?? 0;
-                              double minimumAmount = double.tryParse(Constant.minimumAmountToOrderAccept) ?? 0;
-                              if (walletAmount < minimumAmount && minimumAmount > 0) {
+                            if (controller.orderModel.value.paymentStatus ==
+                                    true &&
+                                controller.orderModel.value.paymentType !=
+                                    'Cash on Delivery') {
+                              double walletAmount = double.tryParse(Constant
+                                      .driverUserModel!.walletAmount!) ??
+                                  0;
+                              double minimumAmount = double.tryParse(
+                                      Constant.minimumAmountToOrderAccept) ??
+                                  0;
+                              if (walletAmount < minimumAmount &&
+                                  minimumAmount > 0) {
                                 return ShowToastDialog.showToast(
                                     "${"Not enough balance in your wallet to Accept this Order.".tr} ${Constant.amountShow(amount: minimumAmount.toStringAsFixed(2))}.");
                               }
                             }
 
-                            controller.orderModel.value.orderStatus = OrderStatus.driverAccepted;
-                            await FireStoreUtils.updateOrder(controller.orderModel.value);
-                            if (controller.driverUserModel.value.activeOrderIds != null && controller.driverUserModel.value.activeOrderIds!.isNotEmpty) {
+                            controller.orderModel.value.orderStatus =
+                                OrderStatus.driverAccepted;
+                            await FireStoreUtils.updateOrder(
+                                controller.orderModel.value);
+                            if (controller
+                                        .driverUserModel.value.activeOrderIds !=
+                                    null &&
+                                controller.driverUserModel.value.activeOrderIds!
+                                    .isNotEmpty) {
                               await Constant.updateEtaFromDriverLocation(
                                 driverId: FireStoreUtils.getCurrentUid(),
-                                driverLat: controller.driverUserModel.value.location!.latitude ?? 0.0,
-                                driverLng: controller.driverUserModel.value.location!.longitude ?? 0.0,
+                                driverLat: controller.driverUserModel.value
+                                        .location!.latitude ??
+                                    0.0,
+                                driverLng: controller.driverUserModel.value
+                                        .location!.longitude ??
+                                    0.0,
                               );
                             }
 
                             SendNotification.sendOneNotification(
-                                isPayment: controller.orderModel.value.paymentStatus ?? false,
+                                isPayment:
+                                    controller.orderModel.value.paymentStatus ??
+                                        false,
                                 isSaveNotification: true,
-                                token: controller.customerModel.value.fcmToken.toString(),
+                                token: controller.customerModel.value.fcmToken
+                                    .toString(),
                                 title: 'Driver Accept the Order 🏍️📦️'.tr,
-                                body: 'Order #${controller.orderModel.value.id.toString().substring(0, 4)} Accepted by Driver.',
+                                body:
+                                    'Order #${controller.orderModel.value.id.toString().substring(0, 4)} Accepted by Driver.',
                                 payload: {
                                   "orderId": controller.orderModel.value.id,
                                   "senderId": FireStoreUtils.getCurrentUid(),
-                                  "customerId": controller.customerModel.value.id.toString(),
+                                  "customerId": controller
+                                      .customerModel.value.id
+                                      .toString(),
                                   'type': 'order',
                                   'userType': Constant.user
                                 },
                                 isNewOrder: false);
 
                             SendNotification.sendOneNotification(
-                                isPayment: controller.orderModel.value.paymentStatus ?? false,
+                                isPayment:
+                                    controller.orderModel.value.paymentStatus ??
+                                        false,
                                 isSaveNotification: true,
-                                token: controller.ownerModel.value.fcmToken.toString(),
+                                token: controller.ownerModel.value.fcmToken
+                                    .toString(),
                                 title: 'Driver Accept the Order 🏍️📦️'.tr,
-                                body: 'Order #${controller.orderModel.value.id.toString().substring(0, 4)} Accepted by Driver.',
+                                body:
+                                    'Order #${controller.orderModel.value.id.toString().substring(0, 4)} Accepted by Driver.',
                                 payload: {
                                   "orderId": controller.orderModel.value.id,
                                   "senderId": FireStoreUtils.getCurrentUid(),

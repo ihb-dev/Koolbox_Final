@@ -25,15 +25,17 @@ class SplashScreenController extends GetxController {
   @override
   Future<void> onInit() async {
     super.onInit();
-    getCurrentCurrency();
+    await getCurrentCurrency();
     Timer(const Duration(seconds: 3), () => redirectScreen());
   }
 
   /// Compare two semantic version strings (e.g. "1.2.3")
   /// Returns true if [current] is older than [minimum]
   bool _isVersionOutdated(String current, String minimum) {
-    final currentParts = current.split('.').map((e) => int.tryParse(e) ?? 0).toList();
-    final minimumParts = minimum.split('.').map((e) => int.tryParse(e) ?? 0).toList();
+    final currentParts =
+        current.split('.').map((e) => int.tryParse(e) ?? 0).toList();
+    final minimumParts =
+        minimum.split('.').map((e) => int.tryParse(e) ?? 0).toList();
 
     while (currentParts.length < 3) currentParts.add(0);
     while (minimumParts.length < 3) minimumParts.add(0);
@@ -65,23 +67,41 @@ class SplashScreenController extends GetxController {
       PopScope(
         canPop: false,
         child: AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: TextCustom(title: "Update Required".tr, fontSize: 20, fontWeight: FontWeight.w700),
-          content: TextCustom(title: "A new version of the app is available. Please update to continue using the app.".tr, fontSize: 15,maxLine: 3,),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: TextCustom(
+              title: "Update Required".tr,
+              fontSize: 20,
+              fontWeight: FontWeight.w700),
+          content: TextCustom(
+            title:
+                "A new version of the app is available. Please update to continue using the app."
+                    .tr,
+            fontSize: 15,
+            maxLine: 3,
+          ),
           actions: [
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppThemeData.primary300,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
                 onPressed: () {
-                  final url = Platform.isIOS ? 'https://apps.apple.com/app/$packageName' : 'https://play.google.com/store/apps/details?id=$packageName';
-                  launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+                  final url = Platform.isIOS
+                      ? 'https://apps.apple.com/app/$packageName'
+                      : 'https://play.google.com/store/apps/details?id=$packageName';
+                  launchUrl(Uri.parse(url),
+                      mode: LaunchMode.externalApplication);
                 },
-                child: TextCustom(title: "Update Now".tr, fontSize: 16, fontWeight: FontWeight.w600, color: AppThemeData.primaryWhite),
+                child: TextCustom(
+                    title: "Update Now".tr,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppThemeData.primaryWhite),
               ),
             ),
           ],
@@ -100,7 +120,7 @@ class SplashScreenController extends GetxController {
       final savedLang = Preferences.getString(Preferences.languageCodeKey);
       developer.log("==== > $savedLang");
       if (savedLang == "null" || savedLang.isEmpty) {
-        Get.offAll(() => const LanguageScreenView(isFirstTime: true));
+        Get.offAll(() => LanguageScreenView(isFirstTime: true));
         return;
       } else {
         final lang = LanguageModel.fromJson(jsonDecode(savedLang));
@@ -109,51 +129,39 @@ class SplashScreenController extends GetxController {
 
       final bool isLogin = await FireStoreUtils.isLogin();
       if (!isLogin) {
-        return Get.offAll(() => const LandingScreenView());
+        return Get.offAll(() => LandingScreenView());
       }
 
       final String currentUid = FireStoreUtils.getCurrentUid();
-      final DriverUserModel? driverUserModel = await FireStoreUtils.getDriverUserProfile(currentUid);
+      final DriverUserModel? driverUserModel =
+          await FireStoreUtils.getDriverUserProfile(currentUid);
 
       if (driverUserModel == null || driverUserModel.active != true) {
-        return Get.offAll(() => const AccountDisabledScreen());
+        return Get.offAll(() => AccountDisabledScreen());
       }
 
       final bool permissionGiven = await Constant.isPermissionApplied();
       if (!permissionGiven) {
-        return Get.offAll(() => const PermissionView());
+        return Get.offAll(() => PermissionView());
       }
 
-      Get.offAll(const HomeScreenView());
+      Get.offAll(() => HomeScreenView());
     } catch (e, stack) {
       developer.log("Error in redirectScreen", error: e, stackTrace: stack);
-      Get.offAll(() => const LandingScreenView());
+      Get.offAll(() => LandingScreenView());
     }
   }
 
   Future<void> getCurrentCurrency() async {
     try {
-      Constant.currencyModel = await FireStoreUtils().getCurrency() ??
-          CurrencyModel(
-            id: "",
-            code: "USD",
-            decimalDigits: 2,
-            enable: true,
-            name: "US Dollar",
-            symbol: "\$",
-            symbolAtRight: false,
-          );
+      Constant.currencyModel = await FireStoreUtils()
+          .getCurrency()
+          .timeout(const Duration(seconds: 8));
+      if (Constant.currencyModel == null) {
+        developer.log("No active currency is configured in Firestore.");
+      }
     } catch (e, stack) {
       developer.log("Currency fetch failed", error: e, stackTrace: stack);
-      Constant.currencyModel = CurrencyModel(
-        id: "",
-        code: "USD",
-        decimalDigits: 2,
-        enable: true,
-        name: "US Dollar",
-        symbol: "\$",
-        symbolAtRight: false,
-      );
     }
   }
 }

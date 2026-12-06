@@ -77,5 +77,6 @@ class ImageCropHelper {
 
   // Common preset ratios used across the restaurant app.
   static const CropAspectRatio square = CropAspectRatio(ratioX: 1, ratioY: 1);
-  static const CropAspectRatio cover16x9 = CropAspectRatio(ratioX: 16, ratioY: 9);
+  static const CropAspectRatio cover16x9 =
+      CropAspectRatio(ratioX: 16, ratioY: 9);
 }

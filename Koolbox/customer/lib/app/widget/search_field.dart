@@ -35,7 +35,8 @@ class SearchField extends StatelessWidget {
       controller: controller,
       textAlign: TextAlign.start,
       textAlignVertical: TextAlignVertical.top,
-      cursorColor: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
+      cursorColor: AppThemeData.accessibleBrandAccent(
+          isDarkTheme: themeChange.isDarkTheme()),
       style: TextStyle(
           color: themeChange.isDarkTheme()
               ? AppThemeData.grey200
@@ -105,7 +106,10 @@ class SearchField extends StatelessWidget {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppThemeData.radiusMedium),
-            borderSide: BorderSide(color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()), width: 1),
+            borderSide: BorderSide(
+                color: AppThemeData.accessibleBrandAccent(
+                    isDarkTheme: themeChange.isDarkTheme()),
+                width: 1),
           ),
           hintText: hintText ?? "Search Food".tr,
           hintStyle: TextStyle(

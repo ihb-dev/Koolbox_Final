@@ -41,23 +41,31 @@ class SelectTagWidget extends GetView<AddMenuItemsScreenController> {
                     title: "Select Tags".tr,
                     fontSize: 28,
                     maxLine: 2,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey100
+                        : AppThemeData.grey1000,
                     fontFamily: FontFamily.bold,
                     textAlign: TextAlign.start,
                   ),
                   spaceH(height: 2),
                   TextCustom(
-                    title: "Provide the details of the new menu item you want to add.".tr,
+                    title:
+                        "Provide the details of the new menu item you want to add."
+                            .tr,
                     fontSize: 16,
                     maxLine: 2,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey400
+                        : AppThemeData.grey600,
                     fontFamily: FontFamily.regular,
                     textAlign: TextAlign.start,
                   ),
                   spaceH(height: 32),
                   TextCustom(
                     title: "Select Tags".tr,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey100
+                        : AppThemeData.grey900,
                     fontFamily: FontFamily.medium,
                   ),
                   spaceH(height: 12),
@@ -67,22 +75,26 @@ class SelectTagWidget extends GetView<AddMenuItemsScreenController> {
                       (index) {
                         return GestureDetector(
                           onTap: () {
-                            controller.selectedTags.value = controller.tagsList[index];
+                            controller.selectedTags.value =
+                                controller.tagsList[index];
                           },
                           child: Padding(
                             padding: const EdgeInsets.only(bottom: 8, right: 8),
                             child: Container(
                               decoration: BoxDecoration(
-                                  color: controller.selectedTags.value == controller.tagsList[index]
+                                  color: controller.selectedTags.value ==
+                                          controller.tagsList[index]
                                       ? AppThemeData.secondary300
                                       : themeChange.isDarkTheme()
                                           ? AppThemeData.grey800
                                           : AppThemeData.grey200,
                                   borderRadius: BorderRadius.circular(30)),
-                              padding: paddingEdgeInsets(horizontal: 24, vertical: 12),
+                              padding: paddingEdgeInsets(
+                                  horizontal: 24, vertical: 12),
                               child: TextCustom(
                                 title: controller.tagsList[index],
-                                color: controller.selectedTags.value == controller.tagsList[index]
+                                color: controller.selectedTags.value ==
+                                        controller.tagsList[index]
                                     ? AppThemeData.grey50
                                     : themeChange.isDarkTheme()
                                         ? AppThemeData.grey400
@@ -105,29 +117,43 @@ class SelectTagWidget extends GetView<AddMenuItemsScreenController> {
               buttonColor: AppThemeData.primary300,
               buttonTextColor: AppThemeData.primaryWhite,
               onTap: () async {
-                if (controller.selectedTags == null || controller.selectedTags.isEmpty) {
-                  return ShowToastDialog.toast("Select at least one tag to proceed.".tr);
+                if (controller.selectedTags == null ||
+                    controller.selectedTags.isEmpty) {
+                  return ShowToastDialog.toast(
+                      "Select at least one tag to proceed.".tr);
                 } else {
                   if (Constant.isSubscriptionEnable == true) {
-                    if (Constant.ownerModel!.subscriptionPlanId != null && Constant.ownerModel!.subscriptionPlanId!.isNotEmpty) {
+                    if (Constant.ownerModel!.subscriptionPlanId != null &&
+                        Constant.ownerModel!.subscriptionPlanId!.isNotEmpty) {
                       if (controller.productModel.value.id == null &&
-                          controller.productList.length >= Constant.ownerModel!.subscriptionPlan!.totalProducts.toInt() &&
+                          controller.productList.length >=
+                              Constant
+                                  .ownerModel!.subscriptionPlan!.totalProducts
+                                  .toInt() &&
                           Constant.ownerModel!.remainingProducts != "-1") {
                         showDialog(
                             context: context,
                             builder: (context) {
                               return SubscriptionAlertDialog(
-                                title: "Your product limit has been reached. Please upgrade your subscription plan to add more products.".tr,
+                                title:
+                                    "Your product limit has been reached. Please upgrade your subscription plan to add more products."
+                                        .tr,
                                 themeChange: themeChange,
                               );
                             });
                         return;
-                      } else if (Constant.ownerModel!.subscriptionExpiryDate != null && Constant.ownerModel!.subscriptionExpiryDate!.toDate().isBefore(DateTime.now())) {
+                      } else if (Constant.ownerModel!.subscriptionExpiryDate !=
+                              null &&
+                          Constant.ownerModel!.subscriptionExpiryDate!
+                              .toDate()
+                              .isBefore(DateTime.now())) {
                         showDialog(
                             context: context,
                             builder: (context) {
                               return SubscriptionAlertDialog(
-                                title: "Your subscription plan has expired. Please renew your plan to continue.".tr,
+                                title:
+                                    "Your subscription plan has expired. Please renew your plan to continue."
+                                        .tr,
                                 themeChange: themeChange,
                               );
                             });

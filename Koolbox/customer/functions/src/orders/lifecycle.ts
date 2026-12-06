@@ -9,6 +9,7 @@ export type OrderActorRole = "customer" | "restaurant" | "driver" | "operator";
 export type OrderAction =
   | "restaurant_accept"
   | "restaurant_reject"
+  | "restaurant_cancel"
   | "restaurant_ready"
   | "restaurant_complete_takeaway"
   | "assign_driver"
@@ -32,6 +33,70 @@ export interface OrderActor {
 export interface LifecycleResult {
   patch: Record<string, unknown>;
   refundWallet: boolean;
+}
+
+export interface DriverAssignmentState {
+  activeOrderIds: string[];
+  status: "free" | "busy";
+}
+
+/**
+ * Project the server lifecycle into the legacy status labels used by the
+ * operations panel. New writes keep `orderStatus` canonical; this indexed
+ * projection lets Admin filter/paginate without trying to infer internal
+ * lifecycle fields client-side.
+ */
+export function legacyAdminOrderStatus(order: Record<string, unknown>): string {
+  const status = typeof order.orderStatus === "string" ? order.orderStatus : "";
+  const internalStatus = typeof order.internalStatus === "string" ? order.internalStatus : "";
+
+  switch (status) {
+  case "pending":
+    return "order_pending";
+  case "preparing":
+    if (internalStatus === "driver_assign_rejected") return "driver_rejected";
+    if (order.foodReady === true || order.foodIsReadyToPickup === true) return "order_on_ready";
+    switch (internalStatus) {
+    case "driver_assigned":
+      return "driver_assigned";
+    case "driver_confirmed":
+      return "driver_accepted";
+    default:
+      return "order_accepted";
+    }
+  case "on_the_way":
+    return "driver_picked";
+  case "completed":
+    return "order_complete";
+  case "cancelled":
+    return internalStatus === "restaurant_rejected" ? "order_rejected" : "order_cancel";
+  default:
+    return status;
+  }
+}
+
+/**
+ * Calculate the driver document's server-owned assignment state from its
+ * current IDs. Keeping this pure makes assignment, rejection, and terminal
+ * cleanup share the same rules and prevents a client from leaving `status`
+ * out of sync with `activeOrderIds`.
+ */
+export function updateDriverActiveOrderIds(
+  current: unknown,
+  orderId: string,
+  action: "assign" | "remove",
+): DriverAssignmentState {
+  const ids = Array.isArray(current)
+    ? current.filter((id): id is string => typeof id === "string" && id.length > 0)
+    : [];
+  const next = new Set(ids);
+  if (action === "assign") next.add(orderId);
+  else next.delete(orderId);
+  const activeOrderIds = [...next];
+  return {
+    activeOrderIds,
+    status: activeOrderIds.length > 0 ? "busy" : "free",
+  };
 }
 
 export class OrderLifecycleError extends Error {
@@ -115,6 +180,19 @@ export function applyOrderAction(
     refundWallet = order.paymentType === "wallet" && isPaid(order);
     if (refundWallet) patch.refundStatus = "refunded";
     break;
+  case "restaurant_cancel":
+    assert(actor.role === "restaurant", "permission-denied");
+    assert(status === "preparing" &&
+      (internal === "preparing" || internal === "driver_assign_rejected"), "failed-precondition");
+    patch.orderStatus = "cancelled";
+    patch.customerStatus = "cancelled";
+    patch.internalStatus = "restaurant_cancelled";
+    patch.cancelledAt = input.now;
+    patch.cancelledBy = actor.uid;
+    patch.cancelledReason = input.reason;
+    refundWallet = order.paymentType === "wallet" && isPaid(order) && order.refundStatus !== "refunded";
+    if (refundWallet) patch.refundStatus = "refunded";
+    break;
   case "restaurant_ready":
     assert(actor.role === "restaurant", "permission-denied");
     assert(status === "preparing" &&
@@ -190,6 +268,14 @@ export function applyOrderAction(
     patch.internalStatus = "delivery_reported";
     patch.driverDeliveryReported = true;
     patch.driverDeliveryReportedAt = input.now;
+    if (order.paymentType === "cash_on_delivery" || order.paymentType === "Cash on Delivery") {
+      // Delivery OTP verification also records the driver's cash-collection
+      // report for COD orders; an operator must still confirm that cash.
+      patch.cashCollectionStatus = "reported";
+      patch.cashCollectionReportedBy = actor.uid;
+      patch.cashCollectionReportedAt = input.now;
+      patch.internalStatus = "cash_reported";
+    }
     break;
   case "driver_report_failed":
     assert(actor.role === "driver" && order.driverId === actor.uid, "permission-denied");

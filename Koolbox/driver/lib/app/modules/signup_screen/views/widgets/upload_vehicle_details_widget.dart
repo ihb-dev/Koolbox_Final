@@ -26,8 +26,10 @@ class UploadVehicleDetailsWidget extends GetView<SignupScreenController> {
     return GetX(
       init: SignupScreenController(),
       builder: (controller) {
-        controller.vehicleNameController.value.addListener(controller.checkIfFieldsAreFilled);
-        controller.vehicleNumberController.value.addListener(controller.checkIfFieldsAreFilled);
+        controller.vehicleNameController.value
+            .addListener(controller.checkIfFieldsAreFilled);
+        controller.vehicleNumberController.value
+            .addListener(controller.checkIfFieldsAreFilled);
         return Scaffold(
           backgroundColor: Colors.transparent,
           body: SingleChildScrollView(
@@ -44,16 +46,22 @@ class UploadVehicleDetailsWidget extends GetView<SignupScreenController> {
                       maxLine: 2,
                       textAlign: TextAlign.start,
                       fontFamily: FontFamily.bold,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey100
+                          : AppThemeData.grey1000,
                     ),
                     spaceH(height: 2),
                     TextCustom(
-                      title: "Provide essential details such as Vehicle type, Model, Vehicle Number amd driving license.".tr,
+                      title:
+                          "Provide essential details such as Vehicle type, Model, Vehicle Number amd driving license."
+                              .tr,
                       fontSize: 14,
                       maxLine: 2,
                       fontFamily: FontFamily.regular,
                       textAlign: TextAlign.start,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey400
+                          : AppThemeData.grey600,
                     ),
                     spaceH(height: 16),
                     Row(
@@ -71,7 +79,9 @@ class UploadVehicleDetailsWidget extends GetView<SignupScreenController> {
                             TextCustom(
                               title: "Bike".tr,
                               fontSize: 16,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey400
+                                  : AppThemeData.grey600,
                             )
                           ],
                         ),
@@ -81,21 +91,26 @@ class UploadVehicleDetailsWidget extends GetView<SignupScreenController> {
                               value: VehicleType.scooter.obs,
                               groupValue: controller.vehicleType.value,
                               onChanged: (value) {
-                                controller.vehicleType.value = VehicleType.scooter;
+                                controller.vehicleType.value =
+                                    VehicleType.scooter;
                               },
                               activeColor: AppThemeData.primary300,
                             ),
                             TextCustom(
                               title: "Scooter".tr,
                               fontSize: 16,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey400
+                                  : AppThemeData.grey600,
                             )
                           ],
                         ),
                       ],
                     ),
                     TextFieldWidget(
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey900
+                          : AppThemeData.grey100,
                       title: "Bike Model Name".tr,
                       hintText: "Enter Bike Model Name".tr,
                       controller: controller.vehicleNameController.value,
@@ -103,7 +118,9 @@ class UploadVehicleDetailsWidget extends GetView<SignupScreenController> {
                     ),
                     spaceH(height: 15),
                     TextFieldWidget(
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey900
+                          : AppThemeData.grey100,
                       title: "Vehicle Number".tr,
                       hintText: "Enter Vehicle Number".tr,
                       controller: controller.vehicleNumberController.value,
@@ -125,11 +142,15 @@ class UploadVehicleDetailsWidget extends GetView<SignupScreenController> {
                     : themeChange.isDarkTheme()
                         ? AppThemeData.grey800
                         : AppThemeData.grey200,
-                buttonTextColor: controller.restaurantDetailButton.value ? AppThemeData.grey50 : AppThemeData.grey500,
+                buttonTextColor: controller.restaurantDetailButton.value
+                    ? AppThemeData.grey50
+                    : AppThemeData.grey500,
                 onTap: () {
-                  if (controller.uploadVehicleDetailsFormKey.currentState!.validate()) {
+                  if (controller.uploadVehicleDetailsFormKey.currentState!
+                      .validate()) {
                     if (controller.restaurantDetailButton.value) {
-                      if (controller.editPage.value == "Upload the Driving License") {
+                      if (controller.editPage.value ==
+                          "Upload the Driving License") {
                         // controller.saveData();
                         controller.editPage.value = "";
                       } else {

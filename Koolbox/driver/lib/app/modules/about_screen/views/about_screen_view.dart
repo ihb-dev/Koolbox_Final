@@ -16,7 +16,8 @@ class AboutScreenView extends GetView<AboutScreenController> {
   final String title;
   final String htmlData;
 
-  const AboutScreenView({Key? key, required this.title, required this.htmlData}) : super(key: key);
+  const AboutScreenView({Key? key, required this.title, required this.htmlData})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +28,9 @@ class AboutScreenView extends GetView<AboutScreenController> {
       decoration: BoxDecoration(
           gradient: LinearGradient(
               stops: const [0.1, 0.3],
-              colors: themeChange.isDarkTheme() ? [const Color(0xff01190B), const Color(0xff1C1C22)] : [const Color(0xffE6FEF1), const Color(0xffFFFFFF)],
+              colors: themeChange.isDarkTheme()
+                  ? [const Color(0xff01190B), const Color(0xff1C1C22)]
+                  : [const Color(0xffE6FEF1), const Color(0xffFFFFFF)],
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter)),
       child: Scaffold(

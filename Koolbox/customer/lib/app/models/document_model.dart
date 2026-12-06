@@ -38,7 +38,8 @@ class OwnerVerifyDocumentModel {
   String? status;
   String? rejectedReason;
 
-  OwnerVerifyDocumentModel({this.documentId, this.documentImage, this.status, this.rejectedReason});
+  OwnerVerifyDocumentModel(
+      {this.documentId, this.documentImage, this.status, this.rejectedReason});
 
   OwnerVerifyDocumentModel.fromJson(Map<String, dynamic> json) {
     documentId = json['documentId'];
@@ -63,7 +64,11 @@ class DriverVerifyDocumentModel {
   bool? isVerify;
   bool? isTwoSide;
 
-  DriverVerifyDocumentModel({this.documentId, required this.documentImage, this.isVerify, this.isTwoSide});
+  DriverVerifyDocumentModel(
+      {this.documentId,
+      required this.documentImage,
+      this.isVerify,
+      this.isTwoSide});
 
   DriverVerifyDocumentModel.fromJson(Map<String, dynamic> json) {
     documentId = json['documentId'];

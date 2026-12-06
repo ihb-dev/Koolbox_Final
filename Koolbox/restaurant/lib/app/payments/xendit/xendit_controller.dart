@@ -14,7 +14,8 @@ class XenditController extends GetxController {
   final String transId;
   final String apiKey; // ⚠️ In production, use Firebase Functions instead!
 
-  XenditController({required this.invoiceUrl, required this.transId, required this.apiKey});
+  XenditController(
+      {required this.invoiceUrl, required this.transId, required this.apiKey});
 
   late WebViewController webViewController;
   RxBool isLoading = true.obs;
@@ -69,7 +70,10 @@ class XenditController extends GetxController {
   /// Call Xendit API to check status
   Future<XenditModel> checkStatus({required String paymentId}) async {
     var url = Uri.parse('https://api.xendit.co/v2/invoices/$paymentId');
-    var headers = {'Content-Type': 'application/json', 'Authorization': generateBasicAuthHeader(apiKey)};
+    var headers = {
+      'Content-Type': 'application/json',
+      'Authorization': generateBasicAuthHeader(apiKey)
+    };
 
     try {
       var response = await http.get(url, headers: headers);

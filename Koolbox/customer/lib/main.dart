@@ -24,9 +24,10 @@ import 'utils/preferences.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  Preferences.initPref();
+  await Preferences.initPref();
   try {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform);
   } catch (e, stackTrace) {
     debugPrint('FIREBASE INITIALIZATION ERROR: $e');
     debugPrintStack(stackTrace: stackTrace);
@@ -38,9 +39,11 @@ Future<void> main() async {
   // Android emulator (AVD): host defaults to 10.0.2.2
   // Physical device: --dart-define=EMULATOR_HOST=192.168.1.100 (your PC IP)
   // ============================================================
-  const useEmulators = bool.fromEnvironment('USE_EMULATORS', defaultValue: false);
+  const useEmulators =
+      bool.fromEnvironment('USE_EMULATORS', defaultValue: false);
   if (useEmulators) {
-    const String host = String.fromEnvironment('EMULATOR_HOST', defaultValue: '10.0.2.2');
+    const String host =
+        String.fromEnvironment('EMULATOR_HOST', defaultValue: '10.0.2.2');
     const int authPort = 9099;
     const int firestorePort = 8180;
     const int functionsPort = 5001;
@@ -50,19 +53,23 @@ Future<void> main() async {
     try {
       await FirebaseAuth.instance.useAuthEmulator(host, authPort);
       FirebaseFirestore.instance.useFirestoreEmulator(host, firestorePort);
-      FirebaseFunctions.instanceFor(region: 'us-central1').useFunctionsEmulator(host, functionsPort);
+      FirebaseFunctions.instanceFor(region: 'us-central1')
+          .useFunctionsEmulator(host, functionsPort);
       FirebaseStorage.instance.useStorageEmulator(host, storagePort);
       debugPrint('  Auth      => $host:$authPort');
       debugPrint('  Firestore => $host:$firestorePort');
       debugPrint('  Functions => $host:$functionsPort');
       debugPrint('  Storage   => $host:$storagePort');
     } catch (e) {
-      debugPrint('EMULATOR CONNECTION FAILED: $e');
+      debugPrint('EMULATOR CONFIGURATION FAILED: $e');
+      // Never continue with a partially configured set of Firebase services.
+      rethrow;
     }
     debugPrint('==========================================================');
   }
   // Enable persistence in both debug and release modes for better performance
-  FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: true, cacheSizeBytes: 104857600);
+  FirebaseFirestore.instance.settings =
+      const Settings(persistenceEnabled: true, cacheSizeBytes: 104857600);
 
   // Use appropriate Firebase App Check providers based on build mode
   if (kDebugMode) {
@@ -74,7 +81,8 @@ Future<void> main() async {
   } else if (kIsWeb) {
     const recaptchaKey = String.fromEnvironment('KOOLBOX_RECAPTCHA_V3_KEY');
     if (recaptchaKey.isEmpty) {
-      debugPrint('APP CHECK WARNING: KOOLBOX_RECAPTCHA_V3_KEY is not configured.');
+      debugPrint(
+          'APP CHECK WARNING: KOOLBOX_RECAPTCHA_V3_KEY is not configured.');
     } else {
       await FirebaseAppCheck.instance.activate(
         providerWeb: ReCaptchaV3Provider(recaptchaKey),
@@ -134,7 +142,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   }
 
   void getCurrentAppTheme() async {
-    themeChangeProvider.darkTheme = await themeChangeProvider.darkThemePreference.isDarkThemee();
+    themeChangeProvider.darkTheme =
+        await themeChangeProvider.darkThemePreference.isDarkThemee();
   }
 
   @override
@@ -167,7 +176,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                 fallbackLocale: LocalizationService.locale,
                 translations: LocalizationService(),
                 builder: (context, child) {
-                  return SafeArea(bottom: true, top: false, child: EasyLoading.init()(context, child));
+                  return SafeArea(
+                      bottom: true,
+                      top: false,
+                      child: EasyLoading.init()(context, child));
                 },
                 initialRoute: AppPages.initial,
                 getPages: AppPages.routes,

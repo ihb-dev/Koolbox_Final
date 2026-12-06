@@ -31,8 +31,11 @@ class ForgotPassword extends GetView<ForgotPasswordController> {
         init: ForgotPasswordController(),
         builder: (controller) {
           return Scaffold(
-            appBar: UiInterface.customAppBar(context, themeChange, "", backgroundColor: Colors.transparent),
-            backgroundColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+            appBar: UiInterface.customAppBar(context, themeChange, "",
+                backgroundColor: Colors.transparent),
+            backgroundColor: themeChange.isDarkTheme()
+                ? AppThemeData.grey1000
+                : AppThemeData.grey50,
             body: Form(
               key: controller.forgotPasswordFormKey,
               child: SingleChildScrollView(
@@ -52,11 +55,15 @@ class ForgotPassword extends GetView<ForgotPasswordController> {
                             buttonColor: AppThemeData.orange300,
                             buttonTextColor: AppThemeData.primaryWhite,
                             onTap: () async {
-                              if (controller.resetEmailController.value.text.isNotEmpty) {
+                              if (controller
+                                  .resetEmailController.value.text.isNotEmpty) {
                                 try {
-                                  await controller.resetPassword(controller.resetEmailController.value.text);
+                                  await controller.resetPassword(controller
+                                      .resetEmailController.value.text);
                                   ShowToastDialog.closeLoader();
-                                  ShowToastDialog.showToast("Password reset link sent successfully.".tr);
+                                  ShowToastDialog.showToast(
+                                      "Password reset link sent successfully."
+                                          .tr);
                                   Get.offAll(LoginScreenView());
                                 } catch (e) {
                                   ShowToastDialog.showToast("Error".tr);
@@ -64,7 +71,8 @@ class ForgotPassword extends GetView<ForgotPasswordController> {
                                   ShowToastDialog.closeLoader();
                                 }
                               } else {
-                                ShowToastDialog.showToast("Please enter a valid email".tr);
+                                ShowToastDialog.showToast(
+                                    "Please enter a valid email".tr);
                               }
                             },
                             size: const Size(350, 55),
@@ -79,7 +87,9 @@ class ForgotPassword extends GetView<ForgotPasswordController> {
                         child: TextCustom(
                           title: "Back to Sign In".tr,
                           fontFamily: FontFamily.regular,
-                          color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey100
+                              : AppThemeData.grey1000,
                           isUnderLine: true,
                           textAlign: TextAlign.right,
                         ),
@@ -97,16 +107,28 @@ class ForgotPassword extends GetView<ForgotPasswordController> {
                   RichText(
                     text: TextSpan(
                         text: "Didn’t have an account? ".tr,
-                        style: TextStyle(fontSize: 14, color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800, fontFamily: FontFamily.light),
+                        style: TextStyle(
+                            fontSize: 14,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey200
+                                : AppThemeData.grey800,
+                            fontFamily: FontFamily.light),
                         children: [
                           TextSpan(
                             text: "Sign Up".tr,
                             style: TextStyle(
                               fontSize: 14,
-                              color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
+                              color: AppThemeData.accessibleBrandAccent(
+                                  isDarkTheme: themeChange.isDarkTheme()),
                               fontFamily: FontFamily.medium,
                             ),
-                            recognizer: TapGestureRecognizer()..onTap = () => Get.to(SignupScreenView()),
+                            recognizer: TapGestureRecognizer()
+                              ..onTap = () => Get.to(
+                                    SignupScreenView(),
+                                    arguments: {
+                                      "type": Constant.emailLoginType
+                                    },
+                                  ),
                           )
                         ]),
                   ),
@@ -127,13 +149,17 @@ class ForgotPassword extends GetView<ForgotPasswordController> {
             title: "Forgot Your Password?".tr,
             fontFamily: FontFamily.bold,
             fontSize: 24,
-            color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey900,
+            color: themeChange.isDarkTheme()
+                ? AppThemeData.grey50
+                : AppThemeData.grey900,
           ),
           TextCustom(
               title: "Enter the email to recover the password".tr,
               fontSize: 14,
               fontFamily: FontFamily.regular,
-              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey900,
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.grey50
+                  : AppThemeData.grey900,
               textAlign: TextAlign.start),
           spaceH(height: 24),
         ],
@@ -150,7 +176,9 @@ class ForgotPassword extends GetView<ForgotPasswordController> {
       controller: controller.resetEmailController.value,
       prefix: SvgPicture.asset(
         "assets/icons/ic_mail.svg",
-        color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
+        color: themeChange.isDarkTheme()
+            ? AppThemeData.grey600
+            : AppThemeData.grey400,
       ),
       onPress: () {},
     );

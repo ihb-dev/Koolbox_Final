@@ -65,7 +65,7 @@ class OrderPlacedView extends GetView {
                           ? AppThemeData.grey400
                           : AppThemeData.grey600,
                       onTap: () {
-                        Get.offAll(const DashboardScreenView());
+                        Get.offAll(() => DashboardScreenView());
                       },
                       size: Size(358, ScreenSize.height(6, context)))
                 ],

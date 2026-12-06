@@ -117,11 +117,12 @@
     </footer>
 
     <!--
-      Firebase "compat" SDK via plain <script> tags so this page works
-      when opened directly from disk (file://) as well as over HTTP.
+      Firebase "compat" SDK via plain <script> tags for Firestore brand data
+      and the read-only public legal-content callable.
     -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
     <script src="./legal.js"></script>
     <script>
       window.hydrateLegal({ field: "termsAndConditions", title: "Terms & Conditions" });

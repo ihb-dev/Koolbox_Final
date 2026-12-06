@@ -16,7 +16,7 @@ class HtmlViewScreenView extends StatelessWidget {
         return Scaffold(
           backgroundColor: Colors.white,
           appBar: AppBar(
-            title: TextCustom(title:controller.title.toString()),
+            title: TextCustom(title: controller.title.toString()),
             centerTitle: true,
           ),
           body: SingleChildScrollView(

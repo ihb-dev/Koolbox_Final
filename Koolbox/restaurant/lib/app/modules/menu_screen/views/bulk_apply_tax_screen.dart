@@ -55,7 +55,8 @@ class BulkApplyTaxScreen extends StatelessWidget {
                         }
                       },
                 child: TextCustom(
-                  title: controller.isAllSelected ? "Clear".tr : "Select All".tr,
+                  title:
+                      controller.isAllSelected ? "Clear".tr : "Select All".tr,
                   color: AppThemeData.primary300,
                   fontFamily: FontFamily.medium,
                 ),
@@ -68,7 +69,9 @@ class BulkApplyTaxScreen extends StatelessWidget {
                   ? Center(
                       child: TextCustom(
                         title: "No products to apply tax to.".tr,
-                        color: isDark ? AppThemeData.grey300 : AppThemeData.grey700,
+                        color: isDark
+                            ? AppThemeData.grey300
+                            : AppThemeData.grey700,
                       ),
                     )
                   : ListView.separated(
@@ -98,10 +101,12 @@ class BulkApplyTaxScreen extends StatelessWidget {
     );
   }
 
-  void _showApplyDialog(BuildContext context, BulkApplyTaxController controller, DarkThemeProvider themeChange) {
+  void _showApplyDialog(BuildContext context, BulkApplyTaxController controller,
+      DarkThemeProvider themeChange) {
     showDialog(
       context: context,
-      builder: (dialogCtx) => _ApplyTaxDialog(controller: controller, themeChange: themeChange),
+      builder: (dialogCtx) =>
+          _ApplyTaxDialog(controller: controller, themeChange: themeChange),
     );
   }
 }
@@ -119,7 +124,8 @@ class BulkApplyTaxController extends GetxController {
   // Taxes picked in the Apply dialog before confirming.
   final RxList<TaxModel> pendingTaxes = <TaxModel>[].obs;
 
-  bool get isAllSelected => products.isNotEmpty && selectedIds.length == products.length;
+  bool get isAllSelected =>
+      products.isNotEmpty && selectedIds.length == products.length;
 
   @override
   void onInit() {
@@ -171,12 +177,14 @@ class BulkApplyTaxController extends GetxController {
     if (selectedIds.isEmpty) return false;
     try {
       isApplying.value = true;
-      final replacement = pendingTaxes.isEmpty ? null : List<TaxModel>.from(pendingTaxes);
+      final replacement =
+          pendingTaxes.isEmpty ? null : List<TaxModel>.from(pendingTaxes);
       for (final p in products.where((p) => selectedIds.contains(p.id))) {
         p.taxes = replacement;
         await FireStoreUtils.updateProduct(p);
       }
-      ShowToastDialog.toast("Taxes applied to ${selectedIds.length} product(s).".tr);
+      ShowToastDialog.toast(
+          "Taxes applied to ${selectedIds.length} product(s).".tr);
       selectedIds.clear();
       pendingTaxes.clear();
       return true;
@@ -216,7 +224,9 @@ class _ProductRow extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: selected
-              ? (isDark ? AppThemeData.primary500.withOpacity(0.25) : AppThemeData.primary100.withOpacity(0.35))
+              ? (isDark
+                  ? AppThemeData.primary500.withOpacity(0.25)
+                  : AppThemeData.primary100.withOpacity(0.35))
               : (isDark ? AppThemeData.grey900 : AppThemeData.grey100),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
@@ -242,7 +252,9 @@ class _ProductRow extends StatelessWidget {
                 ),
                 borderRadius: BorderRadius.circular(6),
               ),
-              child: selected ? const Icon(Icons.check, size: 16, color: Colors.white) : null,
+              child: selected
+                  ? const Icon(Icons.check, size: 16, color: Colors.white)
+                  : null,
             ),
             const SizedBox(width: 12),
             NetworkImageWidget(
@@ -302,11 +314,15 @@ class _CurrentTaxesPreview extends StatelessWidget {
       spacing: 4,
       runSpacing: 4,
       children: taxes!.map((t) {
-        final label = t.isFix == true ? "${t.name ?? ''} (${t.value ?? '0'})" : "${t.name ?? ''} (${t.value ?? '0'}%)";
+        final label = t.isFix == true
+            ? "${t.name ?? ''} (${t.value ?? '0'})"
+            : "${t.name ?? ''} (${t.value ?? '0'}%)";
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           decoration: BoxDecoration(
-            color: isDark ? AppThemeData.primary500.withOpacity(0.35) : AppThemeData.primary50,
+            color: isDark
+                ? AppThemeData.primary500.withOpacity(0.35)
+                : AppThemeData.primary50,
             borderRadius: BorderRadius.circular(4),
           ),
           child: TextCustom(
@@ -349,7 +365,8 @@ class _BottomActionBar extends StatelessWidget {
         decoration: BoxDecoration(
           color: isDark ? AppThemeData.grey1000 : AppThemeData.grey50,
           border: Border(
-            top: BorderSide(color: isDark ? AppThemeData.grey800 : AppThemeData.grey200),
+            top: BorderSide(
+                color: isDark ? AppThemeData.grey800 : AppThemeData.grey200),
           ),
         ),
         child: Row(
@@ -364,15 +381,22 @@ class _BottomActionBar extends StatelessWidget {
             ElevatedButton.icon(
               onPressed: enabled ? onApply : null,
               icon: isApplying
-                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2, color: Colors.white))
                   : const Icon(Icons.sell_outlined, size: 18),
               label: Text("Apply / Change Tax".tr),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppThemeData.primary300,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                disabledBackgroundColor: isDark ? AppThemeData.grey800 : AppThemeData.grey200,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10)),
+                disabledBackgroundColor:
+                    isDark ? AppThemeData.grey800 : AppThemeData.grey200,
               ),
             ),
           ],
@@ -398,8 +422,10 @@ class _ApplyTaxDialog extends StatelessWidget {
     // Reset first so reopening the dialog doesn't retain stale state.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (controller.pendingTaxes.isEmpty) {
-        final first = controller.products.firstWhereOrNull((p) => controller.selectedIds.contains(p.id));
-        if (first?.taxes != null) controller.pendingTaxes.assignAll(first!.taxes!);
+        final first = controller.products
+            .firstWhereOrNull((p) => controller.selectedIds.contains(p.id));
+        if (first?.taxes != null)
+          controller.pendingTaxes.assignAll(first!.taxes!);
       }
     });
 
@@ -422,10 +448,13 @@ class _ApplyTaxDialog extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: isDark ? AppThemeData.primary500.withOpacity(0.35) : AppThemeData.primary50,
+                        color: isDark
+                            ? AppThemeData.primary500.withOpacity(0.35)
+                            : AppThemeData.primary50,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(Icons.sell_outlined, size: 18, color: AppThemeData.primary500),
+                      child: const Icon(Icons.sell_outlined,
+                          size: 18, color: AppThemeData.primary500),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -439,9 +468,12 @@ class _ApplyTaxDialog extends StatelessWidget {
                             fontSize: 16,
                           ),
                           TextCustom(
-                            title: "${controller.selectedIds.length} ${"products selected.".tr}",
+                            title:
+                                "${controller.selectedIds.length} ${"products selected.".tr}",
                             fontSize: 12,
-                            color: isDark ? AppThemeData.grey400 : AppThemeData.grey600,
+                            color: isDark
+                                ? AppThemeData.grey400
+                                : AppThemeData.grey600,
                           ),
                         ],
                       ),
@@ -454,13 +486,17 @@ class _ApplyTaxDialog extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: isDark ? AppThemeData.grey900 : AppThemeData.grey100,
+                      color:
+                          isDark ? AppThemeData.grey900 : AppThemeData.grey100,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: TextCustom(
-                      title: "No product-wise taxes available. Ask admin to add some.".tr,
+                      title:
+                          "No product-wise taxes available. Ask admin to add some."
+                              .tr,
                       fontSize: 13,
-                      color: isDark ? AppThemeData.grey300 : AppThemeData.grey700,
+                      color:
+                          isDark ? AppThemeData.grey300 : AppThemeData.grey700,
                     ),
                   )
                 else
@@ -468,7 +504,8 @@ class _ApplyTaxDialog extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 8,
                     children: options.map((tax) {
-                      final isSelected = controller.pendingTaxes.any((t) => t.id == tax.id);
+                      final isSelected =
+                          controller.pendingTaxes.any((t) => t.id == tax.id);
                       final label = tax.isFix == true
                           ? "${tax.name ?? ''} (${tax.value ?? '0'})"
                           : "${tax.name ?? ''} (${tax.value ?? '0'}%)";
@@ -478,24 +515,32 @@ class _ApplyTaxDialog extends StatelessWidget {
                         onSelected: (_) => controller.togglePendingTax(tax),
                         selectedColor: AppThemeData.primary100,
                         checkmarkColor: AppThemeData.primary500,
-                        backgroundColor: isDark ? AppThemeData.grey900 : AppThemeData.grey100,
+                        backgroundColor: isDark
+                            ? AppThemeData.grey900
+                            : AppThemeData.grey100,
                         labelStyle: TextStyle(
                           color: isSelected
                               ? AppThemeData.primary500
-                              : (isDark ? AppThemeData.grey200 : AppThemeData.grey800),
+                              : (isDark
+                                  ? AppThemeData.grey200
+                                  : AppThemeData.grey800),
                           fontFamily: FontFamily.medium,
                         ),
                         side: BorderSide(
                           color: isSelected
                               ? AppThemeData.primary300
-                              : (isDark ? AppThemeData.grey800 : AppThemeData.grey300),
+                              : (isDark
+                                  ? AppThemeData.grey800
+                                  : AppThemeData.grey300),
                         ),
                       );
                     }).toList(),
                   ),
                 const SizedBox(height: 8),
                 TextCustom(
-                  title: "Tip: unselect everything to REMOVE tax from the selected products.".tr,
+                  title:
+                      "Tip: unselect everything to REMOVE tax from the selected products."
+                          .tr,
                   fontSize: 11,
                   color: isDark ? AppThemeData.grey500 : AppThemeData.grey600,
                 ),
@@ -518,10 +563,15 @@ class _ApplyTaxDialog extends StatelessWidget {
                           ? null
                           : () async {
                               final ok = await controller.applyToSelected();
-                              if (ok && Navigator.canPop(context)) Navigator.of(context).pop();
+                              if (ok && Navigator.canPop(context))
+                                Navigator.of(context).pop();
                             },
                       icon: controller.isApplying.value
-                          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2, color: Colors.white))
                           : const Icon(Icons.check, size: 16),
                       label: Text("Apply".tr),
                       style: ElevatedButton.styleFrom(
@@ -539,4 +589,3 @@ class _ApplyTaxDialog extends StatelessWidget {
     );
   }
 }
-

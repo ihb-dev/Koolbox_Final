@@ -40,7 +40,9 @@ class NoRestaurantView extends StatelessWidget {
       decoration: BoxDecoration(
           gradient: LinearGradient(
               stops: const [0.1, 0.3],
-              colors: themeChange.isDarkTheme() ? [const Color(0xff180202), const Color(0xff1C1C22)] : [const Color(0xffFDE7E7), const Color(0xffFAFAFA)],
+              colors: themeChange.isDarkTheme()
+                  ? [const Color(0xff180202), const Color(0xff1C1C22)]
+                  : [const Color(0xffFDE7E7), const Color(0xffFAFAFA)],
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter)),
       child: Scaffold(
@@ -75,12 +77,18 @@ class NoRestaurantView extends StatelessWidget {
             Container(
               height: 36,
               width: 36,
-              decoration: BoxDecoration(color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100, shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                  color: themeChange.isDarkTheme()
+                      ? AppThemeData.grey900
+                      : AppThemeData.grey100,
+                  shape: BoxShape.circle),
               child: Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: SvgPicture.asset(
                   "assets/icons/ic_wallet.svg",
-                  color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                  color: themeChange.isDarkTheme()
+                      ? AppThemeData.grey200
+                      : AppThemeData.grey800,
                 ),
               ),
             ),
@@ -88,12 +96,18 @@ class NoRestaurantView extends StatelessWidget {
             Container(
               height: 36,
               width: 36,
-              decoration: BoxDecoration(color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100, shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                  color: themeChange.isDarkTheme()
+                      ? AppThemeData.grey900
+                      : AppThemeData.grey100,
+                  shape: BoxShape.circle),
               child: Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: SvgPicture.asset(
                   "assets/icons/ic_bell.svg",
-                  color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                  color: themeChange.isDarkTheme()
+                      ? AppThemeData.grey200
+                      : AppThemeData.grey800,
                 ),
               ),
             ),
@@ -118,28 +132,46 @@ class NoRestaurantView extends StatelessWidget {
                 title: "No Restaurants Found".tr,
                 fontSize: 18,
                 fontFamily: FontFamily.bold,
-                color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                color: themeChange.isDarkTheme()
+                    ? AppThemeData.grey200
+                    : AppThemeData.grey800,
               ),
               spaceH(height: 4),
               Padding(
                 padding: paddingEdgeInsets(horizontal: 53, vertical: 0),
                 child: TextCustom(
-                  title: "Looks like there are no restaurants listed yet. Start by adding your restaurant to get started!".tr,
+                  title:
+                      "Looks like there are no restaurants listed yet. Start by adding your restaurant to get started!"
+                          .tr,
                   maxLine: 3,
                   fontSize: 14,
                   fontFamily: FontFamily.regular,
-                  color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                  color: themeChange.isDarkTheme()
+                      ? AppThemeData.grey400
+                      : AppThemeData.grey600,
                 ),
               ),
               spaceH(height: 4),
               RichText(
-                text: TextSpan(text: 'Click add button to '.tr, style: TextStyle(fontSize: 16, color: AppThemeData.primary300, fontFamily: FontFamily.regular), children: [
-                  TextSpan(
-                    text: 'add the restaurant'.tr,
-                    style: TextStyle(fontSize: 16, color: AppThemeData.primary300, fontFamily: FontFamily.regular, decoration: TextDecoration.underline),
-                    recognizer: TapGestureRecognizer()..onTap = () => Get.to(() => AddRestaurantScreenView()),
-                  )
-                ]),
+                text: TextSpan(
+                    text: 'Click add button to '.tr,
+                    style: TextStyle(
+                        fontSize: 16,
+                        color: AppThemeData.primary300,
+                        fontFamily: FontFamily.regular),
+                    children: [
+                      TextSpan(
+                        text: 'add the restaurant'.tr,
+                        style: TextStyle(
+                            fontSize: 16,
+                            color: AppThemeData.primary300,
+                            fontFamily: FontFamily.regular,
+                            decoration: TextDecoration.underline),
+                        recognizer: TapGestureRecognizer()
+                          ..onTap =
+                              () => Get.to(() => AddRestaurantScreenView()),
+                      )
+                    ]),
               ),
               spaceH(height: 24),
               Padding(
@@ -150,7 +182,8 @@ class NoRestaurantView extends StatelessWidget {
                     buttonColor: AppThemeData.primary300,
                     buttonTextColor: AppThemeData.primaryWhite,
                     onTap: () async {
-                      bool? result = await Get.to(() => AddRestaurantScreenView());
+                      bool? result =
+                          await Get.to(() => AddRestaurantScreenView());
                       if (result != null && result == true) {
                         await controller.getData();
                       }

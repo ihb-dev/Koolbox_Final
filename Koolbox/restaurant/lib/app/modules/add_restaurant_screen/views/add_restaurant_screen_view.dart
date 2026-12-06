@@ -23,7 +23,9 @@ class AddRestaurantScreenView extends GetView<AddRestaurantScreenController> {
       init: AddRestaurantScreenController(),
       builder: (controller) {
         return Scaffold(
-          backgroundColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+          backgroundColor: themeChange.isDarkTheme()
+              ? AppThemeData.grey1000
+              : AppThemeData.grey50,
           appBar: AppBar(
             systemOverlayStyle: const SystemUiOverlayStyle(
               statusBarColor: Colors.transparent,
@@ -54,12 +56,16 @@ class AddRestaurantScreenView extends GetView<AddRestaurantScreenController> {
                 child: Container(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey900
+                        : AppThemeData.grey100,
                   ),
                   child: Icon(
                     Icons.arrow_back_ios_sharp,
                     size: 20,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey100
+                        : AppThemeData.grey900,
                   ),
                 ),
               ),

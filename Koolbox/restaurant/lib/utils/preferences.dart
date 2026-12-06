@@ -17,9 +17,10 @@ class Preferences {
   static Future<void> initPref() async {
     try {
       pref = await SharedPreferences.getInstance();
-    } catch (e,stack) {
+    } catch (e, stack) {
       if (kDebugMode) {
-        developer.log("Error Initializing Shared Preferences:", error: e, stackTrace: stack);
+        developer.log("Error Initializing Shared Preferences:",
+            error: e, stackTrace: stack);
       }
     }
   }
@@ -27,9 +28,10 @@ class Preferences {
   static bool getBoolean(String key) {
     try {
       return pref.getBool(key) ?? false;
-    } catch (e,stack) {
+    } catch (e, stack) {
       if (kDebugMode) {
-        developer.log("Error Getting Boolean Value:", error: e, stackTrace: stack);
+        developer.log("Error Getting Boolean Value:",
+            error: e, stackTrace: stack);
       }
       return false;
     }
@@ -38,9 +40,10 @@ class Preferences {
   static Future<void> setBoolean(String key, bool value) async {
     try {
       await pref.setBool(key, value);
-    } catch (e,stack) {
+    } catch (e, stack) {
       if (kDebugMode) {
-        developer.log("Error Setting Boolean Value:", error: e, stackTrace: stack);
+        developer.log("Error Setting Boolean Value:",
+            error: e, stackTrace: stack);
       }
     }
   }
@@ -48,9 +51,10 @@ class Preferences {
   static String getString(String key) {
     try {
       return pref.getString(key) ?? "";
-    } catch (e,stack) {
+    } catch (e, stack) {
       if (kDebugMode) {
-        developer.log("Error Getting String Value:", error: e, stackTrace: stack);
+        developer.log("Error Getting String Value:",
+            error: e, stackTrace: stack);
       }
       return "";
     }
@@ -59,9 +63,10 @@ class Preferences {
   static Future<void> setString(String key, String value) async {
     try {
       await pref.setString(key, value);
-    } catch (e,stack) {
+    } catch (e, stack) {
       if (kDebugMode) {
-        developer.log("Error Setting String Value:", error: e, stackTrace: stack);
+        developer.log("Error Setting String Value:",
+            error: e, stackTrace: stack);
       }
     }
   }
@@ -69,7 +74,7 @@ class Preferences {
   static int getInt(String key) {
     try {
       return pref.getInt(key) ?? 0;
-    } catch (e,stack) {
+    } catch (e, stack) {
       if (kDebugMode) {
         developer.log("Error Getting Int Value:", error: e, stackTrace: stack);
       }
@@ -80,7 +85,7 @@ class Preferences {
   static Future<void> setInt(String key, int value) async {
     try {
       await pref.setInt(key, value);
-    } catch (e,stack) {
+    } catch (e, stack) {
       if (kDebugMode) {
         developer.log("Error Setting Int Value:", error: e, stackTrace: stack);
       }
@@ -90,9 +95,10 @@ class Preferences {
   static Future<void> clearSharedPreference() async {
     try {
       await pref.clear();
-    } catch (e,stack) {
+    } catch (e, stack) {
       if (kDebugMode) {
-        developer.log("Error Clear Shared Preference:", error: e, stackTrace: stack);
+        developer.log("Error Clear Shared Preference:",
+            error: e, stackTrace: stack);
       }
     }
   }
@@ -100,7 +106,7 @@ class Preferences {
   static Future<void> clearKeyData(String key) async {
     try {
       await pref.remove(key);
-    } catch (e,stack) {
+    } catch (e, stack) {
       if (kDebugMode) {
         developer.log("Error Clear Key Data:", error: e, stackTrace: stack);
       }

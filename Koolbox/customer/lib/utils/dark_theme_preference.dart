@@ -12,7 +12,8 @@ class DarkThemePreference {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       await prefs.setInt(THEME_STATUS, value);
     } catch (e, stack) {
-      developer.log("Error saving theme preference: ", error: e, stackTrace: stack);
+      developer.log("Error saving theme preference: ",
+          error: e, stackTrace: stack);
     }
   }
 
@@ -21,7 +22,8 @@ class DarkThemePreference {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       return prefs.getInt(THEME_STATUS) ?? 2;
     } catch (e, stack) {
-      developer.log("Error loading theme preference: ", error: e, stackTrace: stack);
+      developer.log("Error loading theme preference: ",
+          error: e, stackTrace: stack);
       return 2; // fallback value
     }
   }

@@ -39,7 +39,25 @@ class LandingPageView extends GetView<LandingPageController> {
                 child: Obx(
                   () => controller.isLoading.value
                       ? Padding(padding: paddingEdgeInsets(), child: Constant.loader())
-                      : Column(
+                      : controller.loadFailed.value
+                          ? Padding(
+                              padding: paddingEdgeInsets(horizontal: 24, vertical: 24),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  TextCustom(
+                                    title: "Could not load existing landing page settings. Retry before editing or saving.",
+                                    fontSize: 15,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  TextButton(
+                                    onPressed: controller.loadData,
+                                    child: Text("Retry".tr),
+                                  ),
+                                ],
+                              ),
+                            )
+                          : Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Padding(
@@ -202,12 +220,12 @@ class LandingPageView extends GetView<LandingPageController> {
                                   _responsiveRow(context, [
                                     CustomTextFormField(
                                       title: "Contact Email".tr,
-                                      hintText: "support@example.com",
+                                      hintText: "Enter a verified support email",
                                       controller: controller.contactEmailController,
                                     ),
                                     CustomTextFormField(
                                       title: "Contact Phone".tr,
-                                      hintText: "+1 555 000 0000",
+                                      hintText: "Enter a verified support phone",
                                       controller: controller.contactPhoneController,
                                     ),
                                   ]),
@@ -605,7 +623,7 @@ class LandingPageView extends GetView<LandingPageController> {
                 Expanded(
                   child: CustomTextFormField(
                     title: "Name".tr,
-                    hintText: "e.g. Floyd Miles",
+                    hintText: "Enter a real customer testimonial",
                     controller: t.nameController,
                   ),
                 ),

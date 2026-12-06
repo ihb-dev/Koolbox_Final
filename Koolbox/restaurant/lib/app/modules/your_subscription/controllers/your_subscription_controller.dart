@@ -6,7 +6,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 class YourSubscriptionController extends GetxController {
   RxBool isLoading = true.obs;
-  RxList<SubscriptionHistoryModel> subscriptionHistory = <SubscriptionHistoryModel>[].obs;
+  RxList<SubscriptionHistoryModel> subscriptionHistory =
+      <SubscriptionHistoryModel>[].obs;
 
   @override
   void onInit() {
@@ -24,7 +25,10 @@ class YourSubscriptionController extends GetxController {
           .orderBy("createdAt", descending: true)
           .get();
 
-      subscriptionHistory.value = snapshot.docs.map((doc) => SubscriptionHistoryModel.fromJson(doc.data() as Map<String, dynamic>)).toList();
+      subscriptionHistory.value = snapshot.docs
+          .map((doc) => SubscriptionHistoryModel.fromJson(
+              doc.data() as Map<String, dynamic>))
+          .toList();
     } catch (e) {
       print("Subscription fetch error: $e");
     } finally {

@@ -1432,7 +1432,7 @@ class DriverTopUpDialog extends StatelessWidget {
                               } else {
                                 Navigator.pop(context);
                                 Future.delayed(const Duration(milliseconds: 100), () {
-                                  controller.completeTopUp(DateTime.now().millisecondsSinceEpoch.toString());
+                                  controller.completeTopUp(Constant.getUuid());
                                 });
                               }
                             },

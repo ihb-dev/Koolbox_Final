@@ -37,12 +37,14 @@ class MyBankController extends GetxController {
       isLoading.value = true;
       bankDetailsList.clear();
 
-      final value = await FireStoreUtils.getBankDetailList(FireStoreUtils.getCurrentUid());
+      final value = await FireStoreUtils.getBankDetailList(
+          FireStoreUtils.getCurrentUid());
       if (value != null) {
         bankDetailsList.addAll(value);
       }
     } catch (e, stack) {
-      developer.log('Error fetching bank details:', error: e, stackTrace: stack);
+      developer.log('Error fetching bank details:',
+          error: e, stackTrace: stack);
     } finally {
       isLoading.value = false;
     }
@@ -59,7 +61,8 @@ class MyBankController extends GetxController {
       bankBranchCountryController.text = "";
       editingId.value = "";
     } catch (e, stack) {
-      developer.log('Error resetting bank form fields:', error: e, stackTrace: stack);
+      developer.log('Error resetting bank form fields:',
+          error: e, stackTrace: stack);
     }
   }
 
@@ -69,12 +72,14 @@ class MyBankController extends GetxController {
       bankDetailsModel.value.id = Constant.getUuid();
       bankDetailsModel.value.ownerId = FireStoreUtils.getCurrentUid();
       bankDetailsModel.value.holderName = bankHolderNameController.value.text;
-      bankDetailsModel.value.accountNumber = bankAccountNumberController.value.text;
+      bankDetailsModel.value.accountNumber =
+          bankAccountNumberController.value.text;
       bankDetailsModel.value.swiftCode = swiftCodeController.value.text;
       bankDetailsModel.value.ifscCode = ifscCodeController.value.text;
       bankDetailsModel.value.bankName = bankNameController.value.text;
       bankDetailsModel.value.branchCity = bankBranchCityController.value.text;
-      bankDetailsModel.value.branchCountry = bankBranchCountryController.value.text;
+      bankDetailsModel.value.branchCountry =
+          bankBranchCountryController.value.text;
 
       await FireStoreUtils.addBankDetail(bankDetailsModel.value);
       ShowToastDialog.toast("Bank Details Add Successfully.");
@@ -92,19 +97,22 @@ class MyBankController extends GetxController {
       bankDetailsModel.value.id = editingId.value;
       bankDetailsModel.value.ownerId = FireStoreUtils.getCurrentUid();
       bankDetailsModel.value.holderName = bankHolderNameController.value.text;
-      bankDetailsModel.value.accountNumber = bankAccountNumberController.value.text;
+      bankDetailsModel.value.accountNumber =
+          bankAccountNumberController.value.text;
       bankDetailsModel.value.swiftCode = swiftCodeController.value.text;
       bankDetailsModel.value.ifscCode = ifscCodeController.value.text;
       bankDetailsModel.value.bankName = bankNameController.value.text;
       bankDetailsModel.value.branchCity = bankBranchCityController.value.text;
-      bankDetailsModel.value.branchCountry = bankBranchCountryController.value.text;
+      bankDetailsModel.value.branchCountry =
+          bankBranchCountryController.value.text;
 
       await FireStoreUtils.updateBankDetail(bankDetailsModel.value);
       ShowToastDialog.toast("Bank Details Update Successfully.");
       ShowToastDialog.closeLoader();
       setDefault();
     } catch (e, stack) {
-      developer.log('Error updating bank details:', error: e, stackTrace: stack);
+      developer.log('Error updating bank details:',
+          error: e, stackTrace: stack);
       ShowToastDialog.closeLoader();
     }
   }
@@ -114,12 +122,16 @@ class MyBankController extends GetxController {
       isLoading.value = true;
       ShowToastDialog.showLoader("Please Wait..".tr);
 
-      await FirebaseFirestore.instance.collection(CollectionName.bankDetails).doc(bankDetailsModel.id).delete();
+      await FirebaseFirestore.instance
+          .collection(CollectionName.bankDetails)
+          .doc(bankDetailsModel.id)
+          .delete();
 
       ShowToastDialog.toast("Bank details removed successfully.".tr);
       await getData();
     } catch (e, stack) {
-      developer.log('Error deleting bank details:', error: e, stackTrace: stack);
+      developer.log('Error deleting bank details:',
+          error: e, stackTrace: stack);
     } finally {
       ShowToastDialog.closeLoader();
       isLoading.value = false;

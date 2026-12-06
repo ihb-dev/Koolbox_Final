@@ -72,7 +72,8 @@ const Map<String, String> hiIN = {
   "App Language": "ऐप भाषा",
   "Delete Account": "खाता हटा दो",
   "Delete": "मिटाना",
-  "Your account will be deleted permanently. Your Data will not be Restored Again": "आपका खाता स्थायी रूप से हटा दिया जाएगा. आपका डेटा दोबारा बहाल नहीं किया जाएगा",
+  "Your account will be deleted permanently. Your Data will not be Restored Again":
+      "आपका खाता स्थायी रूप से हटा दिया जाएगा. आपका डेटा दोबारा बहाल नहीं किया जाएगा",
   "Cancel": "रद्द करना",
   "Logout": "लॉग आउट",
   "yes": "हाँ",
@@ -107,21 +108,25 @@ const Map<String, String> hiIN = {
   "Description": "विवरण",
   "Set as Feature": "फ़ीचर के रूप में सेट करें",
   "Enable Pre-Payment": "पूर्व भुगतान सक्षम करें",
-  "This enables the service to be paid for in advance": "इससे सेवा के लिए अग्रिम भुगतान करना संभव हो जाता है",
+  "This enables the service to be paid for in advance":
+      "इससे सेवा के लिए अग्रिम भुगतान करना संभव हो जाता है",
   "Please Add Images": "कृपया छवियाँ जोड़ें",
   "Fist Name": "मुट्ठी का नाम",
   "Enter Email": "ईमेल दर्ज करें",
   "Password": "पासवर्ड",
   "Enter Password": "पास वर्ड दर्ज करें",
-  "Please provide correct and complete information": "कृपया सही एवं पूर्ण जानकारी प्रदान करेंं",
-  "Monitor your wallet activity effortlessly. View transactions, add funds.": "अपनी वॉलेट गतिविधि पर सहजता से नज़र रखें। लेनदेन देखें, धनराशि जोड़ें।",
+  "Please provide correct and complete information":
+      "कृपया सही एवं पूर्ण जानकारी प्रदान करेंं",
+  "Monitor your wallet activity effortlessly. View transactions, add funds.":
+      "अपनी वॉलेट गतिविधि पर सहजता से नज़र रखें। लेनदेन देखें, धनराशि जोड़ें।",
   "Total Amount": "कुल राशि",
   "No conversion found": "कोई रूपांतरण नहीं मिला",
   "Chat": "बात करना",
   "Minimum Withdrawal will be a": "न्यूनतम निकासी होगी a",
   "Withdrawal": "निकासी",
   " Insufficient wallet balance.": "वॉलेट में अपर्याप्त शेष राशि.",
-  "Your bank details is not available.Please add bank details": "आपका बैंक विवरण उपलब्ध नहीं है। कृपया बैंक विवरण जोड़ें",
+  "Your bank details is not available.Please add bank details":
+      "आपका बैंक विवरण उपलब्ध नहीं है। कृपया बैंक विवरण जोड़ें",
   "Transaction History": "ट्रांजेक्शन इतिहास",
   "Withdrawal History": "वापसी का इतिहास",
   "Transaction not found": "लेन-देन नहीं मिला",
@@ -137,7 +142,8 @@ const Map<String, String> hiIN = {
   "A/c Number": "खाता संख्या",
   "IFSC Code": "आईएफएससी कोड",
   "Enter an amount to continue.": "जारी रखने के लिए राशि दर्ज करें.",
-  "Withdrawal amount must meet the minimum limit": "निकासी राशि न्यूनतम सीमा तक होनी चाहिए",
+  "Withdrawal amount must meet the minimum limit":
+      "निकासी राशि न्यूनतम सीमा तक होनी चाहिए",
   "Request submitted to admin.": "व्यवस्थापक को अनुरोध सबमिट किया गया",
   "Select Document": "दस्तावेज़ चुनें",
   "Please Select Image": "कृपया छवि चुनें",
@@ -145,7 +151,8 @@ const Map<String, String> hiIN = {
   "Tax Name": "कर का नाम",
   "Value": "कीमत",
   "Country": "देश",
-  "Your new password must be different from previous used password": "आपका नया पासवर्ड पिछले इस्तेमाल किए गए पासवर्ड से अलग होना चाहिए",
+  "Your new password must be different from previous used password":
+      "आपका नया पासवर्ड पिछले इस्तेमाल किए गए पासवर्ड से अलग होना चाहिए",
   "Old Password": "पुराना पासवर्ड",
   "Enter Old Password": "पुराना पासवर्ड डालें",
   "New Password": "नया पासवर्ड",
@@ -197,7 +204,8 @@ const Map<String, String> hiIN = {
   "Welcome Back!": "वापसी पर स्वागत है!",
   "You Have Been Missed For A Long Time": "आप लंबे समय से याद आ रहे हैं",
   "Hello User !": "नमस्कार उपयोगकर्ता!",
-  "Create Your Account For Better Experience": "बेहतर अनुभव के लिए अपना खाता बनाएं",
+  "Create Your Account For Better Experience":
+      "बेहतर अनुभव के लिए अपना खाता बनाएं",
   "I agree to the ": "मैं करने के लिए सहमत हूं ",
   "Terms of Service ": "सेवा की शर्तें ",
   "Already have an account? ": "क्या आपके पास पहले से एक खाता मौजूद है? ",
@@ -206,7 +214,8 @@ const Map<String, String> hiIN = {
   "Forgot password": "पासवर्ड भूल गए",
   "Send": "भेजना",
   "Reset Password?": "पासवर्ड रीसेट?",
-  "A Reset Password Link will be Sent to the Above Entered E-mail Address": "उपरोक्त दर्ज ई-मेल पते पर एक रीसेट पासवर्ड लिंक भेजा जाएगा",
+  "A Reset Password Link will be Sent to the Above Entered E-mail Address":
+      "उपरोक्त दर्ज ई-मेल पते पर एक रीसेट पासवर्ड लिंक भेजा जाएगा",
   "Change Language": "भाषा बदलें",
   "Notification": "अधिसूचना",
   "Weekly Revenue": "साप्ताहिक राजस्व",
@@ -222,7 +231,8 @@ const Map<String, String> hiIN = {
   "About Screen": "स्क्रीन के बारे में",
   "Add Bank": "बैंक जोड़ें",
   "Add Bank Account": "बैंक खाता जोड़ें",
-  "Provide your bank details to enable withdrawals and payments.": "निकासी और भुगतान को सक्षम करने के लिए अपने बैंक विवरण प्रदान करें।",
+  "Provide your bank details to enable withdrawals and payments.":
+      "निकासी और भुगतान को सक्षम करने के लिए अपने बैंक विवरण प्रदान करें।",
   "Enter Bank Holder Name": "बैंक धारक का नाम दर्ज करें",
   "Bank Holder Name": "बैंक धारक का नाम",
   "This field required": "यह फ़ील्ड आवश्यक है",
@@ -238,12 +248,14 @@ const Map<String, String> hiIN = {
   "Continue": "जारी रखें",
   "Next": "अगला",
   "Enter Basic Details": "मूल विवरण दर्ज करें",
-  "Please enter your basic details to set up your profile.": "अपनी प्रोफ़ाइल सेट करने के लिए कृपया अपने मूल विवरण दर्ज करें।",
+  "Please enter your basic details to set up your profile.":
+      "अपनी प्रोफ़ाइल सेट करने के लिए कृपया अपने मूल विवरण दर्ज करें।",
   "Upload Bank Details": "बैंक विवरण अपलोड करें",
   "Please provide your bank account information to enable secure payments for your deliveries.":
       "अपने वितरण के लिए सुरक्षित भुगतान सक्षम करने के लिए कृपया अपने बैंक खाता जानकारी प्रदान करें।",
   "Upload Documents": "दस्तावेज़ अपलोड करें",
-  "Please upload a clear and legible photo of your Aadhaar card.": "कृपया अपने आधार कार्ड की स्पष्ट और सुपाठ्य फोटो अपलोड करें।",
+  "Please upload a clear and legible photo of your Aadhaar card.":
+      "कृपया अपने आधार कार्ड की स्पष्ट और सुपाठ्य फोटो अपलोड करें।",
   "image must be a .jpg, .jpeg": "छवि .jpg, .jpeg होनी चाहिए",
   "Browse Image": "छवि ब्राउज़ करें",
   "Sent to verification": "सत्यापन के लिए भेजा गया",
@@ -261,15 +273,19 @@ const Map<String, String> hiIN = {
   "Brows Image": "छवि ब्राउज़ करें",
   "Monthly": "मासिक",
   "Earnings": "आय",
-  "Track your daily, weekly, and monthly earnings with detailed.": "अपनी दैनिक, साप्ताहिक और मासिक आय को विस्तार से ट्रैक करें।",
+  "Track your daily, weekly, and monthly earnings with detailed.":
+      "अपनी दैनिक, साप्ताहिक और मासिक आय को विस्तार से ट्रैक करें।",
   "Total Earning": "कुल आय",
   "Total Orders": "कुल ऑर्डर",
   "No data available": "कोई डेटा उपलब्ध नहीं",
-  "No data available for the selected timeframe.": "चयनित समय सीमा के लिए कोई डेटा उपलब्ध नहीं है।",
+  "No data available for the selected timeframe.":
+      "चयनित समय सीमा के लिए कोई डेटा उपलब्ध नहीं है।",
   "Save Successfully": "सफलतापूर्वक सहेजा गया",
-  "Update your personal details and preferences here.": "यहां अपने व्यक्तिगत विवरण और प्राथमिकताओं को अपडेट करें।",
+  "Update your personal details and preferences here.":
+      "यहां अपने व्यक्तिगत विवरण और प्राथमिकताओं को अपडेट करें।",
   "Reject Order": "ऑर्डर अस्वीकार करें",
-  "Choose a reason for Reject your order.": "अपने ऑर्डर को अस्वीकार करने का कारण चुनें।",
+  "Choose a reason for Reject your order.":
+      "अपने ऑर्डर को अस्वीकार करने का कारण चुनें।",
   "Other Reason": "अन्य कारण",
   "Enter other reason": "अन्य कारण दर्ज करें",
   "Keep order": "ऑर्डर रखें",
@@ -284,7 +300,8 @@ const Map<String, String> hiIN = {
   "Searching for Orders": "ऑर्डर खोजे जा रहे हैं",
   "We are finding new orders for you...": "हम आपके लिए नए ऑर्डर खोज रहे हैं...",
   "You’re Offline": "आप ऑफलाइन हैं",
-  "Go online to begin accepting new orders.": "नए ऑर्डर स्वीकार करना शुरू करने के लिए ऑनलाइन जाएं।",
+  "Go online to begin accepting new orders.":
+      "नए ऑर्डर स्वीकार करना शुरू करने के लिए ऑनलाइन जाएं।",
   "Food is not ready yet.": "भोजन अभी तैयार नहीं है।",
   "Please wait at the restaurant or nearby. You will be notified when the order is ready for pickup.":
       "कृपया रेस्तरां या उसके आसपास प्रतीक्षा करें। जब ऑर्डर पिकअप के लिए तैयार होगा, तो आपको सूचित किया जाएगा।",
@@ -301,27 +318,33 @@ const Map<String, String> hiIN = {
   "Payment is Not completed": "भुगतान पूरा नहीं हुआ है",
   "Delivery Complete": "डिलीवरी पूरी हुई",
   "Join Our -Delivery Heros": "हमारे -डिलीवरी हीरो से जुड़ें",
-  "Deliver food and make customers happy while maximizing your earnings.": "भोजन वितरित करें और ग्राहकों को खुश करें, साथ ही अपनी कमाई को अधिकतम करें।",
+  "Deliver food and make customers happy while maximizing your earnings.":
+      "भोजन वितरित करें और ग्राहकों को खुश करें, साथ ही अपनी कमाई को अधिकतम करें।",
   "Easy -Navigation": "आसान -नेविगेशन",
-  "Effortlessly find the best routes with our easy-to-use navigation system.": "हमारी आसान-से-उपयोग करने वाली नेविगेशन प्रणाली के साथ सर्वोत्तम मार्ग आसानी से खोजें।",
+  "Effortlessly find the best routes with our easy-to-use navigation system.":
+      "हमारी आसान-से-उपयोग करने वाली नेविगेशन प्रणाली के साथ सर्वोत्तम मार्ग आसानी से खोजें।",
   "Easy -Documents Upload": "आसान -दस्तावेज़ अपलोड",
-  "Submit your documents effortlessly with our easy upload feature.": "हमारी आसान अपलोड सुविधा के साथ अपने दस्तावेज़ सहजता से जमा करें।",
+  "Submit your documents effortlessly with our easy upload feature.":
+      "हमारी आसान अपलोड सुविधा के साथ अपने दस्तावेज़ सहजता से जमा करें।",
   "Deliver Faster, Smarter, and Easier.": "तेज़, स्मार्ट और आसान डिलीवरी करें।",
   "Continue with Google": "Google के साथ जारी रखें",
   "Continue with Apple": "Apple के साथ जारी रखें",
   "Select Language": "भाषा चुनें",
-  "Choose your preferred language for the app interface.": "ऐप इंटरफ़ेस के लिए अपनी पसंदीदा भाषा चुनें।",
+  "Choose your preferred language for the app interface.":
+      "ऐप इंटरफ़ेस के लिए अपनी पसंदीदा भाषा चुनें।",
   "Invalid Phone Number": "अमान्य फ़ोन नंबर",
   "Multiple Time Request": "एक से अधिक बार अनुरोध",
   "something went wrong!": "कुछ गलत हो गया!",
   "Something Went Wrong": "कुछ गलत हो गया",
   "Please Wait..": "कृपया प्रतीक्षा करें..",
-  "Unable to Log In?  Please Contact the Admin for Assistance": "लॉग इन करने में असमर्थ? सहायता के लिए कृपया व्यवस्थापक से संपर्क करें",
+  "Unable to Log In?  Please Contact the Admin for Assistance":
+      "लॉग इन करने में असमर्थ? सहायता के लिए कृपया व्यवस्थापक से संपर्क करें",
   "This Account doesn't match with this app": "यह खाता इस ऐप से मेल नहीं खाता",
   "Get OTP": "OTP प्राप्त करें",
   "Please enter a valid number": "कृपया एक वैध नंबर दर्ज करें",
   "Enter Your Mobile Number": "अपना मोबाइल नंबर दर्ज करें",
-  "Provide your mobile number for order updates.": "ऑर्डर अपडेट के लिए अपना मोबाइल नंबर प्रदान करें।",
+  "Provide your mobile number for order updates.":
+      "ऑर्डर अपडेट के लिए अपना मोबाइल नंबर प्रदान करें।",
   "Resend OTP": "OTP पुनः भेजें",
   "Didn’t received it? Retry in ": "नहीं मिला? पुनः प्रयास करें ",
   "Verify OTP": "OTP सत्यापित करें",
@@ -332,34 +355,42 @@ const Map<String, String> hiIN = {
   "Change Number": "नंबर बदलें",
   "Bank Detail deleted...!": "बैंक विवरण हटा दिया गया...!",
   "My Banks": "मेरे बैंक",
-  "View and manage your linked bank accounts for withdrawals and transactions.": "निकासी और लेन-देन के लिए अपने जुड़े हुए बैंक खातों को देखें और प्रबंधित करें।",
+  "View and manage your linked bank accounts for withdrawals and transactions.":
+      "निकासी और लेन-देन के लिए अपने जुड़े हुए बैंक खातों को देखें और प्रबंधित करें।",
   "Add New Bank": "नया बैंक जोड़ें",
   "Edit": "संपादित करें",
   "My Documents": "मेरे दस्तावेज़",
   "Documents": "दस्तावेज़",
   "Delete Document": "दस्तावेज़ हटाएं",
-  "Are you sure you want to delete this document?": "क्या आप वाकई इस दस्तावेज़ को हटाना चाहते हैं?",
+  "Are you sure you want to delete this document?":
+      "क्या आप वाकई इस दस्तावेज़ को हटाना चाहते हैं?",
   "Yes": "हाँ",
   "No": "नहीं",
   "Amount added to your wallet.": "आपके वॉलेट में जोड़ी गई राशि.",
-  "Something went wrong. Please contact support.": "कुछ गड़बड़ हो गई है। कृपया सहायता से संपर्क करें।",
+  "Something went wrong. Please contact support.":
+      "कुछ गड़बड़ हो गई है। कृपया सहायता से संपर्क करें।",
   "Payment completed successfully.": "भुगतान सफलतापूर्वक पूरा हुआ.",
   "Payment processed successfully.": "भुगतान सफलतापूर्वक संसाधित हुआ",
   "Payment failed or was canceled.": "भुगतान विफल हो गया या रद्द कर दिया गया.",
-  "Transaction failed. Please try again.": "लेन-देन विफल हुआ। कृपया पुनः प्रयास करें।",
+  "Transaction failed. Please try again.":
+      "लेन-देन विफल हुआ। कृपया पुनः प्रयास करें।",
   "Payment processed successfully ": "भुगतान सफलतापूर्वक संसाधित हुआ",
   "Payment failed!": "भुगतान विफल!",
   "Transaction error occurred.": "लेन-देन में त्रुटि हुई",
-  " Unable to process the request. Please try again.": "अनुरोध संसाधित करने में असमर्थ. कृपया पुनः प्रयास करें.",
+  " Unable to process the request. Please try again.":
+      "अनुरोध संसाधित करने में असमर्थ. कृपया पुनः प्रयास करें.",
   "My Wallet": "मेरा वॉलेट",
-  "Manage your earnings and transactions in one place.": "अपनी कमाई और लेन-देन को एक ही स्थान पर प्रबंधित करें।",
+  "Manage your earnings and transactions in one place.":
+      "अपनी कमाई और लेन-देन को एक ही स्थान पर प्रबंधित करें।",
   "Withdraw": "निकासी करें",
   "Add Money": "पैसे जोड़ें",
   "No Data View": "कोई डेटा उपलब्ध नहीं",
   "No Data": "कोई डेटा नहीं",
-  "View the full details of the customer’s order below.": "नीचे ग्राहक के ऑर्डर का पूरा विवरण देखें।",
+  "View the full details of the customer’s order below.":
+      "नीचे ग्राहक के ऑर्डर का पूरा विवरण देखें।",
   "Order ID": "ऑर्डर आईडी",
-  "Stay updated with the latest offers, order updates, and important notifications.": "नवीनतम ऑफ़र, ऑर्डर अपडेट और महत्वपूर्ण सूचनाओं के साथ अपडेट रहें।",
+  "Stay updated with the latest offers, order updates, and important notifications.":
+      "नवीनतम ऑफ़र, ऑर्डर अपडेट और महत्वपूर्ण सूचनाओं के साथ अपडेट रहें।",
   "No Available Notification": "कोई उपलब्ध सूचना नहीं",
   "Date": "तारीख",
   "Customer Details": "ग्राहक विवरण",
@@ -368,7 +399,8 @@ const Map<String, String> hiIN = {
   "Customer Not add review": "ग्राहक ने समीक्षा नहीं जोड़ी",
   "New Order": "नया ऑर्डर",
   "Orders": "ऑर्डर",
-  "Track your order history and stay updated on your current deliveries.": "अपने ऑर्डर इतिहास को ट्रैक करें और अपनी वर्तमान डिलीवरी पर अपडेट रहें।",
+  "Track your order history and stay updated on your current deliveries.":
+      "अपने ऑर्डर इतिहास को ट्रैक करें और अपनी वर्तमान डिलीवरी पर अपडेट रहें।",
   "Koolbox": "Koolbox",
   "Quick Bites, Big Delights": "त्वरित स्नैक्स, बड़ी खुशियाँ",
   "Notifications": "सूचनाएं",
@@ -377,10 +409,12 @@ const Map<String, String> hiIN = {
   "App Settings": "ऐप सेटिंग्स",
   "Language": "भाषा",
   "Dark Mode": "डार्क मोड",
-  "Logging out will require you to sign in again to access your account.": "साइन आउट करने पर आपको अपने खाते तक पहुंचने के लिए फिर से साइन इन करना होगा।",
+  "Logging out will require you to sign in again to access your account.":
+      "साइन आउट करने पर आपको अपने खाते तक पहुंचने के लिए फिर से साइन इन करना होगा।",
   "Log out": "साइन आउट करें",
   "Order Rejected": "आदेश अस्वीकृत",
-  "Your order has been Rejected. The request has been removed from your list.": "आपका आदेश अस्वीकार कर दिया गया है। अनुरोध को आपकी सूची से हटा दिया गया है।",
+  "Your order has been Rejected. The request has been removed from your list.":
+      "आपका आदेश अस्वीकार कर दिया गया है। अनुरोध को आपकी सूची से हटा दिया गया है।",
   "Back to home": "मुख्य पृष्ठ पर वापस जाएं",
   "My Bank": "मेरा बैंक",
   "Order Statement": "आदेश विवरण",
@@ -401,13 +435,16 @@ const Map<String, String> hiIN = {
   "Continue with mobile number": "मोबाइल नंबर जारी रखें",
   "Create account": "खाता बनाएँ",
   "Forgot Your Password?": "अपना पासवर्ड भूल गए?",
-  "Enter the email to recover the password": "पासवर्ड पुनर्प्राप्त करने के लिए ईमेल दर्ज करें",
+  "Enter the email to recover the password":
+      "पासवर्ड पुनर्प्राप्त करने के लिए ईमेल दर्ज करें",
   "Back to Sign In": "वापस साइन इन करें",
   "Didn’t have an account? ": "क्या आपके पास खाता नहीं है?",
-  "Forgot password link send successfully": "पासवर्ड भूल गए लिंक सफलतापूर्वक भेजा गया",
+  "Forgot password link send successfully":
+      "पासवर्ड भूल गए लिंक सफलतापूर्वक भेजा गया",
   "Please enter a valid email": "कृपया एक मान्य ईमेल दर्ज करें",
   "Please enter mobile number": "कृपया मोबाइल नंबर दर्ज करें",
-  "Minimum password length should be 6": "पासवर्ड की न्यूनतम लंबाई 6 होनी चाहिए",
+  "Minimum password length should be 6":
+      "पासवर्ड की न्यूनतम लंबाई 6 होनी चाहिए",
   "Confirm password is required.": "पासवर्ड की पुष्टि करना आवश्यक है।",
   "Login to manage your Account.": "अपना खाता प्रबंधित करने के लिए लॉगिन करें।",
   "Login Successful!": "लॉगिन सफल!",
@@ -415,11 +452,16 @@ const Map<String, String> hiIN = {
   "Invalid Email & Password": "अमान्य ईमेल और पासवर्ड",
   "This email is already in use.": "यह ईमेल पहले से उपयोग में है।",
   "Please enter a valid email address.": "कृपया एक मान्य ईमेल पता दर्ज करें।",
-  "The password is too weak. Try using a stronger password.": "पासवर्ड बहुत कमज़ोर है। एक मजबूत पासवर्ड का उपयोग करने का प्रयास करें।",
-  "Unexpected error during registration.": "पंजीकरण के दौरान अप्रत्याशित त्रुटि।",
-  "Registration failed. Please try again.": "पंजीकरण विफल। कृपया पुनः प्रयास करें।",
-  "Something went wrong. Please try again later.": "कुछ गलत हो गया। कृपया बाद में पुनः प्रयास करें।",
-  "Please enter the Verification code, we sent to": "कृपया सत्यापन कोड दर्ज करें, जो हमने भेजा है",
+  "The password is too weak. Try using a stronger password.":
+      "पासवर्ड बहुत कमज़ोर है। एक मजबूत पासवर्ड का उपयोग करने का प्रयास करें।",
+  "Unexpected error during registration.":
+      "पंजीकरण के दौरान अप्रत्याशित त्रुटि।",
+  "Registration failed. Please try again.":
+      "पंजीकरण विफल। कृपया पुनः प्रयास करें।",
+  "Something went wrong. Please try again later.":
+      "कुछ गलत हो गया। कृपया बाद में पुनः प्रयास करें।",
+  "Please enter the Verification code, we sent to":
+      "कृपया सत्यापन कोड दर्ज करें, जो हमने भेजा है",
   "No Reviews Found": "कोई समीक्षा नहीं मिली",
   "Refer & Earn": "रेफ़र करें और कमाएँ",
   "Create Your Referral Code": "अपना रेफ़रल कोड बनाएँ",
@@ -433,31 +475,41 @@ const Map<String, String> hiIN = {
   "Copied": "कॉपी किया गया",
   "How it Works": "यह कैसे काम करता है",
   "Refer Friends": "दोस्तों को रेफ़र करें",
-  "Invite friends and family to join the app and experience our services.": "दोस्तों और परिवार को ऐप में शामिल होने और हमारी सेवाओं का अनुभव करने के लिए आमंत्रित करें।",
+  "Invite friends and family to join the app and experience our services.":
+      "दोस्तों और परिवार को ऐप में शामिल होने और हमारी सेवाओं का अनुभव करने के लिए आमंत्रित करें।",
   "Earn Credits": "क्रेडिट कमाएँ",
-  "Get app credits for every friend who signs up with your code.": "हर उस दोस्त के लिए ऐप क्रेडिट पाएं जो आपके कोड से साइन अप करता है।",
+  "Get app credits for every friend who signs up with your code.":
+      "हर उस दोस्त के लिए ऐप क्रेडिट पाएं जो आपके कोड से साइन अप करता है।",
   "Refer Now": "अभी रेफ़र करें",
   "Pickup Point": "पिकअप पॉइंट",
   "Weekly": "साप्ताहिक",
   "From Last": "पिछले से",
-  "Something went wrong while picking the image.": "इमेज चुनते समय कुछ गड़बड़ हो गई।",
-  "Something went wrong. Please try again.": "कुछ गड़बड़ हो गई। कृपया पुनः प्रयास करें।",
-  "Failed to load restaurant or customer data.": "रेस्टोरेंट या ग्राहक डेटा लोड करने में विफल।",
+  "Something went wrong while picking the image.":
+      "इमेज चुनते समय कुछ गड़बड़ हो गई।",
+  "Something went wrong. Please try again.":
+      "कुछ गड़बड़ हो गई। कृपया पुनः प्रयास करें।",
+  "Failed to load restaurant or customer data.":
+      "रेस्टोरेंट या ग्राहक डेटा लोड करने में विफल।",
   "Failed to add marker:": "मार्कर जोड़ने में विफल:",
   "Failed to load marker icons:": "मार्कर आइकन लोड करने में विफल:",
-  "Background location permission denied.": "पृष्ठभूमि स्थान की अनुमति अस्वीकृत।",
+  "Background location permission denied.":
+      "पृष्ठभूमि स्थान की अनुमति अस्वीकृत।",
   "Location permission denied.": "स्थान की अनुमति अस्वीकृत।",
   "Please enable location services.": "कृपया स्थान सेवाएँ सक्षम करें।",
-  "Something went wrong while processing wallet transaction.": "वॉलेट लेनदेन संसाधित करते समय कुछ गड़बड़ हो गई।",
+  "Something went wrong while processing wallet transaction.":
+      "वॉलेट लेनदेन संसाधित करते समय कुछ गड़बड़ हो गई।",
   "Get Next Order": "अगला ऑर्डर प्राप्त करें",
-  "Thank you! The order has been successfully delivered to the customer.": "धन्यवाद! ऑर्डर ग्राहक को सफलतापूर्वक वितरित कर दिया गया है।",
+  "Thank you! The order has been successfully delivered to the customer.":
+      "धन्यवाद! ऑर्डर ग्राहक को सफलतापूर्वक वितरित कर दिया गया है।",
   "Order Delivered": "ऑर्डर वितरित हो गया",
   "Account Deleted Successfully..": "खाता सफलतापूर्वक हटा दिया गया..",
-  "Your account will be deleted permanently. Your Data will not be Restored Again.": "आपका खाता स्थायी रूप से हटा दिया जाएगा। आपका डेटा फिर से पुनर्स्थापित नहीं किया जाएगा।",
+  "Your account will be deleted permanently. Your Data will not be Restored Again.":
+      "आपका खाता स्थायी रूप से हटा दिया जाएगा। आपका डेटा फिर से पुनर्स्थापित नहीं किया जाएगा।",
   "Accept in": "स्वीकार करें",
   "Reject": "अस्वीकार करें",
   "Payment Type": "भुगतान प्रकार",
-  "Not enough balance in your wallet. Minimum amount required is not met.": "आपके वॉलेट में पर्याप्त राशि नहीं है। आवश्यक न्यूनतम राशि पूरी नहीं हुई है।",
+  "Not enough balance in your wallet. Minimum amount required is not met.":
+      "आपके वॉलेट में पर्याप्त राशि नहीं है। आवश्यक न्यूनतम राशि पूरी नहीं हुई है।",
   "Note: ": "टिप्पणी:",
   "Insufficient Wallet Balance": "वॉलेट में पर्याप्त बैलेंस नहीं",
   "Your Location To Drop Point: ": "आपका ड्रॉप पॉइंट का स्थान:",
@@ -467,37 +519,49 @@ const Map<String, String> hiIN = {
   "Apple Sign-in Failed": "Apple साइन-इन विफल",
   "Apple sign-in failed. Try again.": "Apple साइन-इन विफल। पुनः प्रयास करें।",
   "Skip": "छोड़ें",
-  "Invalid credentials. Please try again.": "अमान्य क्रेडेंशियल। कृपया पुनः प्रयास करें।",
+  "Invalid credentials. Please try again.":
+      "अमान्य क्रेडेंशियल। कृपया पुनः प्रयास करें।",
   "The email address is not valid.": "ईमेल पता मान्य नहीं है।",
-  "This user account has been disabled.": "यह उपयोगकर्ता खाता अक्षम कर दिया गया है।",
+  "This user account has been disabled.":
+      "यह उपयोगकर्ता खाता अक्षम कर दिया गया है।",
   "No account found for this email.": "इस ईमेल के लिए कोई खाता नहीं मिला।",
-  "Incorrect password. Please try again.": "गलत पासवर्ड। कृपया पुनः प्रयास करें।",
-  "Too many login attempts. Please try again later.": "बहुत अधिक लॉगिन प्रयास। कृपया बाद में पुनः प्रयास करें।",
+  "Incorrect password. Please try again.":
+      "गलत पासवर्ड। कृपया पुनः प्रयास करें।",
+  "Too many login attempts. Please try again later.":
+      "बहुत अधिक लॉगिन प्रयास। कृपया बाद में पुनः प्रयास करें।",
   "Login Failed": "लॉगिन विफल",
   "Or": "या",
   "Image compression failed.": "छवि संपीड़न विफल।",
   "Upload Document": "दस्तावेज़ अपलोड करें",
   "Failed to upload image:": "छवि अपलोड करने में विफल:",
   "Something went wrong:": "कुछ गलत हो गया:",
-  "An error occurred. Please try again.": "एक त्रुटि हुई। कृपया पुनः प्रयास करें।",
-  "Failed to initiate payment. Please try again.": "भुगतान शुरू करने में विफल। कृपया पुनः प्रयास करें।",
+  "An error occurred. Please try again.":
+      "एक त्रुटि हुई। कृपया पुनः प्रयास करें।",
+  "Failed to initiate payment. Please try again.":
+      "भुगतान शुरू करने में विफल। कृपया पुनः प्रयास करें।",
   "Payment unsuccessful!": "भुगतान असफल!",
   "Failed to add amount to wallet.": "वॉलेट में राशि जोड़ने में विफल।",
   "Recommended": "अनुशंसित",
   "Min. Add money amount will be a": "न्यूनतम राशि जोड़ें",
-  "Top up your wallet by adding funds from your bank account or card.": "अपने बैंक खाते या कार्ड से धनराशि जोड़कर अपने वॉलेट को टॉप अप करें।",
-  "Unable to process the request. Please try again.": "अनुरोध संसाधित नहीं किया जा सका। कृपया पुनः प्रयास करें।",
-  "Your wallet has been successfully topped up with the added funds.": "आपके वॉलेट में जोड़ी गई धनराशि सफलतापूर्वक टॉप अप कर दी गई है।",
+  "Top up your wallet by adding funds from your bank account or card.":
+      "अपने बैंक खाते या कार्ड से धनराशि जोड़कर अपने वॉलेट को टॉप अप करें।",
+  "Unable to process the request. Please try again.":
+      "अनुरोध संसाधित नहीं किया जा सका। कृपया पुनः प्रयास करें।",
+  "Your wallet has been successfully topped up with the added funds.":
+      "आपके वॉलेट में जोड़ी गई धनराशि सफलतापूर्वक टॉप अप कर दी गई है।",
   "Select a payment method.": "कोई भुगतान विधि चुनें।",
-  "Please enter at least the minimum amount.": "कृपया कम से कम न्यूनतम राशि दर्ज करें।",
-  "Minimum amount required is not met.": "आवश्यक न्यूनतम राशि पूरी नहीं हुई है।",
+  "Please enter at least the minimum amount.":
+      "कृपया कम से कम न्यूनतम राशि दर्ज करें।",
+  "Minimum amount required is not met.":
+      "आवश्यक न्यूनतम राशि पूरी नहीं हुई है।",
   "Payment Method": "भुगतान विधि",
   "Money Added Successfully!": "राशि सफलतापूर्वक जोड़ दी गई!",
   "Your withdrawal request has been processed successfully. The amount will be credited to your bank account shortly.":
       "आपका निकासी अनुरोध सफलतापूर्वक संसाधित हो गया है। राशि शीघ्र ही आपके बैंक खाते में जमा कर दी जाएगी।",
   "Withdrawal Successful!": "निकासी सफल!",
   "Enter Withdraw Amount": "निकासी राशि दर्ज करें",
-  "Enter the amount you wish to withdraw from your wallet.": "वह राशि दर्ज करें जो आप अपने वॉलेट से निकालना चाहते हैं।",
+  "Enter the amount you wish to withdraw from your wallet.":
+      "वह राशि दर्ज करें जो आप अपने वॉलेट से निकालना चाहते हैं।",
   "Withdraw Amount": "निकासी राशि",
   "Min. Withdrawal amount will be a": "न्यूनतम निकासी राशि होगी",
   "Select Bank": "बैंक चुनें",
@@ -505,7 +569,8 @@ const Map<String, String> hiIN = {
   "Minimum withdrawal amount not met.": "न्यूनतम निकासी राशि पूरी नहीं हुई।",
   "Restaurant Details": "रेस्टोरेंट का विवरण",
   "Please enter a note.": "कृपया एक नोट दर्ज करें।",
-  "Not enough balance in your wallet. Minimum amount is": "आपके वॉलेट में पर्याप्त बैलेंस नहीं है। न्यूनतम राशि है",
+  "Not enough balance in your wallet. Minimum amount is":
+      "आपके वॉलेट में पर्याप्त बैलेंस नहीं है। न्यूनतम राशि है",
   "No New Order Found": "कोई नया ऑर्डर नहीं मिला",
   "Passwords do not match": "पासवर्ड मेल नहीं खाते",
   "Please confirm your password": "कृपया अपना पासवर्ड सत्यापित करें",
@@ -516,13 +581,18 @@ const Map<String, String> hiIN = {
   "Please enter your first name": "कृपया अपना पहला नाम दर्ज करें",
   "Enter Refer Code": "रेफ़र कोड दर्ज करें",
   "Refer Code": "संदर्भ कोड",
-  "Upload required legal document images": "आवश्यक कानूनी दस्तावेज़ चित्र अपलोड करें",
-  "Access to your account has been disabled. please contact to the admin.": "आपके खाते तक पहुँच अक्षम कर दी गई है। कृपया व्यवस्थापक से संपर्क करें।",
+  "Upload required legal document images":
+      "आवश्यक कानूनी दस्तावेज़ चित्र अपलोड करें",
+  "Access to your account has been disabled. please contact to the admin.":
+      "आपके खाते तक पहुँच अक्षम कर दी गई है। कृपया व्यवस्थापक से संपर्क करें।",
   "Your Account Has Been Disabled": "आपका खाता अक्षम कर दिया गया है",
   "Select Date": "दिनांक चुनें",
-  "Failed to generate report. Please try again.": "रिपोर्ट जनरेट करने में विफल। कृपया पुनः प्रयास करें।",
-  "No data found for the selected date range.": "चयनित दिनांक सीमा के लिए कोई डेटा नहीं मिला।",
-  "wallet_balance_message": "आपका वॉलेट बैलेंस वर्तमान में @amount है। नए ऑर्डर स्वीकार करने के लिए आपके पास पॉजिटिव बैलेंस होना ज़रूरी है।",
+  "Failed to generate report. Please try again.":
+      "रिपोर्ट जनरेट करने में विफल। कृपया पुनः प्रयास करें।",
+  "No data found for the selected date range.":
+      "चयनित दिनांक सीमा के लिए कोई डेटा नहीं मिला।",
+  "wallet_balance_message":
+      "आपका वॉलेट बैलेंस वर्तमान में @amount है। नए ऑर्डर स्वीकार करने के लिए आपके पास पॉजिटिव बैलेंस होना ज़रूरी है।",
   "Order Amount Credited": "ऑर्डर राशि क्रेडिट की गई",
   "Admin Commission Debited": "एडमिन कमीशन डेबिट किया गया",
   "Delivery Charge": "डिलीवरी शुल्क",
@@ -540,7 +610,8 @@ const Map<String, String> hiIN = {
   "Product Issue": "उत्पाद समस्या",
   "choose Image": "चित्र चुनें",
   "No support tickets found": "कोई सहायता टिकट नहीं मिला",
-  "View and manage all your support conversations in one place.": "अपनी सभी सहायता वार्ताओं को एक ही स्थान पर देखें और प्रबंधित करें।",
+  "View and manage all your support conversations in one place.":
+      "अपनी सभी सहायता वार्ताओं को एक ही स्थान पर देखें और प्रबंधित करें।",
   "All Support Tickets": "सभी सहायता टिकट",
   "CHAT WITH US": "हमसे चैट करें",
   "No conversation found": "कोई वार्ता नहीं मिली",
@@ -550,12 +621,15 @@ const Map<String, String> hiIN = {
   "Type here..": "यहाँ टाइप करें...",
   "Help & Support": "सहायता और समर्थन",
   "RECENT ORDER": "हालिया ऑर्डर",
-  "No recent completed orders available": "हाल ही में पूरे हुए कोई ऑर्डर उपलब्ध नहीं हैं।",
-  "Get assistance with your orders, payments, deliveries, and account-related queries.": "अपने ऑर्डर, भुगतान, डिलीवरी और खाता संबंधी प्रश्नों के लिए सहायता प्राप्त करें।",
+  "No recent completed orders available":
+      "हाल ही में पूरे हुए कोई ऑर्डर उपलब्ध नहीं हैं।",
+  "Get assistance with your orders, payments, deliveries, and account-related queries.":
+      "अपने ऑर्डर, भुगतान, डिलीवरी और खाता संबंधी प्रश्नों के लिए सहायता प्राप्त करें।",
   "Help": "सहायता",
   "Issues with Previous Orders": "पिछले ऑर्डर से संबंधित समस्याएं",
   "CONVERSATION ARCHIVE": "बातचीत संग्रह",
-  "We're here to help you with any issues or questions you may have.": "हम आपकी किसी भी समस्या या प्रश्न में सहायता करने के लिए यहां हैं।",
+  "We're here to help you with any issues or questions you may have.":
+      "हम आपकी किसी भी समस्या या प्रश्न में सहायता करने के लिए यहां हैं।",
   "PAST CONVERSATIONS": "पिछली बातचीत",
   "To provide food delivery services smoothly, we need access to the following on your device.":
       "भोजन वितरण सेवाएं सुचारू रूप से प्रदान करने के लिए, हमें आपके डिवाइस पर निम्नलिखित जानकारी की आवश्यकता है।",
@@ -569,20 +643,25 @@ const Map<String, String> hiIN = {
           "• इसके बिना, सिस्टम यह नहीं जान सकता कि आप किन ऑर्डर को कुशलतापूर्वक स्वीकार कर सकते हैं।\n\n"
           "• लोकेशन से सिस्टम को रेस्टोरेंट या ग्राहक के सबसे नजदीक मौजूद ड्राइवरों को प्राथमिकता देने में मदद मिलती है, जिससे डिलीवरी की गति में सुधार होता है।",
   "Allow Permission": "अनुमति दें",
-  "All permissions granted and background mode enabled.": "सभी अनुमतियाँ प्रदान की गईं और पृष्ठभूमि मोड सक्षम है।",
-  "Background mode is not enabled. Please enable it in settings.": "पृष्ठभूमि मोड सक्षम नहीं है। कृपया इसे सेटिंग में सक्षम करें।",
+  "All permissions granted and background mode enabled.":
+      "सभी अनुमतियाँ प्रदान की गईं और पृष्ठभूमि मोड सक्षम है।",
+  "Background mode is not enabled. Please enable it in settings.":
+      "पृष्ठभूमि मोड सक्षम नहीं है। कृपया इसे सेटिंग में सक्षम करें।",
   "All permissions granted.": "सभी अनुमतियाँ प्रदान की गईं।",
   "Background location permission is denied. Please allow 'Always' access for full functionality.":
       "पृष्ठभूमि में स्थान खोजने की अनुमति अस्वीकृत है। पूर्ण कार्यक्षमता के लिए कृपया 'हमेशा' पहुँच की अनुमति दें।",
-  "Location services are disabled. Please turn on GPS to continue.": "स्थान सेवाएँ अक्षम हैं। कृपया जारी रखने के लिए GPS चालू करें।",
-  "Location permission denied. Please allow access to continue.": "स्थान अनुमति अस्वीकृत। कृपया जारी रखने के लिए पहुँच की अनुमति दें।",
+  "Location services are disabled. Please turn on GPS to continue.":
+      "स्थान सेवाएँ अक्षम हैं। कृपया जारी रखने के लिए GPS चालू करें।",
+  "Location permission denied. Please allow access to continue.":
+      "स्थान अनुमति अस्वीकृत। कृपया जारी रखने के लिए पहुँच की अनुमति दें।",
   "Close At: ": "यहां बंद करें:",
   "Open At: ": "यहां खोलें:",
   "Order ID: ": "आदेश कामतत्व:",
   "Opened on : ": "खुलने की तिथि:",
   "Closed on : ": "बंद रहने की तिथि:",
   "Language Changed Successfully.": "भाषा सफलतापूर्वक बदल दी गई है।",
-  "See what customers say about your delivery service, timing, and professionalism.": "अपने डिलीवरी सेवा, समय और पेशेवर रवैये के बारे में ग्राहकों की राय देखें।",
+  "See what customers say about your delivery service, timing, and professionalism.":
+      "अपने डिलीवरी सेवा, समय और पेशेवर रवैये के बारे में ग्राहकों की राय देखें।",
   "Tax & Other": "कर और अन्य",
   "Delivery Fee": "डिलीवरी शुल्क",
   "Item Total": "कुल राशि",
@@ -591,14 +670,18 @@ const Map<String, String> hiIN = {
       "कृपया ग्राहक द्वारा साझा किया गया 6 अंकों का ओटीपी दर्ज करें ताकि भोजन की सफल डिलीवरी की पुष्टि हो सके।",
   "Please enter 6 digit OTP": "कृपया 6 अंकों का ओटीपी दर्ज करें",
   "Invalid OTP": "अमान्य ओटीपी",
-  "Not enough balance in your wallet.": "आपके वॉलेट में पर्याप्त बैलेंस नहीं है।",
+  "Not enough balance in your wallet.":
+      "आपके वॉलेट में पर्याप्त बैलेंस नहीं है।",
   "Tax & Other Details": "कर और अन्य विवरण",
   "Platform Fee": "प्लेटफ़ॉर्म शुल्क",
   "Restaurant Packaging Fee": "रेस्तरां पैकेजिंग शुल्क",
-  "(Packaging may vary depending on the restaurant.)": "(पैकेजिंग रेस्तरां के अनुसार अलग-अलग हो सकती है।)",
+  "(Packaging may vary depending on the restaurant.)":
+      "(पैकेजिंग रेस्तरां के अनुसार अलग-अलग हो सकती है।)",
   "Delivery Zones": "डिलीवरी ज़ोन",
-  "Zone removed. Please select another zone to continue receiving orders.": "ज़ोन हटा दिया गया है। कृपया ऑर्डर प्राप्त करना जारी रखने के लिए कोई अन्य ज़ोन चुनें।",
-  "Manage your wallet balance and view your transaction history easily.": "अपने वॉलेट बैलेंस को मैनेज करें और अपने लेनदेन का इतिहास आसानी से देखें।",
+  "Zone removed. Please select another zone to continue receiving orders.":
+      "ज़ोन हटा दिया गया है। कृपया ऑर्डर प्राप्त करना जारी रखने के लिए कोई अन्य ज़ोन चुनें।",
+  "Manage your wallet balance and view your transaction history easily.":
+      "अपने वॉलेट बैलेंस को मैनेज करें और अपने लेनदेन का इतिहास आसानी से देखें।",
   "Account Created Successfully": "खाता सफलतापूर्वक बनाया गया",
   "Your account has been created successfully. You can now continue and start using all the features of the app.":
       "आपका खाता सफलतापूर्वक बना दिया गया है। अब आप आगे बढ़ सकते हैं और ऐप की सभी सुविधाओं का उपयोग शुरू कर सकते हैं।",

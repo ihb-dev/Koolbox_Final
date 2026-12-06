@@ -1,4 +1,3 @@
-
 // ignore_for_file: depend_on_referenced_packages
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -13,7 +12,15 @@ class InboxModel {
   Timestamp? timestamp;
   bool? archive;
 
-  InboxModel({this.lastMessage, this.mediaUrl, this.senderId, this.receiverId, this.seen, this.type, this.timestamp, this.archive});
+  InboxModel(
+      {this.lastMessage,
+      this.mediaUrl,
+      this.senderId,
+      this.receiverId,
+      this.seen,
+      this.type,
+      this.timestamp,
+      this.archive});
 
   InboxModel.fromJson(Map<String, dynamic> json) {
     lastMessage = json['lastMessage'];

@@ -48,27 +48,52 @@ class IntroScreenPage extends StatelessWidget {
             decoration: BoxDecoration(
                 gradient: index == 0
                     ? LinearGradient(
-                        colors: themeChange.isDarkTheme() ? [const Color(0xff180202), const Color(0xff09090B)] : [const Color(0xffFDE7E7), const Color(0xffFAFAFA)],
+                        colors: themeChange.isDarkTheme()
+                            ? [const Color(0xff180202), const Color(0xff09090B)]
+                            : [
+                                const Color(0xffFDE7E7),
+                                const Color(0xffFAFAFA)
+                              ],
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter)
                     : index == 1
                         ? LinearGradient(
-                            colors: themeChange.isDarkTheme() ? [const Color(0xff04150E), const Color(0xff09090B)] : [const Color(0xffEAFBF3), const Color(0xffFAFAFA)],
+                            colors: themeChange.isDarkTheme()
+                                ? [
+                                    const Color(0xff04150E),
+                                    const Color(0xff09090B)
+                                  ]
+                                : [
+                                    const Color(0xffEAFBF3),
+                                    const Color(0xffFAFAFA)
+                                  ],
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter)
                         : index == 2
                             ? LinearGradient(
-                                colors: themeChange.isDarkTheme() ? [const Color(0xff00171A), const Color(0xff09090B)] : [const Color(0xffE5FCFF), const Color(0xffFAFAFA)],
+                                colors: themeChange.isDarkTheme()
+                                    ? [
+                                        const Color(0xff00171A),
+                                        const Color(0xff09090B)
+                                      ]
+                                    : [
+                                        const Color(0xffE5FCFF),
+                                        const Color(0xffFAFAFA)
+                                      ],
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter)
-                            : const LinearGradient(colors: [Color(0xffE6FEF1), Color(0xffFAFAFA)], begin: Alignment.topCenter, end: Alignment.bottomCenter)),
+                            : const LinearGradient(
+                                colors: [Color(0xffE6FEF1), Color(0xffFAFAFA)],
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter)),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 index != 0
                     ? Padding(
-                        padding: paddingEdgeInsets(horizontal: 16, vertical: 30),
+                        padding:
+                            paddingEdgeInsets(horizontal: 16, vertical: 30),
                         child: GestureDetector(
                           onTap: () {
                             index = index - 1;
@@ -77,7 +102,9 @@ class IntroScreenPage extends StatelessWidget {
                           child: Container(
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey1000
+                                  : AppThemeData.grey50,
                             ),
                             width: 40,
                             height: 40,
@@ -86,14 +113,17 @@ class IntroScreenPage extends StatelessWidget {
                               child: Icon(
                                 Icons.arrow_back_ios_new,
                                 size: 20,
-                                color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey100
+                                    : AppThemeData.grey900,
                               ),
                             ),
                           ),
                         ),
                       )
                     : Padding(
-                        padding: paddingEdgeInsets(horizontal: 16, vertical: 30),
+                        padding:
+                            paddingEdgeInsets(horizontal: 16, vertical: 30),
                         child: SizedBox(
                           height: 34,
                           width: 34,
@@ -104,19 +134,28 @@ class IntroScreenPage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      TextCustom(title:title, fontSize: 28, fontFamily: FontFamily.bold, color: textColor).paddingOnly(left: 16, right: 16),
+                      TextCustom(
+                              title: title,
+                              fontSize: 28,
+                              fontFamily: FontFamily.bold,
+                              color: textColor)
+                          .paddingOnly(left: 16, right: 16),
                       const SizedBox(height: 7),
-                      TextCustom(title:
-                        body,
+                      TextCustom(
+                        title: body,
                         textAlign: TextAlign.start,
                         fontFamily: FontFamily.light,
                         fontSize: 16,
-                        color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey100
+                            : AppThemeData.grey1000,
                       ).paddingOnly(left: 16, right: 16),
                       spaceH(height: 18),
                       Center(
                         child: CachedNetworkImage(
-                          imageUrl: themeChange.isDarkTheme() ? imageDarkMode : imageLightMode,
+                          imageUrl: themeChange.isDarkTheme()
+                              ? imageDarkMode
+                              : imageLightMode,
                           height: 390,
                           width: 408,
                           fit: BoxFit.fill,
@@ -131,10 +170,15 @@ class IntroScreenPage extends StatelessWidget {
                             child: RoundShapeButton(
                                 size: Size(0, ScreenSize.height(6, context)),
                                 title: "Skip".tr,
-                                buttonColor: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey300,
-                                buttonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.textBlack,
+                                buttonColor: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey700
+                                    : AppThemeData.grey300,
+                                buttonTextColor: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey50
+                                    : AppThemeData.textBlack,
                                 onTap: () {
-                                  Preferences.setBoolean(Preferences.isFinishOnBoardingKey, true);
+                                  Preferences.setBoolean(
+                                      Preferences.isFinishOnBoardingKey, true);
                                   Get.offAll(() => LandingScreenView());
                                 }).paddingOnly(left: 16),
                           ),
@@ -146,8 +190,11 @@ class IntroScreenPage extends StatelessWidget {
                                 buttonColor: AppThemeData.primary300,
                                 buttonTextColor: AppThemeData.primaryWhite,
                                 onTap: () {
-                                  if (index == controller.onboardingList.length - 1) {
-                                    Preferences.setBoolean(Preferences.isFinishOnBoardingKey, true);
+                                  if (index ==
+                                      controller.onboardingList.length - 1) {
+                                    Preferences.setBoolean(
+                                        Preferences.isFinishOnBoardingKey,
+                                        true);
                                     Get.offAll(() => LandingScreenView());
                                   } else {
                                     index = index + 1;

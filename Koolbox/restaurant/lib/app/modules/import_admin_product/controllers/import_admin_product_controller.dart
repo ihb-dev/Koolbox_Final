@@ -48,7 +48,8 @@ class ImportAdminProductController extends GetxController {
   Future<void> load() async {
     isLoading.value = true;
     try {
-      final data = await FireStoreUtils.getAdminProductList(searchQuery: searchQuery.value);
+      final data = await FireStoreUtils.getAdminProductList(
+          searchQuery: searchQuery.value);
       products.assignAll(data);
       // Load the product-wise tax pool alongside products so the pre-import
       // dialog has them ready. Only needed when the global mode is product.
@@ -60,7 +61,8 @@ class ImportAdminProductController extends GetxController {
           taxOptions.clear();
         }
       } catch (e, stack) {
-        developer.log("Error loading tax mode / product-wise tax pool:", error: e, stackTrace: stack);
+        developer.log("Error loading tax mode / product-wise tax pool:",
+            error: e, stackTrace: stack);
       }
     } finally {
       isLoading.value = false;
@@ -101,20 +103,22 @@ class ImportAdminProductController extends GetxController {
 
   void clearSelection() => selectedIds.clear();
 
-  /// Save every selected admin product into this restaurant's menu as a fresh
-  /// product (new id, current vendorId). Decrements the owner's subscription
-  /// product quota by the same count when applicable. Pops with `true` when
-  /// at least one row was saved so the caller refreshes.
+  /// Save every selected admin product through the server-authoritative
+  /// product creation callable. The server enforces and decrements quota
+  /// atomically for each successful product. Pops with `true` after any save.
   Future<void> importSelected() async {
     if (selectedIds.isEmpty || isImporting.value) return;
 
     final vendor = Constant.vendorModel;
     if (vendor == null || vendor.id == null || vendor.id!.isEmpty) {
-      ShowToastDialog.toast("Please add your restaurant first before importing.".tr);
+      ShowToastDialog.toast(
+          "Please add your restaurant first before importing.".tr);
       return;
     }
 
-    final selected = products.where((p) => p.id != null && selectedIds.contains(p.id)).toList();
+    final selected = products
+        .where((p) => p.id != null && selectedIds.contains(p.id))
+        .toList();
     if (selected.isEmpty) return;
 
     // Subscription quota gate — matches the single-add flow's semantics.
@@ -129,7 +133,8 @@ class ImportAdminProductController extends GetxController {
       final remaining = int.tryParse(remainingRaw) ?? 0;
       if (remaining < selected.length) {
         ShowToastDialog.toast(
-          "You can only add $remaining more product(s) on your plan. Unselect some items or upgrade.".tr,
+          "You can only add $remaining more product(s) on your plan. Unselect some items or upgrade."
+              .tr,
         );
         return;
       }
@@ -145,10 +150,8 @@ class ImportAdminProductController extends GetxController {
         if (ok) saved++;
       }
 
-      if (saved > 0 && countsAgainstQuota) {
-        final remaining = int.tryParse(remainingRaw) ?? 0;
-        owner.remainingProducts = (remaining - saved).toString();
-        await FireStoreUtils.updateOwner(owner);
+      if (saved > 0 && owner?.id != null) {
+        await FireStoreUtils.getOwnerProfile(owner!.id!);
       }
 
       ShowToastDialog.closeLoader();
@@ -156,7 +159,9 @@ class ImportAdminProductController extends GetxController {
       if (saved == selected.length) {
         ShowToastDialog.toast("Imported $saved product(s).".tr);
       } else if (saved > 0) {
-        ShowToastDialog.toast("Imported $saved of ${selected.length}. Some failed — please retry.".tr);
+        ShowToastDialog.toast(
+            "Imported $saved of ${selected.length}. Some failed — please retry."
+                .tr);
       } else {
         ShowToastDialog.toast("Import failed. Please try again.".tr);
       }
@@ -195,7 +200,10 @@ class ImportAdminProductController extends GetxController {
       preparationTime: src.preparationTime,
       addonsList: src.addonsList == null
           ? <AddonsModel>[]
-          : src.addonsList!.map((a) => AddonsModel(name: a.name, price: a.price, inStock: a.inStock ?? true)).toList(),
+          : src.addonsList!
+              .map((a) => AddonsModel(
+                  name: a.name, price: a.price, inStock: a.inStock ?? true))
+              .toList(),
       variationList: src.variationList == null
           ? <VariationModel>[]
           : src.variationList!
@@ -204,7 +212,10 @@ class ImportAdminProductController extends GetxController {
                     inStock: v.inStock ?? true,
                     optionList: v.optionList == null
                         ? <OptionModel>[]
-                        : v.optionList!.map((o) => OptionModel(name: o.name, price: o.price)).toList(),
+                        : v.optionList!
+                            .map((o) =>
+                                OptionModel(name: o.name, price: o.price))
+                            .toList(),
                   ))
               .toList(),
       likedUser: const [],

@@ -36,7 +36,9 @@ class LanguageScreenView extends GetView<LanguageScreenController> {
           decoration: BoxDecoration(
               gradient: LinearGradient(
                   stops: const [0.1, 0.3],
-                  colors: themeChange.isDarkTheme() ? [const Color(0xff1C1C22), const Color(0xff1C1C22)] : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
+                  colors: themeChange.isDarkTheme()
+                      ? [const Color(0xff1C1C22), const Color(0xff1C1C22)]
+                      : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter)),
           child: Scaffold(
@@ -56,7 +58,8 @@ class LanguageScreenView extends GetView<LanguageScreenController> {
                   buttonColor: AppThemeData.primary300,
                   buttonTextColor: AppThemeData.primaryWhite,
                   onTap: () async {
-                    LocalizationService().changeLocale(controller.selectedLanguage.value.code.toString());
+                    LocalizationService().changeLocale(
+                        controller.selectedLanguage.value.code.toString());
                     await Preferences.setString(
                       Preferences.languageCodeKey,
                       jsonEncode(controller.selectedLanguage.value.toJson()),
@@ -65,7 +68,7 @@ class LanguageScreenView extends GetView<LanguageScreenController> {
                     ShowToastDialog.toast("Language Changed Successfully.");
 
                     if (isFirstTime) {
-                      Get.offAll(const IntroScreenView());
+                      Get.offAll(() => IntroScreenView());
                     } else {
                       Get.back();
                     }
@@ -82,16 +85,22 @@ class LanguageScreenView extends GetView<LanguageScreenController> {
                       title: "Select Language".tr,
                       fontSize: 28,
                       maxLine: 2,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey100
+                          : AppThemeData.grey1000,
                       fontFamily: FontFamily.bold,
                       textAlign: TextAlign.start,
                     ),
                     spaceH(height: 2),
                     TextCustom(
-                      title: "Choose your preferred language for the app interface.".tr,
+                      title:
+                          "Choose your preferred language for the app interface."
+                              .tr,
                       fontSize: 16,
                       maxLine: 2,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey400
+                          : AppThemeData.grey600,
                       fontFamily: FontFamily.regular,
                       textAlign: TextAlign.start,
                     ),
@@ -101,12 +110,19 @@ class LanguageScreenView extends GetView<LanguageScreenController> {
                         : GridView.builder(
                             shrinkWrap: true,
                             physics: NeverScrollableScrollPhysics(),
-                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 16, mainAxisSpacing: 16, childAspectRatio: 2.5),
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 2,
+                                    crossAxisSpacing: 16,
+                                    mainAxisSpacing: 16,
+                                    childAspectRatio: 2.5),
                             itemCount: controller.languageList.length,
                             itemBuilder: (context, index) {
                               final bgColor = themeChange.isDarkTheme()
-                                  ? controller.darkModeColors[index % controller.darkModeColors.length]
-                                  : controller.lightModeColors[index % controller.lightModeColors.length];
+                                  ? controller.darkModeColors[
+                                      index % controller.darkModeColors.length]
+                                  : controller.lightModeColors[index %
+                                      controller.lightModeColors.length];
                               return Obx(
                                 () => Container(
                                   padding: EdgeInsets.only(left: 12),
@@ -116,23 +132,37 @@ class LanguageScreenView extends GetView<LanguageScreenController> {
                                   ),
                                   child: Center(
                                       child: RadioGroup<LanguageModel>(
-                                    groupValue: controller.selectedLanguage.value,
+                                    groupValue:
+                                        controller.selectedLanguage.value,
                                     onChanged: (value) {
-                                      controller.selectedLanguage.value = value!;
+                                      controller.selectedLanguage.value =
+                                          value!;
                                     },
                                     child: RadioListTile(
                                       dense: true,
                                       value: controller.languageList[index],
                                       contentPadding: EdgeInsets.zero,
-                                      controlAffinity: ListTileControlAffinity.trailing,
-                                      activeColor: controller.activeColor[index % controller.activeColor.length],
+                                      controlAffinity:
+                                          ListTileControlAffinity.trailing,
+                                      activeColor: controller.activeColor[
+                                          index %
+                                              controller.activeColor.length],
                                       title: TextCustom(
-                                        title: controller.languageList[index].name.toString(),
+                                        title: controller
+                                            .languageList[index].name
+                                            .toString(),
                                         fontSize: 16,
                                         textAlign: TextAlign.start,
                                         color: themeChange.isDarkTheme()
-                                            ? controller.textColorDarkMode[index % controller.textColorDarkMode.length]
-                                            : controller.textColorLightMode[index % controller.textColorLightMode.length],
+                                            ? controller.textColorDarkMode[
+                                                index %
+                                                    controller.textColorDarkMode
+                                                        .length]
+                                            : controller.textColorLightMode[
+                                                index %
+                                                    controller
+                                                        .textColorLightMode
+                                                        .length],
                                         fontFamily: FontFamily.medium,
                                       ),
                                     ),

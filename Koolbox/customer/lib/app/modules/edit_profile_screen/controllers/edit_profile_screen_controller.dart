@@ -14,7 +14,8 @@ class EditProfileScreenController extends GetxController {
   Rx<TextEditingController> firstNameController = TextEditingController().obs;
   Rx<TextEditingController> lastNameController = TextEditingController().obs;
   Rx<TextEditingController> emailController = TextEditingController().obs;
-  Rx<TextEditingController> mobileNumberController = TextEditingController().obs;
+  Rx<TextEditingController> mobileNumberController =
+      TextEditingController().obs;
   Rx<String?> countryCode = Constant.countryCode.obs;
   Rx<bool> isLoading = false.obs;
   RxString profileImage = "".obs;
@@ -39,7 +40,8 @@ class EditProfileScreenController extends GetxController {
 
   Future<void> updateProfile() async {
     ShowToastDialog.showLoader("Please Wait..".tr);
-    if (profileImage.value.isNotEmpty && Constant.hasValidUrl(profileImage.value) == false) {
+    if (profileImage.value.isNotEmpty &&
+        Constant.hasValidUrl(profileImage.value) == false) {
       profileImage.value = await Constant.uploadImageToFireStorage(
         File(profileImage.value),
         "profileImage/${FireStoreUtils.getCurrentUid()}",
@@ -59,9 +61,12 @@ class EditProfileScreenController extends GetxController {
     user.email = emailController.value.text;
     user.countryCode = countryCode.value;
     user.phoneNumber = mobileNumberController.value.text;
-    user.slug = Constant.fullNameString(firstNameController.value.text, lastNameController.value.text).toSlug(delimiter: "-");
+    user.slug = Constant.fullNameString(
+            firstNameController.value.text, lastNameController.value.text)
+        .toSlug(delimiter: "-");
     user.searchNameKeywords = Constant.generateKeywords(user.fullNameString());
-    user.searchEmailKeywords = Constant.generateKeywords(emailController.value.text);
+    user.searchEmailKeywords =
+        Constant.generateKeywords(emailController.value.text);
 
     final updatedUser = await FireStoreUtils.updateUser(user);
     if (updatedUser) {
@@ -81,7 +86,8 @@ class EditProfileScreenController extends GetxController {
   Future<void> pickFile({required ImageSource source}) async {
     isLoading.value = true;
     try {
-      XFile? image = await imagePicker.pickImage(source: source, imageQuality: 100);
+      XFile? image =
+          await imagePicker.pickImage(source: source, imageQuality: 100);
       if (image == null) return;
 
       Get.back();

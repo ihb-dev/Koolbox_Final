@@ -79,7 +79,7 @@ class AppPages {
   static final routes = [
     GetPage(
       name: _Paths.HOME,
-      page: () => const HomeView(),
+      page: () => HomeView(),
       binding: HomeBinding(),
     ),
     GetPage(
@@ -94,37 +94,37 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.SPLASH_SCREEN,
-      page: () => const SplashScreenView(),
+      page: () => SplashScreenView(),
       binding: SplashScreenBinding(),
     ),
     GetPage(
       name: _Paths.INTRO_SCREEN,
-      page: () => const IntroScreenView(),
+      page: () => IntroScreenView(),
       binding: IntroScreenBinding(),
     ),
     GetPage(
       name: _Paths.LANDING_SCREEN,
-      page: () => const LandingScreenView(),
+      page: () => LandingScreenView(),
       binding: LandingScreenBinding(),
     ),
     GetPage(
       name: _Paths.DASHBOARD_SCREEN,
-      page: () => const DashboardScreenView(),
+      page: () => DashboardScreenView(),
       binding: DashboardScreenBinding(),
     ),
     GetPage(
       name: _Paths.PROFILE_SCREEN,
-      page: () => const ProfileScreenView(),
+      page: () => ProfileScreenView(),
       binding: ProfileScreenBinding(),
     ),
     GetPage(
       name: _Paths.MENU_SCREEN,
-      page: () => const MenuScreenView(),
+      page: () => MenuScreenView(),
       binding: MenuScreenBinding(),
     ),
     GetPage(
       name: _Paths.STATISTIC_SCREEN,
-      page: () => const StatisticScreenView(),
+      page: () => StatisticScreenView(),
       binding: StatisticScreenBinding(),
     ),
     GetPage(
@@ -134,87 +134,87 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.ADD_RESTAURANT_SCREEN,
-      page: () => const AddRestaurantScreenView(),
+      page: () => AddRestaurantScreenView(),
       binding: AddRestaurantScreenBinding(),
     ),
     GetPage(
       name: _Paths.ADD_MENU_ITEMS_SCREEN,
-      page: () => const AddMenuItemsScreenView(),
+      page: () => AddMenuItemsScreenView(),
       binding: AddMenuItemScreenBinding(),
     ),
     GetPage(
       name: _Paths.EDIT_PROFILE_SCREEN,
-      page: () => const EditProfileScreenView(),
+      page: () => EditProfileScreenView(),
       binding: EditProfileScreenBinding(),
     ),
     GetPage(
       name: _Paths.MY_BANK,
-      page: () => const MyBankView(),
+      page: () => MyBankView(),
       binding: MyBankBinding(),
     ),
     GetPage(
       name: _Paths.ADD_BANK,
-      page: () => const AddBankView(),
+      page: () => AddBankView(),
       binding: AddBankBinding(),
     ),
     GetPage(
       name: _Paths.MY_WALLET,
-      page: () => const MyWalletView(),
+      page: () => MyWalletView(),
       binding: MyWalletBinding(),
     ),
     GetPage(
       name: _Paths.LANGUAGE_SCREEN,
-      page: () => const LanguageScreenView(),
+      page: () => LanguageScreenView(),
       binding: LanguageScreenBinding(),
     ),
     GetPage(
       name: _Paths.ORDER_DETAIL_SCREEN,
-      page: () => const OrderDetailScreenView(),
+      page: () => OrderDetailScreenView(),
       binding: OrderDetailScreenBinding(),
     ),
     GetPage(
       name: _Paths.ALL_ORDERS_SCREEN,
-      page: () => const AllOrdersView(),
+      page: () => AllOrdersView(),
       binding: AllOrdersBinding(),
     ),
     GetPage(
       name: _Paths.NOTIFICATION_SCREEN,
-      page: () => const NotificationScreenView(),
+      page: () => NotificationScreenView(),
       binding: NotificationScreenBinding(),
     ),
     GetPage(
       name: _Paths.ORDER_STATMENT,
-      page: () => const StatementView(),
+      page: () => StatementView(),
       binding: StatementBinding(),
     ),
     GetPage(
       name: _Paths.ADD_DRIVER,
-      page: () => const AddDriverView(),
+      page: () => AddDriverView(),
       binding: AddDriverBinding(),
     ),
     GetPage(
       name: _Paths.DRIVER_DETAILS,
-      page: () => const DriverDetailsViews(),
+      page: () => DriverDetailsViews(),
       binding: DriverDetailsBindings(),
     ),
     GetPage(
       name: _Paths.DRIVER_ORDER_ASSIGN,
-      page: () => const DriverOrderAssignView(),
+      page: () => DriverOrderAssignView(),
       binding: DriverOrderAssignBinding(),
     ),
     GetPage(
       name: _Paths.REFERRAL_SCREEN,
-      page: () => const ReferralScreenView(),
+      page: () => ReferralScreenView(),
       binding: ReferralScreenBinding(),
     ),
     GetPage(
       name: _Paths.HELP_SUPPORT,
-      page: () => const HelpSupportView(),
+      page: () => HelpSupportView(),
       binding: HelpSupportBinding(),
     ),
     GetPage(
       name: _Paths.ADD_CHAT_WITH_US,
-      page: () => const AddChatWithUsView(),
+      page: () => AddChatWithUsView(),
       binding: AddChatWithUsBinding(),
     ),
     GetPage(
@@ -224,27 +224,27 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.HELP,
-      page: () => const HelpView(),
+      page: () => HelpView(),
       binding: HelpBinding(),
     ),
     GetPage(
       name: _Paths.ALL_SUPPORT_TICKET,
-      page: () => const AllSupportTicketView(),
+      page: () => AllSupportTicketView(),
       binding: AllSupportTicketBinding(),
     ),
     GetPage(
       name: _Paths.SUBSCRIPTION_PLANS,
-      page: () => const SubscriptionPlansView(),
+      page: () => SubscriptionPlansView(),
       binding: SubscriptionPlansBinding(),
     ),
     GetPage(
       name: _Paths.YOUR_SUBSCRIPTION,
-      page: () => const YourSubscriptionView(),
+      page: () => YourSubscriptionView(),
       binding: YourSubscriptionBinding(),
     ),
     GetPage(
       name: _Paths.REVIEW_SCREEN,
-      page: () => const ReviewScreenView(),
+      page: () => ReviewScreenView(),
       binding: ReviewScreenBinding(),
     ),
   ];

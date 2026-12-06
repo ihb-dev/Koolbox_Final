@@ -6,8 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'package:restaurant/app/models/bank_detail_model.dart';
-import 'package:restaurant/app/models/employee_model.dart';
-import 'package:restaurant/app/models/owner_model.dart';
 import 'package:restaurant/app/models/withdraw_model.dart';
 import 'package:restaurant/app/modules/dashboard_screen/views/dashboard_screen_view.dart';
 import 'package:restaurant/app/modules/my_wallet/controllers/my_wallet_controller.dart';
@@ -16,10 +14,8 @@ import 'package:restaurant/app/widget/global_widgets.dart';
 import 'package:restaurant/app/widget/text_field_widget.dart';
 import 'package:restaurant/app/widget/text_widget.dart';
 import 'package:restaurant/constant/constant.dart';
-import 'package:restaurant/constant/send_notification.dart';
 import 'package:restaurant/constant/show_toast_dialogue.dart';
 import 'package:restaurant/constant_widgets/round_shape_button.dart';
-import 'package:restaurant/services/email_template_service.dart';
 import 'package:restaurant/themes/app_fonts.dart';
 import 'package:restaurant/themes/app_theme_data.dart';
 import 'package:restaurant/utils/dark_theme_provider.dart';
@@ -38,7 +34,9 @@ class WithdrawalView extends StatelessWidget {
         init: MyWalletController(),
         builder: (controller) {
           return Scaffold(
-            backgroundColor: themeChange.isDarkTheme() ? AppThemeData.darkBackground : AppThemeData.grey50,
+            backgroundColor: themeChange.isDarkTheme()
+                ? AppThemeData.darkBackground
+                : AppThemeData.grey50,
             resizeToAvoidBottomInset: false,
             appBar: AppBar(
               backgroundColor: Colors.transparent,
@@ -58,12 +56,16 @@ class WithdrawalView extends StatelessWidget {
                   child: Container(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey900
+                          : AppThemeData.grey100,
                     ),
                     child: Icon(
                       Icons.arrow_back_ios_sharp,
                       size: 20,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey100
+                          : AppThemeData.grey900,
                     ),
                   ),
                 ),
@@ -81,16 +83,22 @@ class WithdrawalView extends StatelessWidget {
                       title: "Withdraw Amount".tr,
                       fontSize: 28,
                       maxLine: 2,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey100
+                          : AppThemeData.grey1000,
                       fontFamily: FontFamily.bold,
                       textAlign: TextAlign.start,
                     ),
                     spaceH(height: 2),
                     TextCustom(
-                      title: "Enter the amount you wish to withdraw from your wallet.".tr,
+                      title:
+                          "Enter the amount you wish to withdraw from your wallet."
+                              .tr,
                       fontSize: 16,
                       maxLine: 2,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey400
+                          : AppThemeData.grey600,
                       fontFamily: FontFamily.regular,
                       textAlign: TextAlign.start,
                     ),
@@ -98,19 +106,30 @@ class WithdrawalView extends StatelessWidget {
                     TextFieldWidget(
                       title: "Enter Withdraw Amount".tr,
                       hintText: "Enter Withdraw Amount".tr,
-                      validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+                      validator: (value) => value != null && value.isNotEmpty
+                          ? null
+                          : "This field required".tr,
                       controller: controller.withdrawalAmountController,
                       onPress: () {},
-                      textInputType: TextInputType.numberWithOptions(decimal: true, signed: true),
+                      textInputType: TextInputType.numberWithOptions(
+                          decimal: true, signed: true),
                       inputFormatters: <TextInputFormatter>[
                         FilteringTextInputFormatter.allow(RegExp("[0-9]")),
                       ],
                       prefix: TextCustom(
-                          title: " ${Constant.currencyModel!.symbol.toString()}  |", fontSize: 16, color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800),
+                          title:
+                              " ${Constant.currencyDisplaySymbol.toString()}  |",
+                          fontSize: 16,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey200
+                              : AppThemeData.grey800),
                     ),
                     spaceH(height: 4),
                     TextCustom(
-                      title: "MinimumAmountTo_Withdrawal".trParams({"minimumAmountToWithdrawal": Constant.amountShow(amount: Constant.minimumAmountToWithdrawal)}),
+                      title: "MinimumAmountTo_Withdrawal".trParams({
+                        "minimumAmountToWithdrawal": Constant.amountShow(
+                            amount: Constant.minimumAmountToWithdrawal)
+                      }),
                       //'Min. Withdrawal amount will be a ${Constant.amountShow(amount: Constant.minimumAmountToWithdrawal)}',
                       fontSize: 14,
                       fontFamily: FontFamily.italic,
@@ -133,30 +152,41 @@ class WithdrawalView extends StatelessWidget {
                         (index) {
                           return GestureDetector(
                             onTap: () {
-                              controller.withdrawalAmountController.text = controller.withdrawMoneyTagList[index];
-                              controller.selectedWithDrawTags.value = controller.withdrawMoneyTagList[index];
+                              controller.withdrawalAmountController.text =
+                                  controller.withdrawMoneyTagList[index];
+                              controller.selectedWithDrawTags.value =
+                                  controller.withdrawMoneyTagList[index];
                             },
                             child: Obx(
                               () => Padding(
-                                padding: const EdgeInsets.only(bottom: 8, right: 8),
+                                padding:
+                                    const EdgeInsets.only(bottom: 8, right: 8),
                                 child: Container(
                                   decoration: BoxDecoration(
-                                    color: controller.selectedWithDrawTags.value == controller.withdrawMoneyTagList[index]
-                                        ? AppThemeData.secondary300
-                                        : themeChange.isDarkTheme()
-                                            ? AppThemeData.grey800
-                                            : AppThemeData.grey200,
+                                    color:
+                                        controller.selectedWithDrawTags.value ==
+                                                controller
+                                                    .withdrawMoneyTagList[index]
+                                            ? AppThemeData.secondary300
+                                            : themeChange.isDarkTheme()
+                                                ? AppThemeData.grey800
+                                                : AppThemeData.grey200,
                                     borderRadius: BorderRadius.circular(30),
                                   ),
-                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 16, vertical: 8),
                                   child: TextCustom(
                                     fontSize: 14,
-                                    title: '+ ${Constant.amountShow(amount: controller.withdrawMoneyTagList[index])}',
-                                    color: controller.selectedWithDrawTags.value == controller.withdrawMoneyTagList[index]
-                                        ? AppThemeData.grey50
-                                        : themeChange.isDarkTheme()
-                                            ? AppThemeData.grey400
-                                            : AppThemeData.grey600,
+                                    title:
+                                        '+ ${Constant.amountShow(amount: controller.withdrawMoneyTagList[index])}',
+                                    color:
+                                        controller.selectedWithDrawTags.value ==
+                                                controller
+                                                    .withdrawMoneyTagList[index]
+                                            ? AppThemeData.grey50
+                                            : themeChange.isDarkTheme()
+                                                ? AppThemeData.grey400
+                                                : AppThemeData.grey600,
                                   ),
                                 ),
                               ),
@@ -178,7 +208,9 @@ class WithdrawalView extends StatelessWidget {
                       onPress: () {},
                       enabled: true,
                       hintText: "Enter Note".tr,
-                      validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+                      validator: (value) => value != null && value.isNotEmpty
+                          ? null
+                          : "This field required".tr,
                       title: "Note".tr,
                       textInputType: TextInputType.text,
                     ),
@@ -188,7 +220,9 @@ class WithdrawalView extends StatelessWidget {
                         Expanded(
                           child: TextCustom(
                             title: "Select Bank".tr,
-                            color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.grey900,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.primaryWhite
+                                : AppThemeData.grey900,
                             fontSize: 16,
                             fontFamily: FontFamily.medium,
                           ),
@@ -209,7 +243,8 @@ class WithdrawalView extends StatelessWidget {
                       itemBuilder: (context, index) {
                         return Obx(
                           () => Container(
-                              transform: Matrix4.translationValues(0.0, -10.0, 0.0),
+                              transform:
+                                  Matrix4.translationValues(0.0, -10.0, 0.0),
                               child: RadioGroup<BankDetailsModel>(
                                 groupValue: controller.selectedBankMethod.value,
                                 onChanged: (value) {
@@ -217,29 +252,45 @@ class WithdrawalView extends StatelessWidget {
                                 },
                                 child: RadioListTile(
                                   value: controller.bankDetailsList[index],
-                                  controlAffinity: ListTileControlAffinity.trailing,
+                                  controlAffinity:
+                                      ListTileControlAffinity.trailing,
                                   contentPadding: EdgeInsets.zero,
                                   activeColor: AppThemeData.primary300,
                                   title: SizedBox(
                                     height: 70,
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         TextCustom(
-                                          title: controller.bankDetailsList[index].bankName.toString(),
-                                          color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack,
+                                          title: controller
+                                              .bankDetailsList[index].bankName
+                                              .toString(),
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.primaryWhite
+                                              : AppThemeData.primaryBlack,
                                           fontSize: 16,
                                         ),
                                         TextCustom(
-                                          title: controller.bankDetailsList[index].accountNumber.toString(),
-                                          color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack,
+                                          title: controller
+                                              .bankDetailsList[index]
+                                              .accountNumber
+                                              .toString(),
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.primaryWhite
+                                              : AppThemeData.primaryBlack,
                                           fontSize: 14,
                                         ),
                                         TextCustom(
-                                          title: controller.bankDetailsList[index].holderName.toString(),
-                                          color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack,
+                                          title: controller
+                                              .bankDetailsList[index].holderName
+                                              .toString(),
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.primaryWhite
+                                              : AppThemeData.primaryBlack,
                                           fontSize: 14,
                                         ),
                                       ],
@@ -256,76 +307,78 @@ class WithdrawalView extends StatelessWidget {
                         buttonColor: AppThemeData.primary300,
                         buttonTextColor: AppThemeData.primaryWhite,
                         onTap: () async {
-                          final enteredAmount = double.tryParse(controller.withdrawalAmountController.value.text) ?? 0;
-                          final minimumAmount = double.tryParse(Constant.minimumAmountToWithdrawal) ?? 0;
+                          final enteredAmount = double.tryParse(controller
+                                  .withdrawalAmountController.value.text) ??
+                              0;
+                          final minimumAmount = double.tryParse(
+                                  Constant.minimumAmountToWithdrawal) ??
+                              0;
 
                           if (enteredAmount < minimumAmount) {
-                            return ShowToastDialog.toast("${"Minimum withdrawal amount is"} $minimumAmount".tr);
+                            return ShowToastDialog.toast(
+                                "${"Minimum withdrawal amount is"} $minimumAmount"
+                                    .tr);
                           }
 
-                          if (controller.withdrawalNoteController.value.text.isEmpty) {
-                            return ShowToastDialog.toast("Please enter a note.".tr);
+                          if (controller
+                              .withdrawalNoteController.value.text.isEmpty) {
+                            return ShowToastDialog.toast(
+                                "Please enter a note.".tr);
                           }
-                          if (double.parse(controller.ownerModel.value.walletAmount.toString()) <= double.parse(Constant.minimumAmountToWithdrawal.toString())) {
-                            ShowToastDialog.toast("Insufficient wallet balance.".tr);
+                          if (double.parse(controller
+                                  .ownerModel.value.walletAmount
+                                  .toString()) <=
+                              double.parse(Constant.minimumAmountToWithdrawal
+                                  .toString())) {
+                            ShowToastDialog.toast(
+                                "Insufficient wallet balance.".tr);
                           } else {
                             ShowToastDialog.showLoader("Please Wait..".tr);
-                            if (controller.withdrawalAmountController.value.text.isEmpty) {
-                              ShowToastDialog.toast("Please enter an amount to proceed.".tr);
-                            } else if (double.parse(controller.ownerModel.value.walletAmount.toString()) < double.parse(controller.withdrawalAmountController.value.text)) {
-                              ShowToastDialog.toast("Insufficient wallet balance.".tr);
-                            } else if (double.parse(Constant.minimumAmountToWithdrawal) > double.parse(controller.withdrawalAmountController.value.text)) {
+                            if (controller.withdrawalAmountController.value.text
+                                .isEmpty) {
+                              ShowToastDialog.toast(
+                                  "Please enter an amount to proceed.".tr);
+                            } else if (double.parse(controller
+                                    .ownerModel.value.walletAmount
+                                    .toString()) <
+                                double.parse(controller
+                                    .withdrawalAmountController.value.text)) {
+                              ShowToastDialog.toast(
+                                  "Insufficient wallet balance.".tr);
+                            } else if (double.parse(
+                                    Constant.minimumAmountToWithdrawal) >
+                                double.parse(controller
+                                    .withdrawalAmountController.value.text)) {
                               ShowToastDialog.toast(
                                   "${"Withdrawal amount must be equal to or more than [amount]. ".tr}${Constant.amountShow(amount: Constant.minimumAmountToWithdrawal.toString())}");
                             } else {
                               ShowToastDialog.showLoader("Please Wait..".tr);
                               WithdrawModel withdrawModel = WithdrawModel();
                               withdrawModel.id = Constant.getUuid();
-                              withdrawModel.ownerId = FireStoreUtils.getCurrentUid();
+                              withdrawModel.ownerId =
+                                  FireStoreUtils.getCurrentUid();
                               withdrawModel.paymentStatus = "Pending";
                               withdrawModel.type = "restaurant";
-                              withdrawModel.amount = controller.withdrawalAmountController.value.text;
-                              withdrawModel.note = controller.withdrawalNoteController.value.text;
+                              withdrawModel.amount = controller
+                                  .withdrawalAmountController.value.text;
+                              withdrawModel.note = controller
+                                  .withdrawalNoteController.value.text;
                               withdrawModel.createdDate = Timestamp.now();
-                              withdrawModel.bankDetails = controller.selectedBankMethod.value;
-                              await FireStoreUtils.updateOwnerWallet(amount: "-${controller.withdrawalAmountController.value.text}", ownerID: Constant.ownerModel!.id.toString());
-
-                              final value = await FireStoreUtils.setWithdrawRequest(withdrawModel);
+                              withdrawModel.bankDetails =
+                                  controller.selectedBankMethod.value;
+                              final value =
+                                  await FireStoreUtils.setWithdrawRequest(
+                                      withdrawModel);
+                              ShowToastDialog.closeLoader();
                               if (value == true) {
                                 controller.getProfileData();
-                                controller.withdrawalAmountController.value.text != "";
-                                ShowToastDialog.closeLoader();
-                                ShowToastDialog.toast("Withdrawal request sent to admin.".tr);
-                                Get.offAll(const CompleteWithdrawView());
-
-                                OwnerModel? ownerModel = await FireStoreUtils.getOwnerProfile(FireStoreUtils.getCurrentUid().toString());
-                                EmployeeModel? employeeModel = await FireStoreUtils.getAdminProfile();
-                                if (employeeModel != null && employeeModel.fcmToken != null) {
-                                  SendNotification.sendOneNotification(
-                                    isSaveNotification: true,
-                                    token: employeeModel.fcmToken!,
-                                    title: 'New Withdrawal Request'.tr,
-                                    body: '${ownerModel!.fullNameString()} requested a withdrawal of '
-                                        '${Constant.amountShow(amount: controller.withdrawalAmountController.value.text)}',
-                                    payload: {
-                                      "type": "withdraw",
-                                      "orderId": withdrawModel.id,
-                                      "employeeId": employeeModel.id,
-                                      "ownerId": ownerModel.id,
-                                      "senderId": FireStoreUtils.getCurrentUid(),
-                                      'userType': Constant.employee
-                                    },
-                                    isNewOrder: false,
-                                  );
-                                }
-                                await EmailTemplateService.sendEmail(
-                                  type: 'withdraw_request',
-                                  toEmail: ownerModel!.email.toString(),
-                                  variables: {
-                                    'name': "${ownerModel.firstName} ${ownerModel.lastName}",
-                                    'amount': Constant.amountShow(amount: controller.withdrawalAmountController.value.text),
-                                    'app_name': Constant.appName.value
-                                  },
+                                ShowToastDialog.toast(
+                                    "Withdrawal request sent to admin.".tr);
+                                Get.offAll(() => CompleteWithdrawView());
+                              } else {
+                                ShowToastDialog.errorToast(
+                                  "Withdrawal request could not be submitted. Your wallet was not changed."
+                                      .tr,
                                 );
                               }
                             }

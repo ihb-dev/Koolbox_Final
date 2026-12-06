@@ -31,10 +31,14 @@ class AddRestaurantScreenController extends GetxController {
   GlobalKey<FormState> selectOpeningHoursFormKey = GlobalKey<FormState>();
 
   RxString isSelected = "".obs;
-  Rx<TextEditingController> restaurantNameController = TextEditingController().obs;
-  final List<TextEditingController> openingHoursController = List.generate(7, (_) => TextEditingController()).obs;
-  final List<TextEditingController> closingHoursController = List.generate(7, (_) => TextEditingController()).obs;
-  Rx<TextEditingController> restaurantAddressController = TextEditingController().obs;
+  Rx<TextEditingController> restaurantNameController =
+      TextEditingController().obs;
+  final List<TextEditingController> openingHoursController =
+      List.generate(7, (_) => TextEditingController()).obs;
+  final List<TextEditingController> closingHoursController =
+      List.generate(7, (_) => TextEditingController()).obs;
+  Rx<TextEditingController> restaurantAddressController =
+      TextEditingController().obs;
   Rx<LocationLatLng> locationLatLng = LocationLatLng().obs;
   Rx<RestaurantType> restaurantType = RestaurantType.veg.obs;
   final ImagePicker imagePicker = ImagePicker();
@@ -42,11 +46,16 @@ class AddRestaurantScreenController extends GetxController {
   Rx<String> coverImage = "".obs;
   Rx<CuisineModel> selectedCuisine = CuisineModel().obs;
   RxList<CuisineModel> cuisineList = <CuisineModel>[].obs;
-  RxList<String> pageList = <String>["Upload Restaurant Cover and Logo", "Add The Restaurant Details", "Select Opening Hours"].obs;
+  RxList<String> pageList = <String>[
+    "Upload Restaurant Cover and Logo",
+    "Add The Restaurant Details",
+    "Select Opening Hours"
+  ].obs;
   Rx<String> editPage = "".obs;
   var currentStep = 0.obs;
   RxBool isEdited = false.obs;
-  Rx<TextEditingController> packagingPriceController = TextEditingController().obs;
+  Rx<TextEditingController> packagingPriceController =
+      TextEditingController().obs;
   RxBool packagingFee = false.obs;
   RxString landmark = "".obs;
   RxString locality = "".obs;
@@ -72,9 +81,12 @@ class AddRestaurantScreenController extends GetxController {
     for (int i = 0; i < 7; i++) {
       TimeOfDay defaultOpening = TimeOfDay.now();
       TimeOfDay defaultClosing = TimeOfDay.now();
-      if (restaurantModel.value.openingHoursList != null && restaurantModel.value.openingHoursList!.length == 7) {
-        final openingStr = restaurantModel.value.openingHoursList![i].openingHours;
-        final closingStr = restaurantModel.value.openingHoursList![i].closingHours;
+      if (restaurantModel.value.openingHoursList != null &&
+          restaurantModel.value.openingHoursList!.length == 7) {
+        final openingStr =
+            restaurantModel.value.openingHoursList![i].openingHours;
+        final closingStr =
+            restaurantModel.value.openingHoursList![i].closingHours;
         if (openingStr != null && openingStr.isNotEmpty) {
           defaultOpening = Constant.stringToTimeOfDay(openingStr);
         }
@@ -84,8 +96,10 @@ class AddRestaurantScreenController extends GetxController {
       }
       openingHours[i].value = defaultOpening;
       closingHours[i].value = defaultClosing;
-      openingHoursController[i].text = Constant.formatTimeOfDayTo12Hour(defaultOpening);
-      closingHoursController[i].text = Constant.formatTimeOfDayTo12Hour(defaultClosing);
+      openingHoursController[i].text =
+          Constant.formatTimeOfDayTo12Hour(defaultOpening);
+      closingHoursController[i].text =
+          Constant.formatTimeOfDayTo12Hour(defaultClosing);
     }
   }
 
@@ -103,14 +117,17 @@ class AddRestaurantScreenController extends GetxController {
     try {
       bool oneValid = false;
       for (int i = 0; i < 7; i++) {
-        if (daySwitches[i].value || openingHoursController[i].text.isNotEmpty || closingHoursController[i].text.isNotEmpty) {
+        if (daySwitches[i].value ||
+            openingHoursController[i].text.isNotEmpty ||
+            closingHoursController[i].text.isNotEmpty) {
           oneValid = true;
           break;
         }
       }
       isAllOpeningHoursSelected.value = oneValid;
     } catch (e, stack) {
-      developer.log("Error validating opening hours:", error: e, stackTrace: stack);
+      developer.log("Error validating opening hours:",
+          error: e, stackTrace: stack);
       isAllOpeningHoursSelected.value = false;
     }
   }
@@ -124,7 +141,8 @@ class AddRestaurantScreenController extends GetxController {
           return MediaQuery(
             data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
             child: Theme(
-              data: ThemeData.light().copyWith(primaryColor: AppThemeData.primary500),
+              data: ThemeData.light()
+                  .copyWith(primaryColor: AppThemeData.primary500),
               child: child!,
             ),
           );
@@ -133,11 +151,13 @@ class AddRestaurantScreenController extends GetxController {
       if (picked != null) {
         openingHours[index].value = picked;
         // 24-hour format for TextField
-        openingHoursController[index].text = Constant.formatTimeOfDayTo12Hour(picked);
+        openingHoursController[index].text =
+            Constant.formatTimeOfDayTo12Hour(picked);
         validateOpeningHours();
       }
     } catch (e, stack) {
-      developer.log("Error selecting opening hour:", error: e, stackTrace: stack);
+      developer.log("Error selecting opening hour:",
+          error: e, stackTrace: stack);
     }
   }
 
@@ -150,7 +170,8 @@ class AddRestaurantScreenController extends GetxController {
           return MediaQuery(
             data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
             child: Theme(
-              data: ThemeData.light().copyWith(primaryColor: AppThemeData.primary500),
+              data: ThemeData.light()
+                  .copyWith(primaryColor: AppThemeData.primary500),
               child: child!,
             ),
           );
@@ -158,11 +179,13 @@ class AddRestaurantScreenController extends GetxController {
       );
       if (picked != null) {
         closingHours[index].value = picked;
-        closingHoursController[index].text = Constant.formatTimeOfDayTo12Hour(picked);
+        closingHoursController[index].text =
+            Constant.formatTimeOfDayTo12Hour(picked);
         validateOpeningHours();
       }
     } catch (e, stack) {
-      developer.log("Error selecting closing hour:", error: e, stackTrace: stack);
+      developer.log("Error selecting closing hour:",
+          error: e, stackTrace: stack);
     }
   }
 
@@ -174,11 +197,14 @@ class AddRestaurantScreenController extends GetxController {
         String day = getWeekDay(i);
         String opening;
         String closing;
-        if (isOpen && openingHoursController[i].text.isNotEmpty && closingHoursController[i].text.isNotEmpty) {
+        if (isOpen &&
+            openingHoursController[i].text.isNotEmpty &&
+            closingHoursController[i].text.isNotEmpty) {
           // 12-hour format for Firebase
           opening = Constant.formatTimeOfDayTo12Hour(openingHours[i].value);
           closing = Constant.formatTimeOfDayTo12Hour(closingHours[i].value);
-        } else if (restaurantModel.value.openingHoursList != null && restaurantModel.value.openingHoursList!.length == 7) {
+        } else if (restaurantModel.value.openingHoursList != null &&
+            restaurantModel.value.openingHoursList!.length == 7) {
           opening = restaurantModel.value.openingHoursList![i].openingHours!;
           closing = restaurantModel.value.openingHoursList![i].closingHours!;
         } else {
@@ -193,7 +219,8 @@ class AddRestaurantScreenController extends GetxController {
         ));
       }
     } catch (e, stack) {
-      developer.log("Error in openingHoursEntries:", error: e, stackTrace: stack);
+      developer.log("Error in openingHoursEntries:",
+          error: e, stackTrace: stack);
     }
   }
 
@@ -225,7 +252,9 @@ class AddRestaurantScreenController extends GetxController {
 
   void checkIfFieldsAreFilled() {
     try {
-      if (restaurantNameController.value.text.isNotEmpty && restaurantAddressController.value.text.isNotEmpty && selectedCuisine.value.id != null) {
+      if (restaurantNameController.value.text.isNotEmpty &&
+          restaurantAddressController.value.text.isNotEmpty &&
+          selectedCuisine.value.id != null) {
         restaurantDetailButton.value = true;
       } else {
         restaurantDetailButton.value = false;
@@ -243,8 +272,10 @@ class AddRestaurantScreenController extends GetxController {
         restaurantModel.value = argumentData['restaurantModel'];
         logoImage.value = restaurantModel.value.logoImage.toString();
         coverImage.value = restaurantModel.value.coverImage.toString();
-        restaurantNameController.value.text = restaurantModel.value.vendorName.toString();
-        restaurantAddressController.value.text = restaurantModel.value.address!.address.toString();
+        restaurantNameController.value.text =
+            restaurantModel.value.vendorName.toString();
+        restaurantAddressController.value.text =
+            restaurantModel.value.address!.address.toString();
         landmark.value = restaurantModel.value.address!.landmark!;
         locality.value = restaurantModel.value.address!.locality!;
         locationLatLng.value = restaurantModel.value.address!.location!;
@@ -261,19 +292,28 @@ class AddRestaurantScreenController extends GetxController {
           selectedCuisine.value = cuisineList[index];
         }
 
-        if (restaurantModel.value.openingHoursList != null && restaurantModel.value.openingHoursList!.length >= 7) {
+        if (restaurantModel.value.openingHoursList != null &&
+            restaurantModel.value.openingHoursList!.length >= 7) {
           for (int i = 0; i < 7; i++) {
-            daySwitches[i].value = restaurantModel.value.openingHoursList![i].isOpen!;
-            openingHours[i].value = Constant.stringToTimeOfDay(restaurantModel.value.openingHoursList![i].openingHours!);
-            closingHours[i].value = Constant.stringToTimeOfDay(restaurantModel.value.openingHoursList![i].closingHours!);
-            openingHoursController[i].text = restaurantModel.value.openingHoursList![i].openingHours.toString();
-            closingHoursController[i].text = restaurantModel.value.openingHoursList![i].closingHours.toString();
+            daySwitches[i].value =
+                restaurantModel.value.openingHoursList![i].isOpen!;
+            openingHours[i].value = Constant.stringToTimeOfDay(
+                restaurantModel.value.openingHoursList![i].openingHours!);
+            closingHours[i].value = Constant.stringToTimeOfDay(
+                restaurantModel.value.openingHoursList![i].closingHours!);
+            openingHoursController[i].text = restaurantModel
+                .value.openingHoursList![i].openingHours
+                .toString();
+            closingHoursController[i].text = restaurantModel
+                .value.openingHoursList![i].closingHours
+                .toString();
           }
         }
 
         if (restaurantModel.value.packagingFee != null) {
           packagingFee.value = restaurantModel.value.packagingFee!.active!;
-          packagingPriceController.value.text = restaurantModel.value.packagingFee!.price.toString();
+          packagingPriceController.value.text =
+              restaurantModel.value.packagingFee!.price.toString();
         } else {
           packagingFee.value = false;
           packagingPriceController.value.clear();
@@ -298,7 +338,8 @@ class AddRestaurantScreenController extends GetxController {
           cuisineList.value = cuisineData;
         }
       } catch (e, stack) {
-        developer.log("Error fetching cuisine list:", error: e, stackTrace: stack);
+        developer.log("Error fetching cuisine list:",
+            error: e, stackTrace: stack);
       }
 
       try {
@@ -381,7 +422,8 @@ class AddRestaurantScreenController extends GetxController {
         permission = await Geolocator.requestPermission();
       }
       if (permission == LocationPermission.denied) {
-        ShowToastDialog.toast("You have to allow location permission to use your location".tr);
+        ShowToastDialog.toast(
+            "You have to allow location permission to use your location".tr);
       } else if (permission == LocationPermission.deniedForever) {
         showDialog(
           context: Get.context!,
@@ -429,15 +471,19 @@ class AddRestaurantScreenController extends GetxController {
         restaurantModel.value.userType = Constant.restaurant;
       }
       if (restaurantNameController.value.text.trim().isNotEmpty) {
-        restaurantModel.value.vendorName = restaurantNameController.value.text.trim();
-        restaurantModel.value.searchKeywords = Constant.generateKeywords(restaurantNameController.value.text.trim());
+        restaurantModel.value.vendorName =
+            restaurantNameController.value.text.trim();
+        restaurantModel.value.searchKeywords = Constant.generateKeywords(
+            restaurantNameController.value.text.trim());
       }
       List<Future<void>> uploadTasks = [];
-      if (logoImage.value.isNotEmpty && !Constant.hasValidUrl(logoImage.value)) {
+      if (logoImage.value.isNotEmpty &&
+          !Constant.hasValidUrl(logoImage.value)) {
         uploadTasks.add(_uploadLogo());
       }
 
-      if (coverImage.value.isNotEmpty && !Constant.hasValidUrl(coverImage.value)) {
+      if (coverImage.value.isNotEmpty &&
+          !Constant.hasValidUrl(coverImage.value)) {
         uploadTasks.add(_uploadCover());
       }
 
@@ -449,29 +495,40 @@ class AddRestaurantScreenController extends GetxController {
         restaurantModel.value.cuisineName = selectedCuisine.value.cuisineName;
       }
 
-      restaurantModel.value.vendorType = restaurantType.value == RestaurantType.veg
-          ? "Veg"
-          : restaurantType.value == RestaurantType.nonVeg
-              ? "Non veg"
-              : "Both";
+      restaurantModel.value.vendorType =
+          restaurantType.value == RestaurantType.veg
+              ? "Veg"
+              : restaurantType.value == RestaurantType.nonVeg
+                  ? "Non veg"
+                  : "Both";
 
-      if (locationLatLng.value.latitude != null && locationLatLng.value.longitude != null) {
-        GeoFirePoint position = Geoflutterfire().point(latitude: locationLatLng.value.latitude!, longitude: locationLatLng.value.longitude!);
-        restaurantModel.value.position = Positions(geoPoint: position.geoPoint, geohash: position.hash);
+      if (locationLatLng.value.latitude != null &&
+          locationLatLng.value.longitude != null) {
+        GeoFirePoint position = Geoflutterfire().point(
+            latitude: locationLatLng.value.latitude!,
+            longitude: locationLatLng.value.longitude!);
+        restaurantModel.value.position =
+            Positions(geoPoint: position.geoPoint, geohash: position.hash);
       }
 
       if (restaurantAddressController.value.text.trim().isNotEmpty) {
-        restaurantModel.value.address =
-            AddAddressModel(address: restaurantAddressController.value.text.trim(), locality: locality.value, landmark: landmark.value, location: locationLatLng.value);
+        restaurantModel.value.address = AddAddressModel(
+            address: restaurantAddressController.value.text.trim(),
+            locality: locality.value,
+            landmark: landmark.value,
+            location: locationLatLng.value);
       }
       if (entries.isNotEmpty) {
         restaurantModel.value.openingHoursList = entries;
       }
-      restaurantModel.value.ownerFullName = Constant.ownerModel!.fullNameString();
+      restaurantModel.value.ownerFullName =
+          Constant.ownerModel!.fullNameString();
       if (Constant.platFormFeeSettingModel?.packagingFeeActive == true) {
         restaurantModel.value.packagingFee = PackagingFeeModel(
           active: packagingFee.value,
-          price: packagingPriceController.value.text.trim().isEmpty ? "0" : packagingPriceController.value.text.trim(),
+          price: packagingPriceController.value.text.trim().isEmpty
+              ? "0"
+              : packagingPriceController.value.text.trim(),
         );
       } else {
         restaurantModel.value.packagingFee = PackagingFeeModel(
@@ -480,18 +537,26 @@ class AddRestaurantScreenController extends GetxController {
         );
       }
 
-      bool isUpdate = await FireStoreUtils.updateRestaurant(restaurantModel.value);
+      bool isUpdate =
+          await FireStoreUtils.updateRestaurant(restaurantModel.value);
       if (isUpdate) {
         Constant.ownerModel!.vendorId = restaurantModel.value.id;
         await FireStoreUtils.updateOwner(Constant.ownerModel!);
         Constant.vendorModel = restaurantModel.value;
-        EmailTemplateService.sendEmail(type: "restaurant_added", toEmail: Constant.ownerModel!.email.toString(), variables: {
-          'restaurant_name': restaurantModel.value.vendorName.toString(),
-          'name': "${Constant.ownerModel!.firstName} ${Constant.ownerModel!.lastName}",
-          'app_name': Constant.appName.value,
-          'restaurant_address': restaurantModel.value.address!.address.toString(),
-          'restaurant_phone': "${Constant.ownerModel!.countryCode} ${Constant.ownerModel!.phoneNumber}",
-        });
+        EmailTemplateService.sendEmail(
+            type: "restaurant_added",
+            vendorId: restaurantModel.value.id?.toString(),
+            toEmail: Constant.ownerModel!.email.toString(),
+            variables: {
+              'restaurant_name': restaurantModel.value.vendorName.toString(),
+              'name':
+                  "${Constant.ownerModel!.firstName} ${Constant.ownerModel!.lastName}",
+              'app_name': Constant.appName.value,
+              'restaurant_address':
+                  restaurantModel.value.address!.address.toString(),
+              'restaurant_phone':
+                  "${Constant.ownerModel!.countryCode} ${Constant.ownerModel!.phoneNumber}",
+            });
 
         ShowToastDialog.closeLoader();
         ShowToastDialog.toast("Your Restaurant Details Saved successfully".tr);

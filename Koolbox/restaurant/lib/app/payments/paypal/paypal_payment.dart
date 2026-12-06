@@ -86,7 +86,10 @@ class PaypalPaymentState extends State<PaypalPayment> {
                 setState(() {
                   isLoading = true;
                 });
-                services.authorizePayment(Uri.parse(executeUrl), payerID, accessToken).then((id) {
+                services
+                    .authorizePayment(
+                        Uri.parse(executeUrl), payerID, accessToken)
+                    .then((id) {
                   widget.onFinish({"orderId": orderId, "authorizeId": id});
                 });
               } else {
@@ -112,19 +115,28 @@ class PaypalPaymentState extends State<PaypalPayment> {
               "name": widget.title.toString(),
               "description": widget.description.toString(),
               "quantity": "1",
-              "unit_amount": {"currency_code": widget.currencyCode.toString(), "value": widget.price.toString()}
+              "unit_amount": {
+                "currency_code": widget.currencyCode.toString(),
+                "value": widget.price.toString()
+              }
             }
           ],
           "amount": {
             "currency_code": widget.currencyCode.toString(),
             "value": widget.price.toString(),
             "breakdown": {
-              "item_total": {"currency_code": widget.currencyCode.toString(), "value": widget.price.toString()}
+              "item_total": {
+                "currency_code": widget.currencyCode.toString(),
+                "value": widget.price.toString()
+              }
             }
           }
         }
       ],
-      "application_context": {"return_url": "https://example.com/return", "cancel_url": "https://example.com/cancel"}
+      "application_context": {
+        "return_url": "https://example.com/return",
+        "cancel_url": "https://example.com/cancel"
+      }
     };
     return temp;
   }
@@ -194,7 +206,8 @@ class PaypalPaymentState extends State<PaypalPayment> {
       builder: (BuildContext context) {
         return AlertDialog(
           title: TextCustom(title: "Alert!".tr),
-          content: TextCustom(title: "Would you like to cancel this payment?".tr),
+          content:
+              TextCustom(title: "Would you like to cancel this payment?".tr),
           actions: [
             TextButton(
               child: TextCustom(title: "Continue to Paypal".tr),

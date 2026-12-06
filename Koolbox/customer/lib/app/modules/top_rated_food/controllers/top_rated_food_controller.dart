@@ -24,7 +24,8 @@ class TopRatedFoodController extends GetxController {
 
   Future<void> getData() async {
     if (FireStoreUtils.getCurrentUid() != null) {
-      cartItemsList.value = await cartDatabaseHelper.getAllCartItems(FireStoreUtils.getCurrentUid().toString());
+      cartItemsList.value = await cartDatabaseHelper
+          .getAllCartItems(FireStoreUtils.getCurrentUid().toString());
     }
     fetchTopRatedProducts();
   }
@@ -36,12 +37,17 @@ class TopRatedFoodController extends GetxController {
     productList.clear();
     try {
       List<VendorModel> restaurantList = await FireStoreUtils.getAllRestaurant(
-        latitude: Constant.currentLocation.value!.location!.latitude!.toDouble(),
-        longitude: Constant.currentLocation.value!.location!.longitude!.toDouble(),
+        latitude:
+            Constant.currentLocation.value!.location!.latitude!.toDouble(),
+        longitude:
+            Constant.currentLocation.value!.location!.longitude!.toDouble(),
         radiusKm: Constant.restaurantRadius.toDouble(),
       );
 
-      List<String> nearbyRestaurantIds = restaurantList.map((element) => element.id ?? '').where((id) => id.isNotEmpty).toList();
+      List<String> nearbyRestaurantIds = restaurantList
+          .map((element) => element.id ?? '')
+          .where((id) => id.isNotEmpty)
+          .toList();
 
       // Get all products from Firestore
       List<ProductModel> allProducts = await FireStoreUtils.getProductList();
@@ -61,8 +67,10 @@ class TopRatedFoodController extends GetxController {
 
       // Sort by average rating (high to low)
       ratedProducts.sort((a, b) {
-        double ratingA = (double.tryParse(a.reviewSum ?? '0') ?? 0) / (double.tryParse(a.reviewCount ?? '1') ?? 1);
-        double ratingB = (double.tryParse(b.reviewSum ?? '0') ?? 0) / (double.tryParse(b.reviewCount ?? '1') ?? 1);
+        double ratingA = (double.tryParse(a.reviewSum ?? '0') ?? 0) /
+            (double.tryParse(a.reviewCount ?? '1') ?? 1);
+        double ratingB = (double.tryParse(b.reviewSum ?? '0') ?? 0) /
+            (double.tryParse(b.reviewCount ?? '1') ?? 1);
         return ratingB.compareTo(ratingA);
       });
 

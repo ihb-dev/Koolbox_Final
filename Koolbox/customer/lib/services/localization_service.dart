@@ -22,8 +22,7 @@ class LocalizationService extends Translations {
   // Keys and their translations
   // Translations are separated maps in `lang` file
   @override
-  Map<String, Map<String, String>> get keys =>
-      {
+  Map<String, Map<String, String>> get keys => {
         'en': enUS,
         'hi': hiIN,
         'ar': lnAr,

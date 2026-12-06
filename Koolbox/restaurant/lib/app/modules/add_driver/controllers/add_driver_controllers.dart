@@ -20,10 +20,13 @@ class AddDriverController extends GetxController {
   Rx<TextEditingController> lastNameController = TextEditingController().obs;
   Rx<TextEditingController> emailController = TextEditingController().obs;
   Rx<TextEditingController> passwordController = TextEditingController().obs;
-  Rx<TextEditingController> confirmPasswordController = TextEditingController().obs;
-  Rx<TextEditingController> mobileNumberController = TextEditingController().obs;
+  Rx<TextEditingController> confirmPasswordController =
+      TextEditingController().obs;
+  Rx<TextEditingController> mobileNumberController =
+      TextEditingController().obs;
   Rx<TextEditingController> vehicleNameController = TextEditingController().obs;
-  Rx<TextEditingController> vehicleNumberController = TextEditingController().obs;
+  Rx<TextEditingController> vehicleNumberController =
+      TextEditingController().obs;
   RxBool isEditing = false.obs;
   Rx<String?> countryCode = Constant.countryCode.obs;
   RxBool isPasswordVisible = true.obs;
@@ -48,7 +51,8 @@ class AddDriverController extends GetxController {
         lastNameController.value.text = driverModel.value.lastName!;
         emailController.value.text = driverModel.value.email!;
         mobileNumberController.value.text = driverModel.value.phoneNumber!;
-        countryCode.value = driverModel.value.countryCode ?? Constant.countryCode;
+        countryCode.value =
+            driverModel.value.countryCode ?? Constant.countryCode;
         final vehicle = driverModel.value.driverVehicleDetails;
         vehicleNameController.value.text = vehicle?.modelName ?? '';
         vehicleNumberController.value.text = vehicle?.vehicleNumber ?? '';
@@ -105,9 +109,11 @@ class AddDriverController extends GetxController {
 
       if (!isEditing.value) {
         // 🔹 Add flow
-        if (passwordController.value.text != confirmPasswordController.value.text) {
+        if (passwordController.value.text !=
+            confirmPasswordController.value.text) {
           ShowToastDialog.closeLoader();
-          ShowToastDialog.toast("Password and Confirm Password do not match!".tr);
+          ShowToastDialog.toast(
+              "Password and Confirm Password do not match!".tr);
           return;
         }
 
@@ -118,7 +124,8 @@ class AddDriverController extends GetxController {
 
         UserCredential? userCredential;
         try {
-          userCredential = await FirebaseAuth.instanceFor(app: secondaryApp).createUserWithEmailAndPassword(
+          userCredential = await FirebaseAuth.instanceFor(app: secondaryApp)
+              .createUserWithEmailAndPassword(
             email: emailController.value.text.trim(),
             password: passwordController.value.text.trim(),
           );
@@ -156,20 +163,25 @@ class AddDriverController extends GetxController {
       driverModel.value.email = emailController.value.text.trim();
       driverModel.value.countryCode = countryCode.value;
       driverModel.value.phoneNumber = mobileNumberController.value.text;
-      driverModel.value.slug = '${firstNameController.value.text} ${lastNameController.value.text}';
-      driverModel.value.searchEmailKeywords = Constant.generateKeywords(emailController.value.text);
-      driverModel.value.searchNameKeywords = Constant.generateKeywords(driverModel.value.fullNameString());
+      driverModel.value.slug =
+          '${firstNameController.value.text} ${lastNameController.value.text}';
+      driverModel.value.searchEmailKeywords =
+          Constant.generateKeywords(emailController.value.text);
+      driverModel.value.searchNameKeywords =
+          Constant.generateKeywords(driverModel.value.fullNameString());
       driverModel.value.driverVehicleDetails = DriverVehicleDetails(
         isVerified: true,
         modelName: vehicleNameController.value.text,
         vehicleNumber: vehicleNumberController.value.text,
         vehicleTypeName: vehicleType.value.name,
       );
-      final zones = await FireStoreUtils.getZoneList();
-      driverModel.value.zoneIds = zones.where((z) => z.defaultZone == true).map((z) => z.id ?? '').where((id) => id.isNotEmpty).toList();
+      // Only a platform administrator assigns coverage zones; preserve the
+      // existing assignment on edits and leave new drivers unassigned.
       final isDriverSaved = await FireStoreUtils.addDriver(driverModel.value);
       if (isDriverSaved) {
-        ShowToastDialog.toast(isEditing.value ? "Driver updated successfully.".tr : "Driver added successfully.".tr);
+        ShowToastDialog.toast(isEditing.value
+            ? "Driver updated successfully.".tr
+            : "Driver added successfully.".tr);
         if (!isEditing.value) {
           setDefaultData();
         }

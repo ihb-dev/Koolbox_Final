@@ -4,7 +4,7 @@ import {getApps, initializeApp} from "firebase-admin/app";
 import {FieldValue, getFirestore} from "firebase-admin/firestore";
 import {getMessaging} from "firebase-admin/messaging";
 import {logger} from "firebase-functions";
-import {onDocumentCreated, onDocumentWritten} from "firebase-functions/v2/firestore";
+import {onDocumentCreated, onDocumentUpdated, onDocumentWritten} from "firebase-functions/v2/firestore";
 
 if (getApps().length === 0) initializeApp();
 
@@ -44,42 +44,53 @@ async function sendPush(
         createdAt: FieldValue.serverTimestamp(),
       });
     } catch (error) {
-      if (isAlreadyExists(error)) return;
-      throw error;
+      if (!isAlreadyExists(error)) throw error;
+      // A retry must still attempt FCM; an existing in-app row is not evidence
+      // that the push was delivered.
     }
   }
 
   if (typeof token !== "string" || token.length === 0) return;
-  try {
-    const isNewOrder = data.isNewOrder === "true";
-    await getMessaging().send({
-      token,
-      notification: {title, body},
-      data: {
-        ...data,
-        title,
-        body,
-        click_action: "FLUTTER_NOTIFICATION_CLICK",
-      },
-      android: {
-        notification: {
-          channelId: isNewOrder ? "orders_channel" : "default_channel",
-          sound: isNewOrder ? "order_sound" : "default",
+  const isNewOrder = data.isNewOrder === "true";
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      await getMessaging().send({
+        token,
+        notification: {title, body},
+        data: {
+          ...data,
+          title,
+          body,
+          click_action: "FLUTTER_NOTIFICATION_CLICK",
         },
-      },
-      apns: {
-        headers: {"apns-priority": "10"},
-        payload: {
-          aps: {
-            sound: isNewOrder ? "order_sound.wav" : "default",
-            contentAvailable: true,
+        android: {
+          notification: {
+            channelId: isNewOrder ? "orders_channel" : "default_channel",
+            sound: isNewOrder ? "order_sound" : "default",
           },
         },
-      },
-    });
-  } catch {
-    logger.warn("Push notification delivery failed.", {eventId});
+        apns: {
+          headers: {"apns-priority": "10"},
+          payload: {
+            aps: {
+              sound: isNewOrder ? "order_sound.wav" : "default",
+              contentAvailable: true,
+            },
+          },
+        },
+      });
+      return;
+    } catch (error) {
+      lastError = error;
+      if (isPermanentFcmError(error) || attempt === 2) break;
+      await new Promise((resolve) => setTimeout(resolve, 250 * (2 ** attempt)));
+    }
   }
+  logger.warn("Push notification delivery failed after bounded retries.", {
+    eventId,
+    errorCode: errorCode(lastError),
+  });
 }
 
 export const notifyRestaurantOfNewOrder = onDocumentCreated(
@@ -178,6 +189,93 @@ export const notifySupportChatRecipient = onDocumentCreated(
   },
 );
 
+export const notifyOperationsOfNewDriver = onDocumentCreated(
+  "driver/{driverId}",
+  async (event) => {
+    const driver = event.data?.data();
+    if (!driver || driver.userType !== "driver") return;
+    await notifySuperAdmins(
+      event.id,
+      "New driver registration",
+      "A new driver account is awaiting review.",
+      {type: "document", driverId: event.params.driverId, userType: "employee"},
+    );
+  },
+);
+
+export const notifyOperationsOfNewRestaurantOwner = onDocumentCreated(
+  "owner/{ownerId}",
+  async (event) => {
+    const owner = event.data?.data();
+    if (!owner || owner.userType !== "owner") return;
+    await notifySuperAdmins(
+      event.id,
+      "New restaurant registration",
+      "A new restaurant account is awaiting review.",
+      {type: "document", ownerId: event.params.ownerId, userType: "employee"},
+    );
+  },
+);
+
+export const notifyOperationsOfWithdrawal = onDocumentCreated(
+  "withdrawal_history/{withdrawalId}",
+  async (event) => {
+    const withdrawal = event.data?.data();
+    if (!withdrawal || withdrawal.paymentStatus !== "Pending") return;
+    const type = withdrawal.type;
+    if (type !== "restaurant" && type !== "driver") return;
+    const accountId = type === "restaurant" ? withdrawal.ownerId : withdrawal.driverId;
+    if (typeof accountId !== "string" || accountId.length === 0) return;
+
+    await notifySuperAdmins(
+      event.id,
+      "New withdrawal request",
+      `A ${type} requested a withdrawal of ${text(withdrawal.amount)}.`,
+      {
+        type: "withdraw",
+        orderId: event.params.withdrawalId,
+        senderId: accountId,
+        userType: "employee",
+      },
+    );
+  },
+);
+
+export const notifyWithdrawalStatusChange = onDocumentUpdated(
+  "withdrawal_history/{withdrawalId}",
+  async (event) => {
+    const before = event.data?.before.data();
+    const after = event.data?.after.data();
+    if (!before || !after || before.paymentStatus === after.paymentStatus) return;
+    if (before.paymentStatus !== "Pending" ||
+      (after.paymentStatus !== "Complete" && after.paymentStatus !== "Rejected")) return;
+
+    const type = after.type;
+    if (type !== "restaurant" && type !== "driver") return;
+    const accountId = type === "restaurant" ? after.ownerId : after.driverId;
+    if (typeof accountId !== "string" || accountId.length === 0) return;
+    const account = await db.collection(type === "restaurant" ? "owner" : "driver").doc(accountId).get();
+    const rejected = after.paymentStatus === "Rejected";
+    const title = rejected ? "Withdrawal request rejected" : "Withdrawal request completed";
+    const reason = rejected ? ` Reason: ${text(after.adminNote).slice(0, 200)}` : "";
+    await sendPush(
+      account.get("fcmToken"),
+      title,
+      rejected
+        ? `Your withdrawal request for ${text(after.amount)} was rejected.${reason}`
+        : `Your withdrawal request for ${text(after.amount)} has been completed.`,
+      {
+        type: "withdraw",
+        orderId: event.params.withdrawalId,
+        senderId: "",
+        userType: type,
+      },
+      event.id,
+      type === "restaurant" ? {userType: type, ownerId: accountId} : {userType: type, driverId: accountId},
+    );
+  },
+);
+
 export const notifyRecipientOfReview = onDocumentWritten(
   "review_customer/{reviewId}",
   async (event) => {
@@ -243,9 +341,45 @@ export const notifyRecipientOfReview = onDocumentWritten(
   },
 );
 
+async function notifySuperAdmins(
+  eventId: string,
+  title: string,
+  body: string,
+  data: Record<string, string>,
+): Promise<void> {
+  const admins = await db.collection("admin")
+    .where("isActive", "==", true)
+    .where("roleId", "==", "e6b30c67-8bcf-4971-aaf7-b5e23284b77b")
+    .limit(20)
+    .get();
+  await Promise.all(admins.docs.map((admin) => sendPush(
+    admin.get("fcmToken"),
+    title,
+    body,
+    data,
+    `${eventId}:${admin.id}`,
+    {userType: "employee", employeeId: admin.id},
+  )));
+}
+
 function isAlreadyExists(error: unknown): boolean {
   if (typeof error !== "object" || error === null || !("code" in error)) return false;
   return error.code === 6 || error.code === "6" || error.code === "already-exists";
+}
+
+function isPermanentFcmError(error: unknown): boolean {
+  const code = errorCode(error);
+  return [
+    "messaging/invalid-registration-token",
+    "messaging/registration-token-not-registered",
+    "messaging/invalid-argument",
+  ].includes(code);
+}
+
+function errorCode(error: unknown): string {
+  if (typeof error !== "object" || error === null || !("code" in error)) return "unknown";
+  const code = error.code;
+  return typeof code === "string" || typeof code === "number" ? String(code).slice(0, 64) : "unknown";
 }
 
 function text(value: unknown): string {

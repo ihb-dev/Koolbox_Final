@@ -62,11 +62,14 @@ class HelpSupportController extends GetxController {
     _activeChatSub = FirebaseFirestore.instance
         .collection(CollectionName.helpSupportChat)
         .where("orderId", isEqualTo: orderId.value)
-        .where("status", whereIn: [Constant.ticketPending, Constant.ticketActive])
+        .where("status",
+            whereIn: [Constant.ticketPending, Constant.ticketActive])
         .where("type", isEqualTo: type)
         .snapshots()
         .listen((querySnapshot) {
-          final list = querySnapshot.docs.map((doc) => HelpSupportModel.fromJson(doc.data())).toList();
+          final list = querySnapshot.docs
+              .map((doc) => HelpSupportModel.fromJson(doc.data()))
+              .toList();
           activeChats.value = list;
         });
   }
@@ -83,7 +86,9 @@ class HelpSupportController extends GetxController {
         .where("type", isEqualTo: type)
         .snapshots()
         .listen((querySnapshot) {
-      final list = querySnapshot.docs.map((doc) => HelpSupportModel.fromJson(doc.data())).toList();
+      final list = querySnapshot.docs
+          .map((doc) => HelpSupportModel.fromJson(doc.data()))
+          .toList();
       pastChats.value = list;
       log("ListPastChat : ${pastChats.length}");
     });

@@ -17,10 +17,20 @@ class StatementController extends GetxController {
   DateTime? endDateForPdf;
 
   RxBool isDatePickerEnableForPdf = true.obs;
-  Rx<DateTimeRange> selectedDateRangeForPdf = (DateTimeRange(start: DateTime(DateTime.now().year, DateTime.january, 1), end: DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day, 23, 59, 0, 0))).obs;
+  Rx<DateTimeRange> selectedDateRangeForPdf = (DateTimeRange(
+          start: DateTime(DateTime.now().year, DateTime.january, 1),
+          end: DateTime(DateTime.now().year, DateTime.now().month,
+              DateTime.now().day, 23, 59, 0, 0)))
+      .obs;
 
   RxString selectedDateOption = "All".obs;
-  List<String> dateOption = ["All", "Last Month", "Last 6 Months", "Last Year", "Custom"];
+  List<String> dateOption = [
+    "All",
+    "Last Month",
+    "Last 6 Months",
+    "Last Year",
+    "Custom"
+  ];
   RxBool isCustomVisible = false.obs;
   RxBool isHistoryDownload = false.obs;
 
@@ -30,12 +40,14 @@ class StatementController extends GetxController {
     try {
       ShowToastDialog.showLoader("Please Wait..".tr);
 
-      interCityDataList = await FireStoreUtils.getOrderListForStatement(selectedDateRangeForPdf.value);
+      interCityDataList = await FireStoreUtils.getOrderListForStatement(
+          selectedDateRangeForPdf.value);
 
       ShowToastDialog.closeLoader();
 
-      await generateOrdersExcelSheet(interCityDataList, selectedDateRangeForPdf.value);
-    } catch (e,stack) {
+      await generateOrdersExcelSheet(
+          interCityDataList, selectedDateRangeForPdf.value);
+    } catch (e, stack) {
       developer.log("Error in dataGetForPdf", error: e, stackTrace: stack);
       ShowToastDialog.closeLoader();
     }

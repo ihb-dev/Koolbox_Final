@@ -5,7 +5,9 @@ import {
   applyOrderAction,
   assertActionIdempotencyReplay,
   initialOrderLifecycle,
+  legacyAdminOrderStatus,
   OrderLifecycleError,
+  updateDriverActiveOrderIds,
   type OrderActor,
 } from "./lifecycle";
 
@@ -41,6 +43,38 @@ function assertCode(code: string, callback: () => unknown) {
     error instanceof OrderLifecycleError && error.code === code);
 }
 
+test("Admin status projection keeps canonical lifecycle writes filterable", () => {
+  assert.equal(legacyAdminOrderStatus({orderStatus: "pending"}), "order_pending");
+  assert.equal(legacyAdminOrderStatus({orderStatus: "preparing", internalStatus: "preparing"}), "order_accepted");
+  assert.equal(legacyAdminOrderStatus({orderStatus: "preparing", internalStatus: "driver_assigned"}), "driver_assigned");
+  assert.equal(legacyAdminOrderStatus({orderStatus: "preparing", internalStatus: "driver_confirmed"}), "driver_accepted");
+  assert.equal(legacyAdminOrderStatus({orderStatus: "preparing", internalStatus: "driver_assign_rejected"}), "driver_rejected");
+  assert.equal(legacyAdminOrderStatus({orderStatus: "preparing", internalStatus: "driver_assigned", foodReady: true}), "order_on_ready");
+  assert.equal(legacyAdminOrderStatus({orderStatus: "on_the_way", internalStatus: "picked_up"}), "driver_picked");
+  assert.equal(legacyAdminOrderStatus({orderStatus: "completed"}), "order_complete");
+  assert.equal(legacyAdminOrderStatus({orderStatus: "cancelled", internalStatus: "restaurant_rejected"}), "order_rejected");
+  assert.equal(legacyAdminOrderStatus({orderStatus: "cancelled", internalStatus: "customer_cancelled"}), "order_cancel");
+});
+
+test("driver status follows the de-duplicated server-owned active order list", () => {
+  assert.deepEqual(updateDriverActiveOrderIds(
+    ["order-1", "order-2", "order-2", null, 7],
+    "order-3",
+    "assign",
+  ), {
+    activeOrderIds: ["order-1", "order-2", "order-3"],
+    status: "busy",
+  });
+  assert.deepEqual(updateDriverActiveOrderIds(["order-1", "order-2"], "order-1", "remove"), {
+    activeOrderIds: ["order-2"],
+    status: "busy",
+  });
+  assert.deepEqual(updateDriverActiveOrderIds(["order-1"], "order-1", "remove"), {
+    activeOrderIds: [],
+    status: "free",
+  });
+});
+
 test("COD creation begins pending and unpaid", () => {
   assert.deepEqual(initialOrderLifecycle("cash_on_delivery"), {
     orderStatus: "pending",
@@ -68,6 +102,32 @@ test("restaurant accepts into preparing and rejects into cancelled", () => {
   const rejected = action(order("wallet"), "restaurant_reject", restaurant).patch;
   assert.equal(rejected.customerStatus, "cancelled");
   assert.equal(action(order("wallet"), "restaurant_reject", restaurant).refundWallet, true);
+});
+
+test("restaurant can cancel an accepted order only before a driver is assigned", () => {
+  const preparing = {
+    ...order("wallet"),
+    orderStatus: "preparing",
+    internalStatus: "preparing",
+  };
+  const cancelled = action(preparing, "restaurant_cancel", restaurant, {
+    reason: "No available delivery driver",
+  });
+  assert.equal(cancelled.patch.orderStatus, "cancelled");
+  assert.equal(cancelled.patch.customerStatus, "cancelled");
+  assert.equal(cancelled.patch.internalStatus, "restaurant_cancelled");
+  assert.equal(cancelled.patch.refundStatus, "refunded");
+  assert.equal(cancelled.refundWallet, true);
+
+  const assigned = {...preparing, internalStatus: "driver_assigned", driverId: driver.uid};
+  assertCode("failed-precondition", () => action(assigned, "restaurant_cancel", restaurant, {
+    reason: "No available delivery driver",
+  }));
+  assertCode("failed-precondition", () => action({
+    ...preparing,
+    orderStatus: "on_the_way",
+    internalStatus: "picked_up",
+  }, "restaurant_cancel", restaurant, {reason: "No available delivery driver"}));
 });
 
 test("restaurant cannot act on another stage", () => {
@@ -142,6 +202,25 @@ test("driver delivery report is separate from customer confirmation", () => {
 test("COD payment cannot be confirmed until driver cash is reported", () => {
   const current = {...order(), internalStatus: "delivery_reported"};
   assertCode("failed-precondition", () => action(current, "operator_confirm_cash", operator));
+});
+
+test("COD delivery report records cash collection separately from operator confirmation", () => {
+  const current = {
+    ...order(),
+    orderStatus: "on_the_way",
+    internalStatus: "picked_up",
+    driverId: driver.uid,
+  };
+  const delivery = action(current, "driver_report_delivery", driver).patch;
+  assert.equal(delivery.driverDeliveryReported, true);
+  assert.equal(delivery.cashCollectionStatus, "reported");
+  assert.equal(delivery.paymentStatus, undefined);
+
+  const confirmed = action({...current, ...delivery}, "operator_confirm_cash", operator).patch;
+  assert.equal(confirmed.paymentStatus, "paid");
+  assert.notEqual(confirmed.orderStatus, "completed");
+  const receipt = action({...current, ...delivery, ...confirmed}, "customer_confirm_receipt", customer).patch;
+  assert.equal(receipt.orderStatus, "completed");
 });
 
 test("driver cash report and operator confirmation remain separate", () => {

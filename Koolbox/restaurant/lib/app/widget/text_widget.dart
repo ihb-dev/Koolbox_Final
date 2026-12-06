@@ -39,8 +39,14 @@ class TextCustom extends StatelessWidget {
         style: TextStyle(
             overflow: textOverflow,
             fontSize: fontSize,
-            color: color ?? (themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack),
-            decorationColor: color ?? (themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack),
+            color: color ??
+                (themeChange.isDarkTheme()
+                    ? AppThemeData.primaryWhite
+                    : AppThemeData.primaryBlack),
+            decorationColor: color ??
+                (themeChange.isDarkTheme()
+                    ? AppThemeData.primaryWhite
+                    : AppThemeData.primaryBlack),
             decoration: isLineThrough
                 ? TextDecoration.lineThrough
                 : isUnderLine
@@ -61,7 +67,14 @@ class TitleTextCustom extends StatelessWidget {
   final String? fontFamily;
 
   const TitleTextCustom(
-      {super.key, this.isUnderLine = false, required this.title, this.islineThrough = false, this.maxLine, this.fontSize = 12, this.fontFamily = FontFamily.bold, this.color});
+      {super.key,
+      this.isUnderLine = false,
+      required this.title,
+      this.islineThrough = false,
+      this.maxLine,
+      this.fontSize = 12,
+      this.fontFamily = FontFamily.bold,
+      this.color});
 
   @override
   Widget build(BuildContext context) {

@@ -7,7 +7,14 @@ class TaxModel {
   String? name;
   String? type;
 
-  TaxModel({this.country, this.active, this.value, this.id, this.isFix, this.name, this.type});
+  TaxModel(
+      {this.country,
+      this.active,
+      this.value,
+      this.id,
+      this.isFix,
+      this.name,
+      this.type});
 
   @override
   String toString() {

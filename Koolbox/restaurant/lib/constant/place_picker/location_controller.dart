@@ -16,7 +16,8 @@ class LocationController extends GetxController {
   var selectedPlaceAddress = Rxn<Placemark>();
   var address = "Move the map to select a location".obs;
   TextEditingController searchController = TextEditingController();
-  final GoogleMapsPlaces places = GoogleMapsPlaces(apiKey: Constant.googleMapKey);
+  final GoogleMapsPlaces places =
+      GoogleMapsPlaces(apiKey: Constant.googleMapKey);
 
   @override
   void onInit() {
@@ -50,11 +51,13 @@ class LocationController extends GetxController {
 
   Future<void> getAddressFromLatLng(LatLng latLng) async {
     try {
-      List<Placemark> placemarks = await placemarkFromCoordinates(latLng.latitude, latLng.longitude);
+      List<Placemark> placemarks =
+          await placemarkFromCoordinates(latLng.latitude, latLng.longitude);
       if (placemarks.isNotEmpty) {
         Placemark place = placemarks.first;
         selectedPlaceAddress.value = place;
-        address.value = "${place.street}, ${place.subLocality}, ${place.locality}, ${place.administrativeArea}, ${place.country}";
+        address.value =
+            "${place.street}, ${place.subLocality}, ${place.locality}, ${place.administrativeArea}, ${place.country}";
       }
     } catch (e) {
       if (kDebugMode) {}

@@ -26,14 +26,20 @@ class RejectOrderView extends StatelessWidget {
             width: ScreenSize.width(100, context),
             decoration: BoxDecoration(
                 gradient: themeChange.isDarkTheme()
-                    ? LinearGradient(colors: [
-                        Color(0xffD61600),
-                        Color(0xff980F00),
-                      ], begin: Alignment.topCenter, end: Alignment.bottomCenter)
-                    : LinearGradient(colors: [
-                        Color(0xffD61600),
-                        Color(0xffE45C4C),
-                      ], begin: Alignment.topCenter, end: Alignment.bottomCenter)),
+                    ? LinearGradient(
+                        colors: [
+                            Color(0xffD61600),
+                            Color(0xff980F00),
+                          ],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter)
+                    : LinearGradient(
+                        colors: [
+                            Color(0xffD61600),
+                            Color(0xffE45C4C),
+                          ],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter)),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -51,7 +57,9 @@ class RejectOrderView extends StatelessWidget {
                   child: TextCustom(
                     title: "Order Rejected".tr,
                     maxLine: 2,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey1000
+                        : AppThemeData.grey100,
                     fontSize: 28,
                     fontFamily: FontFamily.bold,
                   ),
@@ -59,9 +67,13 @@ class RejectOrderView extends StatelessWidget {
                 Padding(
                   padding: paddingEdgeInsets(horizontal: 50, vertical: 0),
                   child: TextCustom(
-                    title: "Your order has been Rejected. The request has been removed from your list.".tr,
+                    title:
+                        "Your order has been Rejected. The request has been removed from your list."
+                            .tr,
                     maxLine: 3,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey1000
+                        : AppThemeData.grey100,
                     fontSize: 16,
                     fontFamily: FontFamily.regular,
                   ),
@@ -75,8 +87,12 @@ class RejectOrderView extends StatelessWidget {
                         child: RoundShapeButton(
                             size: Size(358, ScreenSize.height(6, context)),
                             title: "Back to home".tr,
-                            buttonColor: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack,
-                            buttonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100,
+                            buttonColor: themeChange.isDarkTheme()
+                                ? AppThemeData.primaryWhite
+                                : AppThemeData.primaryBlack,
+                            buttonTextColor: themeChange.isDarkTheme()
+                                ? AppThemeData.grey1000
+                                : AppThemeData.grey100,
                             onTap: () {
                               Get.offAll(() => HomeScreenView());
                             }),

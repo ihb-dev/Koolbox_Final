@@ -25,7 +25,9 @@ class SplashScreenView extends GetView<SplashScreenController> {
         return Container(
           decoration: BoxDecoration(
               gradient: LinearGradient(
-                  colors: themeChange.isDarkTheme() ? [Color(0xff020218), Color(0xff180202)] : [Color(0xffE7E7FD), Color(0xffFDE7E7)],
+                  colors: themeChange.isDarkTheme()
+                      ? [Color(0xff020218), Color(0xff180202)]
+                      : [Color(0xffE7E7FD), Color(0xffFDE7E7)],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter)),
           child: Center(
@@ -43,10 +45,12 @@ class SplashScreenView extends GetView<SplashScreenController> {
                     title: Constant.appName.value,
                     fontSize: 20,
                     fontFamily: FontFamily.bold,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey100
+                        : AppThemeData.grey900,
                   ),
                 ),
-                 TextCustom(
+                TextCustom(
                   title: "Quick Bites, Big Delights".tr,
                   fontSize: 14,
                   fontFamily: FontFamily.italic,

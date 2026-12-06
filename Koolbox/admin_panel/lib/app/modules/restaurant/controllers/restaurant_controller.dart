@@ -1,7 +1,6 @@
 // ignore_for_file: use_build_context_synchronously, depend_on_referenced_packages, deprecated_member_use
 
 import 'dart:io';
-import 'package:admin_panel/app/constant/collection_name.dart';
 import 'package:admin_panel/app/constant/constants.dart';
 import 'package:admin_panel/app/constant/show_toast.dart';
 import 'package:admin_panel/app/models/add_address_model.dart';
@@ -15,13 +14,13 @@ import 'package:admin_panel/app/pdf_generate/generate_pdf_restaurant.dart';
 import 'package:admin_panel/app/utils/app_colors.dart';
 import 'package:admin_panel/app/utils/fire_store_utils.dart';
 import 'package:admin_panel/app/utils/utils.dart';
-import 'package:cloud_firestore/cloud_firestore.dart' hide Constant;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:nb_utils/nb_utils.dart';
 import 'package:geoflutterfire2/geoflutterfire2.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' hide Constant;
 
 class RestaurantController extends GetxController {
   GlobalKey<ScaffoldState> scaffoldKeyDrawer = GlobalKey<ScaffoldState>();
@@ -32,14 +31,19 @@ class RestaurantController extends GetxController {
   RxBool isEditing = false.obs;
   RxBool isPasswordVisible = true.obs;
 
-  final List<TextEditingController> openingHoursController = List.generate(7, (_) => TextEditingController()).obs;
-  final List<TextEditingController> closingHoursController = List.generate(7, (_) => TextEditingController()).obs;
-  Rx<TextEditingController> restaurantNameController = TextEditingController().obs;
-  Rx<TextEditingController> restaurantAddressController = TextEditingController().obs;
+  final List<TextEditingController> openingHoursController =
+      List.generate(7, (_) => TextEditingController()).obs;
+  final List<TextEditingController> closingHoursController =
+      List.generate(7, (_) => TextEditingController()).obs;
+  Rx<TextEditingController> restaurantNameController =
+      TextEditingController().obs;
+  Rx<TextEditingController> restaurantAddressController =
+      TextEditingController().obs;
 
   Rx<TextEditingController> searchController = TextEditingController().obs;
 
-  Rx<TextEditingController> restaurantImageController = TextEditingController().obs;
+  Rx<TextEditingController> restaurantImageController =
+      TextEditingController().obs;
   RxList<VendorModel> currentPageRestaurantList = <VendorModel>[].obs;
   Rx<VendorModel> restaurantModel = VendorModel().obs;
 
@@ -48,7 +52,8 @@ class RestaurantController extends GetxController {
   Rx<CuisineModel> selectedCuisine = CuisineModel().obs;
   RxList<CuisineModel> cuisineList = <CuisineModel>[].obs;
 
-  Rx<TextEditingController> packagingPriceController = TextEditingController().obs;
+  Rx<TextEditingController> packagingPriceController =
+      TextEditingController().obs;
   RxBool packagingFee = false.obs;
   RxList<OwnerModel> ownerList = <OwnerModel>[].obs;
   Rx<OwnerModel> selectedOwner = OwnerModel().obs;
@@ -73,12 +78,21 @@ class RestaurantController extends GetxController {
   Rx<TextEditingController> dateRangeController = TextEditingController().obs;
   DateTime? startDateForPdf;
   DateTime? endDateForPdf;
-  Rx<DateTimeRange> selectedDateRangeForPdf =
-      (DateTimeRange(start: DateTime(DateTime.now().year, DateTime.january, 1), end: DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day, 23, 59, 0, 0))).obs;
+  Rx<DateTimeRange> selectedDateRangeForPdf = (DateTimeRange(
+          start: DateTime(DateTime.now().year, DateTime.january, 1),
+          end: DateTime(DateTime.now().year, DateTime.now().month,
+              DateTime.now().day, 23, 59, 0, 0)))
+      .obs;
 
   RxString selectedDateOption = "All".obs;
   RxString selectedDateOptionForPdf = "All".obs;
-  List<String> dateOption = ["All", "Last Month", "Last 6 Months", "Last Year", "Custom"];
+  List<String> dateOption = [
+    "All",
+    "Last Month",
+    "Last 6 Months",
+    "Last Year",
+    "Custom"
+  ];
   RxBool isCustomVisible = false.obs;
   RxBool isHistoryDownload = false.obs;
 
@@ -104,10 +118,12 @@ class RestaurantController extends GetxController {
 
   Rx<File> restaurantLogo = File('').obs;
   RxString restaurantLogoURL = "".obs;
-  Rx<TextEditingController> restaurantLogoController = TextEditingController().obs;
+  Rx<TextEditingController> restaurantLogoController =
+      TextEditingController().obs;
   Rx<File> restaurantCoverImage = File('').obs;
   RxString restaurantCoverImageURL = "".obs;
-  Rx<TextEditingController> restaurantCoverImageController = TextEditingController().obs;
+  Rx<TextEditingController> restaurantCoverImageController =
+      TextEditingController().obs;
 
   Rx<LocationLatLng> locationLatLng = LocationLatLng().obs;
   RxString landmark = "".obs;
@@ -137,8 +153,10 @@ class RestaurantController extends GetxController {
 
   Future<void> downloadOrdersPdf(BuildContext context) async {
     isHistoryDownload(true);
-    restaurantList = await FireStoreUtils.dataForRestaurantPdf(selectedDateRangeForPdf.value);
-    await generateRestaurantExcelWeb(restaurantList, selectedDateRangeForPdf.value);
+    restaurantList = await FireStoreUtils.dataForRestaurantPdf(
+        selectedDateRangeForPdf.value);
+    await generateRestaurantExcelWeb(
+        restaurantList, selectedDateRangeForPdf.value);
     Navigator.pop(context);
     isHistoryDownload(false);
   }
@@ -157,7 +175,9 @@ class RestaurantController extends GetxController {
   Future<void> getOwnersWithoutVendor() async {
     ownerList.clear();
     await FireStoreUtils.getFreeOwnerList().then((value) {
-      ownerList.value = value.where((owner) => owner.vendorId == null || owner.vendorId!.isEmpty).toList();
+      ownerList.value = value
+          .where((owner) => owner.vendorId == null || owner.vendorId!.isEmpty)
+          .toList();
     });
   }
 
@@ -199,8 +219,10 @@ class RestaurantController extends GetxController {
       for (int i = 0; i < 7; i++) {
         final day = hoursList[i];
         daySwitches[i].value = day.isOpen ?? false;
-        openingHours[i].value = Constant.stringToTimeOfDay(day.openingHours ?? "09:00 AM");
-        closingHours[i].value = Constant.stringToTimeOfDay(day.closingHours ?? "10:00 PM");
+        openingHours[i].value =
+            Constant.stringToTimeOfDay(day.openingHours ?? "09:00 AM");
+        closingHours[i].value =
+            Constant.stringToTimeOfDay(day.closingHours ?? "10:00 PM");
 
         openingHoursController[i].text = day.openingHours!;
         closingHoursController[i].text = day.closingHours!;
@@ -208,21 +230,24 @@ class RestaurantController extends GetxController {
     }
     if (vendorModel.packagingFee != null) {
       packagingFee.value = vendorModel.packagingFee!.active ?? false;
-      packagingPriceController.value.text = vendorModel.packagingFee!.price?.toString() ?? "";
+      packagingPriceController.value.text =
+          vendorModel.packagingFee!.price?.toString() ?? "";
     } else {
       packagingFee.value = false;
       packagingPriceController.value.clear();
     }
     selectedRestaurantType.value = vendorModel.vendorType ?? "Veg";
 
-    final cuisineIndex = cuisineList.indexWhere((element) => element.id == vendorModel.cuisineId.toString());
+    final cuisineIndex = cuisineList.indexWhere(
+        (element) => element.id == vendorModel.cuisineId.toString());
     if (cuisineIndex != -1) {
       selectedCuisine.value = cuisineList[cuisineIndex];
     }
 
     // Load owner from vendorModel.ownerId
     if (vendorModel.ownerId != null && vendorModel.ownerId!.isNotEmpty) {
-      OwnerModel? owner = await FireStoreUtils.getOwnerByOwnerId(vendorModel.ownerId!);
+      OwnerModel? owner =
+          await FireStoreUtils.getOwnerByOwnerId(vendorModel.ownerId!);
       if (owner != null) {
         selectedOwner.value = owner;
         //log("Owner Name: ${owner.fullNameString()}");
@@ -231,59 +256,14 @@ class RestaurantController extends GetxController {
   }
 
   Future<void> removeRestaurant(VendorModel restaurantModel) async {
-    try {
-      Constant.waitingLoader();
-      if (restaurantModel.id == null || restaurantModel.id!.isEmpty) {
-        ShowToastDialog.errorToast("Invalid restaurant data.");
-        return;
-      }
-
-      if (restaurantModel.ownerId != null && restaurantModel.ownerId!.isNotEmpty) {
-        final ownerRef = FireStoreUtils.fireStore.collection(CollectionName.owner).doc(restaurantModel.ownerId);
-
-        final ownerSnap = await ownerRef.get();
-
-        if (ownerSnap.exists) {
-          await ownerRef.update({"vendorId": ""});
-          log("✅ vendorId removed from owner");
-        } else {
-          log("ℹ️ Owner document does not exist, skipping update");
-        }
-      }
-
-      // 2️⃣ Delete products
-      final products = await FireStoreUtils.fireStore.collection(CollectionName.product).where("vendorId", isEqualTo: restaurantModel.id).get();
-
-      for (final doc in products.docs) {
-        await doc.reference.delete();
-      }
-
-      // 3️⃣ Delete drivers
-      final drivers = await FireStoreUtils.fireStore.collection(CollectionName.driver).where("vendorId", isEqualTo: restaurantModel.id).get();
-
-      for (final doc in drivers.docs) {
-        await doc.reference.delete();
-      }
-
-      // 4️⃣ Delete restaurant
-      final vendorRef = FireStoreUtils.fireStore.collection(CollectionName.vendors).doc(restaurantModel.id);
-
-      final vendorSnap = await vendorRef.get();
-
-      if (vendorSnap.exists) {
-        await vendorRef.delete();
-        getRestaurant();
-        Get.back();
-        ShowToastDialog.successToast("Restaurant deleted successfully.");
-      } else {
-        ShowToastDialog.errorToast("Restaurant not found.");
-      }
-    } catch (e, st) {
-      Get.back();
-      log("❌ removeRestaurant error: $e");
-      log("❌ stackTrace: $st");
-      ShowToastDialog.errorToast("An error occurred. Please try again.");
-    }
+    // Restaurant deletion used to cascade through owner, product, driver, and
+    // vendor documents from the client. Those writes can bypass financial and
+    // order-history checks and leave a partially deleted account. Keep this
+    // disabled until a single server-side cascade can validate and commit it.
+    ShowToastDialog.errorToast(
+      "Restaurant deletion is temporarily unavailable. Please contact support so active orders, driver accounts, and balances can be resolved safely."
+          .tr,
+    );
   }
 
   Future<void> getSearchType() async {
@@ -309,14 +289,22 @@ class RestaurantController extends GetxController {
     int itemPerPage = pageValue(page);
     totalPage.value = (Constant.restaurantLength! / itemPerPage).ceil();
     startIndex.value = (currentPage.value - 1) * itemPerPage;
-    endIndex.value = (currentPage.value * itemPerPage) > Constant.restaurantLength! ? Constant.restaurantLength! : (currentPage.value * itemPerPage);
+    endIndex.value =
+        (currentPage.value * itemPerPage) > Constant.restaurantLength!
+            ? Constant.restaurantLength!
+            : (currentPage.value * itemPerPage);
     if (endIndex.value < startIndex.value) {
       currentPage.value = 1;
       setPagination(page);
     } else {
       try {
         List<VendorModel> currentPageRestaurant =
-            await FireStoreUtils.getRestaurants(currentPage.value, itemPerPage, searchController.value.text, selectedSearchTypeForData.value, selectedDateRange.value);
+            await FireStoreUtils.getRestaurants(
+                currentPage.value,
+                itemPerPage,
+                searchController.value.text,
+                selectedSearchTypeForData.value,
+                selectedDateRange.value);
         currentPageRestaurantList.value = currentPageRestaurant;
         // toSlug(delimiter: "-")
       } catch (error) {
@@ -369,7 +357,10 @@ class RestaurantController extends GetxController {
               backgroundColor: Colors.white,
               // dialBackgroundColor: AppThemeData.primary500,
               dialHandColor: AppThemeData.primary500,
-              dialTextColor: WidgetStateColor.resolveWith((states) => states.contains(WidgetState.selected) ? Colors.white : Colors.black),
+              dialTextColor: WidgetStateColor.resolveWith((states) =>
+                  states.contains(WidgetState.selected)
+                      ? Colors.white
+                      : Colors.black),
               hourMinuteColor: AppThemeData.primary500,
               hourMinuteTextColor: Colors.white,
               entryModeIconColor: AppThemeData.primary500,
@@ -404,7 +395,10 @@ class RestaurantController extends GetxController {
               backgroundColor: Colors.white,
               // dialBackgroundColor: AppThemeData.grey300,
               dialHandColor: AppThemeData.primary500,
-              dialTextColor: WidgetStateColor.resolveWith((states) => states.contains(WidgetState.selected) ? Colors.white : Colors.black),
+              dialTextColor: WidgetStateColor.resolveWith((states) =>
+                  states.contains(WidgetState.selected)
+                      ? Colors.white
+                      : Colors.black),
               hourMinuteColor: AppThemeData.primary500,
               hourMinuteTextColor: Colors.white,
               entryModeIconColor: AppThemeData.primary500,
@@ -444,12 +438,21 @@ class RestaurantController extends GetxController {
       VendorModel vendorModel = VendorModel();
       vendorModel.id = Constant.getUuid();
       vendorModel.vendorName = restaurantNameController.value.text;
-      if (restaurantCoverImage.value.path.isNotEmpty || restaurantCoverImage.value.path == '') {
-        vendorModel.coverImage =
-            await FireStoreUtils.uploadPic(PickedFile(restaurantCoverImage.value.path), "restaurantImages/${vendorModel.id}", Constant.getUuid(), mimeType.value);
+      if (restaurantCoverImage.value.path.isNotEmpty ||
+          restaurantCoverImage.value.path == '') {
+        vendorModel.coverImage = await FireStoreUtils.uploadPic(
+            PickedFile(restaurantCoverImage.value.path),
+            "restaurantImages/${vendorModel.id}",
+            Constant.getUuid(),
+            mimeType.value);
       }
-      if (restaurantLogo.value.path.isNotEmpty || restaurantLogo.value.path == '') {
-        vendorModel.logoImage = await FireStoreUtils.uploadPic(PickedFile(restaurantLogo.value.path), "restaurantImages/${vendorModel.id}", Constant.getUuid(), mimeType.value);
+      if (restaurantLogo.value.path.isNotEmpty ||
+          restaurantLogo.value.path == '') {
+        vendorModel.logoImage = await FireStoreUtils.uploadPic(
+            PickedFile(restaurantLogo.value.path),
+            "restaurantImages/${vendorModel.id}",
+            Constant.getUuid(),
+            mimeType.value);
       }
 
       vendorModel.cuisineId = selectedCuisine.value.id;
@@ -461,16 +464,21 @@ class RestaurantController extends GetxController {
       vendorModel.createdAt = Timestamp.now();
       vendorModel.active = true;
       vendorModel.isOnline = true;
-      vendorModel.searchKeywords = Constant.generateKeywords(restaurantNameController.value.text);
+      vendorModel.searchKeywords =
+          Constant.generateKeywords(restaurantNameController.value.text);
       vendorModel.openingHoursList = openingHour();
-      GeoFirePoint position = GeoFlutterFire().point(latitude: locationLatLng.value.latitude!, longitude: locationLatLng.value.longitude!);
-      vendorModel.position = Positions(geohash: position.hash, geoPoint: position.geoPoint);
+      GeoFirePoint position = GeoFlutterFire().point(
+          latitude: locationLatLng.value.latitude!,
+          longitude: locationLatLng.value.longitude!);
+      vendorModel.position =
+          Positions(geohash: position.hash, geoPoint: position.geoPoint);
       vendorModel.address = AddAddressModel(
           address: restaurantAddressController.value.text,
           locality: locality.value,
           landmark: landmark.value,
           location: locationLatLng.value,
-          position: Positions(geoPoint: position.geoPoint, geohash: position.hash));
+          position:
+              Positions(geoPoint: position.geoPoint, geohash: position.hash));
 
       if (Constant.platFormFeeSettingModel!.packagingFeeActive == true) {
         vendorModel.packagingFee = PackagingFeeModel(
@@ -484,7 +492,8 @@ class RestaurantController extends GetxController {
         );
       }
       log("Selected Owner ID: ${selectedOwner.value.id}");
-      if (selectedOwner.value.id != null && selectedOwner.value.id!.isNotEmpty) {
+      if (selectedOwner.value.id != null &&
+          selectedOwner.value.id!.isNotEmpty) {
         vendorModel.ownerId = selectedOwner.value.id;
         vendorModel.ownerFullName = selectedOwner.value.fullNameString();
         selectedOwner.value.vendorId = vendorModel.id;
@@ -507,13 +516,15 @@ class RestaurantController extends GetxController {
     try {
       Constant.waitingLoader();
       restaurantModel.value.id = editingId.value;
-      OwnerModel? ownerModel = await FireStoreUtils.getOwnerByOwnerId(restaurantModel.value.ownerId.toString());
+      OwnerModel? ownerModel = await FireStoreUtils.getOwnerByOwnerId(
+          restaurantModel.value.ownerId.toString());
       if (ownerModel == null) throw Exception("Owner not found.".tr);
 
       // Update restaurant (vendor) info
       VendorModel vendorModel = restaurantModel.value;
       vendorModel.vendorName = restaurantNameController.value.text.trim();
-      vendorModel.searchKeywords = Constant.generateKeywords(restaurantNameController.value.text);
+      vendorModel.searchKeywords =
+          Constant.generateKeywords(restaurantNameController.value.text);
 
       // Upload new images if selected
       if (restaurantCoverImage.value.path.isNotEmpty) {
@@ -542,7 +553,8 @@ class RestaurantController extends GetxController {
       vendorModel.openingHoursList = openingHour();
 
       // Handle location update
-      if (locationLatLng.value.latitude != null && locationLatLng.value.longitude != null) {
+      if (locationLatLng.value.latitude != null &&
+          locationLatLng.value.longitude != null) {
         // Location has been changed or set
         GeoFirePoint position = GeoFlutterFire().point(
           latitude: locationLatLng.value.latitude ?? 0.0,
@@ -582,7 +594,8 @@ class RestaurantController extends GetxController {
       }
 
       log("Selected Owner ID: ${selectedOwner.value.id}");
-      if (selectedOwner.value.id != null && selectedOwner.value.id!.isNotEmpty) {
+      if (selectedOwner.value.id != null &&
+          selectedOwner.value.id!.isNotEmpty) {
         vendorModel.ownerId = selectedOwner.value.id;
         vendorModel.ownerFullName = selectedOwner.value.fullNameString();
       }

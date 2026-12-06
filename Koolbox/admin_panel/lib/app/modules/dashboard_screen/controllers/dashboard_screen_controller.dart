@@ -352,13 +352,7 @@ class DashboardScreenController extends GetxController {
   }
 
   Future<void> removeOrder(OrderModel bookingModel) async {
-    isLoading = true.obs;
-    await FirebaseFirestore.instance.collection(CollectionName.orders).doc(bookingModel.id).delete().then((value) {
-      ShowToastDialog.successToast("Order deleted.".tr);
-    }).catchError((error) {
-      ShowToastDialog.errorToast("An error occurred. Please try again.".tr);
-    });
-    isLoading = false.obs;
+    ShowToastDialog.errorToast("Order records cannot be deleted directly. Resolve the order through its status workflow or contact support.".tr);
   }
 }
 

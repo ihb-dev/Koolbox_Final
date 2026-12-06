@@ -38,6 +38,27 @@ html, body {
 html { height: 100%; }
 body { min-height: 100%; }
 
+/* Never show static demo copy before publication has been checked. */
+body.hydrating > * { visibility: hidden; }
+body.hydrating::before {
+  content: "Koolbox website is loading…";
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: var(--ink-muted);
+  background: var(--bg);
+  visibility: visible;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Author styles (for example `.store-badge { display:flex }`) must not
+   accidentally override the semantic hidden state. */
+[hidden] { display: none !important; }
+
 body {
   font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI",
     Roboto, "Helvetica Neue", Arial, sans-serif;

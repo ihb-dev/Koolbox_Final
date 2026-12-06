@@ -51,40 +51,66 @@ class BasicDetailsWidget extends GetView<SignupScreenController> {
                                   : themeChange.isDarkTheme()
                                       ? AppThemeData.grey800
                                       : AppThemeData.grey200,
-                              buttonTextColor: controller.isFirstButtonEnabled.value
-                                  ? themeChange.isDarkTheme()
-                                      ? AppThemeData.grey1000
-                                      : AppThemeData.grey50
-                                  : AppThemeData.grey500,
+                              buttonTextColor:
+                                  controller.isFirstButtonEnabled.value
+                                      ? themeChange.isDarkTheme()
+                                          ? AppThemeData.grey1000
+                                          : AppThemeData.grey50
+                                      : AppThemeData.grey500,
                               onTap: () async {
-                                if (controller.firstNameController.value.text.trim().isEmpty) {
-                                  ShowToastDialog.showToast("Please enter your first name".tr);
+                                if (controller.firstNameController.value.text
+                                    .trim()
+                                    .isEmpty) {
+                                  ShowToastDialog.showToast(
+                                      "Please enter your first name".tr);
                                   return;
                                 }
-                                if (controller.lastNameController.value.text.trim().isEmpty) {
-                                  ShowToastDialog.showToast("Please enter your last name".tr);
+                                if (controller.lastNameController.value.text
+                                    .trim()
+                                    .isEmpty) {
+                                  ShowToastDialog.showToast(
+                                      "Please enter your last name".tr);
                                   return;
                                 }
-                                if (controller.mobileNumberController.value.text.trim().isEmpty) {
-                                  ShowToastDialog.showToast("Please enter your mobile number".tr);
+                                if (controller.mobileNumberController.value.text
+                                    .trim()
+                                    .isEmpty) {
+                                  ShowToastDialog.showToast(
+                                      "Please enter your mobile number".tr);
                                   return;
                                 }
-                                if (controller.emailController.value.text.trim().isEmpty) {
-                                  ShowToastDialog.showToast("Please enter your email".tr);
+                                if (controller.emailController.value.text
+                                    .trim()
+                                    .isEmpty) {
+                                  ShowToastDialog.showToast(
+                                      "Please enter your email".tr);
                                   return;
                                 }
 
-                                if (controller.loginType.value == Constant.emailLoginType) {
-                                  if (controller.passwordController.value.text.trim().isEmpty) {
-                                    ShowToastDialog.showToast("Please enter your password".tr);
+                                if (controller.loginType.value ==
+                                    Constant.emailLoginType) {
+                                  if (controller.passwordController.value.text
+                                      .trim()
+                                      .isEmpty) {
+                                    ShowToastDialog.showToast(
+                                        "Please enter your password".tr);
                                     return;
                                   }
-                                  if (controller.confirmPasswordController.value.text.trim().isEmpty) {
-                                    ShowToastDialog.showToast("Please confirm your password".tr);
+                                  if (controller
+                                      .confirmPasswordController.value.text
+                                      .trim()
+                                      .isEmpty) {
+                                    ShowToastDialog.showToast(
+                                        "Please confirm your password".tr);
                                     return;
                                   }
-                                  if (controller.passwordController.value.text.trim() != controller.confirmPasswordController.value.text.trim()) {
-                                    ShowToastDialog.showToast("Passwords do not match".tr);
+                                  if (controller.passwordController.value.text
+                                          .trim() !=
+                                      controller
+                                          .confirmPasswordController.value.text
+                                          .trim()) {
+                                    ShowToastDialog.showToast(
+                                        "Passwords do not match".tr);
                                     return;
                                   }
                                 }
@@ -122,7 +148,9 @@ class BasicDetailsWidget extends GetView<SignupScreenController> {
             maxLine: 2,
             textAlign: TextAlign.start,
             fontFamily: FontFamily.bold,
-            color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+            color: themeChange.isDarkTheme()
+                ? AppThemeData.grey100
+                : AppThemeData.grey1000,
           ),
           TextCustom(
             title: "Please enter your basic details to set up your profile.".tr,
@@ -130,7 +158,9 @@ class BasicDetailsWidget extends GetView<SignupScreenController> {
             maxLine: 2,
             fontFamily: FontFamily.regular,
             textAlign: TextAlign.start,
-            color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+            color: themeChange.isDarkTheme()
+                ? AppThemeData.grey400
+                : AppThemeData.grey600,
           ),
           spaceH(height: 16)
         ],
@@ -148,20 +178,27 @@ class BasicDetailsWidget extends GetView<SignupScreenController> {
         TextFieldWidget(
           title: "First Name".tr,
           hintText: "Enter First Name".tr,
-          validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+          validator: (value) => value != null && value.isNotEmpty
+              ? null
+              : "This field required".tr,
           controller: controller.firstNameController.value,
           onPress: () {},
         ),
         TextFieldWidget(
           title: "Last Name".tr,
           hintText: "Enter Last Name".tr,
-          validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+          validator: (value) => value != null && value.isNotEmpty
+              ? null
+              : "This field required".tr,
           controller: controller.lastNameController.value,
           onPress: () {},
         ),
         MobileNumberTextField(
           controller: controller.mobileNumberController.value,
-          readOnly: controller.driverModel.value.loginType == Constant.phoneLoginType ? true : false,
+          readOnly:
+              controller.driverModel.value.loginType == Constant.phoneLoginType
+                  ? true
+                  : false,
           countryCode: controller.countryCode.value!,
           onPress: () {},
           onCountryCodeChanged: (code) {
@@ -179,8 +216,12 @@ class BasicDetailsWidget extends GetView<SignupScreenController> {
                   validator: (value) => Constant.validateEmail(value),
                   controller: controller.emailController.value,
                   onPress: () {},
-                  readOnly:
-                      (controller.driverModel.value.loginType == Constant.googleLoginType || controller.driverModel.value.loginType == Constant.appleLoginType) ? true : false,
+                  readOnly: (controller.driverModel.value.loginType ==
+                              Constant.googleLoginType ||
+                          controller.driverModel.value.loginType ==
+                              Constant.appleLoginType)
+                      ? true
+                      : false,
                 ),
               ],
             )),
@@ -195,11 +236,16 @@ class BasicDetailsWidget extends GetView<SignupScreenController> {
                     obscureText: controller.isPasswordVisible.value,
                     suffix: GestureDetector(
                       onTap: () {
-                        controller.isPasswordVisible.value = !controller.isPasswordVisible.value;
+                        controller.isPasswordVisible.value =
+                            !controller.isPasswordVisible.value;
                       },
                       child: SvgPicture.asset(
-                        controller.isPasswordVisible.value ? "assets/icons/ic_hide_password.svg" : "assets/icons/ic_show_password.svg",
-                        color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                        controller.isPasswordVisible.value
+                            ? "assets/icons/ic_hide_password.svg"
+                            : "assets/icons/ic_show_password.svg",
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey200
+                            : AppThemeData.grey800,
                       ),
                     ),
                     onPress: () {},
@@ -219,11 +265,16 @@ class BasicDetailsWidget extends GetView<SignupScreenController> {
                     obscureText: controller.isConfPasswordVisible.value,
                     suffix: GestureDetector(
                       onTap: () {
-                        controller.isConfPasswordVisible.value = !controller.isConfPasswordVisible.value;
+                        controller.isConfPasswordVisible.value =
+                            !controller.isConfPasswordVisible.value;
                       },
                       child: SvgPicture.asset(
-                        controller.isConfPasswordVisible.value ? "assets/icons/ic_hide_password.svg" : "assets/icons/ic_show_password.svg",
-                        color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                        controller.isConfPasswordVisible.value
+                            ? "assets/icons/ic_hide_password.svg"
+                            : "assets/icons/ic_show_password.svg",
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey200
+                            : AppThemeData.grey800,
                       ),
                     ),
                     onPress: () {},

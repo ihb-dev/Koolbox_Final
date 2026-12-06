@@ -75,7 +75,7 @@ class RewardSettingView extends GetView<RewardSettingController> {
               spaceW(width: 20),
               Expanded(
                 child: CustomTextFormField(
-                  title: "Conversion Rate (Points = 1 ${Constant.currencyModel?.symbol ?? '\$'})".tr,
+                  title: "Conversion Rate (Points = 1 ${Constant.currencyDisplaySymbol})".tr,
                   hintText: "e.g. 100".tr,
                   controller: controller.conversionRateController.value,
                 ),
@@ -167,7 +167,7 @@ class RewardSettingView extends GetView<RewardSettingController> {
               ),
               spaceH(height: 16),
               CustomTextFormField(
-                title: "Conversion Rate (Points = 1 ${Constant.currencyModel?.symbol ?? '\$'})".tr,
+                title: "Conversion Rate (Points = 1 ${Constant.currencyDisplaySymbol})".tr,
                 hintText: "e.g. 100".tr,
                 controller: controller.conversionRateController.value,
               ),
@@ -268,7 +268,7 @@ class RewardSettingView extends GetView<RewardSettingController> {
   Widget _helperNote() {
     return TextCustom(
       title:
-          "Customer earns a fixed number of points on every completed order. Points convert to wallet balance based on the conversion rate (e.g. 100 points = 1 ${Constant.currencyModel?.symbol ?? '\$'})."
+          "Customer earns a fixed number of points on every completed order. Points convert to wallet balance based on the conversion rate (e.g. 100 points = 1 ${Constant.currencyDisplaySymbol})."
               .tr,
       fontSize: 12,
       fontFamily: FontFamily.regular,

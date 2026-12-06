@@ -15,7 +15,10 @@ class HomeOsmMap extends GetView {
       builder: (controller) {
         return Obx(() {
           final loc = controller.driverUserModel.value.location;
-          if (controller.isLoading.value || loc == null || loc.latitude == null || loc.longitude == null) {
+          if (controller.isLoading.value ||
+              loc == null ||
+              loc.latitude == null ||
+              loc.longitude == null) {
             return Constant.loader();
           }
           return FlutterMap(
@@ -29,7 +32,8 @@ class HomeOsmMap extends GetView {
             ),
             children: [
               TileLayer(
-                urlTemplate: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+                urlTemplate:
+                    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
                 subdomains: const ['a', 'b', 'c'],
                 userAgentPackageName: controller.packageName.value,
               ),

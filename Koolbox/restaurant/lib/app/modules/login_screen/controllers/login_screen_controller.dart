@@ -28,7 +28,8 @@ class LoginScreenController extends GetxController {
 
   Rx<TextEditingController> emailController = TextEditingController().obs;
   Rx<TextEditingController> passwordController = TextEditingController().obs;
-  Rx<TextEditingController> mobileNumberController = TextEditingController().obs;
+  Rx<TextEditingController> mobileNumberController =
+      TextEditingController().obs;
   Rx<TextEditingController> resetEmailController = TextEditingController().obs;
 
   Rx<String?> countryCode = Constant.countryCode.obs;
@@ -46,9 +47,11 @@ class LoginScreenController extends GetxController {
 
   void checkFieldsFilled() {
     try {
-      isLoginButtonEnabled.value = emailController.value.text.isNotEmpty && passwordController.value.text.isNotEmpty;
+      isLoginButtonEnabled.value = emailController.value.text.isNotEmpty &&
+          passwordController.value.text.isNotEmpty;
 
-      isMobileNumberButtonEnabled.value = mobileNumberController.value.text.isNotEmpty;
+      isMobileNumberButtonEnabled.value =
+          mobileNumberController.value.text.isNotEmpty;
     } catch (e, stack) {
       developer.log("Error checking fields:", error: e, stackTrace: stack);
     }
@@ -88,7 +91,8 @@ class LoginScreenController extends GetxController {
     }
   }
 
-  Future<UserCredential> signInWithEmailAndPassword(String email, String password) async {
+  Future<UserCredential> signInWithEmailAndPassword(
+      String email, String password) async {
     return await FirebaseAuth.instance.signInWithEmailAndPassword(
       email: email,
       password: password,
@@ -113,9 +117,11 @@ class LoginScreenController extends GetxController {
     ShowToastDialog.showLoader("Please Wait..".tr);
 
     try {
-      UserCredential credential = await signInWithEmailAndPassword(email, password);
+      UserCredential credential =
+          await signInWithEmailAndPassword(email, password);
 
-      final ownerProfile = await FireStoreUtils.getOwnerProfile(credential.user!.uid);
+      final ownerProfile =
+          await FireStoreUtils.getOwnerProfile(credential.user!.uid);
       if (ownerProfile == null) {
         ShowToastDialog.closeLoader();
         return;
@@ -130,10 +136,13 @@ class LoginScreenController extends GetxController {
       }
 
       if (ownerProfile.vendorId != null && ownerProfile.vendorId!.isNotEmpty) {
-        Constant.vendorModel = await FireStoreUtils.getRestaurant(ownerProfile.vendorId!);
+        Constant.vendorModel =
+            await FireStoreUtils.getRestaurant(ownerProfile.vendorId!);
 
-        if (Constant.vendorModel != null && Constant.vendorModel!.active == true) {
-          bool needSubscription = Constant.checkSubscriptionExpiredOrNot(ownerProfile);
+        if (Constant.vendorModel != null &&
+            Constant.vendorModel!.active == true) {
+          bool needSubscription =
+              Constant.checkSubscriptionExpiredOrNot(ownerProfile);
           ShowToastDialog.closeLoader();
           if (needSubscription) {
             Get.offAll(() => SubscriptionPlansView(isFromProfile: false));
@@ -147,12 +156,14 @@ class LoginScreenController extends GetxController {
           Get.offAll(() => AccountDisabledScreen());
         }
       } else {
-        bool needSubscription = Constant.checkSubscriptionExpiredOrNot(ownerProfile);
+        bool needSubscription =
+            Constant.checkSubscriptionExpiredOrNot(ownerProfile);
         ShowToastDialog.closeLoader();
         if (needSubscription) {
           Get.offAll(() => SubscriptionPlansView(isFromProfile: false));
         } else {
-          ShowToastDialog.toast("Login successful! Please complete your restaurant setup.".tr);
+          ShowToastDialog.toast(
+              "Login successful! Please complete your restaurant setup.".tr);
           Constant.isLogin = await FireStoreUtils.isLogin();
           Get.offAllNamed(Routes.DASHBOARD_SCREEN);
         }
@@ -165,7 +176,8 @@ class LoginScreenController extends GetxController {
           ShowToastDialog.toast("The email address is not valid.".tr);
           break;
         case 'invalid-credential':
-          ShowToastDialog.toast("Invalid email or password. Please try again.".tr);
+          ShowToastDialog.toast(
+              "Invalid email or password. Please try again.".tr);
           break;
         case 'user-disabled':
           ShowToastDialog.toast("This user account has been disabled.".tr);
@@ -177,10 +189,12 @@ class LoginScreenController extends GetxController {
           ShowToastDialog.toast("Incorrect password. Please try again.".tr);
           break;
         case 'too-many-requests':
-          ShowToastDialog.toast("Too many attempts. Please try again later.".tr);
+          ShowToastDialog.toast(
+              "Too many attempts. Please try again later.".tr);
           break;
         case 'network-request-failed':
-          ShowToastDialog.toast("Network error. Please check your connection.".tr);
+          ShowToastDialog.toast(
+              "Network error. Please check your connection.".tr);
           break;
         default:
           ShowToastDialog.toast("Login failed: ${e.message}".tr);
@@ -202,7 +216,8 @@ class LoginScreenController extends GetxController {
         verificationFailed: (FirebaseAuthException e) {
           ShowToastDialog.closeLoader();
           if (e.code == 'invalid-phone-number') {
-            ShowToastDialog.toast("Invalid phone number. Please enter a valid number.".tr);
+            ShowToastDialog.toast(
+                "Invalid phone number. Please enter a valid number.".tr);
           } else if (e.code == 'too-many-requests') {
             ShowToastDialog.toast("Too many requests. Try again later.".tr);
           } else {
@@ -220,7 +235,8 @@ class LoginScreenController extends GetxController {
         },
       );
     } catch (e, stack) {
-      developer.log("Error sending verification code:", error: e, stackTrace: stack);
+      developer.log("Error sending verification code:",
+          error: e, stackTrace: stack);
       ShowToastDialog.closeLoader();
     }
   }
@@ -244,9 +260,11 @@ class LoginScreenController extends GetxController {
       }
 
       // Obtain the auth details from the request
-      GoogleSignInAccount? googleSignInAccount = await googleSignIn.authenticate();
+      GoogleSignInAccount? googleSignInAccount =
+          await googleSignIn.authenticate();
 
-      final GoogleSignInAuthentication googleAuth = googleSignInAccount.authentication;
+      final GoogleSignInAuthentication googleAuth =
+          googleSignInAccount.authentication;
 
       final OAuthCredential credential = GoogleAuthProvider.credential(
         idToken: googleAuth.idToken,
@@ -254,7 +272,8 @@ class LoginScreenController extends GetxController {
 
       return await FirebaseAuth.instance.signInWithCredential(credential);
     } catch (e, stack) {
-      developer.log("Error signing in with Google:", error: e, stackTrace: stack);
+      developer.log("Error signing in with Google:",
+          error: e, stackTrace: stack);
       return null;
     }
   }
@@ -279,16 +298,23 @@ class LoginScreenController extends GetxController {
       String fcmToken = await NotificationService.getToken();
 
       if (value.additionalUserInfo?.isNewUser == true) {
-        OwnerModel ownerModel =
-            OwnerModel(id: user.uid, email: user.email, profileImage: user.photoURL, firstName: user.displayName, loginType: Constant.googleLoginType, fcmToken: fcmToken);
+        OwnerModel ownerModel = OwnerModel(
+            id: user.uid,
+            email: user.email,
+            profileImage: user.photoURL,
+            firstName: user.displayName,
+            loginType: Constant.googleLoginType,
+            fcmToken: fcmToken);
         Get.to(() => SignupScreenView(), arguments: {"ownerModel": ownerModel});
       } else {
         bool userExists = await FireStoreUtils.userExistOrNot(user.uid);
         if (userExists) {
-          OwnerModel? ownerModel = await FireStoreUtils.getOwnerProfile(user.uid);
+          OwnerModel? ownerModel =
+              await FireStoreUtils.getOwnerProfile(user.uid);
           if (ownerModel != null) {
             if (ownerModel.active == true) {
-              bool needSubscription = Constant.checkSubscriptionExpiredOrNot(ownerModel);
+              bool needSubscription =
+                  Constant.checkSubscriptionExpiredOrNot(ownerModel);
               if (needSubscription) {
                 Get.offAll(() => SubscriptionPlansView(isFromProfile: false));
               } else {
@@ -296,15 +322,24 @@ class LoginScreenController extends GetxController {
                 Get.offAllNamed(Routes.DASHBOARD_SCREEN);
               }
             } else {
-              ShowToastDialog.toast("Unable to Log In? Please Contact the Admin for Assistance".tr);
+              ShowToastDialog.toast(
+                  "Unable to Log In? Please Contact the Admin for Assistance"
+                      .tr);
             }
           } else {
-            ShowToastDialog.toast("This account is not linked with this app.".tr);
+            ShowToastDialog.toast(
+                "This account is not linked with this app.".tr);
           }
         } else {
-          OwnerModel ownerModel =
-              OwnerModel(id: user.uid, email: user.email, profileImage: user.photoURL, loginType: Constant.googleLoginType, firstName: user.displayName, fcmToken: fcmToken);
-          Get.to(() => SignupScreenView(), arguments: {"ownerModel": ownerModel});
+          OwnerModel ownerModel = OwnerModel(
+              id: user.uid,
+              email: user.email,
+              profileImage: user.photoURL,
+              loginType: Constant.googleLoginType,
+              firstName: user.displayName,
+              fcmToken: fcmToken);
+          Get.to(() => SignupScreenView(),
+              arguments: {"ownerModel": ownerModel});
         }
       }
     } catch (e, stack) {
@@ -332,7 +367,8 @@ class LoginScreenController extends GetxController {
         accessToken: appleCredential.authorizationCode,
       );
 
-      final userCredential = await FirebaseAuth.instance.signInWithCredential(oauthCredential);
+      final userCredential =
+          await FirebaseAuth.instance.signInWithCredential(oauthCredential);
       return {
         "appleCredential": appleCredential,
         "userCredential": userCredential,
@@ -352,9 +388,11 @@ class LoginScreenController extends GetxController {
 
   String generateNonce([int length = 32]) {
     try {
-      const charset = '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
+      const charset =
+          '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
       final random = Random.secure();
-      return List.generate(length, (_) => charset[random.nextInt(charset.length)]).join();
+      return List.generate(
+          length, (_) => charset[random.nextInt(charset.length)]).join();
     } catch (e, stack) {
       developer.log("Error generating nonce:", error: e, stackTrace: stack);
       return '';
@@ -367,7 +405,8 @@ class LoginScreenController extends GetxController {
       final digest = sha256.convert(bytes);
       return digest.toString();
     } catch (e, stack) {
-      developer.log("Error generating SHA256 hash:", error: e, stackTrace: stack);
+      developer.log("Error generating SHA256 hash:",
+          error: e, stackTrace: stack);
       return '';
     }
   }
@@ -389,8 +428,10 @@ class LoginScreenController extends GetxController {
       if (userCredential.additionalUserInfo!.isNewUser == true) {
         OwnerModel ownerModel = OwnerModel();
         ownerModel.id = userCredential.user!.uid;
-        ownerModel.firstName = appleCredential.givenName ?? appleCredential.familyName ?? '';
-        ownerModel.email = appleCredential.email ?? userCredential.user!.email ?? '';
+        ownerModel.firstName =
+            appleCredential.givenName ?? appleCredential.familyName ?? '';
+        ownerModel.email =
+            appleCredential.email ?? userCredential.user!.email ?? '';
         ownerModel.loginType = Constant.appleLoginType;
         ownerModel.fcmToken = fcmToken;
 
@@ -403,22 +444,26 @@ class LoginScreenController extends GetxController {
       if (!userExists) {
         OwnerModel ownerModel = OwnerModel();
         ownerModel.id = userCredential.user!.uid;
-        ownerModel.firstName = appleCredential.givenName ?? appleCredential.familyName ?? '';
-        ownerModel.email = appleCredential.email ?? userCredential.user!.email ?? '';
+        ownerModel.firstName =
+            appleCredential.givenName ?? appleCredential.familyName ?? '';
+        ownerModel.email =
+            appleCredential.email ?? userCredential.user!.email ?? '';
         ownerModel.loginType = Constant.appleLoginType;
         ownerModel.fcmToken = fcmToken;
 
         Get.to(() => SignupScreenView(), arguments: {"ownerModel": ownerModel});
         return;
       }
-      OwnerModel? ownerModel = await FireStoreUtils.getOwnerProfile(userCredential.user!.uid);
+      OwnerModel? ownerModel =
+          await FireStoreUtils.getOwnerProfile(userCredential.user!.uid);
 
       if (ownerModel == null) {
         ShowToastDialog.toast("This account is not linked with this app.".tr);
         return;
       }
       if (ownerModel.active == true) {
-        bool needSubscription = Constant.checkSubscriptionExpiredOrNot(ownerModel);
+        bool needSubscription =
+            Constant.checkSubscriptionExpiredOrNot(ownerModel);
         if (needSubscription) {
           Get.offAll(() => SubscriptionPlansView(isFromProfile: false));
         } else {

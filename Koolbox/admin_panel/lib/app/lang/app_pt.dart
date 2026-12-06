@@ -484,7 +484,7 @@ const Map<String, String> ptBR = {
   "Cuisine Saved...!": "Culinária Salva...!",
   "Item Saved...!": "Item Salvo...!",
   "Documents": "Documentos",
-  "Go 4 Food": "Go 4 Food",
+  "Koolbox": "Koolbox",
   "Finance Settings": "Configurações Financeiras",
   "Policy Settings": "Configurações de Política",
   "Phone Number": "Número de Telefone",

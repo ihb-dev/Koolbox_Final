@@ -38,8 +38,8 @@ class ProviderModel {
       this.address,
       this.location,
       this.walletAmount,
-        this.isDocumentVerify,
-        this.createdAt});
+      this.isDocumentVerify,
+      this.createdAt});
 
   ProviderModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -58,7 +58,9 @@ class ProviderModel {
     createdAt = json['createdAt'];
     walletAmount = json['walletAmount'];
     isDocumentVerify = json['isDocumentVerify'] ?? false;
-    location = json['location'] != null ? LocationLatLng.fromJson(json['location']) : LocationLatLng();
+    location = json['location'] != null
+        ? LocationLatLng.fromJson(json['location'])
+        : LocationLatLng();
   }
 
   Map<String, dynamic> toJson() {

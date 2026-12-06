@@ -142,7 +142,6 @@ class OrderDetailView extends GetView<OrderDetailController> {
   bool _hasExtras(OrderDetailController c) {
     final order = c.bookingModel.value;
     return order.coupon != null && (order.coupon?.id ?? '').isNotEmpty ||
-        (order.otp ?? '').isNotEmpty ||
         c.isCancelled ||
         order.adminCommissionVendor != null ||
         order.adminCommissionDriver != null;
@@ -1711,7 +1710,7 @@ class OrderDetailView extends GetView<OrderDetailController> {
   }
 
   // ====================================================================
-  //  EXTRAS  —  coupon, OTP, cancellation, admin commission
+  //  EXTRAS  —  coupon, cancellation, admin commission
   // ====================================================================
   Widget _extrasCard(BuildContext context, bool isDark, OrderDetailController c) {
     final order = c.bookingModel.value;
@@ -1728,16 +1727,6 @@ class OrderDetailView extends GetView<OrderDetailController> {
         label: "Coupon Applied".tr,
         primary: coupon.code ?? coupon.title ?? '—',
         secondary: off,
-      ));
-    }
-    if ((order.otp ?? '').isNotEmpty) {
-      tiles.add(_extraTile(
-        isDark: isDark,
-        icon: Icons.lock_rounded,
-        tone: const Color(0xff0479C7),
-        label: "Delivery OTP".tr,
-        primary: order.otp!,
-        secondary: "Share with the driver to confirm hand-off".tr,
       ));
     }
     if (c.isCancelled) {

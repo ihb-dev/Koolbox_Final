@@ -30,7 +30,11 @@ class CouponScreenController extends GetxController {
 
   Future<void> validateCoupon(String code) async {
     try {
-      final querySnapshot = await FirebaseFirestore.instance.collection(CollectionName.coupon).where("code", isEqualTo: code).where("active", isEqualTo: true).get();
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection(CollectionName.coupon)
+          .where("code", isEqualTo: code)
+          .where("active", isEqualTo: true)
+          .get();
 
       if (querySnapshot.docs.isEmpty) {
         ShowToastDialog.showToast("Coupon not found.".tr);
@@ -40,7 +44,8 @@ class CouponScreenController extends GetxController {
       final data = querySnapshot.docs.first.data();
       final coupon = CouponModel.fromJson(data);
 
-      if (coupon.expireAt != null && coupon.expireAt!.toDate().isBefore(DateTime.now())) {
+      if (coupon.expireAt != null &&
+          coupon.expireAt!.toDate().isBefore(DateTime.now())) {
         ShowToastDialog.showToast("This coupon is expired.".tr);
         throw Exception("This coupon is expired.");
       }

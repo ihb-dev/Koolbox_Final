@@ -70,16 +70,21 @@ class OrderStatus {
   static Color getOrderStatusTitleColor(String status, BuildContext context) {
     try {
       Color color = const Color(0xff9d9d9d);
-      final themeChange = Provider.of<DarkThemeProvider>(context, listen: false);
+      final themeChange =
+          Provider.of<DarkThemeProvider>(context, listen: false);
 
       if (status == orderPending) {
         color = AppThemeData.secondary300;
       } else if (status == orderAccepted || status == driverAssigned) {
         color = AppThemeData.pending300;
       } else if (status == orderCancel) {
-        color = themeChange.isDarkTheme() ? AppThemeData.danger200 : AppThemeData.danger400;
+        color = themeChange.isDarkTheme()
+            ? AppThemeData.danger200
+            : AppThemeData.danger400;
       } else if (status == orderComplete) {
-        color = themeChange.isDarkTheme() ? AppThemeData.success200 : AppThemeData.success400;
+        color = themeChange.isDarkTheme()
+            ? AppThemeData.success200
+            : AppThemeData.success400;
       } else if (status == orderRejected) {
         color = AppThemeData.primary300;
       } else if (status == driverAccepted) {
@@ -92,37 +97,57 @@ class OrderStatus {
 
       return color;
     } catch (e) {
-      developer.log("Error in getOrderStatusTitleColor for status '$status': $e");
+      developer
+          .log("Error in getOrderStatusTitleColor for status '$status': $e");
       return const Color(0xff9d9d9d); // fallback default color
     }
   }
 
-  static Color getOrderStatusBackgroundColor(String status, BuildContext context) {
+  static Color getOrderStatusBackgroundColor(
+      String status, BuildContext context) {
     try {
       Color color = const Color(0xff00B2CB);
-      final themeChange = Provider.of<DarkThemeProvider>(context, listen: false);
+      final themeChange =
+          Provider.of<DarkThemeProvider>(context, listen: false);
 
       if (status == orderPending) {
-        color = themeChange.isDarkTheme() ? AppThemeData.secondary600 : AppThemeData.secondary50;
+        color = themeChange.isDarkTheme()
+            ? AppThemeData.secondary600
+            : AppThemeData.secondary50;
       } else if (status == orderAccepted || status == driverAssigned) {
-        color = themeChange.isDarkTheme() ? AppThemeData.pending600 : AppThemeData.pending50;
+        color = themeChange.isDarkTheme()
+            ? AppThemeData.pending600
+            : AppThemeData.pending50;
       } else if (status == orderCancel) {
-        color = themeChange.isDarkTheme() ? AppThemeData.danger600 : AppThemeData.danger50;
+        color = themeChange.isDarkTheme()
+            ? AppThemeData.danger600
+            : AppThemeData.danger50;
       } else if (status == orderComplete) {
-        color = themeChange.isDarkTheme() ? AppThemeData.success600 : AppThemeData.success50;
+        color = themeChange.isDarkTheme()
+            ? AppThemeData.success600
+            : AppThemeData.success50;
       } else if (status == orderRejected) {
-        color = themeChange.isDarkTheme() ? AppThemeData.primary600 : AppThemeData.primary50;
+        color = themeChange.isDarkTheme()
+            ? AppThemeData.primary600
+            : AppThemeData.primary50;
       } else if (status == driverAccepted) {
-        color = themeChange.isDarkTheme() ? AppThemeData.pending600 : AppThemeData.pending50;
+        color = themeChange.isDarkTheme()
+            ? AppThemeData.pending600
+            : AppThemeData.pending50;
       } else if (status == orderOnReady || status == driverPickup) {
-        color = themeChange.isDarkTheme() ? AppThemeData.accent600 : AppThemeData.accent50;
+        color = themeChange.isDarkTheme()
+            ? AppThemeData.accent600
+            : AppThemeData.accent50;
       } else if (status == driverRejected) {
-        color = themeChange.isDarkTheme() ? AppThemeData.danger600 : AppThemeData.danger50;
+        color = themeChange.isDarkTheme()
+            ? AppThemeData.danger600
+            : AppThemeData.danger50;
       }
 
       return color;
     } catch (e) {
-      developer.log("Error in getOrderStatusBackgroundColor for status '$status': $e");
+      developer.log(
+          "Error in getOrderStatusBackgroundColor for status '$status': $e");
       return const Color(0xff00B2CB); // fallback default
     }
   }

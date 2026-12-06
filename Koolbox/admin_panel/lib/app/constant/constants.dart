@@ -47,9 +47,24 @@ class Constant {
 
   static ConstantModel? constantModel;
   static TypeWiseAdminCommissionModel? adminCommission;
-  static AISettingModel? aiSetting;
+  // Client-side AI API keys are not supported; keep generation disabled unless
+  // a trusted server integration explicitly supplies a safe feature flag.
+  static AISettingModel? aiSetting = AISettingModel(active: false);
   static PlatFormFeeSettingModel? platFormFeeSettingModel;
   static CurrencyModel? currencyModel;
+
+  /// The configured currency label, preferring its display symbol and falling
+  /// back to its ISO code. Null means no active, displayable currency exists.
+  static String? get currencySymbolOrCode {
+    final symbol = currencyModel?.symbol?.trim();
+    if (symbol != null && symbol.isNotEmpty) return symbol;
+    final code = currencyModel?.code?.trim();
+    if (code != null && code.isNotEmpty) return code;
+    return null;
+  }
+
+  /// Safe label for UI controls that expect a non-null prefix.
+  static String get currencyDisplaySymbol => currencySymbolOrCode ?? '—';
   static EmployeeModel? employeeModel;
 
   static bool? isSelfDelivery = false;
@@ -66,11 +81,10 @@ class Constant {
   static String owner = "owner";
   static String user = 'user';
   static String driver = 'driver';
-  static String jsonFileURL = "";
   static String? appName = "Koolbox".tr;
   static String googleMapKey = "";
   static String distanceType = "KM";
-  static String notificationServerKey = "";
+  // Firebase VAPID key (public browser key only); no FCM server credential.
   static String webNotificationKey = "";
   static String? countryCode = '+91';
   static String driverRadius = "50";
@@ -399,36 +413,29 @@ class Constant {
   }
 
   static Future<void> getCurrencyData() async {
-    await FireStoreUtils.getCurrency().then((value) {
-      if (value != null) {
-        Constant.currencyModel = value;
-      } else {
-        Constant.currencyModel = CurrencyModel(id: "", code: "USD", decimalDigits: 2, active: true, name: "US Dollar", symbol: "\$", symbolAtRight: false);
+    try {
+      Constant.currencyModel = await FireStoreUtils
+          .getCurrency()
+          .timeout(const Duration(seconds: 8));
+      if (Constant.currencyModel == null) {
+        developer.log("No active currency is configured in Firestore.");
       }
-    });
+    } catch (e, stack) {
+      developer.log("Could not load the active admin currency", error: e, stackTrace: stack);
+    }
   }
 
   static String amountShow({required String? amount}) {
-    if (amount == null || amount.isEmpty) {
-      return "N/A";
-    }
+    final value = double.tryParse(amount?.trim() ?? '');
+    final currencyLabel = Constant.currencySymbolOrCode;
+    if (value == null || !value.isFinite || currencyLabel == null) return 'N/A';
 
-    final parsedAmount = double.tryParse(amount);
-    if (parsedAmount == null) {
-      return "Invalid Amount";
-    }
-
-    // Use whatever currency the admin has configured; if the model
-    // isn't loaded yet (e.g. user navigated directly to a detail
-    // screen on first launch) fall back to `$` with 2 decimals so the
-    // page never silently renders an empty price string.
-    final model = Constant.currencyModel;
-    final symbol = model?.symbol ?? '\$';
-    final decimals = model?.decimalDigits ?? 2;
-    final formatted = parsedAmount.toStringAsFixed(decimals);
-    return model?.symbolAtRight == true ? "$formatted $symbol" : "$symbol $formatted";
+    final digits = (Constant.currencyModel?.decimalDigits ?? 2).clamp(0, 4).toInt();
+    final formatted = value.toStringAsFixed(digits);
+    return Constant.currencyModel?.symbolAtRight == true
+        ? '$formatted $currencyLabel'
+        : '$currencyLabel $formatted';
   }
-
   static Future<LanguageModel> getLanguageData() async {
     final languages = await FireStoreUtils.getLanguage();
 
@@ -713,7 +720,7 @@ class Constant {
       orderData.estimatedDeliveryTime!.estimatedDeliveryAt = Timestamp.fromDate(estimatedAt);
       orderData.estimatedDeliveryTime!.lastUpdated = Timestamp.now();
 
-      await FireStoreUtils.updateOrder(orderData);
+      // ETA is display-only; order documents are server-managed.
       if (kDebugMode) {
         print('updateEtaFromDriverLocation: SAVE order=$orderId '
             'prep=$prepMinutes, d2v=$driverToVendorMin, v2c=$vendorToCustomerMin, total=$total');

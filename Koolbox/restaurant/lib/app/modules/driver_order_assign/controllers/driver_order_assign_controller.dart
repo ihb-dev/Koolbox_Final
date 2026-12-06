@@ -4,15 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:restaurant/app/models/driver_user_model.dart';
 import 'package:restaurant/app/models/order_model.dart';
-import 'package:restaurant/app/models/user_model.dart';
-import 'package:restaurant/app/models/wallet_transaction_model.dart';
 import 'package:restaurant/constant/collection_name.dart';
 import 'package:restaurant/constant/constant.dart';
 import 'package:restaurant/constant/order_status.dart';
 import 'package:restaurant/constant/show_toast_dialogue.dart';
 import 'package:restaurant/utils/fire_store_utils.dart';
-
-import '../../../../constant/send_notification.dart';
 
 class DriverOrderAssignController extends GetxController {
   RxList<DriverUserModel> driverList = <DriverUserModel>[].obs;
@@ -39,7 +35,8 @@ class DriverOrderAssignController extends GetxController {
   Future<void> getData() async {
     try {
       isLoading.value = true;
-      final value = await FireStoreUtils.getSelfDeliveryDriversByVendorId(Constant.vendorModel!.id.toString());
+      final value = await FireStoreUtils.getSelfDeliveryDriversByVendorId(
+          Constant.vendorModel!.id.toString());
       if (value != null) {
         driverList.value = value;
       }
@@ -53,43 +50,18 @@ class DriverOrderAssignController extends GetxController {
   Future<void> rejectOrder() async {
     try {
       ShowToastDialog.showLoader("Please Wait..".tr);
-
-      orderModel.value.orderStatus = OrderStatus.orderRejected;
-      FireStoreUtils.updateOrder(orderModel.value);
-      UserModel? userModel = await FireStoreUtils.getCustomerUserProfile(orderModel.value.customerId.toString());
-      Map<String, dynamic> payLoad = <String, dynamic>{
-        "orderId": orderModel.value.id,
-        'customerId': orderModel.value.customerId,
-        'senderId': FireStoreUtils.getCurrentUid(),
-        'type': 'order',
-        'userType': Constant.user
-      };
-      await SendNotification.sendOneNotification(
-          isSaveNotification: true,
-          token: userModel!.fcmToken.toString(),
-          title: "Order Rejected by Restaurant",
-          body: 'Your Order #${orderModel.value.id.toString().substring(0, 5)} has been Rejected by Restaurant.',
-          payload: payLoad,
-          isNewOrder: false);
-      if (orderModel.value.paymentStatus == true) {
-        WalletTransactionModel userTransactionModel = WalletTransactionModel(
-            id: Constant.getUuid(),
-            amount: orderModel.value.totalAmount.toString(),
-            createdDate: Timestamp.now(),
-            paymentType: 'Wallet',
-            transactionId: orderModel.value.id,
-            isCredit: true,
-            type: "user",
-            userId: orderModel.value.customerId!.toString(),
-            note: "Order Cancelled");
-        final value = await FireStoreUtils.setWalletTransaction(userTransactionModel);
-        if (value == true) {
-          await FireStoreUtils.updateUserWallet(
-            amount: "+${orderModel.value.totalAmount.toString()}",
-            customerId: orderModel.value.customerId!.toString(),
-          );
-        }
+      final orderId = orderModel.value.id;
+      if (orderId == null ||
+          orderId.isEmpty ||
+          !await FireStoreUtils.cancelRestaurantOrder(
+            orderId: orderId,
+            reason: "No delivery driver was available",
+          )) {
+        ShowToastDialog.toast(
+            "Order could not be cancelled. Refresh and try again.".tr);
+        return;
       }
+      Get.back();
     } catch (e) {
       if (kDebugMode) {
         print("driverOrderAssign error: $e");
@@ -100,7 +72,8 @@ class DriverOrderAssignController extends GetxController {
     }
   }
 
-  Future<void> selectedDriverOrderAssign(String orderId, String driverId) async {
+  Future<void> selectedDriverOrderAssign(
+      String orderId, String driverId) async {
     try {
       ShowToastDialog.showLoader("Please Wait..".tr);
       // Server-authoritative assignment: the assign_driver transition sets
@@ -112,51 +85,12 @@ class DriverOrderAssignController extends GetxController {
       orderModel.value.foodIsReadyToPickup = false;
       // orderModel.value.preparationTime = minutes.value.toString();
       computeAndSaveEtaLocalFallback(orderModel.value);
-      await FireStoreUtils.updateOrder(orderModel.value);
+      if (!await FireStoreUtils.updateOrder(orderModel.value)) {
+        ShowToastDialog.toast(
+            "Driver assignment failed. Refresh and try again.".tr);
+        return;
+      }
       log("✅ Order $orderId assigned to Driver $driverId successfully");
-
-      UserModel? userModel = await FireStoreUtils.getCustomerUserProfile(orderModel.value.customerId.toString());
-
-      if (userModel != null && userModel.fcmToken?.isNotEmpty == true) {
-        Map<String, dynamic> customerPayload = {
-          "orderId": orderModel.value.id,
-          'customerId': userModel.id,
-          'senderId': FireStoreUtils.getCurrentUid(),
-          'type': 'order',
-          'userType': Constant.user
-        };
-
-        await SendNotification.sendOneNotification(
-          isSaveNotification: true,
-          token: userModel.fcmToken.toString(),
-          title: "Order Accepted by Restaurant",
-          body: 'Your Order #${orderModel.value.id.toString().substring(0, 5)} has been accepted by the restaurant.',
-          payload: customerPayload,
-          isNewOrder: false,
-        );
-      }
-
-      DriverUserModel? driverModel = await FireStoreUtils.getDriverUserProfile(driverId);
-
-      if (driverModel != null && driverModel.fcmToken?.isNotEmpty == true) {
-        Map<String, dynamic> driverPayload = {
-          "orderId": orderModel.value.id,
-          'driverId': driverModel.driverId,
-          'senderId': FireStoreUtils.getCurrentUid(),
-          'type': 'order',
-          'userType': Constant.driver
-        };
-
-        await SendNotification.sendOneNotification(
-          isSaveNotification: true,
-          token: driverModel.fcmToken.toString(),
-          title: "New Order Assigned",
-          body: "You have been assigned Order #${orderModel.value.id.toString().substring(0, 5)}",
-          payload: driverPayload,
-          isNewOrder: true,
-        );
-      }
-
       Get.back();
     } catch (e, stack) {
       log("❌ Error assigning order to driver: $e", error: e, stackTrace: stack);
@@ -165,7 +99,8 @@ class DriverOrderAssignController extends GetxController {
     }
   }
 
-  Future<void> computeAndSaveEtaLocalFallback(OrderModel order, {double avgKmph = 30.0}) async {
+  Future<void> computeAndSaveEtaLocalFallback(OrderModel order,
+      {double avgKmph = 30.0}) async {
     try {
       if (order.id == null) return;
 
@@ -182,9 +117,12 @@ class DriverOrderAssignController extends GetxController {
       // 2) VENDOR & CUSTOMER
       final vendorLoc = order.vendorAddress?.location;
       final customerLoc = order.customerAddress?.location;
-      if (vendorLoc == null || vendorLoc.latitude == null || vendorLoc.longitude == null) {
+      if (vendorLoc == null ||
+          vendorLoc.latitude == null ||
+          vendorLoc.longitude == null) {
         if (kDebugMode) {
-          print('computeAndSaveEtaLocalFallback: vendor location missing, skipping ETA write for order ${order.id}');
+          print(
+              'computeAndSaveEtaLocalFallback: vendor location missing, skipping ETA write for order ${order.id}');
         }
         return;
       }
@@ -192,33 +130,43 @@ class DriverOrderAssignController extends GetxController {
       final vendorLng = vendorLoc.longitude!.toDouble();
 
       int vendorToCustomerMin = 0;
-      if (customerLoc != null && customerLoc.latitude != null && customerLoc.longitude != null) {
+      if (customerLoc != null &&
+          customerLoc.latitude != null &&
+          customerLoc.longitude != null) {
         final km = Constant.haversineDistanceKm(
           vendorLat,
           vendorLng,
           customerLoc.latitude!.toDouble(),
           customerLoc.longitude!.toDouble(),
         );
-        vendorToCustomerMin = Constant.estimateMinutesByDistanceKm(km, avgKmph: avgKmph);
+        vendorToCustomerMin =
+            Constant.estimateMinutesByDistanceKm(km, avgKmph: avgKmph);
       }
 
       // 3) DRIVER -> VENDOR (only if driver already assigned)
       int driverToVendorMin = 0;
       if (order.driverId != null && order.driverId!.isNotEmpty) {
-        final drvDoc = await FirebaseFirestore.instance.collection(CollectionName.driver).doc(order.driverId).get();
+        final drvDoc = await FirebaseFirestore.instance
+            .collection(CollectionName.driver)
+            .doc(order.driverId)
+            .get();
         if (drvDoc.exists && drvDoc.data() != null) {
           final driver = DriverUserModel.fromJson(drvDoc.data()!);
-          if (driver.location != null && driver.location!.latitude != null && driver.location!.longitude != null) {
+          if (driver.location != null &&
+              driver.location!.latitude != null &&
+              driver.location!.longitude != null) {
             final km = Constant.haversineDistanceKm(
               driver.location!.latitude!.toDouble(),
               driver.location!.longitude!.toDouble(),
               vendorLat,
               vendorLng,
             );
-            driverToVendorMin = Constant.estimateMinutesByDistanceKm(km, avgKmph: avgKmph);
+            driverToVendorMin =
+                Constant.estimateMinutesByDistanceKm(km, avgKmph: avgKmph);
           } else {
             if (kDebugMode) {
-              print('computeAndSaveEtaLocalFallback: driver ${order.driverId} has no location yet');
+              print(
+                  'computeAndSaveEtaLocalFallback: driver ${order.driverId} has no location yet');
             }
           }
         }
@@ -241,7 +189,8 @@ class DriverOrderAssignController extends GetxController {
       // documents are never written from the restaurant client.
 
       if (kDebugMode) {
-        print('computeAndSaveEtaLocalFallback: local ETA for order ${order.id} -> '
+        print(
+            'computeAndSaveEtaLocalFallback: local ETA for order ${order.id} -> '
             'prep=$prepMinutes, d2v=$driverToVendorMin, v2c=$vendorToCustomerMin, total=$total, eta=$estimatedAt');
       }
     } catch (e, st) {

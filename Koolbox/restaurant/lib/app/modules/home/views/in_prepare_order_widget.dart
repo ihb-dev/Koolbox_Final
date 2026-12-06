@@ -5,10 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'package:restaurant/app/models/cart_model.dart';
-import 'package:restaurant/app/models/driver_user_model.dart';
 import 'package:restaurant/app/models/order_model.dart';
 import 'package:restaurant/app/models/user_model.dart';
-import 'package:restaurant/app/models/vendor_model.dart';
 import 'package:restaurant/app/modules/help_support/views/help_support_view.dart';
 import 'package:restaurant/app/modules/home/controllers/home_controller.dart';
 import 'package:restaurant/app/modules/order_detail_screen/views/order_detail_screen_view.dart';
@@ -17,10 +15,8 @@ import 'package:restaurant/app/widget/network_image_widget.dart';
 import 'package:restaurant/app/widget/text_widget.dart';
 import 'package:restaurant/constant/constant.dart';
 import 'package:restaurant/constant/order_status.dart';
-import 'package:restaurant/constant/send_notification.dart';
 import 'package:restaurant/constant_widgets/container_custom.dart';
 import 'package:restaurant/constant_widgets/round_shape_button.dart';
-import 'package:restaurant/services/email_template_service.dart';
 import 'package:restaurant/themes/app_fonts.dart';
 import 'package:restaurant/themes/app_theme_data.dart';
 import 'package:restaurant/themes/screen_size.dart';
@@ -43,7 +39,8 @@ class InPrepareOrderWidget extends StatelessWidget {
                 ? Constant.loader()
                 : controller.preparingOrderList.isEmpty
                     ? Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 12),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -56,7 +53,8 @@ class InPrepareOrderWidget extends StatelessWidget {
                             ),
                             spaceH(height: 12),
                             Padding(
-                                padding: paddingEdgeInsets(horizontal: 48, vertical: 0),
+                                padding: paddingEdgeInsets(
+                                    horizontal: 48, vertical: 0),
                                 child: TextCustom(
                                   title: "No Orders for Pickup".tr,
                                   fontSize: 20,
@@ -64,9 +62,12 @@ class InPrepareOrderWidget extends StatelessWidget {
                                 )),
                             spaceH(height: 4),
                             Padding(
-                              padding: paddingEdgeInsets(horizontal: 48, vertical: 0),
+                              padding: paddingEdgeInsets(
+                                  horizontal: 48, vertical: 0),
                               child: TextCustom(
-                                title: "There are no orders available for pickup right now.".tr,
+                                title:
+                                    "There are no orders available for pickup right now."
+                                        .tr,
                                 fontSize: 14,
                                 maxLine: 2,
                               ),
@@ -80,10 +81,12 @@ class InPrepareOrderWidget extends StatelessWidget {
                         physics: AlwaysScrollableScrollPhysics(),
                         itemCount: controller.preparingOrderList.length,
                         itemBuilder: (context, index) {
-                          OrderModel bookingModel = controller.preparingOrderList[index];
+                          OrderModel bookingModel =
+                              controller.preparingOrderList[index];
                           return GestureDetector(
                             onTap: () {
-                              Get.to(() => OrderDetailScreenView(), arguments: {'BookingModel': bookingModel});
+                              Get.to(() => OrderDetailScreenView(),
+                                  arguments: {'BookingModel': bookingModel});
                             },
                             child: ContainerCustom(
                               child: Column(
@@ -92,25 +95,46 @@ class InPrepareOrderWidget extends StatelessWidget {
                                   Align(
                                       alignment: Alignment.centerRight,
                                       child: Container(
-                                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                                        padding: EdgeInsets.symmetric(
+                                            horizontal: 8, vertical: 6),
                                         decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(8), color: OrderStatus.getOrderStatusBackgroundColor(bookingModel.orderStatus.toString(), context)),
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                            color: OrderStatus
+                                                .getOrderStatusBackgroundColor(
+                                                    bookingModel.orderStatus
+                                                        .toString(),
+                                                    context)),
                                         child: TextCustom(
-                                          title: OrderStatus.getOrderStatusTitle(bookingModel.orderStatus.toString()),
-                                          color: OrderStatus.getOrderStatusTitleColor(bookingModel.orderStatus.toString(), context),
+                                          title:
+                                              OrderStatus.getOrderStatusTitle(
+                                                  bookingModel.orderStatus
+                                                      .toString()),
+                                          color: OrderStatus
+                                              .getOrderStatusTitleColor(
+                                                  bookingModel.orderStatus
+                                                      .toString(),
+                                                  context),
                                         ),
                                       )),
                                   spaceH(height: 8),
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       TextCustom(
-                                        title: Constant.timestampToDateWithTime(bookingModel.createdAt!),
-                                        color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                        title: Constant.timestampToDateWithTime(
+                                            bookingModel.createdAt!),
+                                        color: themeChange.isDarkTheme()
+                                            ? AppThemeData.grey400
+                                            : AppThemeData.grey600,
                                       ),
                                       TextCustom(
-                                        title: Constant.showId(bookingModel.id.toString()),
-                                        color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                        title: Constant.showId(
+                                            bookingModel.id.toString()),
+                                        color: themeChange.isDarkTheme()
+                                            ? AppThemeData.grey400
+                                            : AppThemeData.grey600,
                                         isUnderLine: true,
                                       ),
                                     ],
@@ -118,12 +142,15 @@ class InPrepareOrderWidget extends StatelessWidget {
                                   spaceH(height: 12),
                                   ListView.builder(
                                     shrinkWrap: true,
-                                    physics: const NeverScrollableScrollPhysics(),
+                                    physics:
+                                        const NeverScrollableScrollPhysics(),
                                     itemCount: bookingModel.items!.length,
                                     itemBuilder: (context, index) {
-                                      CartModel cartModel = bookingModel.items![index];
+                                      CartModel cartModel =
+                                          bookingModel.items![index];
                                       return Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Row(
@@ -134,100 +161,169 @@ class InPrepareOrderWidget extends StatelessWidget {
                                               ),
                                               spaceW(width: 5),
                                               TextCustom(
-                                                title: '${cartModel.quantity}x ',
-                                                color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                title:
+                                                    '${cartModel.quantity}x ',
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey50
+                                                    : AppThemeData.grey1000,
                                                 fontFamily: FontFamily.bold,
                                                 fontSize: 16,
                                               ),
                                               spaceW(width: 5),
                                               Expanded(
                                                 child: TextCustom(
-                                                  title: cartModel.productName ?? '',
+                                                  title:
+                                                      cartModel.productName ??
+                                                          '',
                                                   fontSize: 16,
                                                   fontFamily: FontFamily.bold,
                                                   textAlign: TextAlign.start,
-                                                  color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                  color: themeChange
+                                                          .isDarkTheme()
+                                                      ? AppThemeData.grey50
+                                                      : AppThemeData.grey1000,
                                                   maxLine: 3,
                                                 ),
                                               ),
                                               spaceW(width: 12),
                                               TextCustom(
-                                                title: Constant.amountShow(amount: cartModel.totalAmount.toString()),
+                                                title: Constant.amountShow(
+                                                    amount: cartModel
+                                                        .totalAmount
+                                                        .toString()),
                                                 fontSize: 16,
                                                 fontFamily: FontFamily.medium,
-                                                color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey50
+                                                    : AppThemeData.grey1000,
                                               ),
                                             ],
                                           ),
                                           if (cartModel.variation != null &&
-                                              cartModel.variation!.name?.trim().isNotEmpty == true &&
-                                              (cartModel.variation!.optionList?.isNotEmpty ?? false))
+                                              cartModel.variation!.name
+                                                      ?.trim()
+                                                      .isNotEmpty ==
+                                                  true &&
+                                              (cartModel.variation!.optionList
+                                                      ?.isNotEmpty ??
+                                                  false))
                                             Padding(
-                                              padding: const EdgeInsets.only(left: 28, top: 3),
+                                              padding: const EdgeInsets.only(
+                                                  left: 28, top: 3),
                                               child: Row(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
                                                 children: [
                                                   TextCustom(
-                                                      title: "${cartModel.variation!.name} : ",
+                                                      title:
+                                                          "${cartModel.variation!.name} : ",
                                                       fontSize: 14,
-                                                      fontFamily: FontFamily.light,
-                                                      textAlign: TextAlign.start,
+                                                      fontFamily:
+                                                          FontFamily.light,
+                                                      textAlign:
+                                                          TextAlign.start,
                                                       maxLine: 1,
-                                                      color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600),
+                                                      color: themeChange
+                                                              .isDarkTheme()
+                                                          ? AppThemeData.grey400
+                                                          : AppThemeData
+                                                              .grey600),
                                                   Expanded(
                                                     child: TextCustom(
-                                                      title: cartModel.variation!.optionList!.first.name ?? '',
+                                                      title: cartModel
+                                                              .variation!
+                                                              .optionList!
+                                                              .first
+                                                              .name ??
+                                                          '',
                                                       fontSize: 14,
                                                       maxLine: 2,
-                                                      fontFamily: FontFamily.regular,
-                                                      textAlign: TextAlign.start,
-                                                      color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                      fontFamily:
+                                                          FontFamily.regular,
+                                                      textAlign:
+                                                          TextAlign.start,
+                                                      color: themeChange
+                                                              .isDarkTheme()
+                                                          ? AppThemeData.grey50
+                                                          : AppThemeData
+                                                              .grey1000,
                                                     ),
                                                   ),
                                                 ],
                                               ),
                                             ),
-                                          if (cartModel.addOns != null && cartModel.addOns!.isNotEmpty)
+                                          if (cartModel.addOns != null &&
+                                              cartModel.addOns!.isNotEmpty)
                                             Padding(
-                                              padding: const EdgeInsets.only(left: 28, top: 3),
+                                              padding: const EdgeInsets.only(
+                                                  left: 28, top: 3),
                                               child: Row(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
                                                 children: [
                                                   TextCustom(
                                                       title: "Addons : ",
                                                       fontSize: 14,
-                                                      fontFamily: FontFamily.light,
-                                                      textAlign: TextAlign.start,
+                                                      fontFamily:
+                                                          FontFamily.light,
+                                                      textAlign:
+                                                          TextAlign.start,
                                                       maxLine: 1,
-                                                      color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600),
+                                                      color: themeChange
+                                                              .isDarkTheme()
+                                                          ? AppThemeData.grey400
+                                                          : AppThemeData
+                                                              .grey600),
                                                   Expanded(
                                                     child: TextCustom(
-                                                      title: cartModel.addOns!.map((addon) => addon['name']).join(", "),
+                                                      title: cartModel.addOns!
+                                                          .map((addon) =>
+                                                              addon['name'])
+                                                          .join(", "),
                                                       fontSize: 14,
                                                       maxLine: 4,
-                                                      fontFamily: FontFamily.regular,
-                                                      textAlign: TextAlign.start,
-                                                      color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                      fontFamily:
+                                                          FontFamily.regular,
+                                                      textAlign:
+                                                          TextAlign.start,
+                                                      color: themeChange
+                                                              .isDarkTheme()
+                                                          ? AppThemeData.grey50
+                                                          : AppThemeData
+                                                              .grey1000,
                                                     ),
                                                   ),
                                                 ],
                                               ),
                                             ),
-                                          if (index != bookingModel.items!.length - 1)
+                                          if (index !=
+                                              bookingModel.items!.length - 1)
                                             Padding(
-                                              padding: paddingEdgeInsets(vertical: 12, horizontal: 12),
+                                              padding: paddingEdgeInsets(
+                                                  vertical: 12, horizontal: 12),
                                               child: LayoutBuilder(
-                                                builder: (context, constraints) {
+                                                builder:
+                                                    (context, constraints) {
                                                   return Row(
-                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .spaceBetween,
                                                     children: List.generate(
-                                                      (constraints.constrainWidth() / 6).floor(),
+                                                      (constraints.constrainWidth() /
+                                                              6)
+                                                          .floor(),
                                                       (index) => SizedBox(
                                                         width: 3,
                                                         height: 1,
                                                         child: DecoratedBox(
-                                                          decoration: BoxDecoration(
-                                                            color: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey300,
+                                                          decoration:
+                                                              BoxDecoration(
+                                                            color: themeChange
+                                                                    .isDarkTheme()
+                                                                ? AppThemeData
+                                                                    .grey700
+                                                                : AppThemeData
+                                                                    .grey300,
                                                           ),
                                                         ),
                                                       ),
@@ -242,11 +338,14 @@ class InPrepareOrderWidget extends StatelessWidget {
                                   ),
                                   spaceH(height: 12),
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
-                                      bookingModel.driverId != null && bookingModel.driverId != ''
+                                      bookingModel.driverId != null &&
+                                              bookingModel.driverId != ''
                                           ? TextCustom(
-                                              title: "Driver has assigned...".tr,
+                                              title:
+                                                  "Driver has assigned...".tr,
                                               fontSize: 12,
                                               color: AppThemeData.info300,
                                             )
@@ -256,7 +355,8 @@ class InPrepareOrderWidget extends StatelessWidget {
                                           Get.to(
                                             const HelpSupportView(),
                                             arguments: {
-                                              "orderId": controller.orderModel.value.id,
+                                              "orderId": controller
+                                                  .orderModel.value.id,
                                             },
                                           );
                                         },
@@ -273,16 +373,24 @@ class InPrepareOrderWidget extends StatelessWidget {
                                   ),
                                   spaceH(height: 4),
                                   FutureBuilder<UserModel?>(
-                                    future: FireStoreUtils.getCustomerUserProfile(bookingModel.customerId!),
-                                    builder: (context, AsyncSnapshot<UserModel?> snapshot) {
+                                    future:
+                                        FireStoreUtils.getCustomerUserProfile(
+                                            bookingModel.customerId!),
+                                    builder: (context,
+                                        AsyncSnapshot<UserModel?> snapshot) {
                                       if (!snapshot.hasData) {
                                         return Container();
                                       }
-                                      UserModel customerUserModel = snapshot.data!;
+                                      UserModel customerUserModel =
+                                          snapshot.data!;
                                       return Container(
                                         padding: const EdgeInsets.all(12),
-                                        decoration:
-                                            BoxDecoration(borderRadius: BorderRadius.circular(12), color: themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.grey200),
+                                        decoration: BoxDecoration(
+                                            borderRadius:
+                                                BorderRadius.circular(12),
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey800
+                                                : AppThemeData.grey200),
                                         child: Row(
                                           children: [
                                             SizedBox(
@@ -290,15 +398,19 @@ class InPrepareOrderWidget extends StatelessWidget {
                                                 width: 46,
                                                 child: NetworkImageWidget(
                                                   borderRadius: 2000,
-                                                  imageUrl: customerUserModel.profilePic!,
+                                                  imageUrl: customerUserModel
+                                                      .profilePic!,
                                                   isProfile: true,
                                                 )),
                                             spaceW(width: 12),
                                             TextCustom(
-                                              title: "${customerUserModel.firstName!} ${customerUserModel.lastName}",
+                                              title:
+                                                  "${customerUserModel.firstName!} ${customerUserModel.lastName}",
                                               fontSize: 16,
                                               fontFamily: FontFamily.medium,
-                                              color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                              color: themeChange.isDarkTheme()
+                                                  ? AppThemeData.grey100
+                                                  : AppThemeData.grey900,
                                             ),
                                             const Spacer(),
                                           ],
@@ -307,7 +419,11 @@ class InPrepareOrderWidget extends StatelessWidget {
                                     },
                                   ),
                                   spaceH(height: 12),
-                                  buildOrderActionButton(context: context, bookingModel: bookingModel, controller: controller, themeChange: themeChange)
+                                  buildOrderActionButton(
+                                      context: context,
+                                      bookingModel: bookingModel,
+                                      controller: controller,
+                                      themeChange: themeChange)
                                 ],
                               ),
                             ),
@@ -330,16 +446,22 @@ class InPrepareOrderWidget extends StatelessWidget {
     if (bookingModel.orderStatus == OrderStatus.driverPickup) {
       showButton = false;
       statusText = "Driver picked up the order";
-    } else if (bookingModel.foodIsReadyToPickup == true && bookingModel.orderStatus == OrderStatus.driverAccepted) {
+    } else if (bookingModel.foodIsReadyToPickup == true &&
+        bookingModel.orderStatus == OrderStatus.driverAccepted) {
       showButton = false;
       statusText = "Driver accepted the order";
-    } else if (bookingModel.foodIsReadyToPickup == false && bookingModel.orderStatus == OrderStatus.orderAccepted && bookingModel.deliveryType == "take_away") {
+    } else if (bookingModel.foodIsReadyToPickup == false &&
+        bookingModel.orderStatus == OrderStatus.orderAccepted &&
+        bookingModel.deliveryType == "take_away") {
       showButton = true;
       buttonTitle = "Order Ready".tr;
-    } else if (bookingModel.foodIsReadyToPickup == false && (bookingModel.orderStatus == OrderStatus.driverAssigned || bookingModel.orderStatus == OrderStatus.orderAccepted)) {
+    } else if (bookingModel.foodIsReadyToPickup == false &&
+        (bookingModel.orderStatus == OrderStatus.driverAssigned ||
+            bookingModel.orderStatus == OrderStatus.orderAccepted)) {
       showButton = false;
       statusText = "Wait until Driver accept the Order";
-    } else if (!(bookingModel.foodIsReadyToPickup ?? false) && (bookingModel.orderStatus == OrderStatus.driverAccepted)) {
+    } else if (!(bookingModel.foodIsReadyToPickup ?? false) &&
+        (bookingModel.orderStatus == OrderStatus.driverAccepted)) {
       showButton = true;
       buttonTitle = "Order Ready".tr;
     } else if (bookingModel.orderStatus == OrderStatus.driverRejected) {
@@ -373,95 +495,21 @@ class InPrepareOrderWidget extends StatelessWidget {
                 bookingModel.orderStatus = OrderStatus.orderOnReady;
                 bookingModel.foodIsReadyToPickup = true;
 
-                await controller.updateOrder(bookingModel);
-
-                VendorModel? vendorModel = await FireStoreUtils.getRestaurant(bookingModel.vendorId.toString());
-
-                if (bookingModel.deliveryType == "take_away") {
-                  UserModel? userModel = await FireStoreUtils.getCustomerUserProfile(bookingModel.customerId.toString());
-
-                  await SendNotification.sendOneNotification(
-                    isSaveNotification: true,
-                    token: userModel?.fcmToken ?? "",
-                    title: "Order Ready to Pickup ✅",
-                    body: "Your take away order from ${vendorModel?.vendorName} is ready for pickup.",
-                    payload: {
-                      "orderId": bookingModel.id,
-                      "senderId": FireStoreUtils.getCurrentUid(),
-                      "customerId": bookingModel.customerId,
-                      'type': 'order',
-                      'userType': Constant.user
-                    },
-                    isNewOrder: false,
-                  );
-                } else {
-                  DriverUserModel? driverModel = await FireStoreUtils.getDriverUserProfile(bookingModel.driverId.toString());
-
-                  if (driverModel != null) {
-                    await SendNotification.sendOneNotification(
-                      isSaveNotification: true,
-                      token: driverModel.fcmToken.toString(),
-                      title: "Order Ready to Pickup ✅",
-                      body: 'The order from ${vendorModel?.vendorName} is ready for pickup.',
-                      payload: {
-                        "orderId": bookingModel.id,
-                        "senderId": FireStoreUtils.getCurrentUid(),
-                        "driverId": bookingModel.driverId,
-                        'type': 'order',
-                        'userType': Constant.driver
-                      },
-                      isNewOrder: false,
-                    );
-                  }
-                }
-
+                if (!await controller.updateOrder(bookingModel)) return;
                 controller.update();
               }
 
               // -------------------------------
               // COMPLETE ORDER (TAKE AWAY)
               // -------------------------------
-              else if (bookingModel.orderStatus == OrderStatus.orderOnReady && bookingModel.deliveryType == "take_away") {
+              else if (bookingModel.orderStatus == OrderStatus.orderOnReady &&
+                  bookingModel.deliveryType == "take_away") {
                 bookingModel.orderStatus = OrderStatus.orderComplete;
                 controller.orderModel.value.paymentStatus = true;
 
-                await controller.updateOrder(bookingModel);
-                // Restaurant earnings settlement is performed server-side;
-                // the restaurant client must never write wallet balances.
-                // await controller.addPaymentInWalletForRestaurant(bookingModel);
-
-                UserModel? userModel = await FireStoreUtils.getCustomerUserProfile(bookingModel.customerId.toString());
-
-                VendorModel? vendorModel = await FireStoreUtils.getRestaurant(bookingModel.vendorId.toString());
-
-                await SendNotification.sendOneNotification(
-                  isSaveNotification: true,
-                  token: userModel?.fcmToken ?? "",
-                  title: "Order Completed ✅",
-                  body: "Your take away order from ${vendorModel?.vendorName} has been picked up. Enjoy your meal!",
-                  payload: {
-                    "orderId": bookingModel.id,
-                    "customerId": bookingModel.customerId,
-                    "senderId": FireStoreUtils.getCurrentUid(),
-                    'type': 'order',
-                    'userType': Constant.user
-                  },
-                  isNewOrder: false,
-                );
-
-                await EmailTemplateService.sendEmail(
-                  type: "order_delivered",
-                  toEmail: userModel!.email.toString(),
-                  variables: {
-                    'name': userModel.fullNameString(),
-                    'order_id': bookingModel.id.toString(),
-                    'restaurant_name': vendorModel!.vendorName.toString(),
-                    'total_amount': Constant.amountShow(amount: bookingModel.totalAmount),
-                    'delivery_address': bookingModel.customerAddress?.address ?? '-',
-                    'app_name': Constant.appName.value,
-                  },
-                );
-
+                // The callable validates the transition and sends the
+                // customer notification; wallet settlement remains server-side.
+                if (!await controller.updateOrder(bookingModel)) return;
                 controller.update();
               }
             },
@@ -472,19 +520,25 @@ class InPrepareOrderWidget extends StatelessWidget {
               decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                      color: bookingModel.orderStatus == OrderStatus.driverPickup
+                      color: bookingModel.orderStatus ==
+                              OrderStatus.driverPickup
                           ? themeChange.isDarkTheme()
                               ? AppThemeData.info400
                               : AppThemeData.info100
-                          : (bookingModel.foodIsReadyToPickup == true && bookingModel.orderStatus == OrderStatus.driverAccepted)
+                          : (bookingModel.foodIsReadyToPickup == true &&
+                                  bookingModel.orderStatus ==
+                                      OrderStatus.driverAccepted)
                               ? themeChange.isDarkTheme()
                                   ? AppThemeData.pending400
                                   : AppThemeData.pending100
-                              : (bookingModel.orderStatus == OrderStatus.orderOnReady && bookingModel.deliveryType != "take_away")
+                              : (bookingModel.orderStatus ==
+                                          OrderStatus.orderOnReady &&
+                                      bookingModel.deliveryType != "take_away")
                                   ? themeChange.isDarkTheme()
                                       ? AppThemeData.accent400
                                       : AppThemeData.accent100
-                                  : bookingModel.orderStatus == OrderStatus.orderComplete
+                                  : bookingModel.orderStatus ==
+                                          OrderStatus.orderComplete
                                       ? themeChange.isDarkTheme()
                                           ? AppThemeData.success100
                                           : AppThemeData.success100
@@ -496,11 +550,16 @@ class InPrepareOrderWidget extends StatelessWidget {
                 fontFamily: FontFamily.bold,
                 color: bookingModel.orderStatus == OrderStatus.driverPickup
                     ? AppThemeData.info300
-                    : (bookingModel.foodIsReadyToPickup == true && bookingModel.orderStatus == OrderStatus.driverAccepted)
+                    : (bookingModel.foodIsReadyToPickup == true &&
+                            bookingModel.orderStatus ==
+                                OrderStatus.driverAccepted)
                         ? AppThemeData.pending300
-                        : (bookingModel.orderStatus == OrderStatus.orderOnReady && bookingModel.deliveryType != "take_away")
+                        : (bookingModel.orderStatus ==
+                                    OrderStatus.orderOnReady &&
+                                bookingModel.deliveryType != "take_away")
                             ? AppThemeData.accent300
-                            : bookingModel.orderStatus == OrderStatus.orderComplete
+                            : bookingModel.orderStatus ==
+                                    OrderStatus.orderComplete
                                 ? AppThemeData.success300
                                 : AppThemeData.grey600,
               ),

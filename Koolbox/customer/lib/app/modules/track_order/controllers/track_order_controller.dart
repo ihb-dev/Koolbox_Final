@@ -52,24 +52,26 @@ class TrackOrderController extends GetxController {
   final Duration cameraThrottle = const Duration(milliseconds: 300);
   RxString packageName = "".obs;
 
-
   @override
   void onInit() {
     super.onInit();
     getArguments();
   }
+
   getPackageInfo() async {
     packageName.value = await Constant.getPackageName();
   }
 
-
   Future<void> getRestaurantAndOwnerData(String restaurantID) async {
     try {
-      restaurantModel.value = (await FireStoreUtils.getRestaurant(restaurantID))!;
-      final owner = await FireStoreUtils.getOwnerProfile(restaurantModel.value.ownerId.toString());
+      restaurantModel.value =
+          (await FireStoreUtils.getRestaurant(restaurantID))!;
+      final owner = await FireStoreUtils.getOwnerProfile(
+          restaurantModel.value.ownerId.toString());
       if (owner != null) ownerModel.value = owner;
     } catch (e, stack) {
-      developer.log('Error getting restaurant and owner data', error: e, stackTrace: stack);
+      developer.log('Error getting restaurant and owner data',
+          error: e, stackTrace: stack);
     }
   }
 
@@ -84,7 +86,11 @@ class TrackOrderController extends GetxController {
         if (orderModel.value.id != null && orderModel.value.id!.isNotEmpty) {
           await getRestaurantAndOwnerData(orderModel.value.vendorId!);
 
-          FireStoreUtils.fireStore.collection(CollectionName.orders).doc(orderModel.value.id).snapshots().listen((orderEvent) {
+          FireStoreUtils.fireStore
+              .collection(CollectionName.orders)
+              .doc(orderModel.value.id)
+              .snapshots()
+              .listen((orderEvent) {
             if (!orderEvent.exists) return;
 
             final newOrder = OrderModel.fromJson(orderEvent.data()!);
@@ -110,10 +116,16 @@ class TrackOrderController extends GetxController {
             }
 
             /// 🚴 DRIVER LIVE UPDATE
-            if (orderModel.value.driverId != null && orderModel.value.driverId!.isNotEmpty) {
-              FireStoreUtils.fireStore.collection(CollectionName.driver).doc(orderModel.value.driverId).snapshots().listen((driverEvent) {
+            if (orderModel.value.driverId != null &&
+                orderModel.value.driverId!.isNotEmpty) {
+              FireStoreUtils.fireStore
+                  .collection(CollectionName.driver)
+                  .doc(orderModel.value.driverId)
+                  .snapshots()
+                  .listen((driverEvent) {
                 if (driverEvent.exists) {
-                  driverUserModel.value = DriverUserModel.fromJson(driverEvent.data()!);
+                  driverUserModel.value =
+                      DriverUserModel.fromJson(driverEvent.data()!);
                   getOSMDirection();
                 }
               });
@@ -137,11 +149,14 @@ class TrackOrderController extends GetxController {
       final restaurantLoc = orderModel.value.vendorAddress?.location;
       final customerLoc = orderModel.value.customerAddress?.location;
       getPackageInfo();
-      if (driverLoc == null || restaurantLoc == null || customerLoc == null) return;
+      if (driverLoc == null || restaurantLoc == null || customerLoc == null)
+        return;
 
       final driverLatLng = LatLng(driverLoc.latitude!, driverLoc.longitude!);
-      final restaurantLatLng = LatLng(restaurantLoc.latitude!, restaurantLoc.longitude!);
-      final customerLatLng = LatLng(customerLoc.latitude!, customerLoc.longitude!);
+      final restaurantLatLng =
+          LatLng(restaurantLoc.latitude!, restaurantLoc.longitude!);
+      final customerLatLng =
+          LatLng(customerLoc.latitude!, customerLoc.longitude!);
 
       late LatLng origin;
       late LatLng destination;
@@ -149,7 +164,8 @@ class TrackOrderController extends GetxController {
       if (orderModel.value.orderStatus == OrderStatus.driverAssigned) {
         origin = restaurantLatLng;
         destination = customerLatLng;
-      } else if (orderModel.value.orderStatus == OrderStatus.driverAccepted || orderModel.value.orderStatus == OrderStatus.orderOnReady) {
+      } else if (orderModel.value.orderStatus == OrderStatus.driverAccepted ||
+          orderModel.value.orderStatus == OrderStatus.orderOnReady) {
         origin = driverLatLng;
         destination = restaurantLatLng;
       } else if (orderModel.value.orderStatus == OrderStatus.driverPickup) {
@@ -164,7 +180,8 @@ class TrackOrderController extends GetxController {
       if (_activeOSMRoutePoints.isNotEmpty) {
         final deviated = isDriverDeviatedFromOSMRoute(driverLatLng);
 
-        if (deviated && DateTime.now().difference(_lastOSMReroute) > osmRerouteCooldown) {
+        if (deviated &&
+            DateTime.now().difference(_lastOSMReroute) > osmRerouteCooldown) {
           _lastOSMReroute = DateTime.now();
           await getRoute(origin, destination);
         } else {
@@ -228,7 +245,8 @@ class TrackOrderController extends GetxController {
     double minDist = double.infinity;
 
     for (int i = 0; i < _activeOSMRoutePoints.length; i++) {
-      final d = const Distance().as(LengthUnit.Meter, driverPos, _activeOSMRoutePoints[i]);
+      final d = const Distance()
+          .as(LengthUnit.Meter, driverPos, _activeOSMRoutePoints[i]);
       if (d < minDist) {
         minDist = d;
         nearestIndex = i;
@@ -241,9 +259,14 @@ class TrackOrderController extends GetxController {
     }
   }
 
-  void _setOSMMarker({required ValueKey key, required LatLng point, required Widget child, double size = 30}) {
+  void _setOSMMarker(
+      {required ValueKey key,
+      required LatLng point,
+      required Widget child,
+      double size = 30}) {
     final index = markers.indexWhere((m) => m.key == key);
-    final marker = Marker(key: key, point: point, width: size, height: size, child: child);
+    final marker =
+        Marker(key: key, point: point, width: size, height: size, child: child);
     if (index == -1) {
       markers.add(marker);
     } else {
@@ -276,7 +299,8 @@ class TrackOrderController extends GetxController {
   void onOrderUpdated() {
     updateEstimateDeliveryValues();
 
-    final estimatedDelivery = orderModel.value.estimatedDeliveryTime?.estimatedDeliveryAt;
+    final estimatedDelivery =
+        orderModel.value.estimatedDeliveryTime?.estimatedDeliveryAt;
     if (estimatedDelivery != null) {
       startEstimateDeliveryTimer();
     } else {
@@ -285,7 +309,8 @@ class TrackOrderController extends GetxController {
   }
 
   void startEstimateDeliveryTimer() {
-    if (estimateDeliveryTimer != null && estimateDeliveryTimer!.isActive) return;
+    if (estimateDeliveryTimer != null && estimateDeliveryTimer!.isActive)
+      return;
 
     estimateDeliveryTimer = Timer.periodic(
       Duration(seconds: 1),
@@ -354,18 +379,24 @@ class TrackOrderController extends GetxController {
         if (lateMinutes < 1) {
           estimatedDeliveryTiming.value = "Arriving now".tr;
         } else {
-          estimatedDeliveryTiming.value = 'late_minutes'.trParams({'minutes': lateMinutes.toString()});
+          estimatedDeliveryTiming.value =
+              'late_minutes'.trParams({'minutes': lateMinutes.toString()});
         }
       } else if (diff.inMinutes < 1) {
-        final arrivesAt = Constant.timestampToTime12Hour(Timestamp.fromDate(estimatedAt));
-        estimatedDeliveryTiming.value = "arrives_at".trParams({'difference': diff.inSeconds.toString(), 'arrives_at': arrivesAt});
+        final arrivesAt =
+            Constant.timestampToTime12Hour(Timestamp.fromDate(estimatedAt));
+        estimatedDeliveryTiming.value = "arrives_at".trParams(
+            {'difference': diff.inSeconds.toString(), 'arrives_at': arrivesAt});
       } else {
         final mins = diff.inMinutes;
-        final arrivesAt = Constant.timestampToTime12Hour(Timestamp.fromDate(estimatedAt));
-        estimatedDeliveryTiming.value = "arrives_min".trParams({'minutes': mins.toString(), 'arrives_at': arrivesAt});
+        final arrivesAt =
+            Constant.timestampToTime12Hour(Timestamp.fromDate(estimatedAt));
+        estimatedDeliveryTiming.value = "arrives_min"
+            .trParams({'minutes': mins.toString(), 'arrives_at': arrivesAt});
       }
     } else if (totalMin > 0) {
-      estimatedDeliveryTiming.value = "total_min".trParams({'minute': totalMin.toString()});
+      estimatedDeliveryTiming.value =
+          "total_min".trParams({'minute': totalMin.toString()});
     } else {
       estimatedDeliveryTiming.value = "";
     }

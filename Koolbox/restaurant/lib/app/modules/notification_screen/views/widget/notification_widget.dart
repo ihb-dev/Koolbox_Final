@@ -42,7 +42,9 @@ class NotificationTile extends StatelessWidget {
         padding: paddingEdgeInsets(),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
-          color: themeChange.isDarkTheme() ? AppThemeData.primaryBlack : AppThemeData.grey100,
+          color: themeChange.isDarkTheme()
+              ? AppThemeData.primaryBlack
+              : AppThemeData.grey100,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

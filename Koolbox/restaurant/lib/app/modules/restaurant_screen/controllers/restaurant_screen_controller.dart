@@ -24,8 +24,10 @@ class RestaurantScreenController extends GetxController {
   Rx<TextEditingController> couponTitleController = TextEditingController().obs;
   Rx<TextEditingController> couponCodeController = TextEditingController().obs;
   Rx<TextEditingController> expireDateController = TextEditingController().obs;
-  Rx<TextEditingController> couponMinAmountController = TextEditingController().obs;
-  Rx<TextEditingController> couponDiscountAmountController = TextEditingController().obs;
+  Rx<TextEditingController> couponMinAmountController =
+      TextEditingController().obs;
+  Rx<TextEditingController> couponDiscountAmountController =
+      TextEditingController().obs;
 
   RxBool isActive = false.obs;
 
@@ -47,17 +49,20 @@ class RestaurantScreenController extends GetxController {
   Future<void> getData() async {
     try {
       ownerModel.value = Constant.ownerModel!;
-      if (ownerModel.value.vendorId != null && ownerModel.value.vendorId!.isNotEmpty) {
+      if (ownerModel.value.vendorId != null &&
+          ownerModel.value.vendorId!.isNotEmpty) {
         restaurantModel.value = Constant.vendorModel!;
         restaurantOfferList.clear();
-        List<CouponModel> data = await FireStoreUtils.getRestaurantOffer(restaurantModel.value.id.toString());
+        List<CouponModel> data = await FireStoreUtils.getRestaurantOffer(
+            restaurantModel.value.id.toString());
         restaurantOfferList.addAll(data);
       }
       update();
       isLoading.value = false;
     } catch (e, stack) {
       if (kDebugMode) {
-        developer.log("Error fetching restaurant data: $e", error: e, stackTrace: stack);
+        developer.log("Error fetching restaurant data: $e",
+            error: e, stackTrace: stack);
       }
     }
   }
@@ -100,7 +105,8 @@ class RestaurantScreenController extends GetxController {
       ));
 
       restaurantOfferList.clear();
-      List<CouponModel> data = await FireStoreUtils.getRestaurantOffer(restaurantModel.value.id.toString());
+      List<CouponModel> data = await FireStoreUtils.getRestaurantOffer(
+          restaurantModel.value.id.toString());
       restaurantOfferList.addAll(data);
 
       ShowToastDialog.toast("Add Offer Successful".tr);
@@ -124,7 +130,8 @@ class RestaurantScreenController extends GetxController {
       isActive.value = false;
     } catch (e, stack) {
       if (kDebugMode) {
-        developer.log("Error setting default data: $e", error: e, stackTrace: stack);
+        developer.log("Error setting default data: $e",
+            error: e, stackTrace: stack);
       }
     }
   }
@@ -164,7 +171,8 @@ class RestaurantScreenController extends GetxController {
       ));
 
       restaurantOfferList.clear();
-      List<CouponModel> data = await FireStoreUtils.getRestaurantOffer(restaurantModel.value.id.toString());
+      List<CouponModel> data = await FireStoreUtils.getRestaurantOffer(
+          restaurantModel.value.id.toString());
       restaurantOfferList.addAll(data);
 
       ShowToastDialog.toast("Update Offer Successful".tr);
@@ -178,7 +186,10 @@ class RestaurantScreenController extends GetxController {
 
   Future<void> removeOffer(CouponModel couponModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.coupon).doc(couponModel.id).delete();
+      await FirebaseFirestore.instance
+          .collection(CollectionName.coupon)
+          .doc(couponModel.id)
+          .delete();
       ShowToastDialog.toast("Restaurant Offer Deleted".tr);
     } catch (e, stack) {
       if (kDebugMode) {

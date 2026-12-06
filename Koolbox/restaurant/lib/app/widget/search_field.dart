@@ -1,4 +1,3 @@
-
 // ignore_for_file: deprecated_member_use, depend_on_referenced_packages
 
 import 'package:flutter/material.dart';
@@ -15,14 +14,20 @@ class SearchField extends StatelessWidget {
   final TextEditingController controller;
   final Function() onChanged;
   final bool readOnly;
-  const SearchField({super.key, required this.controller, required this.onChanged , this.readOnly = false,});
+  const SearchField({
+    super.key,
+    required this.controller,
+    required this.onChanged,
+    this.readOnly = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     final themeChange = Provider.of<DarkThemeProvider>(context);
     return TextFormField(
       onChanged: (value) => onChanged(),
-      validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+      validator: (value) =>
+          value != null && value.isNotEmpty ? null : "This field required".tr,
       keyboardType: TextInputType.text,
       textCapitalization: TextCapitalization.sentences,
       controller: controller,
@@ -30,39 +35,58 @@ class SearchField extends StatelessWidget {
       textAlign: TextAlign.start,
       textAlignVertical: TextAlignVertical.top,
       style: TextStyle(
-          color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+          color: themeChange.isDarkTheme()
+              ? AppThemeData.grey200
+              : AppThemeData.grey800,
           fontFamily: FontFamily.regular,
           fontSize: 14),
       decoration: InputDecoration(
           errorStyle: const TextStyle(fontFamily: FontFamily.regular),
           isDense: true,
           filled: true,
-          fillColor: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50,
+          fillColor: themeChange.isDarkTheme()
+              ? AppThemeData.grey900
+              : AppThemeData.grey50,
           prefixIcon: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               spaceW(width: 16),
               SvgPicture.asset(
                 "assets/icons/ic_search.svg",
-                color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                color: themeChange.isDarkTheme()
+                    ? AppThemeData.grey200
+                    : AppThemeData.grey800,
                 height: 19,
                 width: 19,
               ),
               spaceW(width: 16)
             ],
           ),
-          contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+          contentPadding:
+              const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+            borderSide: BorderSide(
+                color: themeChange.isDarkTheme()
+                    ? AppThemeData.grey600
+                    : AppThemeData.grey400,
+                width: 1),
           ),
           disabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+            borderSide: BorderSide(
+                color: themeChange.isDarkTheme()
+                    ? AppThemeData.grey600
+                    : AppThemeData.grey400,
+                width: 1),
           ),
           focusedErrorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+            borderSide: BorderSide(
+                color: themeChange.isDarkTheme()
+                    ? AppThemeData.grey600
+                    : AppThemeData.grey400,
+                width: 1),
           ),
           errorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
@@ -70,14 +94,23 @@ class SearchField extends StatelessWidget {
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+            borderSide: BorderSide(
+                color: themeChange.isDarkTheme()
+                    ? AppThemeData.grey600
+                    : AppThemeData.grey400,
+                width: 1),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
             borderSide: BorderSide(color: AppThemeData.primary300, width: 1),
           ),
           hintText: "Search Menu Items".tr,
-          hintStyle: TextStyle(fontSize: 14, color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600, fontFamily: FontFamily.regular)),
+          hintStyle: TextStyle(
+              fontSize: 14,
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.grey400
+                  : AppThemeData.grey600,
+              fontFamily: FontFamily.regular)),
     );
   }
 }

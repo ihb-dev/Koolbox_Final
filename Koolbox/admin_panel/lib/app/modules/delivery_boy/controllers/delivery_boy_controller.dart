@@ -21,7 +21,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:nb_utils/nb_utils.dart';
 
-import '../../../constant/collection_name.dart';
 
 class DeliveryBoyController extends GetxController {
   GlobalKey<ScaffoldState> scaffoldKeyDrawer = GlobalKey<ScaffoldState>();
@@ -221,9 +220,13 @@ class DeliveryBoyController extends GetxController {
   Future<void> removeDeliveryBoy(DriverUserModel driverModel) async {
     Constant.waitingLoader();
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.driver).doc(driverModel.driverId).delete();
-      ShowToastDialog.successToast("Delivery agent removed.".tr);
-      getUser();
+      final removed = await FireStoreUtils.deleteDriverAccount(driverModel.driverId ?? '');
+      if (removed) {
+        ShowToastDialog.successToast("Delivery agent account was safely disabled.".tr);
+        getUser();
+      } else {
+        ShowToastDialog.errorToast("Driver removal was blocked. Check for active orders, an outstanding wallet balance, pending withdrawals, and the required admin permission.".tr);
+      }
     } catch (e) {
       ShowToastDialog.errorToast("An error occurred. Please try again.".tr);
     } finally {

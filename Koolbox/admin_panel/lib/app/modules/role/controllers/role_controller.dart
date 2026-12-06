@@ -101,7 +101,10 @@ class RoleController extends GetxController {
   }
 
   Future<void> updateRole() async {
-    if (selectedRole.value == null) return;
+    if (selectedRole.value == null || selectedRole.value!.id == Constant.adminRoleId) {
+      ShowToastDialog.errorToast("The root administrator role cannot be modified".tr);
+      return;
+    }
 
     selectedRole.value!.roleTitle = roleNameController.value.text.trim();
 
@@ -194,7 +197,8 @@ class RoleController extends GetxController {
 
   Future<void> savePermissions() async {
     if (selectedRole.value == null) return;
-    if (isAdminRole(selectedRole.value!.roleTitle ?? "")) {
+    if (selectedRole.value!.id == Constant.adminRoleId ||
+        isAdminRole(selectedRole.value!.roleTitle ?? "")) {
       ShowToastDialog.errorToast("Admin permissions cannot be modified".tr);
       return;
     }

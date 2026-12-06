@@ -54,7 +54,9 @@ class ProfileScreenView extends StatelessWidget {
             decoration: BoxDecoration(
                 gradient: LinearGradient(
                     stops: const [0.1, 0.3],
-                    colors: themeChange.isDarkTheme() ? [Color(0xff180202), Color(0xff1C1C22)] : [Color(0xffFDE7E7), Color(0xffFAFAFA)],
+                    colors: themeChange.isDarkTheme()
+                        ? [Color(0xff180202), Color(0xff1C1C22)]
+                        : [Color(0xffFDE7E7), Color(0xffFAFAFA)],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter)),
             child: Scaffold(
@@ -72,7 +74,9 @@ class ProfileScreenView extends StatelessWidget {
                   title: "My Profile".tr,
                   fontSize: 28,
                   maxLine: 2,
-                  color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                  color: themeChange.isDarkTheme()
+                      ? AppThemeData.grey100
+                      : AppThemeData.grey1000,
                   fontFamily: FontFamily.bold,
                   textAlign: TextAlign.start,
                 ),
@@ -84,10 +88,14 @@ class ProfileScreenView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       TextCustom(
-                        title: "Manage your personal information and settings here.".tr,
+                        title:
+                            "Manage your personal information and settings here."
+                                .tr,
                         fontSize: 16,
                         maxLine: 2,
-                        color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey400
+                            : AppThemeData.grey600,
                         fontFamily: FontFamily.regular,
                         textAlign: TextAlign.start,
                       ),
@@ -97,7 +105,8 @@ class ProfileScreenView extends StatelessWidget {
                         children: [
                           Obx(
                             () => NetworkImageWidget(
-                              imageUrl: controller.ownerModel.value.profileImage.toString(),
+                              imageUrl: controller.ownerModel.value.profileImage
+                                  .toString(),
                               height: 116,
                               width: 116,
                               borderRadius: 200,
@@ -114,22 +123,28 @@ class ProfileScreenView extends StatelessWidget {
                                 () => SizedBox(
                                   width: ScreenSize.width(50, context),
                                   child: TextCustom(
-                                    title: controller.ownerModel.value.fullNameString(),
+                                    title: controller.ownerModel.value
+                                        .fullNameString(),
                                     fontFamily: FontFamily.bold,
                                     fontSize: 18,
                                     textAlign: TextAlign.start,
-                                    color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                    color: themeChange.isDarkTheme()
+                                        ? AppThemeData.grey100
+                                        : AppThemeData.grey900,
                                   ),
                                 ),
                               ),
                               SizedBox(
                                 width: ScreenSize.width(50, context),
                                 child: TextCustom(
-                                  title: controller.ownerModel.value.email.toString(),
+                                  title: controller.ownerModel.value.email
+                                      .toString(),
                                   fontSize: 14,
                                   fontFamily: FontFamily.light,
                                   textAlign: TextAlign.start,
-                                  color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.grey400
+                                      : AppThemeData.grey600,
                                 ),
                               ),
                               spaceH(height: 24),
@@ -137,13 +152,16 @@ class ProfileScreenView extends StatelessWidget {
                                 titleWidget: TextCustom(
                                   title: "Edit Profile".tr,
                                   fontSize: 14,
-                                  color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey50,
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.grey50
+                                      : AppThemeData.grey50,
                                 ),
                                 title: "",
                                 buttonColor: AppThemeData.primary300,
                                 buttonTextColor: AppThemeData.primaryWhite,
                                 onTap: () async {
-                                  final value = await Get.to(() => EditProfileScreenView());
+                                  final value = await Get.to(
+                                      () => EditProfileScreenView());
                                   if (value == true) {
                                     controller.getData();
                                   }
@@ -165,13 +183,16 @@ class ProfileScreenView extends StatelessWidget {
                       labelWidget(name: "Services".tr),
                       controller.showSelfDelivery
                           ? Padding(
-                              padding: paddingEdgeInsets(horizontal: 0, vertical: 4),
+                              padding:
+                                  paddingEdgeInsets(horizontal: 0, vertical: 4),
                               child: Row(
                                 children: [
                                   Container(
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
-                                      color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50,
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey900
+                                          : AppThemeData.grey50,
                                     ),
                                     height: 46,
                                     width: 46,
@@ -191,21 +212,28 @@ class ProfileScreenView extends StatelessWidget {
                                     title: "SelfDelivery".tr,
                                     fontSize: 16,
                                     fontFamily: FontFamily.bold,
-                                    color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                    color: themeChange.isDarkTheme()
+                                        ? AppThemeData.grey50
+                                        : AppThemeData.grey1000,
                                   ),
                                   Spacer(),
                                   SizedBox(
                                     height: 26,
                                     child: FittedBox(
                                       child: CupertinoSwitch(
-                                        activeTrackColor: AppThemeData.primary300,
+                                        activeTrackColor:
+                                            AppThemeData.primary300,
                                         value: controller.isSelfDelivery.value,
                                         onChanged: (value) {
                                           if (Constant.vendorModel != null) {
-                                            controller.isSelfDelivery.value = value;
-                                            controller.isSelfDeliveryRestaurant();
+                                            controller.isSelfDelivery.value =
+                                                value;
+                                            controller
+                                                .isSelfDeliveryRestaurant();
                                           } else {
-                                            ShowToastDialog.toast("First Add your restaurant to change Status.".tr);
+                                            ShowToastDialog.toast(
+                                                "First Add your restaurant to change Status."
+                                                    .tr);
                                           }
                                         },
                                       ),
@@ -217,64 +245,90 @@ class ProfileScreenView extends StatelessWidget {
                           : SizedBox(),
                       controller.showSelfDeliveryDriver
                           ? GestureDetector(
-                              child: rowWidget(name: "Drivers".tr, icon: "assets/icons/ic_drivers.svg"),
+                              child: rowWidget(
+                                  name: "Drivers".tr,
+                                  icon: "assets/icons/ic_drivers.svg"),
                               onTap: () {
                                 Get.to(() => DriverDetailsViews());
                               },
                             )
                           : SizedBox(),
                       InkWell(
-                        child: rowWidget(name: "My Wallet".tr, icon: "assets/icons/ic_wallet_2.svg"),
+                        child: rowWidget(
+                            name: "My Wallet".tr,
+                            icon: "assets/icons/ic_wallet_2.svg"),
                         onTap: () {
                           Get.to(() => MyWalletView());
                         },
                       ),
                       InkWell(
-                        child: rowWidget(name: "My bank".tr, icon: "assets/icons/ic_bank.svg"),
+                        child: rowWidget(
+                            name: "My bank".tr,
+                            icon: "assets/icons/ic_bank.svg"),
                         onTap: () {
                           Get.to(() => MyBankView());
                         },
                       ),
                       if (Constant.isDocumentVerificationEnable == true)
                         InkWell(
-                          child: rowWidget(name: "Document".tr, icon: "assets/icons/ic_document.svg", iconColor: AppThemeData.success300),
+                          child: rowWidget(
+                              name: "Document".tr,
+                              icon: "assets/icons/ic_document.svg",
+                              iconColor: AppThemeData.success300),
                           onTap: () {
                             Get.to(() => UploadDocumentView());
                           },
                         ),
                       InkWell(
-                        child: rowWidget(name: "All Orders".tr, icon: "assets/icons/ic_order.svg", iconColor: AppThemeData.info300),
+                        child: rowWidget(
+                            name: "All Orders".tr,
+                            icon: "assets/icons/ic_order.svg",
+                            iconColor: AppThemeData.info300),
                         onTap: () {
                           Get.to(() => AllOrdersView());
                         },
                       ),
-                      if (Constant.isSubscriptionEnable && controller.isSubscriptionActive)
+                      if (Constant.isSubscriptionEnable &&
+                          controller.isSubscriptionActive)
                         InkWell(
-                          child: rowWidget(name: "Your Subscription".tr, icon: "assets/icons/ic_subscription.svg", iconColor: AppThemeData.pending400),
+                          child: rowWidget(
+                              name: "Your Subscription".tr,
+                              icon: "assets/icons/ic_subscription.svg",
+                              iconColor: AppThemeData.pending400),
                           onTap: () {
                             Get.to(() => YourSubscriptionView());
                           },
                         ),
                       InkWell(
-                        child: rowWidget(name: "Notifications".tr, icon: "assets/icons/ic_bell_2.svg"),
+                        child: rowWidget(
+                            name: "Notifications".tr,
+                            icon: "assets/icons/ic_bell_2.svg"),
                         onTap: () {
                           Get.to(() => NotificationScreenView());
                         },
                       ),
                       InkWell(
-                        child: rowWidget(name: "Order Statement".tr, icon: "assets/icons/ic_downlod.svg", iconColor: AppThemeData.accent300),
+                        child: rowWidget(
+                            name: "Order Statement".tr,
+                            icon: "assets/icons/ic_downlod.svg",
+                            iconColor: AppThemeData.accent300),
                         onTap: () {
                           Get.to(() => StatementView());
                         },
                       ),
                       InkWell(
-                        child: rowWidget(name: "Refer & Earn".tr, icon: "assets/icons/ic_refer.svg", iconColor: AppThemeData.primary300),
+                        child: rowWidget(
+                            name: "Refer & Earn".tr,
+                            icon: "assets/icons/ic_refer.svg",
+                            iconColor: AppThemeData.primary300),
                         onTap: () {
                           Get.to(() => ReferralScreenView());
                         },
                       ),
                       InkWell(
-                        child: rowWidget(name: "Reviews".tr, icon: "assets/icons/ic_star.svg"),
+                        child: rowWidget(
+                            name: "Reviews".tr,
+                            icon: "assets/icons/ic_star.svg"),
                         onTap: () {
                           Get.to(() => ReviewScreenView());
                         },
@@ -282,24 +336,39 @@ class ProfileScreenView extends StatelessWidget {
                       labelWidget(name: "About".tr),
                       InkWell(
                         onTap: () {
-                          Get.to(() => PrivacyPolicyScreenView(title: "Privacy & Policy".tr, htmlData: Constant.privacyPolicy));
+                          Get.to(() => PrivacyPolicyScreenView(
+                              title: "Privacy & Policy".tr,
+                              htmlData: Constant.privacyPolicy));
                         },
-                        child: rowWidget(name: "Privacy & Policy".tr, icon: "assets/icons/ic_privacy_policy.svg"),
+                        child: rowWidget(
+                            name: "Privacy & Policy".tr,
+                            icon: "assets/icons/ic_privacy_policy.svg"),
                       ),
                       InkWell(
                         onTap: () {
-                          Get.to(() => PrivacyPolicyScreenView(title: "AboutApp".tr, htmlData: Constant.aboutApp));
+                          Get.to(() => PrivacyPolicyScreenView(
+                              title: "AboutApp".tr,
+                              htmlData: Constant.aboutApp));
                         },
-                        child: rowWidget(name: "AboutApp".tr, icon: "assets/icons/ic_about_app.svg"),
+                        child: rowWidget(
+                            name: "AboutApp".tr,
+                            icon: "assets/icons/ic_about_app.svg"),
                       ),
                       InkWell(
                         onTap: () {
-                          Get.to(() => PrivacyPolicyScreenView(title: "Terms & Condition".tr, htmlData: Constant.termsAndConditions));
+                          Get.to(() => PrivacyPolicyScreenView(
+                              title: "Terms & Condition".tr,
+                              htmlData: Constant.termsAndConditions));
                         },
-                        child: rowWidget(name: "Terms & Condition".tr, icon: "assets/icons/ic_term_condition.svg"),
+                        child: rowWidget(
+                            name: "Terms & Condition".tr,
+                            icon: "assets/icons/ic_term_condition.svg"),
                       ),
                       InkWell(
-                        child: rowWidget(name: "Help & Support".tr, icon: "assets/icons/ic_help.svg", iconColor: AppThemeData.primary300),
+                        child: rowWidget(
+                            name: "Help & Support".tr,
+                            icon: "assets/icons/ic_help.svg",
+                            iconColor: AppThemeData.primary300),
                         onTap: () {
                           Get.to(() => HelpView());
                         },
@@ -310,14 +379,19 @@ class ProfileScreenView extends StatelessWidget {
                         child: Row(
                           children: [
                             Container(
-                              decoration: BoxDecoration(shape: BoxShape.circle, color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50),
+                              decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.grey900
+                                      : AppThemeData.grey50),
                               height: 46,
                               width: 46,
                               child: Center(
                                 child: SizedBox(
                                   height: 18,
                                   width: 18,
-                                  child: SvgPicture.asset("assets/icons/ic_theme.svg"),
+                                  child: SvgPicture.asset(
+                                      "assets/icons/ic_theme.svg"),
                                 ),
                               ),
                             ),
@@ -326,7 +400,9 @@ class ProfileScreenView extends StatelessWidget {
                               title: "Dark Mode".tr,
                               fontSize: 16,
                               fontFamily: FontFamily.bold,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey50
+                                  : AppThemeData.grey1000,
                             ),
                             Spacer(),
                             SizedBox(
@@ -334,7 +410,8 @@ class ProfileScreenView extends StatelessWidget {
                               child: FittedBox(
                                 child: CupertinoSwitch(
                                   activeTrackColor: AppThemeData.primary300,
-                                  value: themeChange.isDarkTheme() ? true : false,
+                                  value:
+                                      themeChange.isDarkTheme() ? true : false,
                                   onChanged: (value) {
                                     themeChange.darkTheme = value ? 0 : 1;
                                   },
@@ -348,7 +425,9 @@ class ProfileScreenView extends StatelessWidget {
                         onTap: () {
                           Get.to(() => LanguageScreenView());
                         },
-                        child: rowWidget(name: "Language".tr, icon: "assets/icons/ic_language.svg"),
+                        child: rowWidget(
+                            name: "Language".tr,
+                            icon: "assets/icons/ic_language.svg"),
                       ),
                       InkWell(
                         onTap: () {
@@ -358,7 +437,9 @@ class ProfileScreenView extends StatelessWidget {
                               return CustomDialogBox(
                                 themeChange: themeChange,
                                 title: "Delete Account".tr,
-                                descriptions: "Your account will be deleted permanently. Your Data will not be Restored Again".tr,
+                                descriptions:
+                                    "Your account will be deleted permanently. Your Data will not be Restored Again"
+                                        .tr,
                                 positiveString: "Delete".tr,
                                 negativeString: "Cancel".tr,
                                 positiveClick: () async {
@@ -366,7 +447,8 @@ class ProfileScreenView extends StatelessWidget {
                                   await controller.deleteUserAccount();
                                   await FirebaseAuth.instance.signOut();
                                   Get.offAllNamed(Routes.LANDING_SCREEN);
-                                  ShowToastDialog.toast("Account Deleted Successfully..");
+                                  ShowToastDialog.toast(
+                                      "Account Deleted Successfully..");
                                 },
                                 negativeClick: () => Navigator.pop(context),
                                 img: Image.asset(
@@ -375,10 +457,19 @@ class ProfileScreenView extends StatelessWidget {
                                   width: 64,
                                 ),
                                 positiveButtonColor: AppThemeData.primary300,
-                                positiveButtonTextColor: AppThemeData.primaryWhite,
-                                negativeButtonColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
-                                negativeButtonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
-                                negativeButtonBorderColor: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
+                                positiveButtonTextColor:
+                                    AppThemeData.primaryWhite,
+                                negativeButtonColor: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey1000
+                                    : AppThemeData.grey50,
+                                negativeButtonTextColor:
+                                    themeChange.isDarkTheme()
+                                        ? AppThemeData.grey100
+                                        : AppThemeData.grey900,
+                                negativeButtonBorderColor:
+                                    themeChange.isDarkTheme()
+                                        ? AppThemeData.grey600
+                                        : AppThemeData.grey400,
                               );
                             },
                           );
@@ -397,7 +488,9 @@ class ProfileScreenView extends StatelessWidget {
                                 return CustomDialogBox(
                                   themeChange: themeChange,
                                   title: "Logout".tr,
-                                  descriptions: "Logging out will require you to sign in again to access your account.".tr,
+                                  descriptions:
+                                      "Logging out will require you to sign in again to access your account."
+                                          .tr,
                                   positiveString: "Log out".tr,
                                   negativeString: "Cancel".tr,
                                   positiveClick: () async {
@@ -419,14 +512,26 @@ class ProfileScreenView extends StatelessWidget {
                                     width: 64,
                                   ),
                                   positiveButtonColor: AppThemeData.primary300,
-                                  positiveButtonTextColor: AppThemeData.primaryWhite,
-                                  negativeButtonColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
-                                  negativeButtonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
-                                  negativeButtonBorderColor: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
+                                  positiveButtonTextColor:
+                                      AppThemeData.primaryWhite,
+                                  negativeButtonColor: themeChange.isDarkTheme()
+                                      ? AppThemeData.grey1000
+                                      : AppThemeData.grey50,
+                                  negativeButtonTextColor:
+                                      themeChange.isDarkTheme()
+                                          ? AppThemeData.grey100
+                                          : AppThemeData.grey900,
+                                  negativeButtonBorderColor:
+                                      themeChange.isDarkTheme()
+                                          ? AppThemeData.grey600
+                                          : AppThemeData.grey400,
                                 );
                               });
                         },
-                        child: rowWidget(name: "Logout".tr, icon: "assets/icons/ic_exit.svg", textColor: AppThemeData.danger300),
+                        child: rowWidget(
+                            name: "Logout".tr,
+                            icon: "assets/icons/ic_exit.svg",
+                            textColor: AppThemeData.danger300),
                       ),
                     ],
                   ),
@@ -437,7 +542,8 @@ class ProfileScreenView extends StatelessWidget {
         });
   }
 
-  GestureDetector currentSubscriptionContainer(ProfileScreenController controller, themeChange) {
+  GestureDetector currentSubscriptionContainer(
+      ProfileScreenController controller, themeChange) {
     return GestureDetector(
       onTap: () {
         Get.to(() => SubscriptionPlansView(isFromProfile: true));
@@ -447,7 +553,9 @@ class ProfileScreenView extends StatelessWidget {
         padding: EdgeInsets.all(12),
         decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            color: themeChange.isDarkTheme() ? AppThemeData.primary600 : AppThemeData.primary50,
+            color: themeChange.isDarkTheme()
+                ? AppThemeData.primary600
+                : AppThemeData.primary50,
             border: Border.all(color: AppThemeData.primary300)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -455,7 +563,8 @@ class ProfileScreenView extends StatelessWidget {
             Row(
               children: [
                 NetworkImageWidget(
-                  imageUrl: controller.ownerModel.value.subscriptionPlan!.image.toString(),
+                  imageUrl: controller.ownerModel.value.subscriptionPlan!.image
+                      .toString(),
                   height: 32,
                   width: 32,
                   borderRadius: 100,
@@ -465,15 +574,23 @@ class ProfileScreenView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     TextCustom(
-                      title: controller.ownerModel.value.subscriptionPlan!.title.toString(),
+                      title: controller.ownerModel.value.subscriptionPlan!.title
+                          .toString(),
                       fontSize: 18,
                       fontFamily: FontFamily.bold,
-                      color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.primaryWhite
+                          : AppThemeData.primaryBlack,
                     ),
                     TextCustom(
-                      title: Constant.amountShow(amount: controller.ownerModel.value.subscriptionPlan!.price.toString()),
+                      title: Constant.amountShow(
+                          amount: controller
+                              .ownerModel.value.subscriptionPlan!.price
+                              .toString()),
                       fontSize: 16,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey300 : AppThemeData.grey700,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey300
+                          : AppThemeData.grey700,
                       fontFamily: FontFamily.medium,
                     ),
                   ],
@@ -482,12 +599,23 @@ class ProfileScreenView extends StatelessWidget {
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                      color: (controller.ownerModel.value.subscriptionExpiryDate == null || controller.ownerModel.value.subscriptionExpiryDate!.toDate().isAfter(DateTime.now()))
-                          ? AppThemeData.success300
-                          : AppThemeData.danger300,
+                      color:
+                          (controller.ownerModel.value.subscriptionExpiryDate ==
+                                      null ||
+                                  controller
+                                      .ownerModel.value.subscriptionExpiryDate!
+                                      .toDate()
+                                      .isAfter(DateTime.now()))
+                              ? AppThemeData.success300
+                              : AppThemeData.danger300,
                       borderRadius: BorderRadius.circular(8)),
                   child: TextCustom(
-                    title: (controller.ownerModel.value.subscriptionExpiryDate == null || controller.ownerModel.value.subscriptionExpiryDate!.toDate().isAfter(DateTime.now()))
+                    title: (controller
+                                    .ownerModel.value.subscriptionExpiryDate ==
+                                null ||
+                            controller.ownerModel.value.subscriptionExpiryDate!
+                                .toDate()
+                                .isAfter(DateTime.now()))
                         ? "Active".tr
                         : "Expired".tr,
                     fontSize: 12,
@@ -498,22 +626,35 @@ class ProfileScreenView extends StatelessWidget {
               ],
             ),
             Divider(
-              color: themeChange.isDarkTheme() ? AppThemeData.primary400 : AppThemeData.primary100,
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.primary400
+                  : AppThemeData.primary100,
             ),
             subscriptionFeatureRow(
                 themeChange: themeChange,
                 //     title:
                 // "Accept up to ${controller.ownerModel.value.subscriptionPlan!.totalOrders == "-1" ? "Unlimited" : controller.ownerModel.value.subscriptionPlan!.totalOrders} orders",
                 title: "accept_orders".trParams({
-                  "count": controller.ownerModel.value.subscriptionPlan!.totalOrders == "-1" ? "Unlimited" : controller.ownerModel.value.subscriptionPlan!.totalOrders.toString()
+                  "count": controller
+                              .ownerModel.value.subscriptionPlan!.totalOrders ==
+                          "-1"
+                      ? "Unlimited"
+                      : controller
+                          .ownerModel.value.subscriptionPlan!.totalOrders
+                          .toString()
                 }),
                 icon: "assets/icons/ic_order_2.svg"),
             spaceH(height: 2),
             subscriptionFeatureRow(
                 themeChange: themeChange,
                 title: "add_menu_items".trParams({
-                  "count":
-                      controller.ownerModel.value.subscriptionPlan!.totalProducts == "-1" ? "Unlimited" : controller.ownerModel.value.subscriptionPlan!.totalProducts.toString()
+                  "count": controller.ownerModel.value.subscriptionPlan!
+                              .totalProducts ==
+                          "-1"
+                      ? "Unlimited"
+                      : controller
+                          .ownerModel.value.subscriptionPlan!.totalProducts
+                          .toString()
                 }),
                 // title:
                 //     "Add up to ${controller.ownerModel.value.subscriptionPlan!.totalProducts == "-1" ? "Unlimited" : controller.ownerModel.value.subscriptionPlan!.totalProducts} menu items",
@@ -523,16 +664,24 @@ class ProfileScreenView extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 SvgPicture.asset(
-                  controller.ownerModel.value.subscriptionPlan!.isSelfDelivery! ? "assets/icons/ic_check.svg" : "assets/icons/ic_close.svg",
+                  controller.ownerModel.value.subscriptionPlan!.isSelfDelivery!
+                      ? "assets/icons/ic_check.svg"
+                      : "assets/icons/ic_close.svg",
                   height: 20,
                   width: 20,
                 ),
                 SizedBox(width: 6),
                 TextCustom(
-                  title: controller.ownerModel.value.subscriptionPlan!.isSelfDelivery! ? "Self delivery Available" : "Self delivery Not Included",
+                  title: controller
+                          .ownerModel.value.subscriptionPlan!.isSelfDelivery!
+                      ? "Self delivery Available"
+                      : "Self delivery Not Included",
                   fontSize: 14,
-                  fontFamily: FontFamily.medium,maxLine: 1,
-                  color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey700,
+                  fontFamily: FontFamily.medium,
+                  maxLine: 1,
+                  color: themeChange.isDarkTheme()
+                      ? AppThemeData.grey400
+                      : AppThemeData.grey700,
                 ),
               ],
             ),
@@ -541,16 +690,25 @@ class ProfileScreenView extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 SvgPicture.asset(
-                  controller.ownerModel.value.subscriptionPlan!.isAdminCommissionDeduct! ? "assets/icons/ic_check.svg" : "assets/icons/ic_close.svg",
+                  controller.ownerModel.value.subscriptionPlan!
+                          .isAdminCommissionDeduct!
+                      ? "assets/icons/ic_check.svg"
+                      : "assets/icons/ic_close.svg",
                   height: 20,
                   width: 20,
                 ),
                 SizedBox(width: 6),
                 TextCustom(
-                  title: controller.ownerModel.value.subscriptionPlan!.isAdminCommissionDeduct! ? "Admin Commission Apply".tr : "No Admin Commission".tr,
+                  title: controller.ownerModel.value.subscriptionPlan!
+                          .isAdminCommissionDeduct!
+                      ? "Admin Commission Apply".tr
+                      : "No Admin Commission".tr,
                   fontSize: 14,
-                  fontFamily: FontFamily.medium,maxLine: 1,
-                  color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey700,
+                  fontFamily: FontFamily.medium,
+                  maxLine: 1,
+                  color: themeChange.isDarkTheme()
+                      ? AppThemeData.grey400
+                      : AppThemeData.grey700,
                 ),
               ],
             )
@@ -575,7 +733,9 @@ class ProfileScreenView extends StatelessWidget {
             AppThemeData.accent400,
           ], begin: Alignment.topLeft, end: Alignment.bottomRight),
           border: Border.all(
-            color: themeChange.isDarkTheme() ? const Color(0xff4B5563) : const Color(0xffC7D2FE),
+            color: themeChange.isDarkTheme()
+                ? const Color(0xff4B5563)
+                : const Color(0xffC7D2FE),
           ),
         ),
         child: Column(
@@ -601,7 +761,9 @@ class ProfileScreenView extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       TextCustom(
-                        title: "Unlock more products, orders & advanced features".tr,
+                        title:
+                            "Unlock more products, orders & advanced features"
+                                .tr,
                         fontSize: 14,
                         maxLine: 2,
                         textAlign: TextAlign.start,
@@ -620,21 +782,29 @@ class ProfileScreenView extends StatelessWidget {
   }
 }
 
-Row subscriptionFeatureRow({required themeChange, required String title, required String icon}) {
+Row subscriptionFeatureRow(
+    {required themeChange, required String title, required String icon}) {
   return Row(
     children: [
       SvgPicture.asset(
         icon,
         height: 20,
         width: 20,
-        colorFilter: ColorFilter.mode(themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey700, BlendMode.srcIn),
+        colorFilter: ColorFilter.mode(
+            themeChange.isDarkTheme()
+                ? AppThemeData.grey400
+                : AppThemeData.grey700,
+            BlendMode.srcIn),
       ),
       spaceW(width: 8),
       TextCustom(
         title: title,
-        fontSize: 14,maxLine: 1,
+        fontSize: 14,
+        maxLine: 1,
         fontFamily: FontFamily.medium,
-        color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey700,
+        color: themeChange.isDarkTheme()
+            ? AppThemeData.grey400
+            : AppThemeData.grey700,
       ),
       spaceW(width: 12),
     ],
@@ -654,7 +824,8 @@ Padding labelWidget({required String name}) {
   } catch (e) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12, top: 20),
-      child: TextCustom(title: "Label Error".tr, fontSize: 16, color: Colors.red),
+      child:
+          TextCustom(title: "Label Error".tr, fontSize: 16, color: Colors.red),
     );
   }
 }
@@ -675,7 +846,9 @@ Padding rowWidget({
           Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50,
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.grey900
+                  : AppThemeData.grey50,
             ),
             height: 46,
             width: 46,
@@ -692,7 +865,10 @@ Padding rowWidget({
             title: name.tr,
             fontSize: 16,
             fontFamily: FontFamily.bold,
-            color: textColor ?? (themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000),
+            color: textColor ??
+                (themeChange.isDarkTheme()
+                    ? AppThemeData.grey50
+                    : AppThemeData.grey1000),
           ),
           const Spacer(),
           const Icon(

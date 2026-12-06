@@ -30,12 +30,15 @@ class AddBankView extends GetView<MyBankController> {
           decoration: BoxDecoration(
               gradient: LinearGradient(
                   stops: const [0.1, 0.3],
-                  colors: themeChange.isDarkTheme() ? [const Color(0xff1C1C22), const Color(0xff1C1C22)] : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
+                  colors: themeChange.isDarkTheme()
+                      ? [const Color(0xff1C1C22), const Color(0xff1C1C22)]
+                      : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter)),
           child: Scaffold(
               backgroundColor: Colors.transparent,
-              appBar: UiInterface.customAppBar(context, themeChange, "", backgroundColor: Colors.transparent),
+              appBar: UiInterface.customAppBar(context, themeChange, "",
+                  backgroundColor: Colors.transparent),
               bottomNavigationBar: Padding(
                 padding: paddingEdgeInsets(horizontal: 16, vertical: 8),
                 child: RoundShapeButton(
@@ -43,7 +46,8 @@ class AddBankView extends GetView<MyBankController> {
                   buttonColor: AppThemeData.primary300,
                   buttonTextColor: AppThemeData.primaryWhite,
                   onTap: () async {
-                    if (controller.myBankFormKey.value.currentState!.validate()) {
+                    if (controller.myBankFormKey.value.currentState!
+                        .validate()) {
                       if (controller.editingId.value != "") {
                         controller.updateBankDetail();
                       } else {
@@ -70,16 +74,22 @@ class AddBankView extends GetView<MyBankController> {
                           title: "Add Bank Account".tr,
                           fontSize: 28,
                           maxLine: 2,
-                          color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey100
+                              : AppThemeData.grey1000,
                           fontFamily: FontFamily.bold,
                           textAlign: TextAlign.start,
                         ),
                         spaceH(height: 2),
                         TextCustom(
-                          title: "Provide your bank details to enable withdrawals and payments.".tr,
+                          title:
+                              "Provide your bank details to enable withdrawals and payments."
+                                  .tr,
                           fontSize: 16,
                           maxLine: 2,
-                          color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey400
+                              : AppThemeData.grey600,
                           fontFamily: FontFamily.regular,
                           textAlign: TextAlign.start,
                         ),
@@ -91,7 +101,10 @@ class AddBankView extends GetView<MyBankController> {
                           title: "Bank Holder Name".tr,
                           enable: true,
                           textInputType: TextInputType.text,
-                          validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+                          validator: (value) =>
+                              value != null && value.isNotEmpty
+                                  ? null
+                                  : "This field required".tr,
                         ),
                         TextFieldWidget(
                           onPress: () {},
@@ -100,7 +113,10 @@ class AddBankView extends GetView<MyBankController> {
                           title: "Bank Account Number".tr,
                           enable: true,
                           textInputType: TextInputType.text,
-                          validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+                          validator: (value) =>
+                              value != null && value.isNotEmpty
+                                  ? null
+                                  : "This field required".tr,
                         ),
                         TextFieldWidget(
                           onPress: () {},
@@ -109,7 +125,10 @@ class AddBankView extends GetView<MyBankController> {
                           title: "Swift Code".tr,
                           enable: true,
                           textInputType: TextInputType.text,
-                          validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+                          validator: (value) =>
+                              value != null && value.isNotEmpty
+                                  ? null
+                                  : "This field required".tr,
                         ),
                         TextFieldWidget(
                           onPress: () {},
@@ -118,7 +137,10 @@ class AddBankView extends GetView<MyBankController> {
                           title: "IFSC Code".tr,
                           enable: true,
                           textInputType: TextInputType.text,
-                          validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+                          validator: (value) =>
+                              value != null && value.isNotEmpty
+                                  ? null
+                                  : "This field required".tr,
                         ),
                         TextFieldWidget(
                           onPress: () {},
@@ -127,7 +149,10 @@ class AddBankView extends GetView<MyBankController> {
                           title: "Bank Name".tr,
                           enable: true,
                           textInputType: TextInputType.text,
-                          validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+                          validator: (value) =>
+                              value != null && value.isNotEmpty
+                                  ? null
+                                  : "This field required".tr,
                         ),
                         TextFieldWidget(
                           onPress: () {},
@@ -136,7 +161,10 @@ class AddBankView extends GetView<MyBankController> {
                           title: "Bank Branch City".tr,
                           enable: true,
                           textInputType: TextInputType.text,
-                          validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+                          validator: (value) =>
+                              value != null && value.isNotEmpty
+                                  ? null
+                                  : "This field required".tr,
                         ),
                         TextFieldWidget(
                           onPress: () {},
@@ -145,7 +173,10 @@ class AddBankView extends GetView<MyBankController> {
                           title: "Bank Branch Country".tr,
                           enable: true,
                           textInputType: TextInputType.text,
-                          validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+                          validator: (value) =>
+                              value != null && value.isNotEmpty
+                                  ? null
+                                  : "This field required".tr,
                         ),
                       ],
                     ),

@@ -21,7 +21,8 @@ class DriverDetailsControllers extends GetxController {
   Future<void> getData() async {
     try {
       isLoading.value = true;
-      final value = await FireStoreUtils.getDriverByVendorId(Constant.vendorModel!.id.toString());
+      final value = await FireStoreUtils.getDriverByVendorId(
+          Constant.vendorModel!.id.toString());
       if (value != null) {
         driverList.value = value;
       }
@@ -35,7 +36,8 @@ class DriverDetailsControllers extends GetxController {
   Future<void> deleteUserAccount(String driverId) async {
     try {
       developer.log("🗑️ Deleting driver with ID: $driverId");
-      final callable = FirebaseFunctions.instance.httpsCallable('deleteDriverAccount');
+      final callable =
+          FirebaseFunctions.instance.httpsCallable('deleteDriverAccount');
       final result = await callable.call({'driverId': driverId});
       final success = result.data['success'] == true;
       if (success) {

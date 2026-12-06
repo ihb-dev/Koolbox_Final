@@ -10,16 +10,22 @@ class XenditPaymentScreen extends StatelessWidget {
   final String? transId;
   final String? apiKey;
 
-  const XenditPaymentScreen({super.key, this.invoiceUrl, this.transId, this.apiKey});
+  const XenditPaymentScreen(
+      {super.key, this.invoiceUrl, this.transId, this.apiKey});
 
   @override
   Widget build(BuildContext context) {
     return GetX(
-      init: XenditController(invoiceUrl: invoiceUrl.toString(), transId: transId.toString(), apiKey: apiKey.toString()),
+      init: XenditController(
+          invoiceUrl: invoiceUrl.toString(),
+          transId: transId.toString(),
+          apiKey: apiKey.toString()),
       builder: (controller) {
         return Scaffold(
-          appBar: AppBar(title: TextCustom(title:"Xendit Payment".tr)),
-          body: controller.isLoading.value ? CircularProgressIndicator() : WebViewWidget(controller: controller.webViewController),
+          appBar: AppBar(title: TextCustom(title: "Xendit Payment".tr)),
+          body: controller.isLoading.value
+              ? CircularProgressIndicator()
+              : WebViewWidget(controller: controller.webViewController),
         );
       },
     );

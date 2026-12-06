@@ -1,4 +1,3 @@
-
 // ignore_for_file: deprecated_member_use, depend_on_referenced_packages
 
 import 'package:driver/app/widget/text_widget.dart';
@@ -19,7 +18,6 @@ class PickDropPointView extends StatelessWidget {
   final Color? bgColor;
   final EdgeInsetsGeometry? padding;
 
-
   const PickDropPointView({
     super.key,
     required this.pickUpAddress,
@@ -32,9 +30,13 @@ class PickDropPointView extends StatelessWidget {
   Widget build(BuildContext context) {
     final themeChange = Provider.of<DarkThemeProvider>(context);
     return Container(
-      padding: padding ?? EdgeInsets.only(left: 16,right: 16,bottom: 16,top: 16),
+      padding:
+          padding ?? EdgeInsets.only(left: 16, right: 16, bottom: 16, top: 16),
       decoration: ShapeDecoration(
-        color: bgColor ??  (themeChange.isDarkTheme() ? AppThemeData.primaryBlack : AppThemeData.backGroundColor),
+        color: bgColor ??
+            (themeChange.isDarkTheme()
+                ? AppThemeData.primaryBlack
+                : AppThemeData.backGroundColor),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
@@ -52,15 +54,15 @@ class PickDropPointView extends StatelessWidget {
           indicatorBuilder: (context, index) {
             return index == 0
                 ? SvgPicture.asset(
-              "assets/icons/ic_pick_up.svg",
-              height: 24,
-              color: AppThemeData.primary300,
-            )
+                    "assets/icons/ic_pick_up.svg",
+                    height: 24,
+                    color: AppThemeData.primary300,
+                  )
                 : SvgPicture.asset(
-              "assets/icons/ic_drop_out.svg",
-              height: 24,
-              color: AppThemeData.secondary300,
-            );
+                    "assets/icons/ic_drop_out.svg",
+                    height: 24,
+                    color: AppThemeData.secondary300,
+                  );
           },
           connectorBuilder: (context, index, connectorType) {
             return SizedBox(
@@ -76,59 +78,67 @@ class PickDropPointView extends StatelessWidget {
           },
           contentsBuilder: (context, index) => index == 0
               ? Container(
-            width: Responsive.width(100, context),
-            // padding: const EdgeInsets.all(16),
-            margin: const EdgeInsets.fromLTRB(12, 0, 12, 0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TextCustom(
-                  title: "Pickup Point".tr,
-                  fontSize: 14,
-                  fontFamily: FontFamily.light,
-                  textAlign: TextAlign.start,
-                  color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
-                ),
-                TextCustom(
-                  title: pickUpAddress,
-                  fontSize: 16,
-                  maxLine: 3,
-                  textAlign: TextAlign.start,
-                  fontFamily: FontFamily.medium,
-                  color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
-                ),
-              ],
-            ),
-          )
+                  width: Responsive.width(100, context),
+                  // padding: const EdgeInsets.all(16),
+                  margin: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TextCustom(
+                        title: "Pickup Point".tr,
+                        fontSize: 14,
+                        fontFamily: FontFamily.light,
+                        textAlign: TextAlign.start,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey200
+                            : AppThemeData.grey800,
+                      ),
+                      TextCustom(
+                        title: pickUpAddress,
+                        fontSize: 16,
+                        maxLine: 3,
+                        textAlign: TextAlign.start,
+                        fontFamily: FontFamily.medium,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey100
+                            : AppThemeData.grey900,
+                      ),
+                    ],
+                  ),
+                )
               : Container(
-            width: Responsive.width(100, context),
-            // padding: const EdgeInsets.all(16),
-            margin: const EdgeInsets.fromLTRB(12, 0, 12, 0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TextCustom(
-                  title: "Dropout Point".tr,
-                  fontSize: 14,
-                  fontFamily: FontFamily.light,
-                  textAlign: TextAlign.start,
-                  color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                  width: Responsive.width(100, context),
+                  // padding: const EdgeInsets.all(16),
+                  margin: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TextCustom(
+                        title: "Dropout Point".tr,
+                        fontSize: 14,
+                        fontFamily: FontFamily.light,
+                        textAlign: TextAlign.start,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey200
+                            : AppThemeData.grey800,
+                      ),
+                      TextCustom(
+                        title: dropOutAddress,
+                        fontSize: 16,
+                        maxLine: 3,
+                        fontFamily: FontFamily.medium,
+                        textAlign: TextAlign.start,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey100
+                            : AppThemeData.grey900,
+                      ),
+                    ],
+                  ),
                 ),
-                TextCustom(
-                  title: dropOutAddress,
-                  fontSize: 16,
-                  maxLine: 3,
-                  fontFamily: FontFamily.medium,
-                  textAlign: TextAlign.start,
-                  color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
-                ),
-              ],
-            ),
-          ),
           itemCount: 2,
         ),
       ),

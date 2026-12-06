@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 class PrivacyPolicyScreenBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<PrivacyPolicyScreenController>(() => PrivacyPolicyScreenController());
+    Get.lazyPut<PrivacyPolicyScreenController>(
+        () => PrivacyPolicyScreenController());
   }
 }

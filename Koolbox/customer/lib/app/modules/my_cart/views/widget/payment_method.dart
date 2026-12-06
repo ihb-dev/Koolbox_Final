@@ -116,7 +116,6 @@ class PaymentMethodView extends StatelessWidget {
     final order = OrderModel()
       ..id = Constant.getUuid()
       ..customerId = FireStoreUtils.getCurrentUid()
-      ..otp = Constant.getOTPCode()
       ..vendorId = controller.cartItems.first.vendorId
       ..orderStatus = OrderStatus.orderPending
       ..paymentType = controller.selectedPaymentMethod.value
@@ -170,12 +169,14 @@ class PaymentMethodView extends StatelessWidget {
       order.packagingTaxList = controller.packagingTaxList;
     }
 
-    final selfDelivery = controller.restaurantModel.value.isSelfDelivery == true;
-    order.deliveryCharge = controller.selectedDeliveryType.value != "take_away" &&
-            Constant.isDeliveryCharge == true &&
-            !selfDelivery
-        ? controller.deliveryFee.value.toString()
-        : "0.0";
+    final selfDelivery =
+        controller.restaurantModel.value.isSelfDelivery == true;
+    order.deliveryCharge =
+        controller.selectedDeliveryType.value != "take_away" &&
+                Constant.isDeliveryCharge == true &&
+                !selfDelivery
+            ? controller.deliveryFee.value.toString()
+            : "0.0";
     return order;
   }
 }

@@ -23,7 +23,9 @@ class AccountDisabledScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final themeChange = Provider.of<DarkThemeProvider>(context);
     return Scaffold(
-      backgroundColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+      backgroundColor: themeChange.isDarkTheme()
+          ? AppThemeData.grey1000
+          : AppThemeData.grey50,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 42),
         child: Column(
@@ -37,18 +39,26 @@ class AccountDisabledScreen extends StatelessWidget {
             TextCustom(
                 title: "Your Account Has Been Disabled".tr,
                 textAlign: TextAlign.center,
-                fontSize: 20,maxLine: 2,
+                fontSize: 20,
+                maxLine: 2,
                 fontFamily: FontFamily.medium,
-                color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack),
+                color: themeChange.isDarkTheme()
+                    ? AppThemeData.primaryWhite
+                    : AppThemeData.primaryBlack),
             SizedBox(
               height: 12,
             ),
             TextCustom(
-                title: "Access to your account has been disabled. please contact to the admin.".tr,
+                title:
+                    "Access to your account has been disabled. please contact to the admin."
+                        .tr,
                 textAlign: TextAlign.center,
-                fontSize: 16,maxLine: 2,
+                fontSize: 16,
+                maxLine: 2,
                 fontFamily: FontFamily.regular,
-                color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack),
+                color: themeChange.isDarkTheme()
+                    ? AppThemeData.primaryWhite
+                    : AppThemeData.primaryBlack),
             SizedBox(
               height: 24,
             ),

@@ -52,7 +52,7 @@ class _MidtransPaymentScreenState extends State<MidtransPaymentScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: TextCustom(title:"Midtrans Payment".tr)),
+      appBar: AppBar(title: TextCustom(title: "Midtrans Payment".tr)),
       body: WebViewWidget(controller: _controller),
     );
   }

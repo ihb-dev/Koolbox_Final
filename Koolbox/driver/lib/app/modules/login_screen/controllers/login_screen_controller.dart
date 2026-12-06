@@ -28,7 +28,8 @@ class LoginScreenController extends GetxController {
 
   Rx<TextEditingController> emailController = TextEditingController().obs;
   Rx<TextEditingController> passwordController = TextEditingController().obs;
-  Rx<TextEditingController> mobileNumberController = TextEditingController().obs;
+  Rx<TextEditingController> mobileNumberController =
+      TextEditingController().obs;
   Rx<TextEditingController> resetEmailController = TextEditingController().obs;
 
   Rx<String?> countryCode = Constant.countryCode.obs;
@@ -46,9 +47,11 @@ class LoginScreenController extends GetxController {
 
   void checkFieldsFilled() {
     try {
-      isLoginButtonEnabled.value = emailController.value.text.isNotEmpty && passwordController.value.text.isNotEmpty;
+      isLoginButtonEnabled.value = emailController.value.text.isNotEmpty &&
+          passwordController.value.text.isNotEmpty;
 
-      isMobileNumberButtonEnabled.value = mobileNumberController.value.text.isNotEmpty;
+      isMobileNumberButtonEnabled.value =
+          mobileNumberController.value.text.isNotEmpty;
     } catch (e, stack) {
       developer.log("Error in checkFieldsFilled", error: e, stackTrace: stack);
     }
@@ -134,8 +137,10 @@ class LoginScreenController extends GetxController {
       }
 
       // Obtain the auth details from the request
-      GoogleSignInAccount? googleSignInAccount = await googleSignIn.authenticate();
-      final GoogleSignInAuthentication googleAuth = googleSignInAccount.authentication;
+      GoogleSignInAccount? googleSignInAccount =
+          await googleSignIn.authenticate();
+      final GoogleSignInAuthentication googleAuth =
+          googleSignInAccount.authentication;
 
       // Create a new credential
       final credential = GoogleAuthProvider.credential(
@@ -173,12 +178,14 @@ class LoginScreenController extends GetxController {
             status: 'free',
           );
 
-          Get.to(() => SignupScreenView(), arguments: {"driverModel": driverModel});
+          Get.to(() => SignupScreenView(),
+              arguments: {"driverModel": driverModel});
         } else {
           bool userExist = await FireStoreUtils.userExistOrNot(value.user!.uid);
 
           if (userExist) {
-            DriverUserModel? driverModel = await FireStoreUtils.getDriverProfile(value.user!.uid);
+            DriverUserModel? driverModel =
+                await FireStoreUtils.getDriverProfile(value.user!.uid);
 
             if (driverModel != null) {
               driverModel.fcmToken = fcmToken;
@@ -187,15 +194,16 @@ class LoginScreenController extends GetxController {
                 Constant.isLogin = await FireStoreUtils.isLogin();
                 bool permissionGiven = await Constant.isPermissionApplied();
                 if (permissionGiven) {
-                  Get.offAll(const HomeScreenView());
+                  Get.offAll(() => HomeScreenView());
                 } else {
-                  Get.offAll(const PermissionView());
+                  Get.offAll(() => PermissionView());
                 }
               } else {
                 Get.offAll(() => AccountDisabledScreen());
               }
             } else {
-              ShowToastDialog.showToast("This Account doesn't match with this app".tr);
+              ShowToastDialog.showToast(
+                  "This Account doesn't match with this app".tr);
             }
           } else {
             DriverUserModel driverModel = DriverUserModel(
@@ -209,7 +217,8 @@ class LoginScreenController extends GetxController {
               status: 'free',
             );
 
-            Get.to(() => SignupScreenView(), arguments: {"driverModel": driverModel});
+            Get.to(() => SignupScreenView(),
+                arguments: {"driverModel": driverModel});
           }
         }
       }
@@ -238,7 +247,8 @@ class LoginScreenController extends GetxController {
         accessToken: appleCredential.authorizationCode,
       );
 
-      final userCredential = await FirebaseAuth.instance.signInWithCredential(oauthCredential);
+      final userCredential =
+          await FirebaseAuth.instance.signInWithCredential(oauthCredential);
       return {
         "appleCredential": appleCredential,
         "userCredential": userCredential,
@@ -258,9 +268,11 @@ class LoginScreenController extends GetxController {
 
   String generateNonce([int length = 32]) {
     try {
-      const charset = '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
+      const charset =
+          '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
       final random = Random.secure();
-      return List.generate(length, (_) => charset[random.nextInt(charset.length)]).join();
+      return List.generate(
+          length, (_) => charset[random.nextInt(charset.length)]).join();
     } catch (e, stack) {
       developer.log("Error in generateNonce", error: e, stackTrace: stack);
       return '';
@@ -285,25 +297,32 @@ class LoginScreenController extends GetxController {
         (value) async {
           if (value != null) {
             Map<String, dynamic> map = value;
-            AuthorizationCredentialAppleID appleCredential = map['appleCredential'];
+            AuthorizationCredentialAppleID appleCredential =
+                map['appleCredential'];
             UserCredential userCredential = map['userCredential'];
             String fcmToken = await NotificationService.getToken();
             if (userCredential.additionalUserInfo!.isNewUser) {
               DriverUserModel driverModel = DriverUserModel();
               driverModel.driverId = userCredential.user!.uid;
-              driverModel.firstName = appleCredential.givenName ?? appleCredential.familyName ?? '';
-              driverModel.email = appleCredential.email ?? userCredential.user!.email ?? '';
+              driverModel.firstName =
+                  appleCredential.givenName ?? appleCredential.familyName ?? '';
+              driverModel.email =
+                  appleCredential.email ?? userCredential.user!.email ?? '';
               driverModel.loginType = Constant.appleLoginType;
               driverModel.fcmToken = fcmToken;
 
               ShowToastDialog.closeLoader();
-              Get.to(() => SignupScreenView(), arguments: {"driverModel": driverModel});
+              Get.to(() => SignupScreenView(),
+                  arguments: {"driverModel": driverModel});
             } else {
-              bool userExist = await FireStoreUtils.userExistOrNot(userCredential.user!.uid);
+              bool userExist =
+                  await FireStoreUtils.userExistOrNot(userCredential.user!.uid);
               ShowToastDialog.closeLoader();
 
               if (userExist) {
-                DriverUserModel? driverModel = await FireStoreUtils.getDriverProfile(userCredential.user!.uid);
+                DriverUserModel? driverModel =
+                    await FireStoreUtils.getDriverProfile(
+                        userCredential.user!.uid);
                 if (driverModel != null) {
                   driverModel.fcmToken = fcmToken;
                   await FireStoreUtils.updateDriverUser(driverModel);
@@ -312,25 +331,30 @@ class LoginScreenController extends GetxController {
                     ShowToastDialog.closeLoader();
                     bool permissionGiven = await Constant.isPermissionApplied();
                     if (permissionGiven) {
-                      Get.offAll(const HomeScreenView());
+                      Get.offAll(() => HomeScreenView());
                     } else {
-                      Get.offAll(const PermissionView());
+                      Get.offAll(() => PermissionView());
                     }
                   } else {
                     Get.offAll(() => AccountDisabledScreen());
                   }
                 } else {
-                  ShowToastDialog.showToast("This Account doesn't match with this app".tr);
+                  ShowToastDialog.showToast(
+                      "This Account doesn't match with this app".tr);
                 }
               } else {
                 DriverUserModel driverModel = DriverUserModel();
                 driverModel.driverId = userCredential.user!.uid;
-                driverModel.firstName = appleCredential.givenName ?? appleCredential.familyName ?? '';
-                driverModel.email = appleCredential.email ?? userCredential.user!.email ?? '';
+                driverModel.firstName = appleCredential.givenName ??
+                    appleCredential.familyName ??
+                    '';
+                driverModel.email =
+                    appleCredential.email ?? userCredential.user!.email ?? '';
                 driverModel.loginType = Constant.appleLoginType;
                 driverModel.fcmToken = fcmToken;
                 ShowToastDialog.closeLoader();
-                Get.to(() => SignupScreenView(), arguments: {"driverModel": driverModel});
+                Get.to(() => SignupScreenView(),
+                    arguments: {"driverModel": driverModel});
               }
             }
           } else {
@@ -345,7 +369,8 @@ class LoginScreenController extends GetxController {
     }
   }
 
-  Future<UserCredential?> signInWithEmailAndPassword(String email, String password) async {
+  Future<UserCredential?> signInWithEmailAndPassword(
+      String email, String password) async {
     try {
       return await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: email.toLowerCase().trim(),
@@ -381,7 +406,8 @@ class LoginScreenController extends GetxController {
       developer.log("FirebaseAuthException in emailSignIn", error: e);
       ShowToastDialog.showToast(errorMessage.tr);
     } catch (e, stack) {
-      developer.log("Error in signInWithEmailAndPassword", error: e, stackTrace: stack);
+      developer.log("Error in signInWithEmailAndPassword",
+          error: e, stackTrace: stack);
       if (kDebugMode) {}
     }
     return null;
@@ -420,12 +446,12 @@ class LoginScreenController extends GetxController {
         Constant.isLogin = await FireStoreUtils.isLogin();
         bool permissionGiven = await Constant.isPermissionApplied();
         if (permissionGiven) {
-          Get.offAll(const HomeScreenView());
+          Get.offAll(() => HomeScreenView());
         } else {
-          Get.offAll(const PermissionView());
+          Get.offAll(() => PermissionView());
         }
       } else {
-        Get.offAll(() => const AccountDisabledScreen());
+        Get.offAll(() => AccountDisabledScreen());
       }
     } catch (e, stack) {
       developer.log("Error in emailSignIn", error: e, stackTrace: stack);

@@ -65,7 +65,7 @@ class _MercadoPagoScreenState extends State<MercadoPagoScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-            title: const TextCustom(title:"Marcado Pago Payment"),
+            title: const TextCustom(title: "Marcado Pago Payment"),
             centerTitle: false,
             leading: GestureDetector(
               onTap: () {
@@ -87,14 +87,14 @@ class _MercadoPagoScreenState extends State<MercadoPagoScreen> {
       barrierDismissible: true, // user must tap button!
       builder: (BuildContext context) {
         return AlertDialog(
-          title: TextCustom(title:'Cancel Payment'.tr),
+          title: TextCustom(title: 'Cancel Payment'.tr),
           content: SingleChildScrollView(
-            child: TextCustom(title:"Are you want to cancel the payment?".tr),
+            child: TextCustom(title: "Are you want to cancel the payment?".tr),
           ),
           actions: <Widget>[
             TextButton(
-              child: TextCustom(title:
-                'No'.tr,
+              child: TextCustom(
+                title: 'No'.tr,
                 color: Colors.red,
               ),
               onPressed: () {
@@ -102,8 +102,8 @@ class _MercadoPagoScreenState extends State<MercadoPagoScreen> {
               },
             ),
             TextButton(
-              child: TextCustom(title:
-                'Yes'.tr,
+              child: TextCustom(
+                title: 'Yes'.tr,
                 color: Colors.green,
               ),
               onPressed: () {

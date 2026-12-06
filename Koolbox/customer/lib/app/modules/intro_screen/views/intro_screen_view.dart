@@ -18,27 +18,27 @@ class IntroScreenView extends StatelessWidget {
                 backgroundColor: Theme.of(context).scaffoldBackgroundColor,
                 body: controller.onboardingList.isEmpty
                     ? const Center(
-                        child: CircularProgressIndicator(
-                            color: Color(0xFFFF790F)),
+                        child:
+                            CircularProgressIndicator(color: Color(0xFFFF790F)),
                       )
                     : PageView.builder(
-                    controller: controller.pageController,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: controller.onboardingList.length,
-                    onPageChanged: (index) {
-                      controller.currentPage.value = index;
-                    },
-                    itemBuilder: (context, index) {
-                      OnboardingScreenModel item =
-                          controller.onboardingList[index];
-                      return IntroScreenPage(
-                        title: item.title!,
-                        body: item.description!,
-                        textColor: Theme.of(context).colorScheme.onSurface,
-                        image: item.lightModeImage!,
-                        imageDarkMode: item.darkModeImage!,
-                      );
-                    })),
+                        controller: controller.pageController,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: controller.onboardingList.length,
+                        onPageChanged: (index) {
+                          controller.currentPage.value = index;
+                        },
+                        itemBuilder: (context, index) {
+                          OnboardingScreenModel item =
+                              controller.onboardingList[index];
+                          return IntroScreenPage(
+                            title: item.title!,
+                            body: item.description!,
+                            textColor: Theme.of(context).colorScheme.onSurface,
+                            image: item.lightModeImage!,
+                            imageDarkMode: item.darkModeImage!,
+                          );
+                        })),
           );
         });
   }

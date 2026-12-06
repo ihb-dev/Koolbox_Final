@@ -107,7 +107,8 @@ class HomeView extends GetView<HomeController> {
                                 ),
                                 Icon(
                                   Icons.keyboard_arrow_down_outlined,
-                                  color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
+                                  color: AppThemeData.accessibleBrandAccent(
+                                      isDarkTheme: themeChange.isDarkTheme()),
                                 )
                               ],
                             ),
@@ -243,7 +244,10 @@ class HomeView extends GetView<HomeController> {
                                       child: TextCustom(
                                         title: "View all".tr,
                                         fontSize: 16,
-                                        color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
+                                        color:
+                                            AppThemeData.accessibleBrandAccent(
+                                                isDarkTheme:
+                                                    themeChange.isDarkTheme()),
                                       ),
                                     ),
                                   ],
@@ -256,11 +260,14 @@ class HomeView extends GetView<HomeController> {
                                 child: controller.isLoading.value
                                     ? const Row(
                                         children: [
-                                          Expanded(child: SkeletonBox(height: 110)),
+                                          Expanded(
+                                              child: SkeletonBox(height: 110)),
                                           SizedBox(width: 8),
-                                          Expanded(child: SkeletonBox(height: 110)),
+                                          Expanded(
+                                              child: SkeletonBox(height: 110)),
                                           SizedBox(width: 8),
-                                          Expanded(child: SkeletonBox(height: 110)),
+                                          Expanded(
+                                              child: SkeletonBox(height: 110)),
                                         ],
                                       )
                                     : SizedBox(
@@ -380,7 +387,10 @@ class HomeView extends GetView<HomeController> {
                                             child: TextCustom(
                                               title: "View all".tr,
                                               fontSize: 16,
-                                              color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
+                                              color: AppThemeData
+                                                  .accessibleBrandAccent(
+                                                      isDarkTheme: themeChange
+                                                          .isDarkTheme()),
                                             ),
                                           ),
                                         ],
@@ -861,7 +871,10 @@ class HomeView extends GetView<HomeController> {
                                             child: TextCustom(
                                               title: "View all".tr,
                                               fontSize: 16,
-                                              color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
+                                              color: AppThemeData
+                                                  .accessibleBrandAccent(
+                                                      isDarkTheme: themeChange
+                                                          .isDarkTheme()),
                                             ),
                                           ),
                                         ],
@@ -1097,7 +1110,10 @@ class HomeView extends GetView<HomeController> {
                                             child: TextCustom(
                                               title: "View all".tr,
                                               fontSize: 16,
-                                              color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
+                                              color: AppThemeData
+                                                  .accessibleBrandAccent(
+                                                      isDarkTheme: themeChange
+                                                          .isDarkTheme()),
                                             ),
                                           ),
                                         ],
@@ -1498,6 +1514,7 @@ class HomeView extends GetView<HomeController> {
       },
     );
   }
+
   Widget _buildNoRestaurantCard(
       BuildContext context, DarkThemeProvider themeChange) {
     return Padding(
@@ -1546,8 +1563,8 @@ class HomeView extends GetView<HomeController> {
               onTap: () async {
                 dynamic result = FireStoreUtils.getCurrentUid() != null
                     ? await Get.to(() => SelectAddressView())
-                    : await Get.to(() =>
-                        EnterLocationView(isRedirectDashboard: false));
+                    : await Get.to(
+                        () => EnterLocationView(isRedirectDashboard: false));
                 if (result == true) {
                   Get.find<HomeController>().getData();
                 }
@@ -1572,7 +1589,6 @@ class HomeView extends GetView<HomeController> {
       ),
     );
   }
-
 }
 
 class CategoryItem extends StatelessWidget {

@@ -1,5 +1,3 @@
-
-
 class BankDetailsModel {
   String? id;
   String? driverId;
@@ -22,7 +20,6 @@ class BankDetailsModel {
     this.branchCity,
     this.branchCountry,
   });
-
 
   @override
   String toString() {

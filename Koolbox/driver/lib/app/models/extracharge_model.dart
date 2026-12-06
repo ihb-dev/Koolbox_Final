@@ -12,7 +12,8 @@ class ExtraChargeModel {
 
   List<TaxModel>? taxList;
 
-  ExtraChargeModel({this.id, this.chargeDetail, this.taxList, this.extraCharge});
+  ExtraChargeModel(
+      {this.id, this.chargeDetail, this.taxList, this.extraCharge});
 
   ExtraChargeModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];

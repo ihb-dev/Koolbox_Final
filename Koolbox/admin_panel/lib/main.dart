@@ -20,6 +20,7 @@ import 'package:admin_panel/app/utils/dark_theme_provider.dart';
 import 'package:admin_panel/app/utils/fire_store_utils.dart';
 import 'package:admin_panel/app/utils/notification_service.dart';
 import 'package:admin_panel/firebase_options.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
@@ -38,18 +39,27 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  await _activateAppCheck();
   await reloadPermissions();
   await checkLanguage();
-  updateFCMToken();
 
   usePathUrlStrategy();
   if (kIsWeb) {
     _cleanWebUrl();
   }
 
-  // Fire-and-forget; the create-zone controller awaits GoogleMapsLoader.ready
-  // before using the Places API, so we don't block app startup.
-  GoogleMapsLoader.load();
+  // Load map settings through the public allowlist after App Check is active;
+  // never read settings/constant directly from this browser client.
+  FirebaseAuth.instance.authStateChanges().listen((user) async {
+    if (user == null) return;
+    await FireStoreUtils.getSettings();
+    await updateFCMToken();
+    try {
+      await GoogleMapsLoader.load();
+    } catch (error, stack) {
+      developer.log('Google Maps configuration is unavailable', error: error, stackTrace: stack);
+    }
+  });
 
   // Register the app-wide session controller as a permanent Get
   // instance. The header widgets (LanguagePopUp + ProfilePopUp) bind to
@@ -59,6 +69,25 @@ Future<void> main() async {
   Get.put(AppSessionController(), permanent: true);
 
   runApp(const MyApp());
+}
+
+Future<void> _activateAppCheck() async {
+  if (kDebugMode) {
+    await FirebaseAppCheck.instance.activate(
+      providerWeb: kIsWeb ? WebDebugProvider() : null,
+    );
+    return;
+  }
+  if (kIsWeb) {
+    const recaptchaKey = String.fromEnvironment('KOOLBOX_RECAPTCHA_V3_KEY');
+    if (recaptchaKey.isEmpty) {
+      developer.log('APP CHECK WARNING: KOOLBOX_RECAPTCHA_V3_KEY is not configured. Protected callables will fail closed.');
+      return;
+    }
+    await FirebaseAppCheck.instance.activate(
+      providerWeb: ReCaptchaV3Provider(recaptchaKey),
+    );
+  }
 }
 
 Future<void> checkLanguage() async {
@@ -85,34 +114,57 @@ Future<void> checkLanguage() async {
 }
 
 Future<void> reloadPermissions() async {
-  String storedId = await AppSharedPreference.getString(AppSharedPreference.storedRoleId);
-  if (storedId.isNotEmpty) {
-    DocumentSnapshot roleDoc = await FirebaseFirestore.instance.collection(CollectionName.rolePermissions).doc(storedId).get();
+  Constant.employeeModel = null;
+  Constant.currentUserRole = null;
+  final user = FirebaseAuth.instance.currentUser;
+  if (user == null) return;
 
-    if (roleDoc.exists) {
-      Constant.currentUserRole = RolePermissionModel.fromJson(roleDoc.data() as Map<String, dynamic>);
+  try {
+    // Do not trust cached documents or the locally stored role ID. Both the
+    // administrator account and its assigned role must be re-read from the
+    // server before any protected route is allowed to render.
+    final account = await FirebaseFirestore.instance
+        .collection(CollectionName.admin)
+        .doc(user.uid)
+        .get(const GetOptions(source: Source.server));
+    final accountData = account.data();
+    final roleId = accountData?['roleId'];
+    if (!account.exists || accountData == null ||
+        accountData['isActive'] != true || roleId is! String || roleId.isEmpty) {
+      return;
     }
+
+    final roleDoc = await FirebaseFirestore.instance
+        .collection(CollectionName.rolePermissions)
+        .doc(roleId)
+        .get(const GetOptions(source: Source.server));
+    final roleData = roleDoc.data();
+    if (!roleDoc.exists || roleData == null) return;
+
+    final employee = EmployeeModel.fromJson(accountData)..id = account.id;
+    if (employee.roleId != roleDoc.id) return;
+    Constant.employeeModel = employee;
+    Constant.currentUserRole = RolePermissionModel.fromJson(roleData)..id = roleDoc.id;
+  } catch (e, stack) {
+    // An offline/denied read must fail closed; no cached role can authorize a
+    // route. The user can retry after the server is reachable.
+    developer.log('Could not restore admin permissions', error: e, stackTrace: stack);
   }
 }
 
 Future<void> updateFCMToken() async {
-  var currentUser = FirebaseAuth.instance.currentUser;
+  final currentUser = FirebaseAuth.instance.currentUser;
+  if (currentUser == null) return;
 
-  if (currentUser != null) {
-    String? newToken = await NotificationService.getToken();
-
-    if (newToken != null) {
-      final value = await FireStoreUtils.getAdminProfile(FireStoreUtils.getCurrentUid());
-      if (value != null) {
-        EmployeeModel employee = value;
-        employee.fcmToken = newToken;
-        await FireStoreUtils.updateEmployee(employee);
-      } else {
-        log("===> Employee Profile Not get..");
-      }
-    } else {
-      log("===> Token Not Available..");
-    }
+  try {
+    final newToken = await NotificationService.getToken();
+    if (newToken == null || newToken.isEmpty) return;
+    await FirebaseFirestore.instance
+        .collection(CollectionName.admin)
+        .doc(currentUser.uid)
+        .update({'fcmToken': newToken});
+  } catch (error, stack) {
+    developer.log('Admin FCM token refresh failed', error: error, stackTrace: stack);
   }
 }
 

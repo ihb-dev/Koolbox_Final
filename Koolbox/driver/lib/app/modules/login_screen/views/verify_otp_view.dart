@@ -47,17 +47,23 @@ class VerifyOtpView extends GetView<LoginScreenController> {
             margin: EdgeInsets.all(10),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.grey900
+                  : AppThemeData.grey100,
             ),
             child: Icon(
               Icons.arrow_back_ios_new,
               size: 18,
-              color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.grey100
+                  : AppThemeData.grey900,
             ),
           ),
         ),
       ),
-      backgroundColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+      backgroundColor: themeChange.isDarkTheme()
+          ? AppThemeData.grey1000
+          : AppThemeData.grey50,
       body: Form(
         key: formKey,
         child: SingleChildScrollView(
@@ -91,12 +97,16 @@ class VerifyOtpView extends GetView<LoginScreenController> {
                               text: "Didn’t received it? Retry in ".tr,
                               style: TextStyle(
                                 fontFamily: FontFamily.regular,
-                                color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey200
+                                    : AppThemeData.grey800,
                                 fontSize: 16,
                               ),
                               children: [
                                 TextSpan(
-                                  text: "00:${controller.secondsRemaining.value.toString().padLeft(2, '0')} sec".tr,
+                                  text:
+                                      "00:${controller.secondsRemaining.value.toString().padLeft(2, '0')} sec"
+                                          .tr,
                                   style: const TextStyle(
                                     fontSize: 16,
                                     color: AppThemeData.accent300,
@@ -120,63 +130,90 @@ class VerifyOtpView extends GetView<LoginScreenController> {
                               : themeChange.isDarkTheme()
                                   ? AppThemeData.grey800
                                   : AppThemeData.grey200,
-                          buttonTextColor: controller.isVerifyButtonEnabled.value
-                              ? themeChange.isDarkTheme()
-                                  ? AppThemeData.grey1000
-                                  : AppThemeData.grey50
-                              : AppThemeData.grey500,
+                          buttonTextColor:
+                              controller.isVerifyButtonEnabled.value
+                                  ? themeChange.isDarkTheme()
+                                      ? AppThemeData.grey1000
+                                      : AppThemeData.grey50
+                                  : AppThemeData.grey500,
                           onTap: () async {
                             if (controller.otpCode.value.length == 6) {
                               ShowToastDialog.showLoader("Verify OTP".tr);
-                              PhoneAuthCredential credential = PhoneAuthProvider.credential(verificationId: controller.verificationId.value, smsCode: controller.otpCode.value);
-                              String fcmToken = await NotificationService.getToken();
-                              await FirebaseAuth.instance.signInWithCredential(credential).then((value) async {
+                              PhoneAuthCredential credential =
+                                  PhoneAuthProvider.credential(
+                                      verificationId:
+                                          controller.verificationId.value,
+                                      smsCode: controller.otpCode.value);
+                              String fcmToken =
+                                  await NotificationService.getToken();
+                              await FirebaseAuth.instance
+                                  .signInWithCredential(credential)
+                                  .then((value) async {
                                 if (value.additionalUserInfo!.isNewUser) {
-                                  DriverUserModel driverModel = DriverUserModel();
+                                  DriverUserModel driverModel =
+                                      DriverUserModel();
                                   driverModel.driverId = value.user?.uid;
-                                  driverModel.countryCode = controller.countryCode.value;
-                                  driverModel.phoneNumber = controller.mobileNumberController.value.text;
-                                  driverModel.loginType = Constant.phoneLoginType;
+                                  driverModel.countryCode =
+                                      controller.countryCode.value;
+                                  driverModel.phoneNumber = controller
+                                      .mobileNumberController.value.text;
+                                  driverModel.loginType =
+                                      Constant.phoneLoginType;
                                   driverModel.fcmToken = fcmToken;
                                   driverModel.status = '';
                                   driverModel.isOnline = false;
                                   ShowToastDialog.closeLoader();
-                                  Get.offAll(() => SignupScreenView(), arguments: {
-                                    "driverModel": driverModel,
-                                  });
+                                  Get.offAll(() => SignupScreenView(),
+                                      arguments: {
+                                        "driverModel": driverModel,
+                                      });
                                 } else {
-                                  await FireStoreUtils.userExistOrNot(value.user!.uid).then((userExit) async {
+                                  await FireStoreUtils.userExistOrNot(
+                                          value.user!.uid)
+                                      .then((userExit) async {
                                     ShowToastDialog.closeLoader();
                                     if (userExit == true) {
-                                      DriverUserModel? driverModel = await FireStoreUtils.getDriverProfile(value.user!.uid);
+                                      DriverUserModel? driverModel =
+                                          await FireStoreUtils.getDriverProfile(
+                                              value.user!.uid);
                                       if (driverModel != null) {
                                         driverModel.fcmToken = fcmToken;
-                                        await FireStoreUtils.updateDriverUser(driverModel);
+                                        await FireStoreUtils.updateDriverUser(
+                                            driverModel);
                                         if (driverModel.active == true) {
-                                          Preferences.setBoolean(Preferences.isFinishOnBoardingKey, true);
-                                          bool permissionGiven = await Constant.isPermissionApplied();
+                                          Preferences.setBoolean(
+                                              Preferences.isFinishOnBoardingKey,
+                                              true);
+                                          bool permissionGiven = await Constant
+                                              .isPermissionApplied();
                                           if (permissionGiven) {
-                                            Get.offAll(const HomeScreenView());
+                                            Get.offAll(() => HomeScreenView());
                                           } else {
-                                            Get.offAll(const PermissionView());
+                                            Get.offAll(() => PermissionView());
                                           }
                                         } else {
-                                          Get.offAll(() => AccountDisabledScreen());
+                                          Get.offAll(
+                                              () => AccountDisabledScreen());
                                           // await FirebaseAuth.instance.signOut();
                                           // ShowToastDialog.showToast("Contact Administrator".tr);
                                         }
                                       }
                                     } else {
-                                      DriverUserModel driverModel = DriverUserModel();
+                                      DriverUserModel driverModel =
+                                          DriverUserModel();
                                       driverModel.driverId = value.user!.uid;
-                                      driverModel.countryCode = controller.countryCode.value;
-                                      driverModel.phoneNumber = controller.mobileNumberController.value.text;
-                                      driverModel.loginType = Constant.phoneLoginType;
+                                      driverModel.countryCode =
+                                          controller.countryCode.value;
+                                      driverModel.phoneNumber = controller
+                                          .mobileNumberController.value.text;
+                                      driverModel.loginType =
+                                          Constant.phoneLoginType;
                                       driverModel.fcmToken = fcmToken;
 
-                                      Get.off(() => SignupScreenView(), arguments: {
-                                        "driverModel": driverModel,
-                                      });
+                                      Get.off(() => SignupScreenView(),
+                                          arguments: {
+                                            "driverModel": driverModel,
+                                          });
                                     }
                                   });
                                 }
@@ -209,23 +246,32 @@ class VerifyOtpView extends GetView<LoginScreenController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TextCustom(
-              title: "Verify Your Mobile Number".tr,
+            title: "Verify Your Mobile Number".tr,
             fontFamily: FontFamily.bold,
             fontSize: 24,
-            color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,),
+            color: themeChange.isDarkTheme()
+                ? AppThemeData.grey50
+                : AppThemeData.grey1000,
+          ),
           RichText(
             text: TextSpan(
               text:
                   "${"Please enter the Verification code, we sent to".tr} \n${Constant.maskMobileNumber(countryCode: controller.countryCode.value, mobileNumber: controller.mobileNumberController.value.text)} ",
               style: TextStyle(
                 fontFamily: FontFamily.regular,
-                color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                color: themeChange.isDarkTheme()
+                    ? AppThemeData.grey400
+                    : AppThemeData.grey600,
                 fontSize: 16,
               ),
               children: [
                 TextSpan(
                   text: "Change Number".tr,
-                  style: TextStyle(fontSize: 16, color: AppThemeData.primary300, fontFamily: FontFamily.regular, decoration: TextDecoration.underline),
+                  style: TextStyle(
+                      fontSize: 16,
+                      color: AppThemeData.primary300,
+                      fontFamily: FontFamily.regular,
+                      decoration: TextDecoration.underline),
                   recognizer: TapGestureRecognizer()..onTap = () => Get.back(),
                 ),
               ],
@@ -246,10 +292,18 @@ class VerifyOtpView extends GetView<LoginScreenController> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       cursorColor: AppThemeData.primary300,
       borderRadius: BorderRadius.circular(10),
-      borderColor: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
-      enabledBorderColor: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
-      disabledBorderColor: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
-      fillColor: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50,
+      borderColor: themeChange.isDarkTheme()
+          ? AppThemeData.grey600
+          : AppThemeData.grey400,
+      enabledBorderColor: themeChange.isDarkTheme()
+          ? AppThemeData.grey600
+          : AppThemeData.grey400,
+      disabledBorderColor: themeChange.isDarkTheme()
+          ? AppThemeData.grey600
+          : AppThemeData.grey400,
+      fillColor: themeChange.isDarkTheme()
+          ? AppThemeData.grey900
+          : AppThemeData.grey50,
       focusedBorderColor: AppThemeData.primary300,
       showFieldAsBox: true,
       onSubmit: (value) {

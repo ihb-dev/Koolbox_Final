@@ -6,7 +6,13 @@ class AdminModel {
   String? contactNumber;
   bool? isDemo;
 
-  AdminModel({this.id, this.name, this.email, this.image, this.contactNumber,  this.isDemo});
+  AdminModel(
+      {this.id,
+      this.name,
+      this.email,
+      this.image,
+      this.contactNumber,
+      this.isDemo});
 
   AdminModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];

@@ -48,18 +48,20 @@ class NetworkImageWidget extends StatelessWidget {
         color: color,
         progressIndicatorBuilder: (context, url, downloadProgress) =>
             Shimmer.fromColors(
-              baseColor: AppThemeData.grey300,
-              highlightColor: AppThemeData.grey200,
-              child: Container(
-                height: height ?? ScreenSize.height(8, context),
-                width: width ?? ScreenSize.width(15, context),
-                color: AppThemeData.grey300,
-              ),
-            ),
+          baseColor: AppThemeData.grey300,
+          highlightColor: AppThemeData.grey200,
+          child: Container(
+            height: height ?? ScreenSize.height(8, context),
+            width: width ?? ScreenSize.width(15, context),
+            color: AppThemeData.grey300,
+          ),
+        ),
         errorWidget: (context, url, error) => Container(
           height: height ?? ScreenSize.height(8, context),
           width: width ?? ScreenSize.width(15, context),
-          color: themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.grey200,
+          color: themeChange.isDarkTheme()
+              ? AppThemeData.grey800
+              : AppThemeData.grey200,
           child: errorWidget ??
               Image.asset(
                 isProfile! ? Constant.userPlaceHolder : Constant.placeLogo,

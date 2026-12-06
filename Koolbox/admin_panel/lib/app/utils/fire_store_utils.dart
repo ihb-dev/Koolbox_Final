@@ -47,6 +47,7 @@ import 'package:admin_panel/app/models/verify_restaurant_model.dart';
 import 'package:admin_panel/app/models/wallet_transaction_model.dart';
 import 'package:admin_panel/app/models/zone_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' hide Constant;
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
@@ -55,6 +56,19 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
 class FireStoreUtils {
+  // Legacy orders store their UI label in `orderStatus`; server-lifecycle
+  // orders store the canonical state there and the compatible filter label in
+  // `adminStatus`. Query both so Admin can operate across the migration.
+  static Filter _legacyOrderStatusFilter(String status) => Filter.or(
+        Filter('orderStatus', isEqualTo: status),
+        Filter('adminStatus', isEqualTo: status),
+      );
+
+  static Filter _legacyOrderStatusInFilter(List<String> statuses) => Filter.or(
+        Filter('orderStatus', whereIn: statuses),
+        Filter('adminStatus', whereIn: statuses),
+      );
+
   static FirebaseFirestore fireStore = FirebaseFirestore.instance;
 
   static String getCurrentUid() {
@@ -67,13 +81,15 @@ class FireStoreUtils {
       await fireStore.collection(CollectionName.admin).doc(uid).get().then(
         (value) {
           if (value.exists) {
-            Constant.employeeModel = EmployeeModel.fromJson(value.data()!);
+            Constant.employeeModel = EmployeeModel.fromJson(value.data()!)
+              ..id = value.id;
             isExist = true;
           }
         },
       );
     } catch (e, stack) {
-      developer.log("Error checking if user exists", error: e, stackTrace: stack);
+      developer.log("Error checking if user exists",
+          error: e, stackTrace: stack);
     }
     return isExist;
   }
@@ -91,10 +107,14 @@ class FireStoreUtils {
   static Future<EmployeeModel?> getAdminProfile(String uuid) async {
     EmployeeModel? adminModel;
 
-    await fireStore.collection(CollectionName.admin).doc(uuid).get().then((value) {
-      if (value.exists) {
-        Constant.employeeModel = EmployeeModel.fromJson(value.data()!);
-        adminModel = EmployeeModel.fromJson(value.data()!);
+    await fireStore
+        .collection(CollectionName.admin)
+        .doc(uuid)
+        .get(const GetOptions(source: Source.server))
+        .then((value) {
+      if (value.exists && value.data() != null) {
+        adminModel = EmployeeModel.fromJson(value.data()!)..id = value.id;
+        Constant.employeeModel = adminModel;
       }
     }).catchError((error) {
       adminModel = null;
@@ -103,58 +123,101 @@ class FireStoreUtils {
   }
 
   static Future<void> getSettings() async {
-    try {
-      await fireStore.collection(CollectionName.settings).doc("demo_setting").get().then((value) {
-        if (value.exists) {
-          Constant.isDemoSet(value.data()!["isDemo"]);
-        } else {
-          Constant.isDemoSet(false);
-        }
-      });
+    // AI provider credentials must not be read into the browser. AI generation
+    // remains off until it is implemented through a trusted server function.
+    Constant.aiSetting = AISettingModel(active: false);
 
-      var value = await fireStore.collection(CollectionName.settings).doc("constant").get();
-      if (value.exists) {
-        ConstantModel model = ConstantModel.fromJson(value.data()!);
+    try {
+      final demoSetting = await fireStore
+          .collection(CollectionName.settings)
+          .doc("demo_setting")
+          .get();
+      Constant.isDemoSet(demoSetting.data()?['isDemo']);
+    } catch (e, stack) {
+      developer.log("Could not read demo mode setting",
+          error: e, stackTrace: stack);
+      Constant.isDemoSet(false);
+    }
+
+    try {
+      final model = await getGeneralSetting();
+      if (model != null) {
         Constant.appName = model.appName;
-        Constant.jsonFileURL = model.jsonFileURL!;
-        Constant.notificationServerKey = model.notificationServerKey ?? "";
-        Constant.webNotificationKey = model.webNotificationKey ?? "";
         Constant.countryCode = model.countryCode;
         Constant.isDeliveryCharge = model.isDeliveryCharge ?? false;
         Constant.isSelfDelivery = model.isSelfDelivery ?? false;
-        Constant.isDriverDocumentVerification = model.isDriverDocumentVerification;
+        Constant.isDriverDocumentVerification =
+            model.isDriverDocumentVerification;
         final mapSettings = model.mapSettings;
-
         if (mapSettings != null) {
           Constant.googleMapKey = mapSettings.googleMapKey ?? "";
           Constant.selectedMap = mapSettings.mapType ?? "OSM Map";
         }
       }
+    } catch (e, stack) {
+      developer.log("Could not load allowlisted app settings",
+          error: e, stackTrace: stack);
+    }
 
-      var adminValue = await fireStore.collection(CollectionName.settings).doc("admin_commission").get();
+    try {
+      final adminValue = await fireStore
+          .collection(CollectionName.settings)
+          .doc("admin_commission")
+          .get();
       if (adminValue.exists && adminValue.data() != null) {
-        Constant.adminCommission = TypeWiseAdminCommissionModel.fromJson(adminValue.data()!);
-      }
-      var aiSetting = await fireStore.collection(CollectionName.settings).doc("ai_settings").get();
-      Constant.aiSetting = AISettingModel.fromJson(aiSetting.data()!);
-      var platFormFeeSetting = await fireStore.collection(CollectionName.settings).doc("platform_fee_settings").get();
-      Constant.platFormFeeSettingModel = PlatFormFeeSettingModel.fromJson(platFormFeeSetting.data()!);
-      var helpReasonDoc = await fireStore.collection(CollectionName.settings).doc("help_support").get();
-      final data = helpReasonDoc.data();
-      if (data != null && data['reasons'] != null) {
-        Constant.helpReasonList = List<HelpReasonModel>.from((data['reasons'] as List).map((e) => HelpReasonModel.fromJson(Map<String, dynamic>.from(e))));
+        Constant.adminCommission =
+            TypeWiseAdminCommissionModel.fromJson(adminValue.data()!);
       }
     } catch (e, stack) {
-      developer.log("Error getting app settings", error: e, stackTrace: stack);
+      developer.log("Could not load admin commission settings",
+          error: e, stackTrace: stack);
+    }
+
+    try {
+      final platformFeeSetting = await fireStore
+          .collection(CollectionName.settings)
+          .doc("platform_fee_settings")
+          .get();
+      final data = platformFeeSetting.data();
+      if (data != null) {
+        Constant.platFormFeeSettingModel =
+            PlatFormFeeSettingModel.fromJson(data);
+      }
+    } catch (e, stack) {
+      developer.log("Could not load platform fee settings",
+          error: e, stackTrace: stack);
+    }
+
+    try {
+      final helpReasonDoc = await fireStore
+          .collection(CollectionName.settings)
+          .doc("help_support")
+          .get();
+      final data = helpReasonDoc.data();
+      if (data != null && data['reasons'] is List) {
+        Constant.helpReasonList = List<HelpReasonModel>.from(
+          (data['reasons'] as List).map(
+              (e) => HelpReasonModel.fromJson(Map<String, dynamic>.from(e))),
+        );
+      }
+    } catch (e, stack) {
+      developer.log("Could not load help reasons", error: e, stackTrace: stack);
     }
   }
 
   static Future<CurrencyModel?> getCurrency() async {
     CurrencyModel? currencyModel;
     try {
-      var value = await fireStore.collection(CollectionName.currencies).where("active", isEqualTo: true).get();
-      if (value.docs.isNotEmpty) {
-        currencyModel = CurrencyModel.fromJson(value.docs.first.data());
+      final value = await fireStore
+          .collection(CollectionName.currencies)
+          .where("active", isEqualTo: true)
+          .limit(2)
+          .get();
+      if (value.docs.length == 1) {
+        currencyModel = CurrencyModel.fromJson(value.docs.single.data());
+      } else if (value.docs.length > 1) {
+        developer.log(
+            "Multiple active currencies are configured; refusing to choose one.");
       }
     } catch (e, stack) {
       developer.log("Error fetching currency", error: e, stackTrace: stack);
@@ -163,19 +226,24 @@ class FireStoreUtils {
   }
 
   static Future<int> countUsers() async {
-    final CollectionReference<Map<String, dynamic>> userList = FirebaseFirestore.instance.collection(CollectionName.customer);
+    final CollectionReference<Map<String, dynamic>> userList =
+        FirebaseFirestore.instance.collection(CollectionName.customer);
     AggregateQuerySnapshot query = await userList.count().get();
     Constant.usersLength = query.count ?? 0;
     return query.count ?? 0;
   }
 
-  static Future<int> countStatusWiseCustomer(DateTimeRange? dateTimeRange) async {
-    final CollectionReference<Map<String, dynamic>> ordersCollection = FirebaseFirestore.instance.collection(CollectionName.customer);
+  static Future<int> countStatusWiseCustomer(
+      DateTimeRange? dateTimeRange) async {
+    final CollectionReference<Map<String, dynamic>> ordersCollection =
+        FirebaseFirestore.instance.collection(CollectionName.customer);
 
     Query<Map<String, dynamic>> bookingList = ordersCollection;
 
     if (dateTimeRange != null) {
-      bookingList = bookingList.where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start).where('createdAt', isLessThanOrEqualTo: dateTimeRange.end);
+      bookingList = bookingList
+          .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start)
+          .where('createdAt', isLessThanOrEqualTo: dateTimeRange.end);
     }
 
     AggregateQuerySnapshot query = await bookingList.count().get();
@@ -183,13 +251,17 @@ class FireStoreUtils {
     return query.count ?? 0;
   }
 
-  static Future<int> countStatusWiseEmployee(DateTimeRange? dateTimeRange) async {
-    final CollectionReference<Map<String, dynamic>> ordersCollection = FirebaseFirestore.instance.collection(CollectionName.admin);
+  static Future<int> countStatusWiseEmployee(
+      DateTimeRange? dateTimeRange) async {
+    final CollectionReference<Map<String, dynamic>> ordersCollection =
+        FirebaseFirestore.instance.collection(CollectionName.admin);
 
     Query<Map<String, dynamic>> bookingList = ordersCollection;
 
     if (dateTimeRange != null) {
-      bookingList = bookingList.where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start).where('createdAt', isLessThanOrEqualTo: dateTimeRange.end);
+      bookingList = bookingList
+          .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start)
+          .where('createdAt', isLessThanOrEqualTo: dateTimeRange.end);
     }
 
     AggregateQuerySnapshot query = await bookingList.count().get();
@@ -198,21 +270,25 @@ class FireStoreUtils {
   }
 
   static Future<int> countProducts() async {
-    final CollectionReference<Map<String, dynamic>> userList = FirebaseFirestore.instance.collection(CollectionName.product);
+    final CollectionReference<Map<String, dynamic>> userList =
+        FirebaseFirestore.instance.collection(CollectionName.product);
     AggregateQuerySnapshot query = await userList.count().get();
     Constant.productLength = query.count ?? 0;
     return query.count ?? 0;
   }
 
   static Future<int> countAdminProducts() async {
-    final CollectionReference<Map<String, dynamic>> userList = FirebaseFirestore.instance.collection(CollectionName.adminProduct);
+    final CollectionReference<Map<String, dynamic>> userList =
+        FirebaseFirestore.instance.collection(CollectionName.adminProduct);
     AggregateQuerySnapshot query = await userList.count().get();
     Constant.adminProductLength = query.count ?? 0;
     return query.count ?? 0;
   }
 
   static Future<int> countRestaurantProducts(String restaurantID) async {
-    final Query<Map<String, dynamic>> userList = FirebaseFirestore.instance.collection(CollectionName.product).where('vendorId', isEqualTo: restaurantID);
+    final Query<Map<String, dynamic>> userList = FirebaseFirestore.instance
+        .collection(CollectionName.product)
+        .where('vendorId', isEqualTo: restaurantID);
     AggregateQuerySnapshot query = await userList.count().get();
 
     Constant.restaurantProductLength = query.count ?? 0;
@@ -221,7 +297,10 @@ class FireStoreUtils {
 
   static Future<int> countSubscriptionHistory() async {
     try {
-      final query = await FirebaseFirestore.instance.collection(CollectionName.subscriptionHistory).count().get();
+      final query = await FirebaseFirestore.instance
+          .collection(CollectionName.subscriptionHistory)
+          .count()
+          .get();
       Constant.subscriptionHistoryLength = query.count ?? 0;
       return query.count ?? 0;
     } catch (error) {
@@ -231,42 +310,60 @@ class FireStoreUtils {
   }
 
   static Future<int> countPendingOrders() async {
-    final Query<Map<String, dynamic>> pendingOrderList = FirebaseFirestore.instance.collection(CollectionName.orders).where('orderStatus', isEqualTo: OrderStatus.orderPending);
+    final Query<Map<String, dynamic>> pendingOrderList = FirebaseFirestore
+        .instance
+        .collection(CollectionName.orders)
+        .where(_legacyOrderStatusFilter(OrderStatus.orderPending));
     AggregateQuerySnapshot query = await pendingOrderList.count().get();
     return query.count ?? 0;
   }
 
   static Future<int> countCompletedOrders() async {
-    final Query<Map<String, dynamic>> completedOrderList = FirebaseFirestore.instance.collection(CollectionName.orders).where('orderStatus', isEqualTo: OrderStatus.orderComplete);
+    final Query<Map<String, dynamic>> completedOrderList = FirebaseFirestore
+        .instance
+        .collection(CollectionName.orders)
+        .where(_legacyOrderStatusFilter(OrderStatus.orderComplete));
     AggregateQuerySnapshot query = await completedOrderList.count().get();
     return query.count ?? 0;
   }
 
   static Future<int> countRejectedOrders() async {
-    final Query<Map<String, dynamic>> rejectedOrderList = FirebaseFirestore.instance
+    final Query<Map<String, dynamic>> rejectedOrderList = FirebaseFirestore
+        .instance
         .collection(CollectionName.orders)
-        .where('orderStatus', whereIn: [OrderStatus.orderCancel, OrderStatus.orderRejected, OrderStatus.driverRejected]);
+        .where(_legacyOrderStatusInFilter([
+          OrderStatus.orderCancel,
+          OrderStatus.orderRejected,
+          OrderStatus.driverRejected
+        ]));
     AggregateQuerySnapshot query = await rejectedOrderList.count().get();
     Constant.rejectedOrderLength = query.count ?? 0;
     return query.count ?? 0;
   }
 
   static Future<int> countOrdersByCustomerId(String id) async {
-    final Query<Map<String, dynamic>> orderList = FirebaseFirestore.instance.collection(CollectionName.orders).where('customerId', isEqualTo: id);
+    final Query<Map<String, dynamic>> orderList = FirebaseFirestore.instance
+        .collection(CollectionName.orders)
+        .where('customerId', isEqualTo: id);
     AggregateQuerySnapshot query = await orderList.count().get();
     Constant.userOrderLength = query.count ?? 0;
     return query.count ?? 0;
   }
 
-  static Future<int> countSearchUsers(String searchQuery, String searchType) async {
+  static Future<int> countSearchUsers(
+      String searchQuery, String searchType) async {
     final queryLower = searchQuery.trim().toLowerCase();
 
     Query<Map<String, dynamic>> userList;
 
     if (searchType == "email") {
-      userList = FirebaseFirestore.instance.collection(CollectionName.customer).where("searchEmailKeywords", arrayContains: queryLower);
+      userList = FirebaseFirestore.instance
+          .collection(CollectionName.customer)
+          .where("searchEmailKeywords", arrayContains: queryLower);
     } else if (searchType == "slug") {
-      userList = FirebaseFirestore.instance.collection(CollectionName.customer).where("searchNameKeywords", arrayContains: queryLower);
+      userList = FirebaseFirestore.instance
+          .collection(CollectionName.customer)
+          .where("searchNameKeywords", arrayContains: queryLower);
     } else if (searchType == "phoneNumber") {
       userList = FirebaseFirestore.instance
           .collection(CollectionName.customer)
@@ -282,15 +379,20 @@ class FireStoreUtils {
     return query.count ?? 0;
   }
 
-  static Future<int> countSearchDrivers(String searchQuery, String searchType) async {
+  static Future<int> countSearchDrivers(
+      String searchQuery, String searchType) async {
     final queryLower = searchQuery.trim().toLowerCase();
 
     Query<Map<String, dynamic>> userList;
 
     if (searchType == "email") {
-      userList = FirebaseFirestore.instance.collection(CollectionName.driver).where("searchEmailKeywords", arrayContains: queryLower);
+      userList = FirebaseFirestore.instance
+          .collection(CollectionName.driver)
+          .where("searchEmailKeywords", arrayContains: queryLower);
     } else if (searchType == "slug") {
-      userList = FirebaseFirestore.instance.collection(CollectionName.driver).where("searchNameKeywords", arrayContains: queryLower);
+      userList = FirebaseFirestore.instance
+          .collection(CollectionName.driver)
+          .where("searchNameKeywords", arrayContains: queryLower);
     } else if (searchType == "phoneNumber") {
       userList = FirebaseFirestore.instance
           .collection(CollectionName.driver)
@@ -309,9 +411,12 @@ class FireStoreUtils {
   static Future<int> countSearchProduct(String searchQuery) async {
     final queryLower = searchQuery.trim().toLowerCase();
 
-    final Query<Map<String, dynamic>> productQuery = FirebaseFirestore.instance.collection(CollectionName.product).where('searchKeywords', arrayContains: queryLower);
+    final Query<Map<String, dynamic>> productQuery = FirebaseFirestore.instance
+        .collection(CollectionName.product)
+        .where('searchKeywords', arrayContains: queryLower);
 
-    final AggregateQuerySnapshot querySnapshot = await productQuery.count().get();
+    final AggregateQuerySnapshot querySnapshot =
+        await productQuery.count().get();
     Constant.productLength = querySnapshot.count ?? 0;
     return querySnapshot.count ?? 0;
   }
@@ -319,16 +424,21 @@ class FireStoreUtils {
   static Future<int> countSearchAdminProduct(String searchQuery) async {
     final queryLower = searchQuery.trim().toLowerCase();
 
-    final Query<Map<String, dynamic>> productQuery = FirebaseFirestore.instance.collection(CollectionName.adminProduct).where('searchKeywords', arrayContains: queryLower);
+    final Query<Map<String, dynamic>> productQuery = FirebaseFirestore.instance
+        .collection(CollectionName.adminProduct)
+        .where('searchKeywords', arrayContains: queryLower);
 
-    final AggregateQuerySnapshot querySnapshot = await productQuery.count().get();
+    final AggregateQuerySnapshot querySnapshot =
+        await productQuery.count().get();
     Constant.adminProductLength = querySnapshot.count ?? 0;
     return querySnapshot.count ?? 0;
   }
 
   static Future<int> countDriverOrders(String driverId) async {
     try {
-      var bookingList = FirebaseFirestore.instance.collection(CollectionName.orders).where('driverId', isEqualTo: driverId);
+      var bookingList = FirebaseFirestore.instance
+          .collection(CollectionName.orders)
+          .where('driverId', isEqualTo: driverId);
 
       var query = await bookingList.count().get();
       Constant.driverOrderLength = query.count ?? 0;
@@ -339,21 +449,31 @@ class FireStoreUtils {
     }
   }
 
-  static Future<List<UserModel>> getUsers(int pageNumber, int pageSize, String searchQuery, String searchType, DateTimeRange? dateTimeRange) async {
+  static Future<List<UserModel>> getUsers(
+      int pageNumber,
+      int pageSize,
+      String searchQuery,
+      String searchType,
+      DateTimeRange? dateTimeRange) async {
     List<UserModel> userList = [];
     DocumentSnapshot? lastDocument;
 
     try {
-      final collection = FirebaseFirestore.instance.collection(CollectionName.customer);
+      final collection =
+          FirebaseFirestore.instance.collection(CollectionName.customer);
       final queryLower = searchQuery.trim().toLowerCase();
 
       Query<Map<String, dynamic>> query;
 
       if (queryLower.isNotEmpty) {
         if (searchType == "email") {
-          query = collection.where("searchEmailKeywords", arrayContains: queryLower).orderBy('createdAt', descending: true);
+          query = collection
+              .where("searchEmailKeywords", arrayContains: queryLower)
+              .orderBy('createdAt', descending: true);
         } else if (searchType == "slug") {
-          query = collection.where("searchNameKeywords", arrayContains: queryLower).orderBy('createdAt', descending: true);
+          query = collection
+              .where("searchNameKeywords", arrayContains: queryLower)
+              .orderBy('createdAt', descending: true);
         } else if (searchType == "phoneNumber") {
           query = collection
               .where("phoneNumber", isGreaterThanOrEqualTo: queryLower)
@@ -368,17 +488,20 @@ class FireStoreUtils {
 
       // Pagination
       if (pageNumber > 1) {
-        final previousDocs = await query.limit(pageSize * (pageNumber - 1)).get();
+        final previousDocs =
+            await query.limit(pageSize * (pageNumber - 1)).get();
         if (previousDocs.docs.isNotEmpty) {
           lastDocument = previousDocs.docs.last;
         }
       }
 
-      final finalQuery = lastDocument != null ? query.startAfterDocument(lastDocument) : query;
+      final finalQuery =
+          lastDocument != null ? query.startAfterDocument(lastDocument) : query;
 
       final result = await finalQuery.limit(pageSize).get();
 
-      userList = result.docs.map((doc) => UserModel.fromJson(doc.data())).toList();
+      userList =
+          result.docs.map((doc) => UserModel.fromJson(doc.data())).toList();
     } catch (error) {
       log("get Users  error: $error");
     }
@@ -386,17 +509,23 @@ class FireStoreUtils {
     return userList;
   }
 
-  static Future<List<ProductModel>> getAllProduct(int pageNumber, int pageSize, String searchQuery) async {
+  static Future<List<ProductModel>> getAllProduct(
+      int pageNumber, int pageSize, String searchQuery) async {
     List<ProductModel> productList = [];
     DocumentSnapshot? lastDocument;
 
     try {
-      final collectionRef = fireStore.collection(CollectionName.product).orderBy('createAt', descending: true);
+      final collectionRef = fireStore
+          .collection(CollectionName.product)
+          .orderBy('createAt', descending: true);
       if (searchQuery.trim().isNotEmpty) {
         final queryLower = searchQuery.trim().toLowerCase();
 
         if (pageNumber > 1) {
-          final prevDocs = await collectionRef.where('searchKeywords', arrayContains: queryLower).limit(pageSize * (pageNumber - 1)).get();
+          final prevDocs = await collectionRef
+              .where('searchKeywords', arrayContains: queryLower)
+              .limit(pageSize * (pageNumber - 1))
+              .get();
 
           if (prevDocs.docs.isNotEmpty) {
             lastDocument = prevDocs.docs.last;
@@ -414,10 +543,13 @@ class FireStoreUtils {
 
         final snapshot = await query.limit(pageSize).get();
 
-        productList = snapshot.docs.map((doc) => ProductModel.fromJson(doc.data())).toList();
+        productList = snapshot.docs
+            .map((doc) => ProductModel.fromJson(doc.data()))
+            .toList();
       } else {
         if (pageNumber > 1) {
-          final prevDocs = await collectionRef.limit(pageSize * (pageNumber - 1)).get();
+          final prevDocs =
+              await collectionRef.limit(pageSize * (pageNumber - 1)).get();
 
           if (prevDocs.docs.isNotEmpty) {
             lastDocument = prevDocs.docs.last;
@@ -432,7 +564,9 @@ class FireStoreUtils {
 
         final snapshot = await query.limit(pageSize).get();
 
-        productList = snapshot.docs.map((doc) => ProductModel.fromJson(doc.data())).toList();
+        productList = snapshot.docs
+            .map((doc) => ProductModel.fromJson(doc.data()))
+            .toList();
       }
     } catch (error) {
       developer.log("Error in getAllProduct: $error");
@@ -441,17 +575,23 @@ class FireStoreUtils {
     return productList;
   }
 
-  static Future<List<ProductModel>> getAllAdminProduct(int pageNumber, int pageSize, String searchQuery) async {
+  static Future<List<ProductModel>> getAllAdminProduct(
+      int pageNumber, int pageSize, String searchQuery) async {
     List<ProductModel> productList = [];
     DocumentSnapshot? lastDocument;
 
     try {
-      final collectionRef = fireStore.collection(CollectionName.adminProduct).orderBy('createAt', descending: true);
+      final collectionRef = fireStore
+          .collection(CollectionName.adminProduct)
+          .orderBy('createAt', descending: true);
       if (searchQuery.trim().isNotEmpty) {
         final queryLower = searchQuery.trim().toLowerCase();
 
         if (pageNumber > 1) {
-          final prevDocs = await collectionRef.where('searchKeywords', arrayContains: queryLower).limit(pageSize * (pageNumber - 1)).get();
+          final prevDocs = await collectionRef
+              .where('searchKeywords', arrayContains: queryLower)
+              .limit(pageSize * (pageNumber - 1))
+              .get();
 
           if (prevDocs.docs.isNotEmpty) {
             lastDocument = prevDocs.docs.last;
@@ -469,10 +609,13 @@ class FireStoreUtils {
 
         final snapshot = await query.limit(pageSize).get();
 
-        productList = snapshot.docs.map((doc) => ProductModel.fromJson(doc.data())).toList();
+        productList = snapshot.docs
+            .map((doc) => ProductModel.fromJson(doc.data()))
+            .toList();
       } else {
         if (pageNumber > 1) {
-          final prevDocs = await collectionRef.limit(pageSize * (pageNumber - 1)).get();
+          final prevDocs =
+              await collectionRef.limit(pageSize * (pageNumber - 1)).get();
 
           if (prevDocs.docs.isNotEmpty) {
             lastDocument = prevDocs.docs.last;
@@ -487,7 +630,9 @@ class FireStoreUtils {
 
         final snapshot = await query.limit(pageSize).get();
 
-        productList = snapshot.docs.map((doc) => ProductModel.fromJson(doc.data())).toList();
+        productList = snapshot.docs
+            .map((doc) => ProductModel.fromJson(doc.data()))
+            .toList();
       }
     } catch (error) {
       developer.log("Error in getAllProduct: $error");
@@ -496,7 +641,8 @@ class FireStoreUtils {
     return productList;
   }
 
-  static Future<List<ProductModel>> getAllRestaurantProduct(int pageNumber, int pageSize, String searchQuery, String restaurantId) async {
+  static Future<List<ProductModel>> getAllRestaurantProduct(int pageNumber,
+      int pageSize, String searchQuery, String restaurantId) async {
     List<ProductModel> productList = [];
     try {
       DocumentSnapshot? lastDocument;
@@ -588,7 +734,13 @@ class FireStoreUtils {
             developer.log(error.toString());
           });
         } else {
-          await fireStore.collection(CollectionName.product).where('vendorId', isEqualTo: restaurantId).orderBy('createAt', descending: true).limit(pageSize).get().then((value) {
+          await fireStore
+              .collection(CollectionName.product)
+              .where('vendorId', isEqualTo: restaurantId)
+              .orderBy('createAt', descending: true)
+              .limit(pageSize)
+              .get()
+              .then((value) {
             for (var element in value.docs) {
               ProductModel productModel = ProductModel.fromJson(element.data());
               productList.add(productModel);
@@ -605,7 +757,8 @@ class FireStoreUtils {
   }
 
   static Future<int> countDrivers() async {
-    final CollectionReference<Map<String, dynamic>> userList = FirebaseFirestore.instance.collection(CollectionName.driver);
+    final CollectionReference<Map<String, dynamic>> userList =
+        FirebaseFirestore.instance.collection(CollectionName.driver);
     AggregateQuerySnapshot query = await userList.count().get();
     Constant.driverLength = query.count ?? 0;
     return query.count ?? 0;
@@ -614,7 +767,10 @@ class FireStoreUtils {
   static Future<int> countUnverifiedDrivers() async {
     int count = 0;
 
-    final snapshot = await FirebaseFirestore.instance.collection(CollectionName.driver).where('isVerified', isEqualTo: false).get();
+    final snapshot = await FirebaseFirestore.instance
+        .collection(CollectionName.driver)
+        .where('isVerified', isEqualTo: false)
+        .get();
 
     for (var doc in snapshot.docs) {
       final driver = DriverUserModel.fromJson(doc.data());
@@ -629,12 +785,15 @@ class FireStoreUtils {
   }
 
   static Future<int> countDriversWithMonth(DateTimeRange? dateTimeRange) async {
-    final CollectionReference<Map<String, dynamic>> ordersCollection = FirebaseFirestore.instance.collection(CollectionName.driver);
+    final CollectionReference<Map<String, dynamic>> ordersCollection =
+        FirebaseFirestore.instance.collection(CollectionName.driver);
 
     Query<Map<String, dynamic>> restaurantList = ordersCollection;
 
     if (dateTimeRange != null) {
-      restaurantList = restaurantList.where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start).where('createdAt', isLessThanOrEqualTo: dateTimeRange.end);
+      restaurantList = restaurantList
+          .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start)
+          .where('createdAt', isLessThanOrEqualTo: dateTimeRange.end);
     }
 
     AggregateQuerySnapshot query = await restaurantList.count().get();
@@ -646,7 +805,10 @@ class FireStoreUtils {
   static Future<int> countUnVerifiedOwner() async {
     int count = 0;
 
-    final snapshot = await FirebaseFirestore.instance.collection(CollectionName.owner).where('isVerified', isEqualTo: false).get();
+    final snapshot = await FirebaseFirestore.instance
+        .collection(CollectionName.owner)
+        .where('isVerified', isEqualTo: false)
+        .get();
 
     for (var doc in snapshot.docs) {
       final owner = OwnerModel.fromJson(doc.data());
@@ -661,7 +823,9 @@ class FireStoreUtils {
   }
 
   static Future<int> countRestaurantReview(String restaurantId) async {
-    final Query<Map<String, dynamic>> userList = FirebaseFirestore.instance.collection(CollectionName.reviewCustomer).where('vendorId', isEqualTo: restaurantId);
+    final Query<Map<String, dynamic>> userList = FirebaseFirestore.instance
+        .collection(CollectionName.reviewCustomer)
+        .where('vendorId', isEqualTo: restaurantId);
     AggregateQuerySnapshot query = await userList.count().get();
     Constant.restaurantReviewLength = query.count ?? 0;
     return query.count ?? 0;
@@ -669,7 +833,8 @@ class FireStoreUtils {
 
   static Future<int> countOrders() async {
     try {
-      final CollectionReference<Map<String, dynamic>> bookingList = FirebaseFirestore.instance.collection(CollectionName.orders);
+      final CollectionReference<Map<String, dynamic>> bookingList =
+          FirebaseFirestore.instance.collection(CollectionName.orders);
       AggregateQuerySnapshot query = await bookingList.count().get();
       Constant.orderLength = query.count ?? 0;
       return query.count ?? 0;
@@ -679,13 +844,20 @@ class FireStoreUtils {
     }
   }
 
-  static Future<int> countStatusWiseBooking({required String driverId, required String status, required DateTimeRange dateTimeRange, required String restaurantId}) async {
+  static Future<int> countStatusWiseBooking(
+      {required String driverId,
+      required String status,
+      required DateTimeRange dateTimeRange,
+      required String restaurantId}) async {
     try {
-      final CollectionReference<Map<String, dynamic>> ordersCollection = FirebaseFirestore.instance.collection(CollectionName.orders);
-      Query<Map<String, dynamic>> bookingList = ordersCollection.where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start).where('createdAt', isLessThan: dateTimeRange.end);
+      final CollectionReference<Map<String, dynamic>> ordersCollection =
+          FirebaseFirestore.instance.collection(CollectionName.orders);
+      Query<Map<String, dynamic>> bookingList = ordersCollection
+          .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start)
+          .where('createdAt', isLessThan: dateTimeRange.end);
 
       if (status != 'All') {
-        bookingList = bookingList.where('orderStatus', isEqualTo: status);
+        bookingList = bookingList.where(_legacyOrderStatusFilter(status));
       }
 
       if (driverId.isNotEmpty && driverId != 'All') {
@@ -707,7 +879,9 @@ class FireStoreUtils {
 
   static Future<int> countRestaurantOrders(String restaurantID) async {
     try {
-      final Query<Map<String, dynamic>> bookingList = FirebaseFirestore.instance.collection(CollectionName.orders).where('vendorId', isEqualTo: restaurantID);
+      final Query<Map<String, dynamic>> bookingList = FirebaseFirestore.instance
+          .collection(CollectionName.orders)
+          .where('vendorId', isEqualTo: restaurantID);
 
       AggregateQuerySnapshot query = await bookingList.count().get();
       Constant.restaurantOrderLength = query.count ?? 0;
@@ -718,15 +892,21 @@ class FireStoreUtils {
     }
   }
 
-  static Future<int> countStatusWiseOrder(String? status, DateTimeRange? dateTimeRange) async {
+  static Future<int> countStatusWiseOrder(
+      String status, DateTimeRange? dateTimeRange) async {
     try {
-      Query<Map<String, dynamic>> bookingList = FirebaseFirestore.instance.collection(CollectionName.orders);
+      Query<Map<String, dynamic>> bookingList =
+          FirebaseFirestore.instance.collection(CollectionName.orders);
 
       if (status == 'All') {
-        bookingList = bookingList.where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start).where('createdAt', isLessThan: dateTimeRange.end);
+        bookingList = bookingList
+            .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start)
+            .where('createdAt', isLessThan: dateTimeRange.end);
       } else {
-        bookingList =
-            bookingList.where('orderStatus', isEqualTo: status).where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start).where('createdAt', isLessThan: dateTimeRange.end);
+        bookingList = bookingList
+            .where(_legacyOrderStatusFilter(status))
+            .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start)
+            .where('createdAt', isLessThan: dateTimeRange.end);
       }
 
       AggregateQuerySnapshot query = await bookingList.count().get();
@@ -738,15 +918,18 @@ class FireStoreUtils {
     }
   }
 
-  static Future<int> countStatusWiseRestaurantOrder(String? status, DateTimeRange? dateTimeRange, String restaurantID) async {
+  static Future<int> countStatusWiseRestaurantOrder(
+      String status, DateTimeRange? dateTimeRange, String restaurantID) async {
     try {
       Query<Map<String, dynamic>> bookingList = FirebaseFirestore.instance
           .collection(CollectionName.orders)
           .where('vendorId', isEqualTo: restaurantID)
-          .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThan: dateTimeRange.end);
+          .where('createdAt',
+              isGreaterThanOrEqualTo: dateTimeRange!.start,
+              isLessThan: dateTimeRange.end);
 
       if (status != 'All') {
-        bookingList = bookingList.where('orderStatus', isEqualTo: status);
+        bookingList = bookingList.where(_legacyOrderStatusFilter(status));
       }
 
       AggregateQuerySnapshot query = await bookingList.count().get();
@@ -758,15 +941,18 @@ class FireStoreUtils {
     }
   }
 
-  static Future<int> countStatusWiseUserOrder(String? status, DateTimeRange? dateTimeRange, String customerId) async {
+  static Future<int> countStatusWiseUserOrder(
+      String status, DateTimeRange? dateTimeRange, String customerId) async {
     try {
       Query<Map<String, dynamic>> bookingList = FirebaseFirestore.instance
           .collection(CollectionName.orders)
           .where('customerId', isEqualTo: customerId)
-          .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThan: dateTimeRange.end);
+          .where('createdAt',
+              isGreaterThanOrEqualTo: dateTimeRange!.start,
+              isLessThan: dateTimeRange.end);
 
       if (status != 'All') {
-        bookingList = bookingList.where('orderStatus', isEqualTo: status);
+        bookingList = bookingList.where(_legacyOrderStatusFilter(status));
       }
 
       AggregateQuerySnapshot query = await bookingList.count().get();
@@ -778,15 +964,20 @@ class FireStoreUtils {
     }
   }
 
-  static Future<int> countStatusWiseOrderDriver({required String status, required DateTimeRange dateTimeRange, required String driverId}) async {
+  static Future<int> countStatusWiseOrderDriver(
+      {required String status,
+      required DateTimeRange dateTimeRange,
+      required String driverId}) async {
     try {
       Query<Map<String, dynamic>> bookingList = FirebaseFirestore.instance
           .collection(CollectionName.orders)
           .where('driverId', isEqualTo: driverId)
-          .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start, isLessThan: dateTimeRange.end);
+          .where('createdAt',
+              isGreaterThanOrEqualTo: dateTimeRange.start,
+              isLessThan: dateTimeRange.end);
 
       if (status != 'All') {
-        bookingList = bookingList.where('orderStatus', isEqualTo: status);
+        bookingList = bookingList.where(_legacyOrderStatusFilter(status));
       }
 
       AggregateQuerySnapshot query = await bookingList.count().get();
@@ -800,7 +991,8 @@ class FireStoreUtils {
 
   static Future<int> countRestaurants() async {
     try {
-      final CollectionReference<Map<String, dynamic>> restaurantList = FirebaseFirestore.instance.collection(CollectionName.vendors);
+      final CollectionReference<Map<String, dynamic>> restaurantList =
+          FirebaseFirestore.instance.collection(CollectionName.vendors);
       AggregateQuerySnapshot query = await restaurantList.count().get();
       Constant.restaurantLength = query.count ?? 0;
       return query.count ?? 0;
@@ -812,7 +1004,8 @@ class FireStoreUtils {
 
   static Future<int> countOwners() async {
     try {
-      final CollectionReference<Map<String, dynamic>> ownerList = FirebaseFirestore.instance.collection(CollectionName.owner);
+      final CollectionReference<Map<String, dynamic>> ownerList =
+          FirebaseFirestore.instance.collection(CollectionName.owner);
       AggregateQuerySnapshot query = await ownerList.count().get();
       Constant.ownerLength = query.count ?? 0;
       return query.count ?? 0;
@@ -822,13 +1015,17 @@ class FireStoreUtils {
     }
   }
 
-  static Future<int> countRestaurantsWithMonth(DateTimeRange? dateTimeRange) async {
-    final CollectionReference<Map<String, dynamic>> ordersCollection = FirebaseFirestore.instance.collection(CollectionName.vendors);
+  static Future<int> countRestaurantsWithMonth(
+      DateTimeRange? dateTimeRange) async {
+    final CollectionReference<Map<String, dynamic>> ordersCollection =
+        FirebaseFirestore.instance.collection(CollectionName.vendors);
 
     Query<Map<String, dynamic>> restaurantList = ordersCollection;
 
     if (dateTimeRange != null) {
-      restaurantList = restaurantList.where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start).where('createdAt', isLessThanOrEqualTo: dateTimeRange.end);
+      restaurantList = restaurantList
+          .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start)
+          .where('createdAt', isLessThanOrEqualTo: dateTimeRange.end);
     }
 
     AggregateQuerySnapshot query = await restaurantList.count().get();
@@ -838,12 +1035,15 @@ class FireStoreUtils {
   }
 
   static Future<int> countOwnersWithMonth(DateTimeRange? dateTimeRange) async {
-    final CollectionReference<Map<String, dynamic>> ownerCollection = FirebaseFirestore.instance.collection(CollectionName.owner);
+    final CollectionReference<Map<String, dynamic>> ownerCollection =
+        FirebaseFirestore.instance.collection(CollectionName.owner);
 
     Query<Map<String, dynamic>> ownerList = ownerCollection;
 
     if (dateTimeRange != null) {
-      ownerList = ownerList.where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start).where('createdAt', isLessThanOrEqualTo: dateTimeRange.end);
+      ownerList = ownerList
+          .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start)
+          .where('createdAt', isLessThanOrEqualTo: dateTimeRange.end);
     }
 
     AggregateQuerySnapshot query = await ownerList.count().get();
@@ -856,9 +1056,13 @@ class FireStoreUtils {
     try {
       final queryLower = searchQuery.trim().toLowerCase();
 
-      final Query<Map<String, dynamic>> productQuery = FirebaseFirestore.instance.collection(CollectionName.vendors).where('searchKeywords', arrayContains: queryLower);
+      final Query<Map<String, dynamic>> productQuery = FirebaseFirestore
+          .instance
+          .collection(CollectionName.vendors)
+          .where('searchKeywords', arrayContains: queryLower);
 
-      final AggregateQuerySnapshot querySnapshot = await productQuery.count().get();
+      final AggregateQuerySnapshot querySnapshot =
+          await productQuery.count().get();
       Constant.restaurantLength = querySnapshot.count ?? 0;
       return querySnapshot.count ?? 0;
     } catch (e) {
@@ -867,15 +1071,20 @@ class FireStoreUtils {
     }
   }
 
-  static Future<int> countSearchOwner(String searchQuery, String searchType) async {
+  static Future<int> countSearchOwner(
+      String searchQuery, String searchType) async {
     final queryLower = searchQuery.trim().toLowerCase();
 
     Query<Map<String, dynamic>> userList;
 
     if (searchType == "email") {
-      userList = FirebaseFirestore.instance.collection(CollectionName.owner).where("searchEmailKeywords", arrayContains: queryLower);
+      userList = FirebaseFirestore.instance
+          .collection(CollectionName.owner)
+          .where("searchEmailKeywords", arrayContains: queryLower);
     } else if (searchType == "slug") {
-      userList = FirebaseFirestore.instance.collection(CollectionName.owner).where("searchNameKeywords", arrayContains: queryLower);
+      userList = FirebaseFirestore.instance
+          .collection(CollectionName.owner)
+          .where("searchNameKeywords", arrayContains: queryLower);
     } else if (searchType == "phoneNumber") {
       userList = FirebaseFirestore.instance
           .collection(CollectionName.owner)
@@ -893,9 +1102,14 @@ class FireStoreUtils {
 
   static Future<List<DriverUserModel>> getAllDriver() async {
     List<DriverUserModel> driverUserModelList = [];
-    await fireStore.collection(CollectionName.driver).orderBy('createdAt', descending: true).get().then((value) {
+    await fireStore
+        .collection(CollectionName.driver)
+        .orderBy('createdAt', descending: true)
+        .get()
+        .then((value) {
       for (var element in value.docs) {
-        DriverUserModel driverUserModel = DriverUserModel.fromJson(element.data());
+        DriverUserModel driverUserModel =
+            DriverUserModel.fromJson(element.data());
         driverUserModelList.add(driverUserModel);
       }
     }).catchError((error) {
@@ -907,7 +1121,10 @@ class FireStoreUtils {
   static Future<List<OwnerModel>> getAllOwner() async {
     List<OwnerModel> ownerList = [];
     try {
-      final snapshot = await fireStore.collection(CollectionName.owner).orderBy('createdAt', descending: true).get();
+      final snapshot = await fireStore
+          .collection(CollectionName.owner)
+          .orderBy('createdAt', descending: true)
+          .get();
       for (var doc in snapshot.docs) {
         ownerList.add(OwnerModel.fromJson(doc.data()));
       }
@@ -917,7 +1134,13 @@ class FireStoreUtils {
     return ownerList;
   }
 
-  static Future<List<OrderModel>> getOrders(int pageNumber, int pageSize, String? status, DateTimeRange? dateTimeRange, String driverId, String restaurantId) async {
+  static Future<List<OrderModel>> getOrders(
+      int pageNumber,
+      int pageSize,
+      String status,
+      DateTimeRange? dateTimeRange,
+      String driverId,
+      String restaurantId) async {
     List<OrderModel> ordersList = [];
 
     try {
@@ -927,7 +1150,10 @@ class FireStoreUtils {
 
       if (isStatusAll && isDriverAll) {
         DocumentSnapshot? lastDocument;
-        var baseQuery = fireStore.collection(CollectionName.orders).where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end);
+        var baseQuery = fireStore.collection(CollectionName.orders).where(
+            'createdAt',
+            isGreaterThanOrEqualTo: dateTimeRange!.start,
+            isLessThanOrEqualTo: dateTimeRange.end);
 
         if (!isRestaurantAll) {
           baseQuery = baseQuery.where('vendorId', isEqualTo: restaurantId);
@@ -936,7 +1162,8 @@ class FireStoreUtils {
         baseQuery = baseQuery.orderBy('createdAt', descending: true);
 
         if (pageNumber > 1) {
-          var documents = await baseQuery.limit(pageSize * (pageNumber - 1)).get();
+          var documents =
+              await baseQuery.limit(pageSize * (pageNumber - 1)).get();
           if (documents.docs.isNotEmpty) {
             lastDocument = documents.docs.last;
           }
@@ -959,10 +1186,12 @@ class FireStoreUtils {
         var baseQuery = fireStore
             .collection(CollectionName.orders)
             .where('driverId', isEqualTo: driverId)
-            .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end);
+            .where('createdAt',
+                isGreaterThanOrEqualTo: dateTimeRange!.start,
+                isLessThanOrEqualTo: dateTimeRange.end);
 
         if (!isStatusAll) {
-          baseQuery = baseQuery.where('orderStatus', isEqualTo: status);
+          baseQuery = baseQuery.where(_legacyOrderStatusFilter(status));
         }
 
         if (!isRestaurantAll) {
@@ -972,7 +1201,8 @@ class FireStoreUtils {
         baseQuery = baseQuery.orderBy('createdAt', descending: true);
 
         if (pageNumber > 1) {
-          var documents = await baseQuery.limit(pageSize * (pageNumber - 1)).get();
+          var documents =
+              await baseQuery.limit(pageSize * (pageNumber - 1)).get();
           if (documents.docs.isNotEmpty) {
             lastDocument = documents.docs.last;
           }
@@ -994,8 +1224,10 @@ class FireStoreUtils {
         DocumentSnapshot? lastDocument;
         var baseQuery = fireStore
             .collection(CollectionName.orders)
-            .where('orderStatus', isEqualTo: status)
-            .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end);
+            .where(_legacyOrderStatusFilter(status))
+            .where('createdAt',
+                isGreaterThanOrEqualTo: dateTimeRange!.start,
+                isLessThanOrEqualTo: dateTimeRange.end);
 
         if (!isRestaurantAll) {
           baseQuery = baseQuery.where('vendorId', isEqualTo: restaurantId);
@@ -1004,7 +1236,8 @@ class FireStoreUtils {
         baseQuery = baseQuery.orderBy('createdAt', descending: true);
 
         if (pageNumber > 1) {
-          var documents = await baseQuery.limit(pageSize * (pageNumber - 1)).get();
+          var documents =
+              await baseQuery.limit(pageSize * (pageNumber - 1)).get();
           if (documents.docs.isNotEmpty) {
             lastDocument = documents.docs.last;
           }
@@ -1030,7 +1263,12 @@ class FireStoreUtils {
     return ordersList;
   }
 
-  static Future<List<OrderModel>> getRestaurantOrders(int pageNumber, int pageSize, String? status, DateTimeRange? dateTimeRange, String restaurantID) async {
+  static Future<List<OrderModel>> getRestaurantOrders(
+      int pageNumber,
+      int pageSize,
+      String status,
+      DateTimeRange? dateTimeRange,
+      String restaurantID) async {
     List<OrderModel> bookingList = [];
     try {
       if (status == 'All') {
@@ -1039,7 +1277,9 @@ class FireStoreUtils {
           var documents = await fireStore
               .collection(CollectionName.orders)
               .where('vendorId', isEqualTo: restaurantID)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .limit(pageSize * (pageNumber - 1))
               .get();
@@ -1051,7 +1291,9 @@ class FireStoreUtils {
           await fireStore
               .collection(CollectionName.orders)
               .where('vendorId', isEqualTo: restaurantID)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .startAfterDocument(lastDocument)
               .limit(pageSize)
@@ -1068,7 +1310,9 @@ class FireStoreUtils {
           await fireStore
               .collection(CollectionName.orders)
               .where('vendorId', isEqualTo: restaurantID)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .limit(pageSize)
               .get()
@@ -1087,8 +1331,10 @@ class FireStoreUtils {
           var documents = await fireStore
               .collection(CollectionName.orders)
               .where('vendorId', isEqualTo: restaurantID)
-              .where('orderStatus', isEqualTo: status)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where(_legacyOrderStatusFilter(status))
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .limit(pageSize * (pageNumber - 1))
               .get();
@@ -1100,8 +1346,10 @@ class FireStoreUtils {
           await fireStore
               .collection(CollectionName.orders)
               .where('vendorId', isEqualTo: restaurantID)
-              .where('orderStatus', isEqualTo: status)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where(_legacyOrderStatusFilter(status))
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .startAfterDocument(lastDocument)
               .limit(pageSize)
@@ -1118,8 +1366,10 @@ class FireStoreUtils {
           await fireStore
               .collection(CollectionName.orders)
               .where('vendorId', isEqualTo: restaurantID)
-              .where('orderStatus', isEqualTo: status)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where(_legacyOrderStatusFilter(status))
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .limit(pageSize)
               .get()
@@ -1139,7 +1389,8 @@ class FireStoreUtils {
     return bookingList;
   }
 
-  static Future<List<OrderModel>> getUserOrder(int pageNumber, int pageSize, String? status, DateTimeRange? dateTimeRange, String customerId) async {
+  static Future<List<OrderModel>> getUserOrder(int pageNumber, int pageSize,
+      String status, DateTimeRange? dateTimeRange, String customerId) async {
     List<OrderModel> bookingList = [];
     try {
       if (status == 'All') {
@@ -1148,7 +1399,9 @@ class FireStoreUtils {
           var documents = await fireStore
               .collection(CollectionName.orders)
               .where('customerId', isEqualTo: customerId)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .limit(pageSize * (pageNumber - 1))
               .get();
@@ -1160,7 +1413,9 @@ class FireStoreUtils {
           await fireStore
               .collection(CollectionName.orders)
               .where('customerId', isEqualTo: customerId)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .startAfterDocument(lastDocument)
               .limit(pageSize)
@@ -1177,7 +1432,9 @@ class FireStoreUtils {
           await fireStore
               .collection(CollectionName.orders)
               .where('customerId', isEqualTo: customerId)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .limit(pageSize)
               .get()
@@ -1196,8 +1453,10 @@ class FireStoreUtils {
           var documents = await fireStore
               .collection(CollectionName.orders)
               .where('customerId', isEqualTo: customerId)
-              .where('orderStatus', isEqualTo: status)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where(_legacyOrderStatusFilter(status))
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .limit(pageSize * (pageNumber - 1))
               .get();
@@ -1209,8 +1468,10 @@ class FireStoreUtils {
           await fireStore
               .collection(CollectionName.orders)
               .where('customerId', isEqualTo: customerId)
-              .where('orderStatus', isEqualTo: status)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where(_legacyOrderStatusFilter(status))
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .startAfterDocument(lastDocument)
               .limit(pageSize)
@@ -1227,8 +1488,10 @@ class FireStoreUtils {
           await fireStore
               .collection(CollectionName.orders)
               .where('customerId', isEqualTo: customerId)
-              .where('orderStatus', isEqualTo: status)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where(_legacyOrderStatusFilter(status))
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .limit(pageSize)
               .get()
@@ -1248,21 +1511,31 @@ class FireStoreUtils {
     return bookingList;
   }
 
-  static Future<List<DriverUserModel>> getDriver(int pageNumber, int pageSize, String searchQuery, String searchType, DateTimeRange? dateTimeRange) async {
+  static Future<List<DriverUserModel>> getDriver(
+      int pageNumber,
+      int pageSize,
+      String searchQuery,
+      String searchType,
+      DateTimeRange? dateTimeRange) async {
     List<DriverUserModel> userList = [];
     DocumentSnapshot? lastDocument;
 
     try {
-      final collection = FirebaseFirestore.instance.collection(CollectionName.driver);
+      final collection =
+          FirebaseFirestore.instance.collection(CollectionName.driver);
       final queryLower = searchQuery.trim().toLowerCase();
 
       Query<Map<String, dynamic>> query;
 
       if (queryLower.isNotEmpty) {
         if (searchType == "email") {
-          query = collection.where("searchEmailKeywords", arrayContains: queryLower).orderBy('createdAt', descending: true);
+          query = collection
+              .where("searchEmailKeywords", arrayContains: queryLower)
+              .orderBy('createdAt', descending: true);
         } else if (searchType == "slug") {
-          query = collection.where("searchNameKeywords", arrayContains: queryLower).orderBy('createdAt', descending: true);
+          query = collection
+              .where("searchNameKeywords", arrayContains: queryLower)
+              .orderBy('createdAt', descending: true);
         } else if (searchType == "phoneNumber") {
           query = collection
               .where("phoneNumber", isGreaterThanOrEqualTo: queryLower)
@@ -1277,17 +1550,21 @@ class FireStoreUtils {
 
       // Pagination
       if (pageNumber > 1) {
-        final previousDocs = await query.limit(pageSize * (pageNumber - 1)).get();
+        final previousDocs =
+            await query.limit(pageSize * (pageNumber - 1)).get();
         if (previousDocs.docs.isNotEmpty) {
           lastDocument = previousDocs.docs.last;
         }
       }
 
-      final finalQuery = lastDocument != null ? query.startAfterDocument(lastDocument) : query;
+      final finalQuery =
+          lastDocument != null ? query.startAfterDocument(lastDocument) : query;
 
       final result = await finalQuery.limit(pageSize).get();
 
-      userList = result.docs.map((doc) => DriverUserModel.fromJson(doc.data())).toList();
+      userList = result.docs
+          .map((doc) => DriverUserModel.fromJson(doc.data()))
+          .toList();
     } catch (error) {
       log("get Users  error: $error");
     }
@@ -1295,21 +1572,30 @@ class FireStoreUtils {
     return userList;
   }
 
-  static Future<List<DriverUserModel>> getUnverifiedDriver(int pageNumber, int pageSize) async {
+  static Future<List<DriverUserModel>> getUnverifiedDriver(
+      int pageNumber, int pageSize) async {
     List<DriverUserModel> driverList = [];
     try {
       DocumentSnapshot? lastDocument;
 
       if (pageNumber > 1) {
-        var documents =
-            await fireStore.collection(CollectionName.driver).where("isVerified", isEqualTo: false).orderBy('createdAt', descending: true).limit(pageSize * (pageNumber - 1)).get();
+        var documents = await fireStore
+            .collection(CollectionName.driver)
+            .where("isVerified", isEqualTo: false)
+            .orderBy('createdAt', descending: true)
+            .limit(pageSize * (pageNumber - 1))
+            .get();
 
         if (documents.docs.isNotEmpty) {
           lastDocument = documents.docs.last;
         }
       }
 
-      Query query = fireStore.collection(CollectionName.driver).where("isVerified", isEqualTo: false).orderBy('createdAt', descending: true).limit(pageSize);
+      Query query = fireStore
+          .collection(CollectionName.driver)
+          .where("isVerified", isEqualTo: false)
+          .orderBy('createdAt', descending: true)
+          .limit(pageSize);
 
       if (lastDocument != null) {
         query = query.startAfterDocument(lastDocument);
@@ -1317,8 +1603,10 @@ class FireStoreUtils {
 
       var snapshot = await query.get();
       for (var element in snapshot.docs) {
-        DriverUserModel driverUserModel = DriverUserModel.fromJson(element.data() as Map<String, dynamic>);
-        if (driverUserModel.verifyDocument != null && driverUserModel.verifyDocument!.isNotEmpty) {
+        DriverUserModel driverUserModel =
+            DriverUserModel.fromJson(element.data() as Map<String, dynamic>);
+        if (driverUserModel.verifyDocument != null &&
+            driverUserModel.verifyDocument!.isNotEmpty) {
           driverList.add(driverUserModel);
         }
       }
@@ -1328,21 +1616,30 @@ class FireStoreUtils {
     return driverList;
   }
 
-  static Future<List<OwnerModel>> getNewOwner(int pageNumber, int pageSize) async {
+  static Future<List<OwnerModel>> getNewOwner(
+      int pageNumber, int pageSize) async {
     List<OwnerModel> ownerList = [];
     try {
       DocumentSnapshot? lastDocument;
 
       if (pageNumber > 1) {
-        var documents =
-            await fireStore.collection(CollectionName.owner).where("isVerified", isEqualTo: false).orderBy('createdAt', descending: true).limit(pageSize * (pageNumber - 1)).get();
+        var documents = await fireStore
+            .collection(CollectionName.owner)
+            .where("isVerified", isEqualTo: false)
+            .orderBy('createdAt', descending: true)
+            .limit(pageSize * (pageNumber - 1))
+            .get();
 
         if (documents.docs.isNotEmpty) {
           lastDocument = documents.docs.last;
         }
       }
 
-      Query query = fireStore.collection(CollectionName.owner).where("isVerified", isEqualTo: false).orderBy('createdAt', descending: true).limit(pageSize);
+      Query query = fireStore
+          .collection(CollectionName.owner)
+          .where("isVerified", isEqualTo: false)
+          .orderBy('createdAt', descending: true)
+          .limit(pageSize);
 
       if (lastDocument != null) {
         query = query.startAfterDocument(lastDocument);
@@ -1350,8 +1647,10 @@ class FireStoreUtils {
 
       var snapshot = await query.get();
       for (var element in snapshot.docs) {
-        OwnerModel ownerModel = OwnerModel.fromJson(element.data() as Map<String, dynamic>);
-        if (ownerModel.verifyDocument != null && ownerModel.verifyDocument!.isNotEmpty) {
+        OwnerModel ownerModel =
+            OwnerModel.fromJson(element.data() as Map<String, dynamic>);
+        if (ownerModel.verifyDocument != null &&
+            ownerModel.verifyDocument!.isNotEmpty) {
           ownerList.add(ownerModel);
         }
       }
@@ -1361,7 +1660,12 @@ class FireStoreUtils {
     return ownerList;
   }
 
-  static Future<List<ReviewModel>> getRestaurantReview(int pageNumber, int pageSize, String searchQuery, String searchType, String restaurantId) async {
+  static Future<List<ReviewModel>> getRestaurantReview(
+      int pageNumber,
+      int pageSize,
+      String searchQuery,
+      String searchType,
+      String restaurantId) async {
     List<ReviewModel> restaurantReviewList = [];
     try {
       DocumentSnapshot? lastDocument;
@@ -1478,7 +1782,8 @@ class FireStoreUtils {
     return restaurantReviewList;
   }
 
-  static Future<List<OrderModel>> getDriverOrders(int pageNumber, int pageSize, String? status, DateTimeRange? dateTimeRange, String driverId) async {
+  static Future<List<OrderModel>> getDriverOrders(int pageNumber, int pageSize,
+      String status, DateTimeRange? dateTimeRange, String driverId) async {
     List<OrderModel> bookingList = [];
     try {
       if (status == 'All') {
@@ -1487,7 +1792,9 @@ class FireStoreUtils {
           var documents = await fireStore
               .collection(CollectionName.orders)
               .where('driverId', isEqualTo: driverId)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .limit(pageSize * (pageNumber - 1))
               .get();
@@ -1499,7 +1806,9 @@ class FireStoreUtils {
           await fireStore
               .collection(CollectionName.orders)
               .where('driverId', isEqualTo: driverId)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .startAfterDocument(lastDocument)
               .limit(pageSize)
@@ -1516,7 +1825,9 @@ class FireStoreUtils {
           await fireStore
               .collection(CollectionName.orders)
               .where('driverId', isEqualTo: driverId)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .limit(pageSize)
               .get()
@@ -1535,8 +1846,10 @@ class FireStoreUtils {
           var documents = await fireStore
               .collection(CollectionName.orders)
               .where('driverId', isEqualTo: driverId)
-              .where('orderStatus', isEqualTo: status)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where(_legacyOrderStatusFilter(status))
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .limit(pageSize * (pageNumber - 1))
               .get();
@@ -1548,8 +1861,10 @@ class FireStoreUtils {
           await fireStore
               .collection(CollectionName.orders)
               .where('driverId', isEqualTo: driverId)
-              .where('orderStatus', isEqualTo: status)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where(_legacyOrderStatusFilter(status))
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .startAfterDocument(lastDocument)
               .limit(pageSize)
@@ -1566,8 +1881,10 @@ class FireStoreUtils {
           await fireStore
               .collection(CollectionName.orders)
               .where('driverId', isEqualTo: driverId)
-              .where('orderStatus', isEqualTo: status)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where(_legacyOrderStatusFilter(status))
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .limit(pageSize)
               .get()
@@ -1588,18 +1905,63 @@ class FireStoreUtils {
   }
 
   static Future<bool> updateDriver(DriverUserModel driverUserModel) async {
+    final driverId = driverUserModel.driverId?.trim() ?? '';
+    if (driverId.isEmpty) return false;
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.driver).doc(driverUserModel.driverId).update(driverUserModel.toJson());
-      return true;
-    } catch (error) {
-      developer.log("updateDriver Error: $error");
+      final result = await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('manageDriverAccount')
+          .call<Map<String, dynamic>>({
+        'driverId': driverId,
+        'profile': driverUserModel.toJson(),
+      });
+      return result.data['success'] == true;
+    } catch (error, stack) {
+      developer.log("updateDriver Error: $error",
+          error: error, stackTrace: stack);
+      return false;
+    }
+  }
+
+  static Future<bool> updateDriverZoneIds(
+      {required String driverId, required List<String> zoneIds}) async {
+    final safeDriverId = driverId.trim();
+    if (safeDriverId.isEmpty) return false;
+    try {
+      final result = await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('manageDriverAccount')
+          .call<Map<String, dynamic>>({
+        'driverId': safeDriverId,
+        'profile': {'zoneIds': zoneIds},
+      });
+      return result.data['success'] == true;
+    } catch (error, stack) {
+      developer.log('Failed to update driver zones through manageDriverAccount',
+          error: error, stackTrace: stack);
+      return false;
+    }
+  }
+
+  static Future<bool> deleteDriverAccount(String driverId) async {
+    final safeDriverId = driverId.trim();
+    if (safeDriverId.isEmpty) return false;
+    try {
+      final result = await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('deleteDriverAccount')
+          .call<Map<String, dynamic>>({'driverId': safeDriverId});
+      return result.data['success'] == true;
+    } catch (error, stack) {
+      developer.log('Failed to remove driver through deleteDriverAccount',
+          error: error, stackTrace: stack);
       return false;
     }
   }
 
   static Future<bool> updateNewOwner(OwnerModel ownerModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.owner).doc(ownerModel.id).set(ownerModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.owner)
+          .doc(ownerModel.id)
+          .set(ownerModel.toJson());
       return true;
     } catch (error) {
       developer.log("updateOwner Error: $error");
@@ -1609,7 +1971,10 @@ class FireStoreUtils {
 
   static Future<bool> addRestaurant(VendorModel vendorModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.vendors).doc(vendorModel.id).set(vendorModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.vendors)
+          .doc(vendorModel.id)
+          .set(vendorModel.toJson());
       return true;
     } catch (error) {
       developer.log("addRestaurant Error: $error");
@@ -1620,7 +1985,10 @@ class FireStoreUtils {
   static Future<bool> addUser(UserModel userModel) async {
     bool isUpdate = false;
     try {
-      await fireStore.collection(CollectionName.customer).doc(userModel.id).set(userModel.toJson());
+      await fireStore
+          .collection(CollectionName.customer)
+          .doc(userModel.id)
+          .set(userModel.toJson());
       isUpdate = true;
     } catch (e, stack) {
       developer.log("Failed to update user", error: e, stackTrace: stack);
@@ -1631,7 +1999,10 @@ class FireStoreUtils {
   static Future<bool> addOwner(OwnerModel ownerModel) async {
     bool isUpdate = false;
     try {
-      await fireStore.collection(CollectionName.owner).doc(ownerModel.id).set(ownerModel.toJson());
+      await fireStore
+          .collection(CollectionName.owner)
+          .doc(ownerModel.id)
+          .set(ownerModel.toJson());
       isUpdate = true;
     } catch (e, stack) {
       developer.log("Failed to update user", error: e, stackTrace: stack);
@@ -1640,41 +2011,58 @@ class FireStoreUtils {
   }
 
   static Future<bool> addDeliveryBoy(DriverUserModel driverUserModel) async {
-    bool isUpdate = false;
+    final driverId = driverUserModel.driverId?.trim() ?? '';
+    if (driverId.isEmpty) return false;
     try {
-      await fireStore.collection(CollectionName.driver).doc(driverUserModel.driverId).set(driverUserModel.toJson());
-      isUpdate = true;
-    } catch (e, stack) {
-      developer.log("Failed to update driver", error: e, stackTrace: stack);
+      final result = await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('manageDriverAccount')
+          .call<Map<String, dynamic>>({
+        'driverId': driverId,
+        'profile': driverUserModel.toJson(),
+      });
+      return result.data['success'] == true;
+    } catch (error, stack) {
+      developer.log("Failed to create driver profile",
+          error: error, stackTrace: stack);
+      return false;
     }
-    return isUpdate;
   }
 
   static Future<DocumentsModel?> getDocumentByDocumentId(String id) async {
     DocumentsModel? documentModel;
 
     try {
-      var value = await FirebaseFirestore.instance.collection(CollectionName.documents).doc(id).get();
+      var value = await FirebaseFirestore.instance
+          .collection(CollectionName.documents)
+          .doc(id)
+          .get();
       if (value.exists) {
         documentModel = DocumentsModel.fromJson(value.data()!);
       }
     } catch (e, stack) {
-      developer.log("Error fetching document by id", error: e, stackTrace: stack);
+      developer.log("Error fetching document by id",
+          error: e, stackTrace: stack);
     }
     return documentModel;
   }
 
-  static Future<List<DocumentModel>?> getDocumentsList({required String? userType}) async {
+  static Future<List<DocumentModel>?> getDocumentsList(
+      {required String? userType}) async {
     List<DocumentModel> documentList = <DocumentModel>[];
 
     try {
-      var value = await fireStore.collection(CollectionName.documents).where("type", isEqualTo: userType).where('active', isEqualTo: true).get();
+      var value = await fireStore
+          .collection(CollectionName.documents)
+          .where("type", isEqualTo: userType)
+          .where('active', isEqualTo: true)
+          .get();
       for (var element in value.docs) {
         DocumentModel categoryModel = DocumentModel.fromJson(element.data());
         documentList.add(categoryModel);
       }
     } catch (e, stack) {
-      developer.log("Error fetching documents list", error: e, stackTrace: stack);
+      developer.log("Error fetching documents list",
+          error: e, stackTrace: stack);
     }
     return documentList;
   }
@@ -1682,7 +2070,10 @@ class FireStoreUtils {
   static Future<DriverUserModel?> getDriverByDriverID(String id) async {
     DriverUserModel? driverUserModel;
     try {
-      var value = await FirebaseFirestore.instance.collection(CollectionName.driver).doc(id).get();
+      var value = await FirebaseFirestore.instance
+          .collection(CollectionName.driver)
+          .doc(id)
+          .get();
       if (value.exists) {
         driverUserModel = DriverUserModel.fromJson(value.data()!);
       } else {
@@ -1697,7 +2088,10 @@ class FireStoreUtils {
   static Future<OwnerModel?> getOwnerByOwnerId(String ownerId) async {
     OwnerModel? ownerModel;
     try {
-      var value = await FirebaseFirestore.instance.collection(CollectionName.owner).doc(ownerId).get();
+      var value = await FirebaseFirestore.instance
+          .collection(CollectionName.owner)
+          .doc(ownerId)
+          .get();
       if (value.exists) {
         ownerModel = OwnerModel.fromJson(value.data()!);
       } else {
@@ -1711,7 +2105,10 @@ class FireStoreUtils {
 
   static Future<UserModel?> getCustomerByCustomerID(String id) async {
     try {
-      var value = await FirebaseFirestore.instance.collection(CollectionName.customer).doc(id).get();
+      var value = await FirebaseFirestore.instance
+          .collection(CollectionName.customer)
+          .doc(id)
+          .get();
       if (value.exists) {
         return UserModel.fromJson(value.data()!);
       } else {
@@ -1725,7 +2122,8 @@ class FireStoreUtils {
 
   static Future<VendorModel?> getRestaurantByRestaurantId(String uuid) async {
     try {
-      var value = await fireStore.collection(CollectionName.vendors).doc(uuid).get();
+      var value =
+          await fireStore.collection(CollectionName.vendors).doc(uuid).get();
       if (value.exists) {
         return VendorModel.fromJson(value.data()!);
       }
@@ -1739,7 +2137,10 @@ class FireStoreUtils {
     OrderModel? orderModel;
 
     try {
-      var value = await FirebaseFirestore.instance.collection(CollectionName.orders).doc(orderId).get();
+      var value = await FirebaseFirestore.instance
+          .collection(CollectionName.orders)
+          .doc(orderId)
+          .get();
       if (value.exists) {
         orderModel = OrderModel.fromJson(value.data()!);
       } else {
@@ -1754,7 +2155,11 @@ class FireStoreUtils {
   static Future<List<OrderModel>> getOrderByUserId(String? userId) async {
     List<OrderModel> orderList = [];
     try {
-      var querySnapshot = await fireStore.collection(CollectionName.orders).where('customerId', isEqualTo: userId).orderBy('createdAt', descending: true).get();
+      var querySnapshot = await fireStore
+          .collection(CollectionName.orders)
+          .where('customerId', isEqualTo: userId)
+          .orderBy('createdAt', descending: true)
+          .get();
       developer.log("📦 Orders docs found: ${querySnapshot.docs.length}");
       for (var element in querySnapshot.docs) {
         orderList.add(OrderModel.fromJson(element.data()));
@@ -1765,12 +2170,18 @@ class FireStoreUtils {
     return orderList;
   }
 
-  static Future<List<OrderModel>> getAllOrderByRestaurant(String? restaurantId) async {
+  static Future<List<OrderModel>> getAllOrderByRestaurant(
+      String? restaurantId) async {
     List<OrderModel> orderList = [];
     try {
-      var querySnapshot = await fireStore.collection(CollectionName.orders).where('vendorId', isEqualTo: restaurantId).orderBy('createdAt', descending: true).get();
+      var querySnapshot = await fireStore
+          .collection(CollectionName.orders)
+          .where('vendorId', isEqualTo: restaurantId)
+          .orderBy('createdAt', descending: true)
+          .get();
 
-      orderList = querySnapshot.docs.map((e) => OrderModel.fromJson(e.data())).toList();
+      orderList =
+          querySnapshot.docs.map((e) => OrderModel.fromJson(e.data())).toList();
     } catch (error) {
       developer.log('Error in getAllOrderByRestaurant: $error');
     }
@@ -1779,14 +2190,20 @@ class FireStoreUtils {
 
   static Future<ProductModel?> getProductByProductId(String productId) async {
     try {
-      var value = await fireStore.collection(CollectionName.product).where('id', isEqualTo: productId).get();
+      var value = await fireStore
+          .collection(CollectionName.product)
+          .where('id', isEqualTo: productId)
+          .get();
 
       if (value.docs.isNotEmpty) {
         return ProductModel.fromJson(value.docs.first.data());
       }
 
       // Fall back to admin-managed products (not tied to a vendor).
-      final admin = await fireStore.collection(CollectionName.adminProduct).where('id', isEqualTo: productId).get();
+      final admin = await fireStore
+          .collection(CollectionName.adminProduct)
+          .where('id', isEqualTo: productId)
+          .get();
       if (admin.docs.isNotEmpty) {
         return ProductModel.fromJson(admin.docs.first.data());
       }
@@ -1796,14 +2213,15 @@ class FireStoreUtils {
     return null;
   }
 
-  static Future<List<OrderModel>> dataForOrdersPdf(DateTimeRange? dateTimeRange, String driverId, String bookingStatus, String selectTimeStatus) async {
+  static Future<List<OrderModel>> dataForOrdersPdf(DateTimeRange? dateTimeRange,
+      String driverId, String bookingStatus, String selectTimeStatus) async {
     List<OrderModel> ordersList = [];
 
     try {
       Query query = fireStore.collection(CollectionName.orders);
 
       if (bookingStatus != 'All') {
-        query = query.where('orderStatus', isEqualTo: bookingStatus);
+        query = query.where(_legacyOrderStatusFilter(bookingStatus));
       }
 
       if (driverId != 'All') {
@@ -1811,7 +2229,9 @@ class FireStoreUtils {
       }
 
       if (selectTimeStatus != 'All' && dateTimeRange != null) {
-        query = query.where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start).where('createdAt', isLessThanOrEqualTo: dateTimeRange.end);
+        query = query
+            .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start)
+            .where('createdAt', isLessThanOrEqualTo: dateTimeRange.end);
       }
 
       query = query.orderBy('createdAt', descending: true);
@@ -1819,7 +2239,8 @@ class FireStoreUtils {
       QuerySnapshot querySnapshot = await query.get();
 
       for (var element in querySnapshot.docs) {
-        OrderModel orderModel = OrderModel.fromJson(element.data() as Map<String, dynamic>);
+        OrderModel orderModel =
+            OrderModel.fromJson(element.data() as Map<String, dynamic>);
         ordersList.add(orderModel);
       }
     } catch (error) {
@@ -1829,14 +2250,18 @@ class FireStoreUtils {
     return ordersList;
   }
 
-  static Future<List<OrderModel>> dataForOrdersPdfFromRestaurant(DateTimeRange? dateTimeRange, String bookingStatus, String restaurantId, String selectTimeStatus) async {
+  static Future<List<OrderModel>> dataForOrdersPdfFromRestaurant(
+      DateTimeRange? dateTimeRange,
+      String bookingStatus,
+      String restaurantId,
+      String selectTimeStatus) async {
     List<OrderModel> ordersList = [];
 
     try {
       Query query = fireStore.collection(CollectionName.orders);
 
       if (bookingStatus != 'All') {
-        query = query.where('orderStatus', isEqualTo: bookingStatus);
+        query = query.where(_legacyOrderStatusFilter(bookingStatus));
       }
 
       if (restaurantId != '') {
@@ -1844,7 +2269,9 @@ class FireStoreUtils {
       }
 
       if (selectTimeStatus != 'All' && dateTimeRange != null) {
-        query = query.where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start).where('createdAt', isLessThanOrEqualTo: dateTimeRange.end);
+        query = query
+            .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start)
+            .where('createdAt', isLessThanOrEqualTo: dateTimeRange.end);
       }
 
       query = query.orderBy('createdAt', descending: true);
@@ -1852,7 +2279,8 @@ class FireStoreUtils {
       QuerySnapshot querySnapshot = await query.get();
 
       for (var element in querySnapshot.docs) {
-        OrderModel orderModel = OrderModel.fromJson(element.data() as Map<String, dynamic>);
+        OrderModel orderModel =
+            OrderModel.fromJson(element.data() as Map<String, dynamic>);
         ordersList.add(orderModel);
       }
     } catch (error) {
@@ -1862,7 +2290,11 @@ class FireStoreUtils {
     return ordersList;
   }
 
-  static Future<List<OrderModel>> dataForOrdersPdfFromDriver(DateTimeRange? dateTimeRange, String bookingStatus, String driverId, String selectTimeStatus) async {
+  static Future<List<OrderModel>> dataForOrdersPdfFromDriver(
+      DateTimeRange? dateTimeRange,
+      String bookingStatus,
+      String driverId,
+      String selectTimeStatus) async {
     List<OrderModel> ordersList = [];
 
     try {
@@ -1870,7 +2302,7 @@ class FireStoreUtils {
 
       // 🔹 Filter by order status
       if (bookingStatus != 'All') {
-        query = query.where('orderStatus', isEqualTo: bookingStatus);
+        query = query.where(_legacyOrderStatusFilter(bookingStatus));
       }
 
       // 🔹 Filter by driver
@@ -1880,7 +2312,9 @@ class FireStoreUtils {
 
       // 🔹 Filter by date range
       if (selectTimeStatus != 'All' && dateTimeRange != null) {
-        query = query.where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start).where('createdAt', isLessThanOrEqualTo: dateTimeRange.end);
+        query = query
+            .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start)
+            .where('createdAt', isLessThanOrEqualTo: dateTimeRange.end);
       }
 
       // 🔹 Order by date
@@ -1889,7 +2323,8 @@ class FireStoreUtils {
       QuerySnapshot querySnapshot = await query.get();
 
       for (var element in querySnapshot.docs) {
-        OrderModel orderModel = OrderModel.fromJson(element.data() as Map<String, dynamic>);
+        OrderModel orderModel =
+            OrderModel.fromJson(element.data() as Map<String, dynamic>);
         ordersList.add(orderModel);
       }
     } catch (error) {
@@ -1899,7 +2334,11 @@ class FireStoreUtils {
     return ordersList;
   }
 
-  static Future<List<OrderModel>> dataForOrdersPdfFromCustomer(DateTimeRange? dateTimeRange, String bookingStatus, String customerId, String selectTimeStatus) async {
+  static Future<List<OrderModel>> dataForOrdersPdfFromCustomer(
+      DateTimeRange? dateTimeRange,
+      String bookingStatus,
+      String customerId,
+      String selectTimeStatus) async {
     List<OrderModel> ordersList = [];
 
     try {
@@ -1907,7 +2346,7 @@ class FireStoreUtils {
 
       // 🔹 Filter by order status
       if (bookingStatus != 'All') {
-        query = query.where('orderStatus', isEqualTo: bookingStatus);
+        query = query.where(_legacyOrderStatusFilter(bookingStatus));
       }
 
       // 🔹 Filter by driver
@@ -1917,7 +2356,9 @@ class FireStoreUtils {
 
       // 🔹 Filter by date range
       if (selectTimeStatus != 'All' && dateTimeRange != null) {
-        query = query.where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start).where('createdAt', isLessThanOrEqualTo: dateTimeRange.end);
+        query = query
+            .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start)
+            .where('createdAt', isLessThanOrEqualTo: dateTimeRange.end);
       }
 
       // 🔹 Order by date
@@ -1926,7 +2367,8 @@ class FireStoreUtils {
       QuerySnapshot querySnapshot = await query.get();
 
       for (var element in querySnapshot.docs) {
-        OrderModel orderModel = OrderModel.fromJson(element.data() as Map<String, dynamic>);
+        OrderModel orderModel =
+            OrderModel.fromJson(element.data() as Map<String, dynamic>);
         ordersList.add(orderModel);
       }
     } catch (error) {
@@ -1936,13 +2378,16 @@ class FireStoreUtils {
     return ordersList;
   }
 
-  static Future<List<WithdrawModel>> dataForPayOutRequestPdf(DateTimeRange? dateTimeRange, String type, String status) async {
+  static Future<List<WithdrawModel>> dataForPayOutRequestPdf(
+      DateTimeRange? dateTimeRange, String type, String status) async {
     List<WithdrawModel> payoutRequestList = [];
 
     try {
       Query query = fireStore.collection(CollectionName.withDrawHistory);
       if (dateTimeRange != null) {
-        query = query.where('createdDate', isGreaterThanOrEqualTo: dateTimeRange.start).where('createdDate', isLessThanOrEqualTo: dateTimeRange.end);
+        query = query
+            .where('createdDate', isGreaterThanOrEqualTo: dateTimeRange.start)
+            .where('createdDate', isLessThanOrEqualTo: dateTimeRange.end);
       }
       if (status != "All") {
         query = query.where('paymentStatus', isEqualTo: status);
@@ -1959,7 +2404,8 @@ class FireStoreUtils {
       QuerySnapshot querySnapshot = await query.get();
 
       for (var element in querySnapshot.docs) {
-        WithdrawModel orderModel = WithdrawModel.fromJson(element.data() as Map<String, dynamic>);
+        WithdrawModel orderModel =
+            WithdrawModel.fromJson(element.data() as Map<String, dynamic>);
         payoutRequestList.add(orderModel);
       }
     } catch (error) {
@@ -1970,17 +2416,21 @@ class FireStoreUtils {
     return payoutRequestList;
   }
 
-  static Future<List<DriverUserModel>> dataForDriverUserPdf(DateTimeRange? dateTimeRange) async {
+  static Future<List<DriverUserModel>> dataForDriverUserPdf(
+      DateTimeRange? dateTimeRange) async {
     List<DriverUserModel> driverUserList = [];
     try {
       QuerySnapshot querySnapshot;
       querySnapshot = await fireStore
           .collection(CollectionName.driver)
-          .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+          .where('createdAt',
+              isGreaterThanOrEqualTo: dateTimeRange!.start,
+              isLessThanOrEqualTo: dateTimeRange.end)
           .orderBy('createdAt', descending: true)
           .get();
       for (var element in querySnapshot.docs) {
-        DriverUserModel orderModel = DriverUserModel.fromJson(element.data() as Map<String, dynamic>);
+        DriverUserModel orderModel =
+            DriverUserModel.fromJson(element.data() as Map<String, dynamic>);
         driverUserList.add(orderModel);
       }
     } catch (error) {
@@ -1989,17 +2439,21 @@ class FireStoreUtils {
     return driverUserList;
   }
 
-  static Future<List<VendorModel>> dataForRestaurantPdf(DateTimeRange? dateTimeRange) async {
+  static Future<List<VendorModel>> dataForRestaurantPdf(
+      DateTimeRange? dateTimeRange) async {
     List<VendorModel> restaurantList = [];
     try {
       QuerySnapshot querySnapshot;
       querySnapshot = await fireStore
           .collection(CollectionName.vendors)
-          .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+          .where('createdAt',
+              isGreaterThanOrEqualTo: dateTimeRange!.start,
+              isLessThanOrEqualTo: dateTimeRange.end)
           .orderBy('createdAt', descending: true)
           .get();
       for (var element in querySnapshot.docs) {
-        VendorModel orderModel = VendorModel.fromJson(element.data() as Map<String, dynamic>);
+        VendorModel orderModel =
+            VendorModel.fromJson(element.data() as Map<String, dynamic>);
         restaurantList.add(orderModel);
       }
     } catch (error) {
@@ -2008,17 +2462,21 @@ class FireStoreUtils {
     return restaurantList;
   }
 
-  static Future<List<OwnerModel>> dataForOwnerPdf(DateTimeRange? dateTimeRange) async {
+  static Future<List<OwnerModel>> dataForOwnerPdf(
+      DateTimeRange? dateTimeRange) async {
     List<OwnerModel> ownerList = [];
     try {
       QuerySnapshot querySnapshot;
       querySnapshot = await fireStore
           .collection(CollectionName.owner)
-          .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+          .where('createdAt',
+              isGreaterThanOrEqualTo: dateTimeRange!.start,
+              isLessThanOrEqualTo: dateTimeRange.end)
           .orderBy('createdAt', descending: true)
           .get();
       for (var element in querySnapshot.docs) {
-        OwnerModel ownerModel = OwnerModel.fromJson(element.data() as Map<String, dynamic>);
+        OwnerModel ownerModel =
+            OwnerModel.fromJson(element.data() as Map<String, dynamic>);
         ownerList.add(ownerModel);
       }
     } catch (error) {
@@ -2027,17 +2485,21 @@ class FireStoreUtils {
     return ownerList;
   }
 
-  static Future<List<UserModel>> dataForCustomersPdf(DateTimeRange? dateTimeRange) async {
+  static Future<List<UserModel>> dataForCustomersPdf(
+      DateTimeRange? dateTimeRange) async {
     List<UserModel> customerList = [];
     try {
       QuerySnapshot querySnapshot;
       querySnapshot = await fireStore
           .collection(CollectionName.customer)
-          .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+          .where('createdAt',
+              isGreaterThanOrEqualTo: dateTimeRange!.start,
+              isLessThanOrEqualTo: dateTimeRange.end)
           .orderBy('createdAt', descending: true)
           .get();
       for (var element in querySnapshot.docs) {
-        UserModel orderModel = UserModel.fromJson(element.data() as Map<String, dynamic>);
+        UserModel orderModel =
+            UserModel.fromJson(element.data() as Map<String, dynamic>);
         customerList.add(orderModel);
       }
     } catch (error) {
@@ -2048,7 +2510,10 @@ class FireStoreUtils {
 
   static Future<bool> setLandingPageData(String data) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.settings).doc("landing_page").set({"content": data}, SetOptions(merge: true));
+      await FirebaseFirestore.instance
+          .collection(CollectionName.settings)
+          .doc("landing_page")
+          .set({"content": data}, SetOptions(merge: true));
       return true;
     } catch (error) {
       return false;
@@ -2058,7 +2523,9 @@ class FireStoreUtils {
   static Future<List<LanguageModel>> getLanguage() async {
     List<LanguageModel> languageModelList = [];
     try {
-      QuerySnapshot snap = await FirebaseFirestore.instance.collection(CollectionName.languages).get();
+      QuerySnapshot snap = await FirebaseFirestore.instance
+          .collection(CollectionName.languages)
+          .get();
 
       for (var document in snap.docs) {
         Map<String, dynamic>? data = document.data() as Map<String, dynamic>?;
@@ -2076,7 +2543,10 @@ class FireStoreUtils {
 
   static Future<bool> addLanguage(LanguageModel languageModel) async {
     try {
-      await fireStore.collection(CollectionName.languages).doc(languageModel.id).set(languageModel.toJson());
+      await fireStore
+          .collection(CollectionName.languages)
+          .doc(languageModel.id)
+          .set(languageModel.toJson());
       return true;
     } catch (error) {
       developer.log("addLanguage Error: $error");
@@ -2087,7 +2557,10 @@ class FireStoreUtils {
 
   static Future<bool> updateLanguage(LanguageModel languageModel) async {
     try {
-      await fireStore.collection(CollectionName.languages).doc(languageModel.id).update(languageModel.toJson());
+      await fireStore
+          .collection(CollectionName.languages)
+          .doc(languageModel.id)
+          .update(languageModel.toJson());
       return true;
     } catch (error) {
       developer.log("updateLanguage Error: $error");
@@ -2097,60 +2570,60 @@ class FireStoreUtils {
   }
 
   static Future<PaymentModel?> getPayment() async {
-    PaymentModel? paymentModel;
-    try {
-      var value = await FirebaseFirestore.instance.collection(CollectionName.settings).doc("payment").get();
-
-      if (value.exists) {
-        paymentModel = PaymentModel.fromJson(value.data()!);
-      }
-    } catch (e) {
-      developer.log("getPayment Error: $e");
-    }
-    return paymentModel;
+    // Provider credentials are server-side only; never fetch settings/payment
+    // into the Admin Panel browser session.
+    return null;
   }
 
-  static Future<bool> setPayment(PaymentModel paymentModel) {
-    return FirebaseFirestore.instance.collection(CollectionName.settings).doc("payment").update(paymentModel.toJson()).then(
-      (value) {
-        return true;
-      },
-    ).catchError((error) {
-      ShowToastDialog.errorToast("An error occurred. Please try again.".tr);
-
-      return false;
-    });
+  static Future<bool> setPayment(PaymentModel paymentModel) async {
+    // Refuse client-side writes of gateway credentials and activation flags.
+    ShowToastDialog.errorToast(
+      "Online payments are disabled until a provider is approved and integrated on the server."
+          .tr,
+    );
+    return false;
   }
 
   static Future<ConstantModel?> getGeneralSetting() async {
-    ConstantModel? constantModel;
     try {
-      var value = await FirebaseFirestore.instance.collection(CollectionName.settings).doc("constant").get();
-      if (value.exists) {
-        Constant.constantModel = ConstantModel.fromJson(value.data()!);
-        constantModel = ConstantModel.fromJson(value.data()!);
-      }
-    } catch (e, stack) {
-      developer.log("Failed to fetch general settings", error: e, stackTrace: stack);
+      final response = await FirebaseFunctions.instance
+          .httpsCallable("getAdminGeneralSettings")
+          .call();
+      final data = Map<String, dynamic>.from(response.data as Map);
+      final model = ConstantModel.fromJson(data);
+      Constant.constantModel = model;
+      Constant.webNotificationKey = model.webNotificationKey ?? "";
+      return model;
+    } catch (error) {
+      developer.log(
+          "Failed to fetch allowlisted app settings: ${error.runtimeType}");
+      return null;
     }
-    return constantModel;
   }
 
   static Future<GlobalValueModel?> getGlobalValueSetting() async {
     GlobalValueModel? globalValueModel;
     try {
-      var value = await FirebaseFirestore.instance.collection(CollectionName.settings).doc("globalValue").get();
+      var value = await FirebaseFirestore.instance
+          .collection(CollectionName.settings)
+          .doc("globalValue")
+          .get();
       if (value.exists) {
         globalValueModel = GlobalValueModel.fromJson(value.data()!);
       }
     } catch (e, stack) {
-      developer.log("Failed to fetch global value settings", error: e, stackTrace: stack);
+      developer.log("Failed to fetch global value settings",
+          error: e, stackTrace: stack);
     }
     return globalValueModel;
   }
 
   static Future<bool> setGlobalValueSetting(GlobalValueModel globalValueModel) {
-    return FirebaseFirestore.instance.collection(CollectionName.settings).doc("globalValue").set(globalValueModel.toJson(), SetOptions(merge: true)).then(
+    return FirebaseFirestore.instance
+        .collection(CollectionName.settings)
+        .doc("globalValue")
+        .set(globalValueModel.toJson(), SetOptions(merge: true))
+        .then(
       (value) {
         return true;
       },
@@ -2162,10 +2635,12 @@ class FireStoreUtils {
 
   static Future<bool> setGeneralSetting(ConstantModel constantModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.settings).doc("constant").set(constantModel.toJson(), SetOptions(merge: true));
+      await FirebaseFunctions.instance
+          .httpsCallable("updateAdminGeneralSettings")
+          .call({"patch": constantModel.toJson()});
       return true;
     } catch (error) {
-      developer.log("setGeneralSetting Error: $error");
+      developer.log("App settings update failed: ${error.runtimeType}");
       return false;
     }
   }
@@ -2181,16 +2656,12 @@ class FireStoreUtils {
   //      the marketing site automatically.
   // ---------------------------------------------------------------
   static Future<LandingPageModel?> getLandingPage() async {
-    try {
-      final value = await FirebaseFirestore.instance
-          .collection(CollectionName.settings)
-          .doc("landing_page")
-          .get();
-      if (value.exists && value.data() != null) {
-        return LandingPageModel.fromJson(value.data()!);
-      }
-    } catch (e, stack) {
-      developer.log("Failed to fetch landing_page settings", error: e, stackTrace: stack);
+    final value = await FirebaseFirestore.instance
+        .collection(CollectionName.settings)
+        .doc("landing_page")
+        .get(const GetOptions(source: Source.server));
+    if (value.exists && value.data() != null) {
+      return LandingPageModel.fromJson(value.data()!);
     }
     return null;
   }
@@ -2210,7 +2681,10 @@ class FireStoreUtils {
 
   static Future<bool> addCurrency(CurrencyModel currencyModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.currencies).doc(currencyModel.id).set(currencyModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.currencies)
+          .doc(currencyModel.id)
+          .set(currencyModel.toJson());
       return true;
     } catch (error) {
       developer.log("addCurrency Error: $error");
@@ -2220,7 +2694,10 @@ class FireStoreUtils {
 
   static Future<bool> updateCurrency(CurrencyModel currencyModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.currencies).doc(currencyModel.id).update(currencyModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.currencies)
+          .doc(currencyModel.id)
+          .update(currencyModel.toJson());
       return true;
     } catch (error) {
       developer.log("updateCurrency Error: $error");
@@ -2231,7 +2708,9 @@ class FireStoreUtils {
   static Future<List<CurrencyModel>> getCurrencyList() async {
     List<CurrencyModel> currencyModelList = [];
     try {
-      QuerySnapshot snap = await FirebaseFirestore.instance.collection(CollectionName.currencies).get();
+      QuerySnapshot snap = await FirebaseFirestore.instance
+          .collection(CollectionName.currencies)
+          .get();
 
       for (var document in snap.docs) {
         Map<String, dynamic>? data = document.data() as Map<String, dynamic>?;
@@ -2247,7 +2726,10 @@ class FireStoreUtils {
 
   static Future<bool> setContactusSetting(ContactUsModel contactUsModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.settings).doc("contact_us").set(contactUsModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.settings)
+          .doc("contact_us")
+          .set(contactUsModel.toJson());
       return true;
     } catch (error) {
       developer.log("setContactusSetting Error: $error");
@@ -2258,7 +2740,10 @@ class FireStoreUtils {
   static Future<ContactUsModel?> getContactusSetting() async {
     ContactUsModel? contactUsModel;
     try {
-      var value = await FirebaseFirestore.instance.collection(CollectionName.settings).doc("contact_us").get();
+      var value = await FirebaseFirestore.instance
+          .collection(CollectionName.settings)
+          .doc("contact_us")
+          .get();
 
       if (value.exists) {
         contactUsModel = ContactUsModel.fromJson(value.data()!);
@@ -2271,12 +2756,19 @@ class FireStoreUtils {
 
   static Future<Map<String, AdminCommission>> getAdminCommission() async {
     try {
-      var doc = await FirebaseFirestore.instance.collection(CollectionName.settings).doc("admin_commission").get();
+      var doc = await FirebaseFirestore.instance
+          .collection(CollectionName.settings)
+          .doc("admin_commission")
+          .get();
       if (!doc.exists) return {};
       var data = doc.data()!;
       return {
-        "vendor": data["admin_commission_vendor"] != null ? AdminCommission.fromJson(data["admin_commission_vendor"]) : AdminCommission(),
-        "driver": data["admin_commission_driver"] != null ? AdminCommission.fromJson(data["admin_commission_driver"]) : AdminCommission(),
+        "vendor": data["admin_commission_vendor"] != null
+            ? AdminCommission.fromJson(data["admin_commission_vendor"])
+            : AdminCommission(),
+        "driver": data["admin_commission_driver"] != null
+            ? AdminCommission.fromJson(data["admin_commission_driver"])
+            : AdminCommission(),
       };
     } catch (e) {
       developer.log("getAdminCommission Error: $e");
@@ -2284,9 +2776,13 @@ class FireStoreUtils {
     }
   }
 
-  static Future<bool> setAdminCommission(String type, Map<String, dynamic> data) async {
+  static Future<bool> setAdminCommission(
+      String type, Map<String, dynamic> data) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.settings).doc("admin_commission").set({"admin_commission_$type": data}, SetOptions(merge: true));
+      await FirebaseFirestore.instance
+          .collection(CollectionName.settings)
+          .doc("admin_commission")
+          .set({"admin_commission_$type": data}, SetOptions(merge: true));
 
       return true;
     } catch (error) {
@@ -2296,7 +2792,10 @@ class FireStoreUtils {
 
   static Future<bool> removeRestaurantReview(ReviewModel reviewModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.reviewCustomer).doc(reviewModel.id).delete();
+      await FirebaseFirestore.instance
+          .collection(CollectionName.reviewCustomer)
+          .doc(reviewModel.id)
+          .delete();
       return true;
     } catch (error) {
       developer.log("removeRestaurantReview Error: $error");
@@ -2304,9 +2803,11 @@ class FireStoreUtils {
     }
   }
 
-  static Future<String> uploadPic(PickedFile image, String fileName, String filePath, String mimeType) async {
+  static Future<String> uploadPic(PickedFile image, String fileName,
+      String filePath, String mimeType) async {
     UploadTask uploadTask;
-    Reference ref = FirebaseStorage.instance.ref().child(fileName).child(filePath);
+    Reference ref =
+        FirebaseStorage.instance.ref().child(fileName).child(filePath);
 
     uploadTask = ref.putData(
         await image.readAsBytes(),
@@ -2338,7 +2839,10 @@ class FireStoreUtils {
 
   static Future<bool> addDocument(DocumentsModel documentModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.documents).doc(documentModel.id).set(documentModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.documents)
+          .doc(documentModel.id)
+          .set(documentModel.toJson());
       return true;
     } catch (error) {
       developer.log("addDocument Error: $error");
@@ -2351,7 +2855,8 @@ class FireStoreUtils {
   /// client-side (the per-driver history is small enough that one
   /// round-trip + in-memory paging is simpler than the cursor approach
   /// `getPayoutRequest` uses for the global view).
-  static Future<List<WithdrawModel>> getWithdrawRequestsByDriverId(String driverId) async {
+  static Future<List<WithdrawModel>> getWithdrawRequestsByDriverId(
+      String driverId) async {
     final List<WithdrawModel> list = [];
     try {
       final snap = await FirebaseFirestore.instance
@@ -2363,19 +2868,26 @@ class FireStoreUtils {
         list.add(WithdrawModel.fromJson(doc.data()));
       }
     } catch (e) {
-      developer.log("Error fetching withdraw requests for driver $driverId: $e");
+      developer
+          .log("Error fetching withdraw requests for driver $driverId: $e");
     }
     return list;
   }
 
-  static Future<List<WithdrawModel>> getPayoutRequest({String status = "All", required String type, DateTimeRange? dateTimeRange}) async {
+  static Future<List<WithdrawModel>> getPayoutRequest(
+      {String status = "All",
+      required String type,
+      DateTimeRange? dateTimeRange}) async {
     List<WithdrawModel> payoutRequestList = [];
     try {
-      CollectionReference collection = FirebaseFirestore.instance.collection(CollectionName.withDrawHistory);
+      CollectionReference collection =
+          FirebaseFirestore.instance.collection(CollectionName.withDrawHistory);
       Query query = collection;
 
       if (dateTimeRange != null) {
-        query = query.where('createdDate', isGreaterThanOrEqualTo: dateTimeRange.start).where('createdDate', isLessThanOrEqualTo: dateTimeRange.end);
+        query = query
+            .where('createdDate', isGreaterThanOrEqualTo: dateTimeRange.start)
+            .where('createdDate', isLessThanOrEqualTo: dateTimeRange.end);
       }
 
       if (status != "All") {
@@ -2391,7 +2903,8 @@ class FireStoreUtils {
       QuerySnapshot querySnapshot = await query.get();
 
       for (var element in querySnapshot.docs) {
-        WithdrawModel payoutRequest = WithdrawModel.fromJson(element.data() as Map<String, dynamic>);
+        WithdrawModel payoutRequest =
+            WithdrawModel.fromJson(element.data() as Map<String, dynamic>);
         payoutRequestList.add(payoutRequest);
       }
     } catch (error) {
@@ -2400,14 +2913,25 @@ class FireStoreUtils {
     return payoutRequestList;
   }
 
-  static Future<bool> updatePayoutRequest(WithdrawModel payoutRequestModel) async {
+  static Future<bool> updatePayoutRequest(
+      WithdrawModel payoutRequestModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.withDrawHistory).doc(payoutRequestModel.id).update(payoutRequestModel.toJson());
-
+      if (payoutRequestModel.id == null || payoutRequestModel.id!.isEmpty)
+        return false;
+      final result = await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('updateWithdrawalStatus')
+          .call(<String, dynamic>{
+        'withdrawalId': payoutRequestModel.id,
+        'paymentStatus': payoutRequestModel.paymentStatus,
+        'adminNote': payoutRequestModel.adminNote ?? '',
+        'paymentId': payoutRequestModel.paymentId ?? '',
+      });
+      if (result.data is! Map || result.data['updated'] != true) return false;
       ShowToastDialog.successToast("Payout request submitted.".tr);
       return true;
-    } catch (e) {
-      developer.log("updatePayoutRequest Error: $e");
+    } catch (error, stack) {
+      developer.log('Payout status update failed',
+          error: error, stackTrace: stack);
       return false;
     }
   }
@@ -2415,7 +2939,9 @@ class FireStoreUtils {
   static Future<List<CategoryModel>> getCategory() async {
     List<CategoryModel> categoryModel = [];
     try {
-      QuerySnapshot snap = await FirebaseFirestore.instance.collection(CollectionName.category).get();
+      QuerySnapshot snap = await FirebaseFirestore.instance
+          .collection(CollectionName.category)
+          .get();
       for (var document in snap.docs) {
         Map<String, dynamic>? data = document.data() as Map<String, dynamic>?;
         if (data != null) {
@@ -2428,17 +2954,21 @@ class FireStoreUtils {
     return categoryModel;
   }
 
-  static Future<List<SubCategoryModel>?> getSubCategoryListWithoutCategoryId() async {
+  static Future<List<SubCategoryModel>?>
+      getSubCategoryListWithoutCategoryId() async {
     List<SubCategoryModel> subCateGoryList = <SubCategoryModel>[];
     try {
-      final querySnapshot = await fireStore.collection(CollectionName.subCategory).get();
+      final querySnapshot =
+          await fireStore.collection(CollectionName.subCategory).get();
 
       for (var element in querySnapshot.docs) {
-        SubCategoryModel subCategoryModel = SubCategoryModel.fromJson(element.data());
+        SubCategoryModel subCategoryModel =
+            SubCategoryModel.fromJson(element.data());
         subCateGoryList.add(subCategoryModel);
       }
     } catch (e, stack) {
-      developer.log('Error fetching subcategory list: $e', error: e, stackTrace: stack);
+      developer.log('Error fetching subcategory list: $e',
+          error: e, stackTrace: stack);
     }
     return subCateGoryList;
   }
@@ -2446,7 +2976,10 @@ class FireStoreUtils {
   static Future<CategoryModel?> getCategoryByCategoryID(String id) async {
     CategoryModel? categoryModel;
     try {
-      var value = await FirebaseFirestore.instance.collection(CollectionName.category).doc(id).get();
+      var value = await FirebaseFirestore.instance
+          .collection(CollectionName.category)
+          .doc(id)
+          .get();
       if (value.exists) {
         categoryModel = CategoryModel.fromJson(value.data()!);
       }
@@ -2459,7 +2992,9 @@ class FireStoreUtils {
   static Future<List<SubCategoryModel>> getSubCategory() async {
     List<SubCategoryModel> subCategoryModel = [];
     try {
-      QuerySnapshot snap = await FirebaseFirestore.instance.collection(CollectionName.subCategory).get();
+      QuerySnapshot snap = await FirebaseFirestore.instance
+          .collection(CollectionName.subCategory)
+          .get();
       for (var document in snap.docs) {
         Map<String, dynamic>? data = document.data() as Map<String, dynamic>?;
         if (data != null) {
@@ -2474,7 +3009,10 @@ class FireStoreUtils {
 
   static Future<bool> addSubCategory(SubCategoryModel subCategoryModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.subCategory).doc(subCategoryModel.id).set(subCategoryModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.subCategory)
+          .doc(subCategoryModel.id)
+          .set(subCategoryModel.toJson());
 
       ShowToastDialog.successToast("Subcategory saved.".tr);
       return true;
@@ -2484,13 +3022,18 @@ class FireStoreUtils {
     }
   }
 
-  static Future<List<SubCategoryModel>?> getSubCategoryList(String? categoryId) async {
+  static Future<List<SubCategoryModel>?> getSubCategoryList(
+      String? categoryId) async {
     List<SubCategoryModel> subCategoryList = [];
     try {
-      var value = await fireStore.collection(CollectionName.subCategory).where("categoryId", isEqualTo: categoryId).get();
+      var value = await fireStore
+          .collection(CollectionName.subCategory)
+          .where("categoryId", isEqualTo: categoryId)
+          .get();
 
       for (var element in value.docs) {
-        SubCategoryModel subCategoryModel = SubCategoryModel.fromJson(element.data());
+        SubCategoryModel subCategoryModel =
+            SubCategoryModel.fromJson(element.data());
         subCategoryList.add(subCategoryModel);
       }
     } catch (e) {
@@ -2502,7 +3045,10 @@ class FireStoreUtils {
   static Future<List<CouponModel>> getCoupon() async {
     List<CouponModel> couponModelList = [];
     try {
-      var value = await fireStore.collection(CollectionName.coupon).where('isVendorOffer', isEqualTo: false).get();
+      var value = await fireStore
+          .collection(CollectionName.coupon)
+          .where('isVendorOffer', isEqualTo: false)
+          .get();
 
       for (var element in value.docs) {
         CouponModel couponModel = CouponModel.fromJson(element.data());
@@ -2517,7 +3063,10 @@ class FireStoreUtils {
   static Future<List<CouponModel>> getRestaurantOffer() async {
     List<CouponModel> couponModelList = [];
     try {
-      var value = await fireStore.collection(CollectionName.coupon).where('isVendorOffer', isEqualTo: true).get();
+      var value = await fireStore
+          .collection(CollectionName.coupon)
+          .where('isVendorOffer', isEqualTo: true)
+          .get();
 
       for (var element in value.docs) {
         CouponModel couponModel = CouponModel.fromJson(element.data());
@@ -2531,7 +3080,10 @@ class FireStoreUtils {
 
   static Future<bool> addCoupon(CouponModel couponModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.coupon).doc(couponModel.id).set(couponModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.coupon)
+          .doc(couponModel.id)
+          .set(couponModel.toJson());
       return true;
     } catch (e) {
       developer.log("addCoupon Error: $e");
@@ -2541,7 +3093,10 @@ class FireStoreUtils {
 
   static Future<bool> addRestaurantOffer(CouponModel couponModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.coupon).doc(couponModel.id).set(couponModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.coupon)
+          .doc(couponModel.id)
+          .set(couponModel.toJson());
       return true;
     } catch (e) {
       developer.log("addRestaurantOffer Error: $e");
@@ -2551,7 +3106,10 @@ class FireStoreUtils {
 
   static Future<bool> updateCoupon(CouponModel couponModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.coupon).doc(couponModel.id).update(couponModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.coupon)
+          .doc(couponModel.id)
+          .update(couponModel.toJson());
       return true;
     } catch (e) {
       developer.log("updateCoupon Error: $e");
@@ -2561,7 +3119,10 @@ class FireStoreUtils {
 
   static Future<bool> updateRestaurantOffer(CouponModel couponModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.coupon).doc(couponModel.id).update(couponModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.coupon)
+          .doc(couponModel.id)
+          .update(couponModel.toJson());
       return true;
     } catch (e) {
       developer.log("updateRestaurantOffer Error: $e");
@@ -2571,7 +3132,10 @@ class FireStoreUtils {
 
   static Future<bool> updateDocument(DocumentsModel documentModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.documents).doc(documentModel.id).update(documentModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.documents)
+          .doc(documentModel.id)
+          .update(documentModel.toJson());
       return true;
     } catch (e) {
       developer.log("updateDocument Error: $e");
@@ -2579,48 +3143,34 @@ class FireStoreUtils {
     }
   }
 
-  static Future<bool?> updateDriverWallet({required String amount, required String userId}) async {
-    try {
-      DriverUserModel? userModel = await getDriverByDriverID(userId);
-      if (userModel != null) {
-        userModel.walletAmount = (double.parse(userModel.walletAmount.toString()) + double.parse(amount)).toString();
-        return await updateDriver(userModel);
-      }
-    } catch (e) {
-      developer.log("updateDriverWallet Error: $e");
-    }
+  /// Wallet mutations must use the idempotent server-side adminCreditWallet callable.
+  static Future<bool?> updateDriverWallet(
+      {required String amount, required String userId}) async {
+    developer.log(
+        'Direct driver wallet updates are disabled; use adminCreditWallet.');
     return false;
   }
 
-  static Future<bool?> updateOwnerWallet({required String amount, required String userId}) async {
-    try {
-      OwnerModel? ownerModel = await getOwnerByOwnerId(userId);
-      if (ownerModel != null) {
-        ownerModel.walletAmount = (double.parse(ownerModel.walletAmount.toString()) + double.parse(amount)).toString();
-        return await updateNewOwner(ownerModel);
-      }
-    } catch (e) {
-      developer.log("updateOwnerWallet Error: $e");
-    }
+  static Future<bool?> updateOwnerWallet(
+      {required String amount, required String userId}) async {
+    developer.log(
+        'Direct owner wallet updates are disabled; use adminCreditWallet.');
     return false;
   }
 
-  static Future<bool?> updateUserWallet({required String amount, required String userId}) async {
-    try {
-      UserModel? userModel = await getCustomerByCustomerID(userId);
-      if (userModel != null) {
-        userModel.walletAmount = (double.parse(userModel.walletAmount.toString()) + double.parse(amount)).toString();
-        return await updateUsers(userModel);
-      }
-    } catch (e) {
-      developer.log("updateOwnerWallet Error: $e");
-    }
+  static Future<bool?> updateUserWallet(
+      {required String amount, required String userId}) async {
+    developer.log(
+        'Direct customer wallet updates are disabled; use an authorized wallet callable.');
     return false;
   }
 
   static Future<bool> updateUsers(UserModel userModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.customer).doc(userModel.id).update(userModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.customer)
+          .doc(userModel.id)
+          .update(userModel.toJson());
       return true;
     } catch (e) {
       developer.log("updateUsers Error: $e");
@@ -2630,7 +3180,10 @@ class FireStoreUtils {
 
   static Future<bool> updateOwner(OwnerModel ownerModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.owner).doc(ownerModel.id).set(ownerModel.toJson(), SetOptions(merge: true));
+      await FirebaseFirestore.instance
+          .collection(CollectionName.owner)
+          .doc(ownerModel.id)
+          .set(ownerModel.toJson(), SetOptions(merge: true));
       return true;
     } catch (e) {
       developer.log("updateOwners Error: $e");
@@ -2640,7 +3193,10 @@ class FireStoreUtils {
 
   static Future<bool> updateItems(ProductModel productModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.product).doc(productModel.id).update(productModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.product)
+          .doc(productModel.id)
+          .update(productModel.toJson());
       return true;
     } catch (e) {
       developer.log("updateItems Error: $e");
@@ -2650,7 +3206,10 @@ class FireStoreUtils {
 
   static Future<bool> updateCategory(CategoryModel map) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.category).doc(map.id).update(map.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.category)
+          .doc(map.id)
+          .update(map.toJson());
       return true;
     } catch (e) {
       developer.log("updateCategory Error: $e");
@@ -2660,7 +3219,10 @@ class FireStoreUtils {
 
   static Future<bool> addBanner(BannerModel bannerModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.banner).doc(bannerModel.id).set(bannerModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.banner)
+          .doc(bannerModel.id)
+          .set(bannerModel.toJson());
       return true;
     } catch (e) {
       developer.log("addBanner Error: $e");
@@ -2670,7 +3232,10 @@ class FireStoreUtils {
 
   static Future<bool> updateBanner(BannerModel bannerModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.banner).doc(bannerModel.id).update(bannerModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.banner)
+          .doc(bannerModel.id)
+          .update(bannerModel.toJson());
       return true;
     } catch (e) {
       developer.log("updateBanner Error: $e");
@@ -2678,12 +3243,19 @@ class FireStoreUtils {
     }
   }
 
-  static Future<List<VendorModel>> getRestaurants(int pageNumber, int pageSize, String searchQuery, String searchType, DateTimeRange? dateTimeRange) async {
+  static Future<List<VendorModel>> getRestaurants(
+      int pageNumber,
+      int pageSize,
+      String searchQuery,
+      String searchType,
+      DateTimeRange? dateTimeRange) async {
     List<VendorModel> restaurantList = [];
     DocumentSnapshot? lastDocument;
 
     try {
-      final collectionRef = FirebaseFirestore.instance.collection(CollectionName.vendors).orderBy('createdAt', descending: true);
+      final collectionRef = FirebaseFirestore.instance
+          .collection(CollectionName.vendors)
+          .orderBy('createdAt', descending: true);
 
       Query query = collectionRef;
 
@@ -2693,11 +3265,14 @@ class FireStoreUtils {
       }
 
       if (dateTimeRange != null) {
-        query = query.where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start).where('createdAt', isLessThanOrEqualTo: dateTimeRange.end);
+        query = query
+            .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start)
+            .where('createdAt', isLessThanOrEqualTo: dateTimeRange.end);
       }
 
       if (pageNumber > 1) {
-        final previousDocs = await query.limit(pageSize * (pageNumber - 1)).get();
+        final previousDocs =
+            await query.limit(pageSize * (pageNumber - 1)).get();
         if (previousDocs.docs.isNotEmpty) {
           lastDocument = previousDocs.docs.last;
         }
@@ -2721,21 +3296,31 @@ class FireStoreUtils {
     return restaurantList;
   }
 
-  static Future<List<OwnerModel>> getOwner(int pageNumber, int pageSize, String searchQuery, String searchType, DateTimeRange? dateTimeRange) async {
+  static Future<List<OwnerModel>> getOwner(
+      int pageNumber,
+      int pageSize,
+      String searchQuery,
+      String searchType,
+      DateTimeRange? dateTimeRange) async {
     List<OwnerModel> ownerList = [];
     DocumentSnapshot? lastDocument;
 
     try {
-      final collection = FirebaseFirestore.instance.collection(CollectionName.owner);
+      final collection =
+          FirebaseFirestore.instance.collection(CollectionName.owner);
       final queryLower = searchQuery.trim().toLowerCase();
 
       Query<Map<String, dynamic>> query;
 
       if (queryLower.isNotEmpty) {
         if (searchType == "email") {
-          query = collection.where("searchEmailKeywords", arrayContains: queryLower).orderBy('createdAt', descending: true);
+          query = collection
+              .where("searchEmailKeywords", arrayContains: queryLower)
+              .orderBy('createdAt', descending: true);
         } else if (searchType == "slug") {
-          query = collection.where("searchNameKeywords", arrayContains: queryLower).orderBy('createdAt', descending: true);
+          query = collection
+              .where("searchNameKeywords", arrayContains: queryLower)
+              .orderBy('createdAt', descending: true);
         } else if (searchType == "phoneNumber") {
           query = collection
               .where("phoneNumber", isGreaterThanOrEqualTo: queryLower)
@@ -2750,17 +3335,20 @@ class FireStoreUtils {
 
       // Pagination
       if (pageNumber > 1) {
-        final previousDocs = await query.limit(pageSize * (pageNumber - 1)).get();
+        final previousDocs =
+            await query.limit(pageSize * (pageNumber - 1)).get();
         if (previousDocs.docs.isNotEmpty) {
           lastDocument = previousDocs.docs.last;
         }
       }
 
-      final finalQuery = lastDocument != null ? query.startAfterDocument(lastDocument) : query;
+      final finalQuery =
+          lastDocument != null ? query.startAfterDocument(lastDocument) : query;
 
       final result = await finalQuery.limit(pageSize).get();
 
-      ownerList = result.docs.map((doc) => OwnerModel.fromJson(doc.data())).toList();
+      ownerList =
+          result.docs.map((doc) => OwnerModel.fromJson(doc.data())).toList();
     } catch (error) {
       log("get Owners  error: $error");
     }
@@ -2770,7 +3358,10 @@ class FireStoreUtils {
 
   static Future<bool> updateNewRestaurant(VendorModel restaurantModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.vendors).doc(restaurantModel.id).update(restaurantModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.vendors)
+          .doc(restaurantModel.id)
+          .update(restaurantModel.toJson());
       return true;
     } catch (e) {
       developer.log("updateRestaurant Error: $e");
@@ -2781,7 +3372,9 @@ class FireStoreUtils {
   static Future<List<BannerModel>> getBanner() async {
     List<BannerModel> bannerModel = [];
     try {
-      QuerySnapshot snap = await FirebaseFirestore.instance.collection(CollectionName.banner).get();
+      QuerySnapshot snap = await FirebaseFirestore.instance
+          .collection(CollectionName.banner)
+          .get();
       for (var document in snap.docs) {
         Map<String, dynamic>? data = document.data() as Map<String, dynamic>?;
         if (data != null) {
@@ -2796,7 +3389,10 @@ class FireStoreUtils {
 
   static Future<bool> addCancellingReason(List<String> reasonList) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.settings).doc("cancelling_reason").set({"reasons": reasonList});
+      await FirebaseFirestore.instance
+          .collection(CollectionName.settings)
+          .doc("cancelling_reason")
+          .set({"reasons": reasonList});
       ShowToastDialog.successToast("Cancellation reason saved.".tr);
       return true;
     } catch (e) {
@@ -2808,7 +3404,10 @@ class FireStoreUtils {
 
   static Future<bool> addDriverCancellingReason(List<String> reasonList) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.settings).doc("driver_reject_reason").set({"reasons": reasonList});
+      await FirebaseFirestore.instance
+          .collection(CollectionName.settings)
+          .doc("driver_reject_reason")
+          .set({"reasons": reasonList});
       ShowToastDialog.successToast("Driver Cancelling Reason Saved...!".tr);
       return true;
     } catch (e) {
@@ -2820,7 +3419,10 @@ class FireStoreUtils {
 
   static Future<bool> addItemTags(List<String> tags) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.settings).doc("item_tags").set({"tags": tags});
+      await FirebaseFirestore.instance
+          .collection(CollectionName.settings)
+          .doc("item_tags")
+          .set({"tags": tags});
       ShowToastDialog.successToast("Item Tag Saved...!".tr);
       return true;
     } catch (e) {
@@ -2833,7 +3435,10 @@ class FireStoreUtils {
   static Future<List<String>> getCancellingReason() async {
     List<String> reasonList = [];
     try {
-      var value = await FirebaseFirestore.instance.collection(CollectionName.settings).doc("cancelling_reason").get();
+      var value = await FirebaseFirestore.instance
+          .collection(CollectionName.settings)
+          .doc("cancelling_reason")
+          .get();
       if (value.exists) {
         List<dynamic> data = value.data()?["reasons"] ?? [];
         reasonList.addAll(data.map((e) => e.toString()));
@@ -2847,7 +3452,10 @@ class FireStoreUtils {
   static Future<List<String>> getDriverCancellingReason() async {
     final List<String> reasonList = [];
     try {
-      var value = await FirebaseFirestore.instance.collection(CollectionName.settings).doc("driver_reject_reason").get();
+      var value = await FirebaseFirestore.instance
+          .collection(CollectionName.settings)
+          .doc("driver_reject_reason")
+          .get();
       if (value.exists) {
         final List<dynamic> data = value.data()?["reasons"] ?? [];
         reasonList.addAll(data.map((element) => element.toString()));
@@ -2861,7 +3469,10 @@ class FireStoreUtils {
   static Future<List<String>> getItemTags() async {
     final List<String> tagsList = [];
     try {
-      var value = await FirebaseFirestore.instance.collection(CollectionName.settings).doc("item_tags").get();
+      var value = await FirebaseFirestore.instance
+          .collection(CollectionName.settings)
+          .doc("item_tags")
+          .get();
       if (value.exists) {
         final List<dynamic> data = value.data()?["tags"] ?? [];
         tagsList.addAll(data.map((element) => element.toString()));
@@ -2887,7 +3498,10 @@ class FireStoreUtils {
 
   static Future<bool> addTax(TaxModel taxModel) async {
     try {
-      await fireStore.collection(CollectionName.countryTax).doc(taxModel.id).set(taxModel.toJson());
+      await fireStore
+          .collection(CollectionName.countryTax)
+          .doc(taxModel.id)
+          .set(taxModel.toJson());
       return true;
     } catch (e) {
       developer.log('Error adding tax: $e');
@@ -2898,7 +3512,10 @@ class FireStoreUtils {
 
   static Future<bool> updateTax(TaxModel taxModel) async {
     try {
-      await fireStore.collection(CollectionName.countryTax).doc(taxModel.id).update(taxModel.toJson());
+      await fireStore
+          .collection(CollectionName.countryTax)
+          .doc(taxModel.id)
+          .update(taxModel.toJson());
       return true;
     } catch (e) {
       developer.log('Error updating tax: $e');
@@ -2909,7 +3526,10 @@ class FireStoreUtils {
 
   static Future<bool> addCategory(CategoryModel categoryModel) async {
     try {
-      await fireStore.collection(CollectionName.category).doc(categoryModel.id).set(categoryModel.toJson());
+      await fireStore
+          .collection(CollectionName.category)
+          .doc(categoryModel.id)
+          .set(categoryModel.toJson());
 
       ShowToastDialog.successToast("Category Saved...!".tr);
       return true;
@@ -2923,9 +3543,13 @@ class FireStoreUtils {
   static Future<List<OrderModel>> getRecentBooking({String? status}) async {
     List<OrderModel> bookingModelList = [];
     try {
-      var querySnapshot = await fireStore.collection(CollectionName.orders).orderBy('createdAt', descending: true).get();
+      var querySnapshot = await fireStore
+          .collection(CollectionName.orders)
+          .orderBy('createdAt', descending: true)
+          .get();
 
-      bookingModelList = querySnapshot.docs.map((e) => OrderModel.fromJson(e.data())).toList();
+      bookingModelList =
+          querySnapshot.docs.map((e) => OrderModel.fromJson(e.data())).toList();
     } catch (error) {
       developer.log('Error in getRecentBooking: $error');
     }
@@ -2938,11 +3562,12 @@ class FireStoreUtils {
       var querySnapshot = await fireStore
           .collection(CollectionName.orders)
           .where('vendorId', isEqualTo: restaurantId)
-          .where('orderStatus', isEqualTo: 'order_complete')
+          .where(_legacyOrderStatusFilter('order_complete'))
           .orderBy('createdAt', descending: true)
           .get();
 
-      bookingModelList = querySnapshot.docs.map((e) => OrderModel.fromJson(e.data())).toList();
+      bookingModelList =
+          querySnapshot.docs.map((e) => OrderModel.fromJson(e.data())).toList();
     } catch (error) {
       developer.log('Error in getCompletedOrder: $error');
     }
@@ -2952,9 +3577,13 @@ class FireStoreUtils {
   static Future<List<CuisineModel>> getCuisineList() async {
     List<CuisineModel> cuisineList = [];
     try {
-      var snapshot = await fireStore.collection(CollectionName.cuisine).where("active", isEqualTo: true).get();
+      var snapshot = await fireStore
+          .collection(CollectionName.cuisine)
+          .where("active", isEqualTo: true)
+          .get();
 
-      cuisineList = snapshot.docs.map((e) => CuisineModel.fromJson(e.data())).toList();
+      cuisineList =
+          snapshot.docs.map((e) => CuisineModel.fromJson(e.data())).toList();
     } catch (error) {
       developer.log('Error in getCuisineList: $error');
     }
@@ -2963,18 +3592,25 @@ class FireStoreUtils {
 
   static Future<List<OwnerModel>> getFreeOwnerList() async {
     try {
-      final snapshot = await fireStore.collection(CollectionName.owner).where('active', isEqualTo: true).get();
+      final snapshot = await fireStore
+          .collection(CollectionName.owner)
+          .where('active', isEqualTo: true)
+          .get();
 
       return snapshot.docs.map((e) => OwnerModel.fromJson(e.data())).toList();
     } catch (e, st) {
-      developer.log('======================>Error in getFreeOwnerList', error: e, stackTrace: st);
+      developer.log('======================>Error in getFreeOwnerList',
+          error: e, stackTrace: st);
       return [];
     }
   }
 
   static Future<bool> addCuisine(CuisineModel cuisineModel) async {
     try {
-      await fireStore.collection(CollectionName.cuisine).doc(cuisineModel.id).set(cuisineModel.toJson());
+      await fireStore
+          .collection(CollectionName.cuisine)
+          .doc(cuisineModel.id)
+          .set(cuisineModel.toJson());
 
       ShowToastDialog.successToast("Cuisine Saved...!".tr);
       return true;
@@ -2988,9 +3624,12 @@ class FireStoreUtils {
   static Future<List<CuisineModel>> getAllCuisine() async {
     List<CuisineModel> cuisineModelList = [];
     try {
-      var snap = await FirebaseFirestore.instance.collection(CollectionName.cuisine).get();
+      var snap = await FirebaseFirestore.instance
+          .collection(CollectionName.cuisine)
+          .get();
 
-      cuisineModelList = snap.docs.map((doc) => CuisineModel.fromJson(doc.data())).toList();
+      cuisineModelList =
+          snap.docs.map((doc) => CuisineModel.fromJson(doc.data())).toList();
     } catch (error) {
       developer.log('Error in getAllCuisine: $error');
     }
@@ -2999,7 +3638,10 @@ class FireStoreUtils {
 
   static Future<bool> updateCuisine(CuisineModel cuisineModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.cuisine).doc(cuisineModel.id).update(cuisineModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.cuisine)
+          .doc(cuisineModel.id)
+          .update(cuisineModel.toJson());
       return true;
     } catch (error) {
       developer.log('Error in updateCuisine: $error');
@@ -3010,9 +3652,12 @@ class FireStoreUtils {
   static Future<List<VendorModel>> getAllRestaurant() async {
     List<VendorModel> restaurantList = [];
     try {
-      var snap = await FirebaseFirestore.instance.collection(CollectionName.vendors).get();
+      var snap = await FirebaseFirestore.instance
+          .collection(CollectionName.vendors)
+          .get();
 
-      restaurantList = snap.docs.map((doc) => VendorModel.fromJson(doc.data())).toList();
+      restaurantList =
+          snap.docs.map((doc) => VendorModel.fromJson(doc.data())).toList();
     } catch (error) {
       developer.log('Error in getAllRestaurant: $error');
     }
@@ -3021,7 +3666,10 @@ class FireStoreUtils {
 
   static Future<bool> addProduct(ProductModel productModel) async {
     try {
-      await fireStore.collection(CollectionName.product).doc(productModel.id).set(productModel.toJson());
+      await fireStore
+          .collection(CollectionName.product)
+          .doc(productModel.id)
+          .set(productModel.toJson());
       ShowToastDialog.successToast("Item Saved...!".tr);
       return true;
     } catch (error) {
@@ -3033,7 +3681,10 @@ class FireStoreUtils {
 
   static Future<bool> addAdminProduct(ProductModel productModel) async {
     try {
-      await fireStore.collection(CollectionName.adminProduct).doc(productModel.id).set(productModel.toJson());
+      await fireStore
+          .collection(CollectionName.adminProduct)
+          .doc(productModel.id)
+          .set(productModel.toJson());
       ShowToastDialog.successToast("Product Saved...!".tr);
       return true;
     } catch (error) {
@@ -3045,7 +3696,10 @@ class FireStoreUtils {
 
   static Future<bool> updateProduct(ProductModel productModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.product).doc(productModel.id).update(productModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.product)
+          .doc(productModel.id)
+          .update(productModel.toJson());
       ShowToastDialog.successToast("Item Updated...!".tr);
       return true;
     } catch (error) {
@@ -3057,7 +3711,10 @@ class FireStoreUtils {
 
   static Future<bool> updateAdminProduct(ProductModel productModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.adminProduct).doc(productModel.id).update(productModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.adminProduct)
+          .doc(productModel.id)
+          .update(productModel.toJson());
       ShowToastDialog.successToast("Product Updated...!".tr);
       return true;
     } catch (error) {
@@ -3067,34 +3724,36 @@ class FireStoreUtils {
     }
   }
 
-  static Future<List<OrderModel>> getAllOrderByDriver(String? status, String? driverId) async {
+  static Future<List<OrderModel>> getAllOrderByDriver(
+      String? status, String? driverId) async {
     try {
       final collection = fireStore.collection(CollectionName.orders);
       Query query = collection.where('driverId', isEqualTo: driverId);
 
       if (status != null && status != 'All') {
-        query = query.where('orderStatus', isEqualTo: status);
+        query = query.where(_legacyOrderStatusFilter(status));
       }
 
-      final querySnapshot = await query.orderBy('createdAt', descending: true).get();
-      return querySnapshot.docs.map((doc) => OrderModel.fromJson(doc.data() as Map<String, dynamic>)).toList();
+      final querySnapshot =
+          await query.orderBy('createdAt', descending: true).get();
+      return querySnapshot.docs
+          .map((doc) => OrderModel.fromJson(doc.data() as Map<String, dynamic>))
+          .toList();
     } catch (error) {
       developer.log('Error in getAllOrderByDriver: $error');
       return [];
     }
   }
 
-  static Future<bool> addWalletTransaction(WalletTransactionModel walletTransactionModel) async {
-    try {
-      await FirebaseFirestore.instance.collection(CollectionName.walletTransaction).doc(walletTransactionModel.id).set(walletTransactionModel.toJson());
-      return true;
-    } catch (error) {
-      developer.log('Error in addWalletTransaction: $error');
-      return false;
-    }
+  static Future<bool> addWalletTransaction(
+      WalletTransactionModel walletTransactionModel) async {
+    developer.log(
+        'Direct wallet ledger writes are disabled; use an authorized wallet callable.');
+    return false;
   }
 
-  static Future<List<WalletTransactionModel>> getWalletTransactionByUserId({required String userId, required String type}) async {
+  static Future<List<WalletTransactionModel>> getWalletTransactionByUserId(
+      {required String userId, required String type}) async {
     List<WalletTransactionModel> transactionList = [];
     await FirebaseFirestore.instance
         .collection(CollectionName.walletTransaction)
@@ -3103,15 +3762,21 @@ class FireStoreUtils {
         .orderBy('createdDate', descending: true)
         .get()
         .then((value) {
-      transactionList = value.docs.map((e) => WalletTransactionModel.fromJson(e.data())).toList();
+      transactionList = value.docs
+          .map((e) => WalletTransactionModel.fromJson(e.data()))
+          .toList();
     });
     return transactionList;
   }
 
-  static Future<List<BankDetailsModel>> getBankDetailsByUserId(String driverId) async {
+  static Future<List<BankDetailsModel>> getBankDetailsByUserId(
+      String driverId) async {
     List<BankDetailsModel> bankDetailsList = [];
     try {
-      final snapshot = await fireStore.collection(CollectionName.bankDetails).where('driverId', isEqualTo: driverId).get();
+      final snapshot = await fireStore
+          .collection(CollectionName.bankDetails)
+          .where('driverId', isEqualTo: driverId)
+          .get();
 
       bankDetailsList = snapshot.docs
           .map((doc) {
@@ -3130,21 +3795,28 @@ class FireStoreUtils {
     return bankDetailsList;
   }
 
-  static Future<List<VendorModel>> getVendorListByOwnerId(String ownerId) async {
+  static Future<List<VendorModel>> getVendorListByOwnerId(
+      String ownerId) async {
     List<VendorModel> vendorList = [];
     await FirebaseFirestore.instance
-        .collection(CollectionName.vendors) // use your actual restaurant collection
+        .collection(
+            CollectionName.vendors) // use your actual restaurant collection
         .where("ownerId", isEqualTo: ownerId)
         .get()
         .then((value) {
-      vendorList = value.docs.map((e) => VendorModel.fromJson(e.data())).toList();
+      vendorList =
+          value.docs.map((e) => VendorModel.fromJson(e.data())).toList();
     });
     return vendorList;
   }
 
-  static Future<bool> addOnboardingScreen(OnboardingScreenModel onboardingModel) async {
+  static Future<bool> addOnboardingScreen(
+      OnboardingScreenModel onboardingModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.onboardingScreen).doc(onboardingModel.id).set(onboardingModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.onboardingScreen)
+          .doc(onboardingModel.id)
+          .set(onboardingModel.toJson());
       return true;
     } catch (e) {
       developer.log("Error in add onboarding: $e");
@@ -3152,9 +3824,13 @@ class FireStoreUtils {
     }
   }
 
-  static Future<bool> updateOnboardingScreen(OnboardingScreenModel onboardingModel) async {
+  static Future<bool> updateOnboardingScreen(
+      OnboardingScreenModel onboardingModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.onboardingScreen).doc(onboardingModel.id).update(onboardingModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.onboardingScreen)
+          .doc(onboardingModel.id)
+          .update(onboardingModel.toJson());
       return true;
     } catch (e) {
       developer.log("Error in update onboarding: $e");
@@ -3165,7 +3841,10 @@ class FireStoreUtils {
   static Future<List<OnboardingScreenModel>> getOnboardingScreen() async {
     List<OnboardingScreenModel> onboardingModel = [];
     try {
-      QuerySnapshot snap = await FirebaseFirestore.instance.collection(CollectionName.onboardingScreen).orderBy("createdAt", descending: true).get();
+      QuerySnapshot snap = await FirebaseFirestore.instance
+          .collection(CollectionName.onboardingScreen)
+          .orderBy("createdAt", descending: true)
+          .get();
       for (var document in snap.docs) {
         Map<String, dynamic>? data = document.data() as Map<String, dynamic>?;
         if (data != null) {
@@ -3181,7 +3860,10 @@ class FireStoreUtils {
   static Future<List<PushNotificationModel>> getNotificationScreen() async {
     List<PushNotificationModel> notificationModel = [];
     try {
-      QuerySnapshot snap = await FirebaseFirestore.instance.collection(CollectionName.notificationFromAdmin).orderBy("createdAt", descending: true).get();
+      QuerySnapshot snap = await FirebaseFirestore.instance
+          .collection(CollectionName.notificationFromAdmin)
+          .orderBy("createdAt", descending: true)
+          .get();
       for (var document in snap.docs) {
         Map<String, dynamic>? data = document.data() as Map<String, dynamic>?;
         if (data != null) {
@@ -3194,9 +3876,13 @@ class FireStoreUtils {
     return notificationModel;
   }
 
-  static Future<bool> addNotificationScreen(PushNotificationModel notificationModel) async {
+  static Future<bool> addNotificationScreen(
+      PushNotificationModel notificationModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.notificationFromAdmin).doc(notificationModel.id).set(notificationModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.notificationFromAdmin)
+          .doc(notificationModel.id)
+          .set(notificationModel.toJson());
       return true;
     } catch (e) {
       developer.log("Error in add notification: $e");
@@ -3205,31 +3891,25 @@ class FireStoreUtils {
   }
 
   static Future<bool> setSMTPSettings(SMTPSettingModel smtpSettingModel) async {
-    try {
-      await FirebaseFirestore.instance.collection(CollectionName.settings).doc("smtp_settings").set(smtpSettingModel.toJson());
-      return true;
-    } catch (error) {
-      log('Error setting SMTP Setting: $error');
-      return false;
-    }
+    ShowToastDialog.errorToast(
+      "Email delivery credentials are server-managed and cannot be saved from this browser."
+          .tr,
+    );
+    return false;
   }
 
   static Future<SMTPSettingModel?> getSMTPSettings() async {
-    try {
-      final doc = await FirebaseFirestore.instance.collection(CollectionName.settings).doc("smtp_settings").get();
-      if (doc.exists && doc.data() != null) {
-        return SMTPSettingModel.fromJson(doc.data()!);
-      }
-      return null;
-    } catch (error) {
-      log("Failed to get SMTP Settings: $error");
-      return null;
-    }
+    // Never fetch SMTP credentials into the Admin Panel browser.
+    return null;
   }
 
-  static Future<bool> setPlatFormFeeSettings(PlatFormFeeSettingModel platFormFeeModel) async {
+  static Future<bool> setPlatFormFeeSettings(
+      PlatFormFeeSettingModel platFormFeeModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.settings).doc("platform_fee_settings").set(platFormFeeModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.settings)
+          .doc("platform_fee_settings")
+          .set(platFormFeeModel.toJson());
       return true;
     } catch (error) {
       log('Error setting platFormFee Setting: $error');
@@ -3239,7 +3919,10 @@ class FireStoreUtils {
 
   static Future<PlatFormFeeSettingModel?> getPlatFormFeeSettings() async {
     try {
-      final doc = await FirebaseFirestore.instance.collection(CollectionName.settings).doc("platform_fee_settings").get();
+      final doc = await FirebaseFirestore.instance
+          .collection(CollectionName.settings)
+          .doc("platform_fee_settings")
+          .get();
       if (doc.exists && doc.data() != null) {
         return PlatFormFeeSettingModel.fromJson(doc.data()!);
       }
@@ -3250,9 +3933,13 @@ class FireStoreUtils {
     }
   }
 
-  static Future<bool> setRewardSetting(RewardSettingModel rewardSettingModel) async {
+  static Future<bool> setRewardSetting(
+      RewardSettingModel rewardSettingModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.settings).doc("reward_setting").set(rewardSettingModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.settings)
+          .doc("reward_setting")
+          .set(rewardSettingModel.toJson());
       return true;
     } catch (error) {
       log('Error setting Reward Setting: $error');
@@ -3262,7 +3949,10 @@ class FireStoreUtils {
 
   static Future<RewardSettingModel?> getRewardSetting() async {
     try {
-      final doc = await FirebaseFirestore.instance.collection(CollectionName.settings).doc("reward_setting").get();
+      final doc = await FirebaseFirestore.instance
+          .collection(CollectionName.settings)
+          .doc("reward_setting")
+          .get();
       if (doc.exists && doc.data() != null) {
         return RewardSettingModel.fromJson(doc.data()!);
       }
@@ -3273,9 +3963,13 @@ class FireStoreUtils {
     }
   }
 
-  static Future<bool> setBatchingSetting(BatchingSettingModel batchingSettingModel) async {
+  static Future<bool> setBatchingSetting(
+      BatchingSettingModel batchingSettingModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.settings).doc("batching_setting").set(batchingSettingModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.settings)
+          .doc("batching_setting")
+          .set(batchingSettingModel.toJson());
       return true;
     } catch (error) {
       log('Error setting Batching Setting: $error');
@@ -3285,7 +3979,10 @@ class FireStoreUtils {
 
   static Future<BatchingSettingModel?> getBatchingSetting() async {
     try {
-      final doc = await FirebaseFirestore.instance.collection(CollectionName.settings).doc("batching_setting").get();
+      final doc = await FirebaseFirestore.instance
+          .collection(CollectionName.settings)
+          .doc("batching_setting")
+          .get();
       if (doc.exists && doc.data() != null) {
         return BatchingSettingModel.fromJson(doc.data()!);
       }
@@ -3297,41 +3994,40 @@ class FireStoreUtils {
   }
 
   static Future<bool> setAiSettings(AISettingModel aiSettingModel) async {
-    try {
-      await FirebaseFirestore.instance.collection(CollectionName.settings).doc("ai_settings").set(aiSettingModel.toJson());
-      return true;
-    } catch (error) {
-      log('Error setting AI Setting: $error');
-      return false;
-    }
+    // A provider API key must never be persisted from this browser client.
+    ShowToastDialog.errorToast(
+      "AI generation is unavailable until a trusted server integration is configured."
+          .tr,
+    );
+    return false;
   }
 
   static Future<AISettingModel?> getAiSettings() async {
-    try {
-      final doc = await FirebaseFirestore.instance.collection(CollectionName.settings).doc("ai_settings").get();
-      if (doc.exists && doc.data() != null) {
-        return AISettingModel.fromJson(doc.data()!);
-      }
-      return null;
-    } catch (error) {
-      log("Failed to get AI Settings: $error");
-      return null;
-    }
+    // Do not fetch AI provider credentials into the Admin Panel browser.
+    return null;
   }
 
   static Future<List<EmailTemplateModel>> getEmailTemplate() async {
     try {
-      final snap = await FirebaseFirestore.instance.collection(CollectionName.emailTemplate).get();
-      return snap.docs.map((doc) => EmailTemplateModel.fromJson(doc.data())).toList();
+      final snap = await FirebaseFirestore.instance
+          .collection(CollectionName.emailTemplate)
+          .get();
+      return snap.docs
+          .map((doc) => EmailTemplateModel.fromJson(doc.data()))
+          .toList();
     } catch (error) {
       log('Error fetching Email Template: $error');
       return [];
     }
   }
 
-  static Future<bool> updateEmailTemplate(EmailTemplateModel templateModel) async {
+  static Future<bool> updateEmailTemplate(
+      EmailTemplateModel templateModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.emailTemplate).doc(templateModel.id).update(templateModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.emailTemplate)
+          .doc(templateModel.id)
+          .update(templateModel.toJson());
       return true;
     } catch (error) {
       log('Error updating Email Template: $error');
@@ -3339,18 +4035,27 @@ class FireStoreUtils {
     }
   }
 
-  static Future<bool?> setNotification(NotificationModel notificationModel) async {
+  static Future<bool?> setNotification(
+      NotificationModel notificationModel) async {
     try {
-      await fireStore.collection(CollectionName.notification).doc(notificationModel.id).set(notificationModel.toJson());
+      await fireStore
+          .collection(CollectionName.notification)
+          .doc(notificationModel.id)
+          .set(notificationModel.toJson());
       return true;
     } catch (e, stack) {
-      developer.log('Error setting notification: $e', error: e, stackTrace: stack);
+      developer.log('Error setting notification: $e',
+          error: e, stackTrace: stack);
       return false;
     }
   }
 
   static Future<bool> addZones(ZoneModel zoneModel) {
-    return FirebaseFirestore.instance.collection(CollectionName.zones).doc(zoneModel.id).set(zoneModel.toJson()).then(
+    return FirebaseFirestore.instance
+        .collection(CollectionName.zones)
+        .doc(zoneModel.id)
+        .set(zoneModel.toJson())
+        .then(
       (value) {
         return true;
       },
@@ -3360,7 +4065,11 @@ class FireStoreUtils {
   }
 
   static Future<bool> updateZone(ZoneModel zoneModel) {
-    return FirebaseFirestore.instance.collection(CollectionName.zones).doc(zoneModel.id).update(zoneModel.toJson()).then(
+    return FirebaseFirestore.instance
+        .collection(CollectionName.zones)
+        .doc(zoneModel.id)
+        .update(zoneModel.toJson())
+        .then(
       (value) {
         return true;
       },
@@ -3385,7 +4094,10 @@ class FireStoreUtils {
   static Future<ZoneModel?> getZoneByZoneId(String bookingId) async {
     ZoneModel? zoneModel;
     try {
-      final doc = await FirebaseFirestore.instance.collection(CollectionName.zones).doc(bookingId).get();
+      final doc = await FirebaseFirestore.instance
+          .collection(CollectionName.zones)
+          .doc(bookingId)
+          .get();
       if (doc.exists) {
         zoneModel = ZoneModel.fromJson(doc.data()!);
       } else {
@@ -3399,7 +4111,9 @@ class FireStoreUtils {
 
   static Future<bool> updateHelpSupport(HelpReasonModel updatedReason) async {
     try {
-      final docRef = FirebaseFirestore.instance.collection(CollectionName.settings).doc("help_support");
+      final docRef = FirebaseFirestore.instance
+          .collection(CollectionName.settings)
+          .doc("help_support");
       final snapshot = await docRef.get();
 
       if (snapshot.exists) {
@@ -3424,7 +4138,10 @@ class FireStoreUtils {
   static Future<List<HelpReasonModel>> getHelpReason() async {
     List<HelpReasonModel> reasonList = [];
     try {
-      var value = await FirebaseFirestore.instance.collection(CollectionName.settings).doc("help_support").get();
+      var value = await FirebaseFirestore.instance
+          .collection(CollectionName.settings)
+          .doc("help_support")
+          .get();
       if (value.exists) {
         List<dynamic> data = value.data()?["reasons"] ?? [];
         for (var e in data) {
@@ -3439,7 +4156,10 @@ class FireStoreUtils {
 
   static Future<bool> addHelpReason(List<HelpReasonModel> reasonList) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.settings).doc("help_support").set({"reasons": reasonList.map((e) => e.toJson()).toList()});
+      await FirebaseFirestore.instance
+          .collection(CollectionName.settings)
+          .doc("help_support")
+          .set({"reasons": reasonList.map((e) => e.toJson()).toList()});
       return true;
     } catch (e) {
       developer.log("add Help Reason Error: $e");
@@ -3449,7 +4169,10 @@ class FireStoreUtils {
 
   static Future<bool> updateEmployee(EmployeeModel employee) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.admin).doc(employee.id).set(employee.toJson(), SetOptions(merge: true));
+      await FirebaseFirestore.instance
+          .collection(CollectionName.admin)
+          .doc(employee.id)
+          .set(employee.toJson(), SetOptions(merge: true));
       return true;
     } catch (e) {
       developer.log("update employee Error: $e");
@@ -3459,7 +4182,10 @@ class FireStoreUtils {
 
   static Future<bool> addRole(RolePermissionModel permissionModel) async {
     try {
-      await fireStore.collection(CollectionName.rolePermissions).doc(permissionModel.id).set(permissionModel.toJson(), SetOptions(merge: true));
+      await fireStore
+          .collection(CollectionName.rolePermissions)
+          .doc(permissionModel.id)
+          .set(permissionModel.toJson(), SetOptions(merge: true));
       return true;
     } catch (e) {
       developer.log('Error adding tax: $e');
@@ -3470,7 +4196,10 @@ class FireStoreUtils {
   static Future<List<RolePermissionModel>> getRole() async {
     List<RolePermissionModel> permissionModel = [];
     try {
-      QuerySnapshot snap = await FirebaseFirestore.instance.collection(CollectionName.rolePermissions).where("isEdit", isEqualTo: true).get();
+      QuerySnapshot snap = await FirebaseFirestore.instance
+          .collection(CollectionName.rolePermissions)
+          .where("isEdit", isEqualTo: true)
+          .get();
       for (var document in snap.docs) {
         Map<String, dynamic>? data = document.data() as Map<String, dynamic>?;
         if (data != null) {
@@ -3486,7 +4215,10 @@ class FireStoreUtils {
   static Future<EmployeeModel?> getAllEmployee() async {
     EmployeeModel? employeeModel;
     try {
-      var value = await FirebaseFirestore.instance.collection(CollectionName.admin).doc(FireStoreUtils.getCurrentUid()).get();
+      var value = await FirebaseFirestore.instance
+          .collection(CollectionName.admin)
+          .doc(FireStoreUtils.getCurrentUid())
+          .get();
       if (value.exists) {
         Constant.employeeModel = EmployeeModel.fromJson(value.data()!);
         employeeModel = EmployeeModel.fromJson(value.data()!);
@@ -3498,7 +4230,9 @@ class FireStoreUtils {
   }
 
   static Future<int> countEmployees() async {
-    final Query<Map<String, dynamic>> userList = FirebaseFirestore.instance.collection(CollectionName.admin).where('roleId', isNotEqualTo: Constant.adminRoleId);
+    final Query<Map<String, dynamic>> userList = FirebaseFirestore.instance
+        .collection(CollectionName.admin)
+        .where('roleId', isNotEqualTo: Constant.adminRoleId);
     AggregateQuerySnapshot query = await userList.count().get();
     Constant.employeesLength = query.count ?? 0;
     return query.count ?? 0;
@@ -3507,7 +4241,10 @@ class FireStoreUtils {
   static Future<bool> addEmployee(EmployeeModel employee) async {
     bool isUpdate = false;
     try {
-      await fireStore.collection(CollectionName.admin).doc(employee.id).set(employee.toJson());
+      await fireStore
+          .collection(CollectionName.admin)
+          .doc(employee.id)
+          .set(employee.toJson());
       isUpdate = true;
     } catch (e, stack) {
       developer.log("Failed to add employee", error: e, stackTrace: stack);
@@ -3515,17 +4252,22 @@ class FireStoreUtils {
     return isUpdate;
   }
 
-  static Future<EmployeeModel?> getEmployeeByEmployeeId(String employeeId) async {
+  static Future<EmployeeModel?> getEmployeeByEmployeeId(
+      String employeeId) async {
     EmployeeModel? employeeModel;
     try {
-      var value = await FirebaseFirestore.instance.collection(CollectionName.admin).doc(employeeId).get();
+      var value = await FirebaseFirestore.instance
+          .collection(CollectionName.admin)
+          .doc(employeeId)
+          .get();
       if (value.exists) {
         employeeModel = EmployeeModel.fromJson(value.data()!);
       } else {
         employeeModel = EmployeeModel(firstName: "Unknown Employee");
       }
     } catch (e, stack) {
-      developer.log("Error fetching Employee by id", error: e, stackTrace: stack);
+      developer.log("Error fetching Employee by id",
+          error: e, stackTrace: stack);
     }
     return employeeModel;
   }
@@ -3533,33 +4275,48 @@ class FireStoreUtils {
   static Future<RolePermissionModel?> getRoleByRoleId(String employeeId) async {
     RolePermissionModel? employeeModel;
     try {
-      var value = await FirebaseFirestore.instance.collection(CollectionName.rolePermissions).doc(employeeId).get();
+      var value = await FirebaseFirestore.instance
+          .collection(CollectionName.rolePermissions)
+          .doc(employeeId)
+          .get();
       if (value.exists) {
         employeeModel = RolePermissionModel.fromJson(value.data()!);
       } else {
         employeeModel = RolePermissionModel();
       }
     } catch (e, stack) {
-      developer.log("Error fetching Employee by id", error: e, stackTrace: stack);
+      developer.log("Error fetching Employee by id",
+          error: e, stackTrace: stack);
     }
     return employeeModel;
   }
 
-  static Future<List<EmployeeModel>> getEmployees(int pageNumber, int pageSize, String searchQuery, String searchType, DateTimeRange? dateTimeRange) async {
+  static Future<List<EmployeeModel>> getEmployees(
+      int pageNumber,
+      int pageSize,
+      String searchQuery,
+      String searchType,
+      DateTimeRange? dateTimeRange) async {
     List<EmployeeModel> userList = [];
     DocumentSnapshot? lastDocument;
 
     try {
-      final collection = FirebaseFirestore.instance.collection(CollectionName.admin).where('roleId', isNotEqualTo: Constant.adminRoleId);
+      final collection = FirebaseFirestore.instance
+          .collection(CollectionName.admin)
+          .where('roleId', isNotEqualTo: Constant.adminRoleId);
       final queryLower = searchQuery.trim().toLowerCase();
 
       Query<Map<String, dynamic>> query;
 
       if (queryLower.isNotEmpty) {
         if (searchType == "email") {
-          query = collection.where("searchEmailKeywords", arrayContains: queryLower).orderBy('createdAt', descending: true);
+          query = collection
+              .where("searchEmailKeywords", arrayContains: queryLower)
+              .orderBy('createdAt', descending: true);
         } else if (searchType == "slug") {
-          query = collection.where("searchNameKeywords", arrayContains: queryLower).orderBy('createdAt', descending: true);
+          query = collection
+              .where("searchNameKeywords", arrayContains: queryLower)
+              .orderBy('createdAt', descending: true);
         } else if (searchType == "phoneNumber") {
           query = collection
               .where("phoneNumber", isGreaterThanOrEqualTo: queryLower)
@@ -3574,17 +4331,20 @@ class FireStoreUtils {
 
       // Pagination
       if (pageNumber > 1) {
-        final previousDocs = await query.limit(pageSize * (pageNumber - 1)).get();
+        final previousDocs =
+            await query.limit(pageSize * (pageNumber - 1)).get();
         if (previousDocs.docs.isNotEmpty) {
           lastDocument = previousDocs.docs.last;
         }
       }
 
-      final finalQuery = lastDocument != null ? query.startAfterDocument(lastDocument) : query;
+      final finalQuery =
+          lastDocument != null ? query.startAfterDocument(lastDocument) : query;
 
       final result = await finalQuery.limit(pageSize).get();
 
-      userList = result.docs.map((doc) => EmployeeModel.fromJson(doc.data())).toList();
+      userList =
+          result.docs.map((doc) => EmployeeModel.fromJson(doc.data())).toList();
     } catch (error) {
       log("get Employee error: $error");
     }
@@ -3592,15 +4352,20 @@ class FireStoreUtils {
     return userList;
   }
 
-  static Future<int> countSearchEmployee(String searchQuery, String searchType) async {
+  static Future<int> countSearchEmployee(
+      String searchQuery, String searchType) async {
     final queryLower = searchQuery.trim().toLowerCase();
 
     Query<Map<String, dynamic>> userList;
 
     if (searchType == "email") {
-      userList = FirebaseFirestore.instance.collection(CollectionName.admin).where("searchEmailKeywords", arrayContains: queryLower);
+      userList = FirebaseFirestore.instance
+          .collection(CollectionName.admin)
+          .where("searchEmailKeywords", arrayContains: queryLower);
     } else if (searchType == "slug") {
-      userList = FirebaseFirestore.instance.collection(CollectionName.admin).where("searchNameKeywords", arrayContains: queryLower);
+      userList = FirebaseFirestore.instance
+          .collection(CollectionName.admin)
+          .where("searchNameKeywords", arrayContains: queryLower);
     } else if (searchType == "phoneNumber") {
       userList = FirebaseFirestore.instance
           .collection(CollectionName.admin)
@@ -3618,7 +4383,10 @@ class FireStoreUtils {
 
   static Future<bool> updateTicket(HelpSupportModel helpSupportModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.helpSupportChat).doc(helpSupportModel.id).update(helpSupportModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.helpSupportChat)
+          .doc(helpSupportModel.id)
+          .update(helpSupportModel.toJson());
       ShowToastDialog.successToast("Ticket Update successful.".tr);
       return true;
     } catch (e) {
@@ -3631,7 +4399,10 @@ class FireStoreUtils {
     HelpSupportModel? support;
 
     try {
-      var value = await FirebaseFirestore.instance.collection(CollectionName.helpSupportChat).doc(id).get();
+      var value = await FirebaseFirestore.instance
+          .collection(CollectionName.helpSupportChat)
+          .doc(id)
+          .get();
       if (value.exists) {
         support = HelpSupportModel.fromJson(value.data()!);
       } else {
@@ -3646,14 +4417,18 @@ class FireStoreUtils {
   static Future<WithdrawModel?> getWithdrawRequestById(String id) async {
     WithdrawModel? withdraw;
     try {
-      var value = await FirebaseFirestore.instance.collection(CollectionName.withDrawHistory).doc(id).get();
+      var value = await FirebaseFirestore.instance
+          .collection(CollectionName.withDrawHistory)
+          .doc(id)
+          .get();
       if (value.exists) {
         withdraw = WithdrawModel.fromJson(value.data()!);
       } else {
         log("No Withdraw Request Found for $id");
       }
     } catch (e, stack) {
-      developer.log("Error fetching Withdraw Request  by id", error: e, stackTrace: stack);
+      developer.log("Error fetching Withdraw Request  by id",
+          error: e, stackTrace: stack);
     }
     return withdraw;
   }
@@ -3661,11 +4436,17 @@ class FireStoreUtils {
   static Future<List<NotificationModel>> getNotificationList() async {
     List<NotificationModel> onboardingModel = [];
     try {
-      await fireStore.collection(CollectionName.notification).where('employeeId', isEqualTo: FireStoreUtils.getCurrentUid()).orderBy('createdAt', descending: true).get().then(
+      await fireStore
+          .collection(CollectionName.notification)
+          .where('employeeId', isEqualTo: FireStoreUtils.getCurrentUid())
+          .orderBy('createdAt', descending: true)
+          .get()
+          .then(
         (value) {
           log("Notification Count: ${value.docs.length}");
           for (var document in value.docs) {
-            Map<String, dynamic>? data = document.data() as Map<String, dynamic>?;
+            Map<String, dynamic>? data =
+                document.data() as Map<String, dynamic>?;
             if (data != null) {
               onboardingModel.add(NotificationModel.fromJson(data));
               log("Notification: ${NotificationModel.fromJson(data).title}");
@@ -3679,30 +4460,76 @@ class FireStoreUtils {
     return onboardingModel;
   }
 
-  static Future<bool?> setWalletTransaction(WalletTransactionModel walletTransactionModel) async {
+  static Future<String?> adminCreditWallet({
+    required String recipientId,
+    required String recipientType,
+    required int amountMinor,
+    required String reason,
+    required String idempotencyKey,
+  }) async {
     try {
-      await fireStore.collection(CollectionName.walletTransaction).doc(walletTransactionModel.id).set(walletTransactionModel.toJson());
+      final result = await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('adminCreditWallet')
+          .call<Map<String, dynamic>>({
+        'recipientId': recipientId,
+        'recipientType': recipientType,
+        'amountMinor': amountMinor,
+        'reason': reason,
+        'idempotencyKey': idempotencyKey,
+      });
+      final transactionId = result.data['transactionId'];
+      return transactionId is String && transactionId.isNotEmpty
+          ? transactionId
+          : null;
+    } catch (error, stack) {
+      developer.log('Error crediting wallet through adminCreditWallet',
+          error: error, stackTrace: stack);
+      return null;
+    }
+  }
+
+  static Future<bool?> setWalletTransaction(
+      WalletTransactionModel walletTransactionModel) async {
+    developer.log(
+        'Direct wallet ledger writes are disabled; use an authorized wallet callable.');
+    return false;
+  }
+
+  static Future<bool> assignOrderDriver(
+      {required String orderId, required String driverId}) async {
+    final safeOrderId = orderId.trim();
+    final safeDriverId = driverId.trim();
+    if (safeOrderId.isEmpty || safeDriverId.isEmpty) return false;
+
+    try {
+      await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('transitionOrder')
+          .call(<String, dynamic>{
+        'orderId': safeOrderId,
+        'action': 'assign_driver',
+        'driverId': safeDriverId,
+        'idempotencyKey': Constant.getUuid(),
+      });
       return true;
-    } catch (e, stack) {
-      developer.log('Error setting wallet transaction: $e', error: e, stackTrace: stack);
+    } catch (error, stack) {
+      developer.log('Error assigning order driver through transitionOrder',
+          error: error, stackTrace: stack);
       return false;
     }
   }
 
+  /// Admin order state changes other than assignment are deliberately not
+  /// issued from the client. Restaurant, driver, and customer lifecycle actions
+  /// must be performed by their owning actors through the callable flow.
   static Future<bool> updateOrder(OrderModel bookingModel) async {
-    bool isUpdate = false;
-
-    try {
-      await fireStore.collection(CollectionName.orders).doc(bookingModel.id).update(bookingModel.toJson());
-      isUpdate = true;
-    } catch (error, stack) {
-      developer.log("Error in updateOrder", error: error, stackTrace: stack);
-      isUpdate = false;
-    }
-    return isUpdate;
+    developer.log(
+      'Admin direct order update skipped for ${bookingModel.id}; use an authorized lifecycle action.',
+    );
+    return false;
   }
 
-  static Future<bool?> updateOwnerWalletDebited({required String amount, required String ownerID}) async {
+  static Future<bool?> updateOwnerWalletDebited(
+      {required String amount, required String ownerID}) async {
     bool isAdded = false;
 
     try {
@@ -3711,23 +4538,29 @@ class FireStoreUtils {
       if (ownerProfile != null) {
         OwnerModel ownerModel = ownerProfile;
 
-        double currentAmount = double.tryParse(ownerModel.walletAmount.toString()) ?? 0.0;
+        double currentAmount =
+            double.tryParse(ownerModel.walletAmount.toString()) ?? 0.0;
         double debitAmount = double.tryParse(amount) ?? 0.0;
         ownerModel.walletAmount = (currentAmount - debitAmount).toString();
 
         isAdded = await FireStoreUtils.updateOwner(ownerModel);
       }
     } catch (e, stack) {
-      developer.log("Error in updateOwnerWalletDebited", error: e, stackTrace: stack);
+      developer.log("Error in updateOwnerWalletDebited",
+          error: e, stackTrace: stack);
       isAdded = false;
     }
 
     return isAdded;
   }
 
-  static Future<bool> addSubscriptionPlan(SubscriptionPlanModel subscriptionModel) async {
+  static Future<bool> addSubscriptionPlan(
+      SubscriptionPlanModel subscriptionModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.subscriptionPlans).doc(subscriptionModel.id).set(subscriptionModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.subscriptionPlans)
+          .doc(subscriptionModel.id)
+          .set(subscriptionModel.toJson());
       return true;
     } catch (e) {
       developer.log("Error in add Subscription plan: $e");
@@ -3735,9 +4568,13 @@ class FireStoreUtils {
     }
   }
 
-  static Future<bool> updateSubscriptionPlan(SubscriptionPlanModel subscriptionModel) async {
+  static Future<bool> updateSubscriptionPlan(
+      SubscriptionPlanModel subscriptionModel) async {
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.subscriptionPlans).doc(subscriptionModel.id).update(subscriptionModel.toJson());
+      await FirebaseFirestore.instance
+          .collection(CollectionName.subscriptionPlans)
+          .doc(subscriptionModel.id)
+          .update(subscriptionModel.toJson());
       return true;
     } catch (e) {
       developer.log("Error in update Subscription plan: $e");
@@ -3747,8 +4584,13 @@ class FireStoreUtils {
 
   static Future<List<SubscriptionPlanModel>> getSubscription() async {
     try {
-      final snap = await FirebaseFirestore.instance.collection(CollectionName.subscriptionPlans).orderBy('createdAt', descending: false).get();
-      return snap.docs.map((doc) => SubscriptionPlanModel.fromJson(doc.data())).toList();
+      final snap = await FirebaseFirestore.instance
+          .collection(CollectionName.subscriptionPlans)
+          .orderBy('createdAt', descending: false)
+          .get();
+      return snap.docs
+          .map((doc) => SubscriptionPlanModel.fromJson(doc.data()))
+          .toList();
     } catch (error) {
       log('Error fetching subscriptions Plans: $error');
       return [];
@@ -3757,9 +4599,13 @@ class FireStoreUtils {
 
   static Future<void> disableSelfDeliveryInSubscriptions() async {
     try {
-      QuerySnapshot snapshot = await FirebaseFirestore.instance.collection(CollectionName.subscriptionPlans).where("isSelfDelivery", isEqualTo: true).get();
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection(CollectionName.subscriptionPlans)
+          .where("isSelfDelivery", isEqualTo: true)
+          .get();
       for (var doc in snapshot.docs) {
-        SubscriptionPlanModel subscription = SubscriptionPlanModel.fromJson(doc.data() as Map<String, dynamic>);
+        SubscriptionPlanModel subscription =
+            SubscriptionPlanModel.fromJson(doc.data() as Map<String, dynamic>);
         subscription.isSelfDelivery = false;
         await updateSubscriptionPlan(subscription);
       }
@@ -3770,9 +4616,13 @@ class FireStoreUtils {
 
   static Future<void> disableAdminCommissionInSubscriptions() async {
     try {
-      QuerySnapshot snapshot = await FirebaseFirestore.instance.collection(CollectionName.subscriptionPlans).where("isAdminCommissionDeduct", isEqualTo: true).get();
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection(CollectionName.subscriptionPlans)
+          .where("isAdminCommissionDeduct", isEqualTo: true)
+          .get();
       for (var doc in snapshot.docs) {
-        SubscriptionPlanModel subscription = SubscriptionPlanModel.fromJson(doc.data() as Map<String, dynamic>);
+        SubscriptionPlanModel subscription =
+            SubscriptionPlanModel.fromJson(doc.data() as Map<String, dynamic>);
         subscription.isAdminCommissionDeduct = false;
         await updateSubscriptionPlan(subscription);
       }
@@ -3786,7 +4636,8 @@ class FireStoreUtils {
   /// resulting list client-side (the per-owner history is small enough
   /// that one round-trip + in-memory paging is simpler than the cursor
   /// approach `getSubscriptionHistory` uses for the global view).
-  static Future<List<SubscriptionHistoryModel>> getSubscriptionHistoryByOwnerId(String ownerId) async {
+  static Future<List<SubscriptionHistoryModel>> getSubscriptionHistoryByOwnerId(
+      String ownerId) async {
     final List<SubscriptionHistoryModel> list = [];
     try {
       final snap = await fireStore
@@ -3803,7 +4654,11 @@ class FireStoreUtils {
     return list;
   }
 
-  static Future<List<SubscriptionHistoryModel>> getSubscriptionHistory(String ownerId, int pageNumber, int pageSize, DateTimeRange? dateTimeRange) async {
+  static Future<List<SubscriptionHistoryModel>> getSubscriptionHistory(
+      String ownerId,
+      int pageNumber,
+      int pageSize,
+      DateTimeRange? dateTimeRange) async {
     List<SubscriptionHistoryModel> subscriptionHistoryList = [];
     try {
       if (ownerId == '' || ownerId == 'All') {
@@ -3811,7 +4666,9 @@ class FireStoreUtils {
         if (pageNumber > 1) {
           var documents = await fireStore
               .collection(CollectionName.subscriptionHistory)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .limit(pageSize * (pageNumber - 1))
               .get();
@@ -3822,14 +4679,17 @@ class FireStoreUtils {
         if (lastDocument != null) {
           await fireStore
               .collection(CollectionName.subscriptionHistory)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .startAfterDocument(lastDocument)
               .limit(pageSize)
               .get()
               .then((value) {
             for (var element in value.docs) {
-              SubscriptionHistoryModel subscriptionModel = SubscriptionHistoryModel.fromJson(element.data());
+              SubscriptionHistoryModel subscriptionModel =
+                  SubscriptionHistoryModel.fromJson(element.data());
               subscriptionHistoryList.add(subscriptionModel);
             }
           }).catchError((error) {
@@ -3838,13 +4698,16 @@ class FireStoreUtils {
         } else {
           await fireStore
               .collection(CollectionName.subscriptionHistory)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .limit(pageSize)
               .get()
               .then((value) {
             for (var element in value.docs) {
-              SubscriptionHistoryModel subscriptionModel = SubscriptionHistoryModel.fromJson(element.data());
+              SubscriptionHistoryModel subscriptionModel =
+                  SubscriptionHistoryModel.fromJson(element.data());
               subscriptionHistoryList.add(subscriptionModel);
             }
           }).catchError((error) {
@@ -3857,7 +4720,9 @@ class FireStoreUtils {
           var documents = await fireStore
               .collection(CollectionName.subscriptionHistory)
               .where('ownerId', isEqualTo: ownerId)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .limit(pageSize * (pageNumber - 1))
               .get();
@@ -3869,14 +4734,17 @@ class FireStoreUtils {
           await fireStore
               .collection(CollectionName.subscriptionHistory)
               .where('ownerId', isEqualTo: ownerId)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .startAfterDocument(lastDocument)
               .limit(pageSize)
               .get()
               .then((value) {
             for (var element in value.docs) {
-              SubscriptionHistoryModel subscriptionModel = SubscriptionHistoryModel.fromJson(element.data());
+              SubscriptionHistoryModel subscriptionModel =
+                  SubscriptionHistoryModel.fromJson(element.data());
               subscriptionHistoryList.add(subscriptionModel);
             }
           }).catchError((error) {
@@ -3886,13 +4754,16 @@ class FireStoreUtils {
           await fireStore
               .collection(CollectionName.subscriptionHistory)
               .where('ownerId', isEqualTo: ownerId)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .limit(pageSize)
               .get()
               .then((value) {
             for (var element in value.docs) {
-              SubscriptionHistoryModel subscriptionModel = SubscriptionHistoryModel.fromJson(element.data());
+              SubscriptionHistoryModel subscriptionModel =
+                  SubscriptionHistoryModel.fromJson(element.data());
               subscriptionHistoryList.add(subscriptionModel);
             }
           }).catchError((error) {
@@ -3904,7 +4775,9 @@ class FireStoreUtils {
         if (pageNumber > 1) {
           var documents = await fireStore
               .collection(CollectionName.subscriptionHistory)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .limit(pageSize * (pageNumber - 1))
               .get();
@@ -3915,14 +4788,17 @@ class FireStoreUtils {
         if (lastDocument != null) {
           await fireStore
               .collection(CollectionName.subscriptionHistory)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .startAfterDocument(lastDocument)
               .limit(pageSize)
               .get()
               .then((value) {
             for (var element in value.docs) {
-              SubscriptionHistoryModel subscriptionModel = SubscriptionHistoryModel.fromJson(element.data());
+              SubscriptionHistoryModel subscriptionModel =
+                  SubscriptionHistoryModel.fromJson(element.data());
               subscriptionHistoryList.add(subscriptionModel);
             }
           }).catchError((error) {
@@ -3931,13 +4807,16 @@ class FireStoreUtils {
         } else {
           await fireStore
               .collection(CollectionName.subscriptionHistory)
-              .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange!.start, isLessThanOrEqualTo: dateTimeRange.end)
+              .where('createdAt',
+                  isGreaterThanOrEqualTo: dateTimeRange!.start,
+                  isLessThanOrEqualTo: dateTimeRange.end)
               .orderBy('createdAt', descending: true)
               .limit(pageSize)
               .get()
               .then((value) {
             for (var element in value.docs) {
-              SubscriptionHistoryModel subscriptionModel = SubscriptionHistoryModel.fromJson(element.data());
+              SubscriptionHistoryModel subscriptionModel =
+                  SubscriptionHistoryModel.fromJson(element.data());
               subscriptionHistoryList.add(subscriptionModel);
             }
           }).catchError((error) {
@@ -3951,12 +4830,16 @@ class FireStoreUtils {
     return subscriptionHistoryList;
   }
 
-  static Future<int> countSubscriptionPlan(String? ownerId, DateTimeRange? dateTimeRange) async {
+  static Future<int> countSubscriptionPlan(
+      String? ownerId, DateTimeRange? dateTimeRange) async {
     try {
-      Query<Map<String, dynamic>> query = FirebaseFirestore.instance.collection(CollectionName.subscriptionHistory);
+      Query<Map<String, dynamic>> query = FirebaseFirestore.instance
+          .collection(CollectionName.subscriptionHistory);
 
       if (dateTimeRange != null) {
-        query = query.where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start, isLessThan: dateTimeRange.end);
+        query = query.where('createdAt',
+            isGreaterThanOrEqualTo: dateTimeRange.start,
+            isLessThan: dateTimeRange.end);
       }
       if (ownerId != null && ownerId != '' && ownerId != 'All') {
         query = query.where('ownerId', isEqualTo: ownerId);
@@ -3987,13 +4870,17 @@ class FireStoreUtils {
       }
 
       if (selectTimeStatus != 'All' && dateTimeRange != null) {
-        query = query.where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start).where('createdAt', isLessThanOrEqualTo: dateTimeRange.end);
+        query = query
+            .where('createdAt', isGreaterThanOrEqualTo: dateTimeRange.start)
+            .where('createdAt', isLessThanOrEqualTo: dateTimeRange.end);
       }
 
       query = query.orderBy('createdAt', descending: true);
       QuerySnapshot querySnapshot = await query.get();
       for (var element in querySnapshot.docs) {
-        SubscriptionHistoryModel subScriptionModel = SubscriptionHistoryModel.fromJson(element.data() as Map<String, dynamic>);
+        SubscriptionHistoryModel subScriptionModel =
+            SubscriptionHistoryModel.fromJson(
+                element.data() as Map<String, dynamic>);
         subscriptionHistoryList.add(subScriptionModel);
       }
     } catch (error) {
@@ -4003,11 +4890,38 @@ class FireStoreUtils {
     return subscriptionHistoryList;
   }
 
-  static Future<List<DriverUserModel>?> getDriverByVendorId(String? vendorId) async {
+  static Future<List<DriverUserModel>?>
+      getAvailableSelfDeliveryDriversByVendorId(String? vendorId) async {
+    if (vendorId == null || vendorId.trim().isEmpty) return <DriverUserModel>[];
+    try {
+      final snapshot = await fireStore
+          .collection(CollectionName.driver)
+          .where('vendorId', isEqualTo: vendorId)
+          .where('active', isEqualTo: true)
+          .where('isVerified', isEqualTo: true)
+          .where('isOnline', isEqualTo: true)
+          .where('status', isEqualTo: 'free')
+          .get();
+      return snapshot.docs
+          .map((doc) => DriverUserModel.fromJson(doc.data()))
+          .toList();
+    } catch (error, stack) {
+      developer.log('Error loading available self-delivery drivers',
+          error: error, stackTrace: stack);
+      return <DriverUserModel>[];
+    }
+  }
+
+  static Future<List<DriverUserModel>?> getDriverByVendorId(
+      String? vendorId) async {
     List<DriverUserModel> driverList = <DriverUserModel>[];
     try {
-      final querySnapshot =
-          await fireStore.collection(CollectionName.driver).where("vendorId", isEqualTo: vendorId).where("isVerified", isEqualTo: true).where("isOnline", isEqualTo: true).get();
+      final querySnapshot = await fireStore
+          .collection(CollectionName.driver)
+          .where("vendorId", isEqualTo: vendorId)
+          .where("isVerified", isEqualTo: true)
+          .where("isOnline", isEqualTo: true)
+          .get();
 
       for (var element in querySnapshot.docs) {
         DriverUserModel driverModel = DriverUserModel.fromJson(element.data());
@@ -4022,20 +4936,27 @@ class FireStoreUtils {
 
   static Future<List<ZoneModel>> getZoneList() async {
     try {
-      final snapshot = await fireStore.collection(CollectionName.zones).where("status", isEqualTo: true).get();
+      final snapshot = await fireStore
+          .collection(CollectionName.zones)
+          .where("status", isEqualTo: true)
+          .get();
       List<ZoneModel> zones = snapshot.docs.map((doc) {
         return ZoneModel.fromJson(doc.data());
       }).toList();
       return zones;
     } catch (error, stackTrace) {
-      developer.log("Error fetching zones", error: error, stackTrace: stackTrace);
+      developer.log("Error fetching zones",
+          error: error, stackTrace: stackTrace);
       return [];
     }
   }
 
   static Future<ZoneModel?> getZoneByZoneID(String zoneId) async {
     try {
-      var value = await FirebaseFirestore.instance.collection(CollectionName.zones).doc(zoneId).get();
+      var value = await FirebaseFirestore.instance
+          .collection(CollectionName.zones)
+          .doc(zoneId)
+          .get();
       if (value.exists) {
         return ZoneModel.fromJson(value.data()!);
       }

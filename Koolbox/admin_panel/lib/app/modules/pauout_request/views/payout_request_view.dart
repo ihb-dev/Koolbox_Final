@@ -1,11 +1,12 @@
 // ignore_for_file: deprecated_member_use, depend_on_referenced_packages, use_build_context_synchronously
 
+import 'dart:developer' as developer;
+
 import 'package:admin_panel/app/components/custom_button.dart';
 import 'package:admin_panel/app/components/custom_text_form_field.dart';
 import 'package:admin_panel/app/components/dialog_box.dart';
 import 'package:admin_panel/app/components/menu_widget.dart';
 import 'package:admin_panel/app/constant/constants.dart';
-import 'package:admin_panel/app/constant/send_notification.dart';
 import 'package:admin_panel/app/constant/show_toast.dart';
 import 'package:admin_panel/app/models/driver_user_model.dart';
 import 'package:admin_panel/app/models/owner_model.dart';
@@ -23,7 +24,6 @@ import 'package:admin_panel/widget/screen_header_card.dart';
 import 'package:admin_panel/widget/section_card.dart';
 import 'package:admin_panel/widget/text_widget.dart';
 import 'package:admin_panel/widget/web_pagination.dart';
-import 'package:cloud_firestore/cloud_firestore.dart' hide Constant;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
@@ -1587,110 +1587,27 @@ class PayoutRequestDialog extends StatelessWidget {
                   try {
                     Constant.waitingLoader();
                     payoutRequest.paymentStatus = controller.userSelectedPaymentStatus.value;
-                    payoutRequest.adminNote = controller.adminNoteController.value.text;
-                    payoutRequest.paymentId = controller.paymentIdController.value.text;
-                    payoutRequest.paymentDate = Timestamp.now();
-                    if (controller.userSelectedPaymentStatus.value == "Rejected") {
-                      if (controller.adminNoteController.value.text.isEmpty || controller.adminNoteController.value.text == "") {
-                        Get.back();
-                        return ShowToastDialog.errorToast("Please Enter Rejected Note".tr);
-                      }
-                      // Navigator.pop(context);
-                      await FireStoreUtils.updatePayoutRequest(payoutRequest);
-                      controller.getPayoutRequest();
-
-                      if (payoutRequest.type == Constant.restaurant) {
-                        OwnerModel? ownerModel = await FireStoreUtils.getOwnerByOwnerId(payoutRequest.ownerId.toString());
-                        Map<String, dynamic> payLoad = <String, dynamic>{
-                          "orderId": payoutRequest.id.toString(),
-                          'ownerId': ownerModel!.id.toString(),
-                          'senderId': FireStoreUtils.getCurrentUid(),
-                          'type': 'withdraw',
-                          'userType': Constant.restaurant
-                        };
-
-                        if (ownerModel.fcmToken != null && ownerModel.fcmToken!.isNotEmpty) {
-                          await SendNotification.sendOneNotification(
-                              isSaveNotification: true,
-                              isNewOrder: false,
-                              token: ownerModel.fcmToken.toString(),
-                              title: "Withdraw Request Rejected",
-                              body: "Your Withdraw request has been rejected by Admin. Reason: ${controller.adminNoteController.value.text}",
-                              payload: payLoad);
-                        }
-                      } else if (payoutRequest.type == Constant.driver) {
-                        DriverUserModel? driver = await FireStoreUtils.getDriverByDriverID(payoutRequest.driverId.toString());
-                        Map<String, dynamic> payLoad = <String, dynamic>{
-                          "orderId": payoutRequest.id.toString(),
-                          'driverId': driver!.driverId.toString(),
-                          'senderId': FireStoreUtils.getCurrentUid(),
-                          'type': 'withdraw',
-                          'userType': Constant.driver
-                        };
-
-                        if (driver.fcmToken != null && driver.fcmToken!.isNotEmpty) {
-                          await SendNotification.sendOneNotification(
-                              isSaveNotification: true,
-                              isNewOrder: false,
-                              token: driver.fcmToken.toString(),
-                              title: "Withdraw Request Rejected",
-                              body: "Your Withdraw request has been rejected by Admin. Reason: ${controller.adminNoteController.value.text}",
-                              payload: payLoad);
-                        }
-                      }
+                    payoutRequest.adminNote = controller.adminNoteController.value.text.trim();
+                    payoutRequest.paymentId = controller.paymentIdController.value.text.trim();
+                    if (payoutRequest.paymentStatus == "Rejected" && payoutRequest.adminNote!.isEmpty) {
                       Get.back();
-                      Navigator.pop(context);
+                      ShowToastDialog.errorToast("Please Enter Rejected Note".tr);
                       return;
                     }
-                    // Navigator.pop(context);
-                    await FireStoreUtils.updatePayoutRequest(payoutRequest);
-                    controller.getPayoutRequest();
 
-                    if (payoutRequest.type == Constant.restaurant) {
-                      OwnerModel? ownerModel = await FireStoreUtils.getOwnerByOwnerId(payoutRequest.ownerId.toString());
-                      Map<String, dynamic> payLoad = <String, dynamic>{
-                        "orderId": payoutRequest.id.toString(),
-                        'ownerId': ownerModel!.id.toString(),
-                        'senderId': FireStoreUtils.getCurrentUid(),
-                        'type': 'withdraw',
-                        'userType': Constant.restaurant
-                      };
-
-                      if (ownerModel.fcmToken != null && ownerModel.fcmToken!.isNotEmpty) {
-                        await SendNotification.sendOneNotification(
-                            isSaveNotification: true,
-                            isNewOrder: false,
-                            token: ownerModel.fcmToken.toString(),
-                            title: "Withdraw Request Approved",
-                            body: "Your Withdraw request has been approved successfully.",
-                            payload: payLoad);
-                      }
-                    } else if (payoutRequest.type == Constant.driver) {
-                      DriverUserModel? driver = await FireStoreUtils.getDriverByDriverID(payoutRequest.driverId.toString());
-                      Map<String, dynamic> payLoad = <String, dynamic>{
-                        "orderId": payoutRequest.id.toString(),
-                        'driverId': driver!.driverId.toString(),
-                        'senderId': FireStoreUtils.getCurrentUid(),
-                        'type': 'withdraw',
-                        'userType': Constant.driver
-                      };
-
-                      if (driver.fcmToken != null && driver.fcmToken!.isNotEmpty) {
-                        await SendNotification.sendOneNotification(
-                            isSaveNotification: true,
-                            isNewOrder: false,
-                            token: driver.fcmToken.toString(),
-                            title: "Withdraw Request Approved",
-                            body: "Your Withdraw request has been approved successfully.",
-                            payload: payLoad);
-                      }
+                    final updated = await FireStoreUtils.updatePayoutRequest(payoutRequest);
+                    if (!updated) {
+                      Get.back();
+                      ShowToastDialog.errorToast("Payout status could not be saved. Refresh and try again.".tr);
+                      return;
                     }
+                    await controller.getPayoutRequest();
                     Get.back();
                     Navigator.pop(context);
-                  } catch (e) {
+                  } catch (error, stack) {
                     Get.back();
                     ShowToastDialog.errorToast("Something went wrong".tr);
-                    print("Save payout error => $e");
+                    developer.log('Save payout request failed', error: error, stackTrace: stack);
                   }
                 }
               },

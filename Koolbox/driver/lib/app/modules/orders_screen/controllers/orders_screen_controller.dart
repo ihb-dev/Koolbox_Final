@@ -7,7 +7,6 @@ import 'package:driver/app/models/customer_user_model.dart';
 import 'package:driver/app/models/driver_user_model.dart';
 import 'package:driver/app/models/order_model.dart';
 import 'package:driver/app/models/owner_model.dart';
-import 'package:driver/app/models/reject_driver_reason_model.dart';
 import 'package:driver/app/models/vendor_model.dart';
 import 'package:driver/app/modules/home_screen/views/widget/reject_order.dart';
 import 'package:driver/app/widget/global_widgets.dart';
@@ -31,10 +30,17 @@ class OrdersScreenController extends GetxController {
   RxList<OrderModel> orderCompletedList = <OrderModel>[].obs;
   RxList<OrderModel> rejectOrderListList = <OrderModel>[].obs;
 
-  RxList<String> rejectOrderList = <String>['Vehicle issues', 'Emergency situations', 'Busy Schedule', 'Unsafe Location', 'Long Distance'].obs;
+  RxList<String> rejectOrderList = <String>[
+    'Vehicle issues',
+    'Emergency situations',
+    'Busy Schedule',
+    'Unsafe Location',
+    'Long Distance'
+  ].obs;
   RxString selectedRejectOrderReason = "".obs;
   RxString initialTab = "".obs;
-  Rx<TextEditingController> otherRejectReasonController = TextEditingController().obs;
+  Rx<TextEditingController> otherRejectReasonController =
+      TextEditingController().obs;
 
   Rx<DriverUserModel> driverUserModel = DriverUserModel().obs;
   Rx<OrderModel> orderModel = OrderModel().obs;
@@ -81,24 +87,37 @@ class OrdersScreenController extends GetxController {
   Future<void> getDriver() async {
     try {
       isLoading.value = true;
-      orderCompletedList.value = (await FireStoreUtils.getCompletedOrder()) ?? [];
-      rejectOrderListList.value = (await FireStoreUtils.getRejectsOrder()) ?? [];
+      orderCompletedList.value =
+          (await FireStoreUtils.getCompletedOrder()) ?? [];
+      rejectOrderListList.value =
+          (await FireStoreUtils.getRejectsOrder()) ?? [];
 
       _driverSub?.cancel();
 
-      _driverSub = FireStoreUtils.fireStore.collection(CollectionName.driver).doc(FireStoreUtils.getCurrentUid()).snapshots().listen((event) async {
+      _driverSub = FireStoreUtils.fireStore
+          .collection(CollectionName.driver)
+          .doc(FireStoreUtils.getCurrentUid())
+          .snapshots()
+          .listen((event) async {
         try {
           if (event.exists) {
             driverUserModel.value = DriverUserModel.fromJson(event.data()!);
-            Constant.isDriverOnline.value = driverUserModel.value.isOnline ?? false;
+            Constant.isDriverOnline.value =
+                driverUserModel.value.isOnline ?? false;
             Constant.driverUserModel = driverUserModel.value;
 
-            if (driverUserModel.value.activeOrderIds != null && driverUserModel.value.activeOrderIds!.isNotEmpty) {
-              final currentOrderId = driverUserModel.value.activeOrderIds!.first.toString();
+            if (driverUserModel.value.activeOrderIds != null &&
+                driverUserModel.value.activeOrderIds!.isNotEmpty) {
+              final currentOrderId =
+                  driverUserModel.value.activeOrderIds!.first.toString();
 
               _orderSub?.cancel();
 
-              _orderSub = FireStoreUtils.fireStore.collection(CollectionName.orders).doc(currentOrderId).snapshots().listen((orderEvent) {
+              _orderSub = FireStoreUtils.fireStore
+                  .collection(CollectionName.orders)
+                  .doc(currentOrderId)
+                  .snapshots()
+                  .listen((orderEvent) {
                 try {
                   if (orderEvent.exists) {
                     orderModel.value = OrderModel.fromJson(orderEvent.data()!);
@@ -111,7 +130,8 @@ class OrdersScreenController extends GetxController {
                     orderModel.value = OrderModel();
                   }
                 } catch (e, stack) {
-                  developer.log("Error in getDriver", error: e, stackTrace: stack);
+                  developer.log("Error in getDriver",
+                      error: e, stackTrace: stack);
                 } finally {
                   isLoading.value = false;
                   update();
@@ -142,23 +162,32 @@ class OrdersScreenController extends GetxController {
     selectedTags.value = "Completed";
   }
 
-  Future<void> restaurantAndCustomerData(String restaurantID, String customerUserID) async {
+  Future<void> restaurantAndCustomerData(
+      String restaurantID, String customerUserID) async {
     try {
-      restaurantModel.value = (await FireStoreUtils.getRestaurant(restaurantID))!;
-      customerModel.value = (await FireStoreUtils.getCustomerUserData(customerUserID))!;
+      restaurantModel.value =
+          (await FireStoreUtils.getRestaurant(restaurantID))!;
+      customerModel.value =
+          (await FireStoreUtils.getCustomerUserData(customerUserID))!;
 
-      final owner = await FireStoreUtils.getOwnerProfile(restaurantModel.value.ownerId.toString());
+      final owner = await FireStoreUtils.getOwnerProfile(
+          restaurantModel.value.ownerId.toString());
       if (owner != null) {
         ownerModel.value = owner;
       }
     } catch (e, stack) {
-      developer.log("Error in restaurantAndCustomerData", error: e, stackTrace: stack);
+      developer.log("Error in restaurantAndCustomerData",
+          error: e, stackTrace: stack);
     } finally {
       isRestaurantDataLoading.value = false;
     }
   }
 
-  StatefulBuilder rejectOrderBottomSheet(BuildContext context, OrdersScreenController controller, DarkThemeProvider themeChange, OrderModel bookingModel) {
+  StatefulBuilder rejectOrderBottomSheet(
+      BuildContext context,
+      OrdersScreenController controller,
+      DarkThemeProvider themeChange,
+      OrderModel bookingModel) {
     return StatefulBuilder(
       builder: (context, setState) {
         return SizedBox(
@@ -177,7 +206,9 @@ class OrdersScreenController extends GetxController {
                         margin: EdgeInsets.only(top: 20),
                         width: 72,
                         height: 8,
-                        decoration: BoxDecoration(color: AppThemeData.grey400, borderRadius: BorderRadius.circular(100)),
+                        decoration: BoxDecoration(
+                            color: AppThemeData.grey400,
+                            borderRadius: BorderRadius.circular(100)),
                       ),
                     ),
                     spaceH(height: 20),
@@ -198,19 +229,26 @@ class OrdersScreenController extends GetxController {
                       itemCount: controller.rejectOrderList.length,
                       itemBuilder: (context, index) {
                         return Obx(() => RadioGroup<String>(
-                              groupValue: controller.selectedRejectOrderReason.value,
+                              groupValue:
+                                  controller.selectedRejectOrderReason.value,
                               onChanged: (value) {
-                                controller.selectedRejectOrderReason.value = value!;
-                                controller.otherRejectReasonController.value.text = '';
+                                controller.selectedRejectOrderReason.value =
+                                    value!;
+                                controller.otherRejectReasonController.value
+                                    .text = '';
                               },
                               child: RadioListTile(
                                 value: controller.rejectOrderList[index],
-                                controlAffinity: ListTileControlAffinity.trailing,
+                                controlAffinity:
+                                    ListTileControlAffinity.trailing,
                                 contentPadding: EdgeInsets.zero,
                                 activeColor: AppThemeData.primary300,
-                                title: TextCustom(title:
-                                  controller.rejectOrderList[index].toString(),
-                                  color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack,
+                                title: TextCustom(
+                                  title: controller.rejectOrderList[index]
+                                      .toString(),
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.primaryWhite
+                                      : AppThemeData.primaryBlack,
                                   fontSize: 16,
                                   fontWeight: FontWeight.w400,
                                   fontFamily: FontFamily.regular,
@@ -229,9 +267,11 @@ class OrdersScreenController extends GetxController {
                         controlAffinity: ListTileControlAffinity.trailing,
                         contentPadding: EdgeInsets.zero,
                         activeColor: AppThemeData.primary300,
-                        title: TextCustom(title:
-                          "Other Reason".tr,
-                          color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack,
+                        title: TextCustom(
+                          title: "Other Reason".tr,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.primaryWhite
+                              : AppThemeData.primaryBlack,
                           fontSize: 16,
                           fontWeight: FontWeight.w400,
                           fontFamily: FontFamily.regular,
@@ -239,12 +279,16 @@ class OrdersScreenController extends GetxController {
                         ),
                       ),
                     ),
-                    if (controller.selectedRejectOrderReason.value == "Other Reason")
+                    if (controller.selectedRejectOrderReason.value ==
+                        "Other Reason")
                       TextFieldWidget(
                         title: "Enter other reason".tr,
                         hintText: "Enter other reason".tr,
-                        validator: (value) => value != null && value.isNotEmpty ? null : 'This field required'.tr,
-                        controller: controller.otherRejectReasonController.value,
+                        validator: (value) => value != null && value.isNotEmpty
+                            ? null
+                            : 'This field required'.tr,
+                        controller:
+                            controller.otherRejectReasonController.value,
                         onPress: () {},
                       ),
                     spaceH(height: 54),
@@ -254,8 +298,12 @@ class OrdersScreenController extends GetxController {
                         RoundShapeButton(
                             size: Size(173, ScreenSize.height(6, context)),
                             title: "Keep order".tr,
-                            buttonColor: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey200,
-                            buttonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey500 : AppThemeData.grey500,
+                            buttonColor: themeChange.isDarkTheme()
+                                ? AppThemeData.grey200
+                                : AppThemeData.grey200,
+                            buttonTextColor: themeChange.isDarkTheme()
+                                ? AppThemeData.grey500
+                                : AppThemeData.grey500,
                             onTap: () {
                               Navigator.pop(context);
                             }),
@@ -264,34 +312,42 @@ class OrdersScreenController extends GetxController {
                             title: "Reject order".tr,
                             buttonColor: AppThemeData.primary300,
                             buttonTextColor: AppThemeData.primaryWhite,
-                            onTap: () {
-                              if (controller.selectedRejectOrderReason.value == '') {
-                                return ShowToastDialog.showToast("Select Reject order reason".tr);
+                            onTap: () async {
+                              if (controller.selectedRejectOrderReason.value ==
+                                  '') {
+                                return ShowToastDialog.showToast(
+                                    "Select Reject order reason".tr);
                               }
-                              if (controller.selectedRejectOrderReason.value == 'Other Reason' && controller.otherRejectReasonController.value.text == '') {
-                                return ShowToastDialog.showToast("Enter Reject order reason".tr);
-                              }
-
-                              bookingModel.rejectedDriverReason ??= [];
-
-                              if (controller.selectedRejectOrderReason.value == 'Other Reason') {
-                                RejectDriverReasonModel rejectedOrderModel =
-                                    RejectDriverReasonModel(reason: controller.otherRejectReasonController.value.text, driverId: FireStoreUtils.getCurrentUid());
-                                bookingModel.rejectedDriverReason!.add(rejectedOrderModel);
-                              } else {
-                                bookingModel.rejectedDriverReason!
-                                    .add(RejectDriverReasonModel(reason: controller.selectedRejectOrderReason.value, driverId: FireStoreUtils.getCurrentUid()));
+                              if (controller.selectedRejectOrderReason.value ==
+                                      'Other Reason' &&
+                                  controller
+                                      .otherRejectReasonController.value.text
+                                      .trim()
+                                      .isEmpty) {
+                                return ShowToastDialog.showToast(
+                                    "Enter Reject order reason".tr);
                               }
 
-                              bookingModel.driverId = "";
-                              bookingModel.orderStatus = OrderStatus.driverRejected;
-                              bookingModel.rejectedDriverIds!.add(FireStoreUtils.getCurrentUid());
-                              driverUserModel.value.activeOrderIds = (driverUserModel.value.activeOrderIds ?? []).where((id) => id != bookingModel.id).toList();
-                              if (driverUserModel.value.activeOrderIds!.isEmpty) {
-                                driverUserModel.value.status = 'free';
+                              final reason = controller
+                                          .selectedRejectOrderReason.value ==
+                                      'Other Reason'
+                                  ? controller
+                                      .otherRejectReasonController.value.text
+                                      .trim()
+                                  : controller.selectedRejectOrderReason.value;
+                              bookingModel.orderStatus =
+                                  OrderStatus.driverRejected;
+                              ShowToastDialog.showLoader("Please Wait..".tr);
+                              final rejected = await FireStoreUtils.updateOrder(
+                                  bookingModel,
+                                  reason: reason);
+                              ShowToastDialog.closeLoader();
+                              if (!rejected) {
+                                ShowToastDialog.showToast(
+                                    "Could not reject this order. Refresh and try again."
+                                        .tr);
+                                return;
                               }
-                              FireStoreUtils.updateOrder(bookingModel);
-                              FireStoreUtils.updateDriverUser(driverUserModel.value);
                               Get.offAll(() => RejectOrderView());
                             }),
                       ],
@@ -342,7 +398,10 @@ class OrdersScreenController extends GetxController {
 
   Future<void> autoRejectAssignedOrder(String orderId) async {
     try {
-      final orderDoc = await FireStoreUtils.fireStore.collection(CollectionName.orders).doc(orderId).get();
+      final orderDoc = await FireStoreUtils.fireStore
+          .collection(CollectionName.orders)
+          .doc(orderId)
+          .get();
       if (!orderDoc.exists) return;
       final order = OrderModel.fromJson(orderDoc.data()!);
       if (order.driverId != FireStoreUtils.getCurrentUid()) return;
@@ -360,7 +419,8 @@ class OrdersScreenController extends GetxController {
       orderModel.value = OrderModel();
       update();
     } catch (e, stack) {
-      developer.log("Error in autoRejectAssignedOrder", error: e, stackTrace: stack);
+      developer.log("Error in autoRejectAssignedOrder",
+          error: e, stackTrace: stack);
     }
   }
 
@@ -371,7 +431,9 @@ class OrdersScreenController extends GetxController {
       if (remainingSeconds.value <= 1) {
         t.cancel();
         stopTimer();
-        if (driverUserModel.value.vendorId != null && driverUserModel.value.vendorId!.isNotEmpty) autoRejectAssignedOrder(orderId);
+        if (driverUserModel.value.vendorId != null &&
+            driverUserModel.value.vendorId!.isNotEmpty)
+          autoRejectAssignedOrder(orderId);
       } else {
         remainingSeconds.value--;
       }

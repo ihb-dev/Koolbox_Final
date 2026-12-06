@@ -41,16 +41,22 @@ class SelectOpeningHoursWidget extends GetView<AddRestaurantScreenController> {
                       title: "Select Opening Hours".tr,
                       fontSize: 28,
                       maxLine: 2,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey100
+                          : AppThemeData.grey1000,
                       fontFamily: FontFamily.bold,
                     ),
                     spaceH(height: 2),
                     TextCustom(
                       textAlign: TextAlign.start,
-                      title: "Choose the days and times your restaurant is open for business.".tr,
+                      title:
+                          "Choose the days and times your restaurant is open for business."
+                              .tr,
                       fontSize: 16,
                       maxLine: 2,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey400
+                          : AppThemeData.grey600,
                       fontFamily: FontFamily.regular,
                     ),
                     spaceH(height: 32),
@@ -73,8 +79,10 @@ class SelectOpeningHoursWidget extends GetView<AddRestaurantScreenController> {
                                       height: 26,
                                       child: FittedBox(
                                         child: CupertinoSwitch(
-                                          activeTrackColor: AppThemeData.primary300,
-                                          value: controller.daySwitches[index].value,
+                                          activeTrackColor:
+                                              AppThemeData.primary300,
+                                          value: controller
+                                              .daySwitches[index].value,
                                           onChanged: (value) {
                                             controller.toggleDaySwitch(index);
                                           },
@@ -89,26 +97,36 @@ class SelectOpeningHoursWidget extends GetView<AddRestaurantScreenController> {
                                     Expanded(
                                       child: GestureDetector(
                                         onTap: () {
-                                          if (controller.daySwitches[index].value) {
+                                          if (controller
+                                              .daySwitches[index].value) {
                                             controller.selectOpeningHour(index);
                                           } else {
-                                            ShowToastDialog.toast("Please on the switch for pick time".tr);
+                                            ShowToastDialog.toast(
+                                                "Please on the switch for pick time"
+                                                    .tr);
                                           }
                                         },
                                         child: TextFieldWidget(
-                                          validator: (value) => controller.daySwitches[index].value
-                                              ? (value != null && value.isNotEmpty)
+                                          validator: (value) => controller
+                                                  .daySwitches[index].value
+                                              ? (value != null &&
+                                                      value.isNotEmpty)
                                                   ? null
                                                   : "This field required".tr
                                               : null,
                                           title: "Opening Hours".tr,
                                           hintText: "00:00",
                                           enable: false,
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
-                                          controller: controller.openingHoursController[index],
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey900
+                                              : AppThemeData.grey100,
+                                          controller: controller
+                                              .openingHoursController[index],
                                           suffix: SvgPicture.asset(
                                             "assets/icons/ic_clock.svg",
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey600
+                                                : AppThemeData.grey400,
                                           ),
                                           onPress: () {},
                                         ),
@@ -119,26 +137,36 @@ class SelectOpeningHoursWidget extends GetView<AddRestaurantScreenController> {
                                     Expanded(
                                       child: GestureDetector(
                                         onTap: () {
-                                          if (controller.daySwitches[index].value) {
+                                          if (controller
+                                              .daySwitches[index].value) {
                                             controller.selectClosingHour(index);
                                           } else {
-                                            ShowToastDialog.toast("Please on the switch for pick time".tr);
+                                            ShowToastDialog.toast(
+                                                "Please on the switch for pick time"
+                                                    .tr);
                                           }
                                         },
                                         child: TextFieldWidget(
-                                          validator: (value) => controller.daySwitches[index].value
-                                              ? (value != null && value.isNotEmpty)
+                                          validator: (value) => controller
+                                                  .daySwitches[index].value
+                                              ? (value != null &&
+                                                      value.isNotEmpty)
                                                   ? null
                                                   : "This field required".tr
                                               : null,
                                           title: "Closing Hours".tr,
                                           hintText: "00:00",
                                           enable: false,
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
-                                          controller: controller.closingHoursController[index],
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey900
+                                              : AppThemeData.grey100,
+                                          controller: controller
+                                              .closingHoursController[index],
                                           suffix: SvgPicture.asset(
                                             "assets/icons/ic_clock.svg",
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey600
+                                                : AppThemeData.grey400,
                                           ),
                                           onPress: () {},
                                         ),
@@ -147,7 +175,10 @@ class SelectOpeningHoursWidget extends GetView<AddRestaurantScreenController> {
                                   ],
                                 )),
                             spaceH(),
-                            Divider(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400),
+                            Divider(
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey600
+                                    : AppThemeData.grey400),
                             spaceH(),
                           ],
                         );
@@ -163,13 +194,22 @@ class SelectOpeningHoursWidget extends GetView<AddRestaurantScreenController> {
             child: Obx(() {
               return RoundShapeButton(
                 title: "Next".tr,
-                buttonColor: controller.isAllOpeningHoursSelected.value ? AppThemeData.primary300 : (themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.grey200),
-                buttonTextColor: controller.isAllOpeningHoursSelected.value ? AppThemeData.grey50 : AppThemeData.grey500,
+                buttonColor: controller.isAllOpeningHoursSelected.value
+                    ? AppThemeData.primary300
+                    : (themeChange.isDarkTheme()
+                        ? AppThemeData.grey800
+                        : AppThemeData.grey200),
+                buttonTextColor: controller.isAllOpeningHoursSelected.value
+                    ? AppThemeData.grey50
+                    : AppThemeData.grey500,
                 onTap: () async {
-                  if (controller.selectOpeningHoursFormKey.currentState!.validate()) {
+                  if (controller.selectOpeningHoursFormKey.currentState!
+                      .validate()) {
                     controller.validateOpeningHours();
                     if (!controller.isAllOpeningHoursSelected.value) {
-                      ShowToastDialog.toast("Please select at least one valid opening and closing hour.".tr);
+                      ShowToastDialog.toast(
+                          "Please select at least one valid opening and closing hour."
+                              .tr);
                       return;
                     }
                     await controller.openingHoursEntries();

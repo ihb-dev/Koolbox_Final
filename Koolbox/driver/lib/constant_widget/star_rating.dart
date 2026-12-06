@@ -8,7 +8,12 @@ class StarRating extends StatelessWidget {
   final RatingChangeCallback onRatingChanged;
   final Color color;
 
-  const StarRating({super.key, this.starCount = 5, this.rating = .0, required this.onRatingChanged, required this.color});
+  const StarRating(
+      {super.key,
+      this.starCount = 5,
+      this.rating = .0,
+      required this.onRatingChanged,
+      required this.color});
 
   Widget buildStar(BuildContext context, int index) {
     Icon icon;
@@ -18,8 +23,7 @@ class StarRating extends StatelessWidget {
         color: color,
         size: 14,
       );
-    }
-    else if (index > rating - 1 && index < rating) {
+    } else if (index > rating - 1 && index < rating) {
       icon = Icon(
         Icons.star_half,
         color: color,
@@ -40,6 +44,8 @@ class StarRating extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(children: List.generate(starCount, (index) => buildStar(context, index)));
+    return Row(
+        children:
+            List.generate(starCount, (index) => buildStar(context, index)));
   }
 }

@@ -1,4 +1,4 @@
-class  BankDetailsModel {
+class BankDetailsModel {
   String? id;
   String? customerId;
   String? holderName;

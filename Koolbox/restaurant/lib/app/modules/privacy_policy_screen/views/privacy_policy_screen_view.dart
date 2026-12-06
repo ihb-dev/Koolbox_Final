@@ -25,12 +25,15 @@ class PrivacyPolicyScreenView extends GetView {
       decoration: BoxDecoration(
           gradient: LinearGradient(
               stops: const [0.1, 0.3],
-              colors: themeChange.isDarkTheme() ? [const Color(0xff1C1C22), const Color(0xff1C1C22)] : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
+              colors: themeChange.isDarkTheme()
+                  ? [const Color(0xff1C1C22), const Color(0xff1C1C22)]
+                  : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter)),
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: UiInterface.customAppBar(context, themeChange, title, backgroundColor: Colors.transparent),
+        appBar: UiInterface.customAppBar(context, themeChange, title,
+            backgroundColor: Colors.transparent),
         body: SingleChildScrollView(
           child: Center(
             child: Padding(

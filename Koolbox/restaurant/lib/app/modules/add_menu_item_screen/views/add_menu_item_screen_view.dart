@@ -34,7 +34,9 @@ class AddMenuItemsScreenView extends GetView<AddMenuItemsScreenController> {
           decoration: BoxDecoration(
               gradient: LinearGradient(
                   stops: const [0.1, 0.3],
-                  colors: themeChange.isDarkTheme() ? [const Color(0xff1C1C22), const Color(0xff1C1C22)] : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
+                  colors: themeChange.isDarkTheme()
+                      ? [const Color(0xff1C1C22), const Color(0xff1C1C22)]
+                      : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter)),
           child: Scaffold(
@@ -61,14 +63,19 @@ class AddMenuItemsScreenView extends GetView<AddMenuItemsScreenController> {
                   child: Container(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey900
+                          : AppThemeData.grey100,
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.only(left: 10, right: 12, top: 10, bottom: 10),
+                      padding: const EdgeInsets.only(
+                          left: 10, right: 12, top: 10, bottom: 10),
                       child: Icon(
                         Icons.arrow_back_ios_rounded,
                         size: 20,
-                        color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey100
+                            : AppThemeData.grey900,
                       ),
                     ),
                   ),
@@ -96,7 +103,13 @@ class AddMenuItemsScreenView extends GetView<AddMenuItemsScreenController> {
                 ? Center(child: Constant.loader())
                 : IndexedStack(
                     index: controller.currentStep.value,
-                    children: [ItemDetailWidget(), PriceDetailWidget(), AddonsDetailWidget(), VariationDetailWidget(), SelectTagWidget()],
+                    children: [
+                      ItemDetailWidget(),
+                      PriceDetailWidget(),
+                      AddonsDetailWidget(),
+                      VariationDetailWidget(),
+                      SelectTagWidget()
+                    ],
                   ),
           ),
         );

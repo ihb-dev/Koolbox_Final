@@ -51,6 +51,19 @@ import 'package:latlong2/latlong.dart';
 class Constant {
   static UserModel? userModel;
   static CurrencyModel? currencyModel;
+
+  /// The configured currency label, preferring its display symbol and falling
+  /// back to its ISO code. Null means no active, displayable currency exists.
+  static String? get currencySymbolOrCode {
+    final symbol = currencyModel?.symbol?.trim();
+    if (symbol != null && symbol.isNotEmpty) return symbol;
+    final code = currencyModel?.code?.trim();
+    if (code != null && code.isNotEmpty) return code;
+    return null;
+  }
+
+  /// Safe label for UI controls that expect a non-null prefix.
+  static String get currencyDisplaySymbol => currencySymbolOrCode ?? '—';
   static PlatFormFeeSettingModel? platFormFeeSetting;
   static RewardSettingModel? rewardSetting;
   static AdminCommission? adminCommissionDriver;
@@ -514,19 +527,16 @@ class Constant {
   }
 
   static String amountShow({required String? amount}) {
-    try {
-      if (Constant.currencyModel!.symbolAtRight == true) {
-        return "${double.parse(amount.toString()).toStringAsFixed(Constant.currencyModel!.decimalDigits!)} ${Constant.currencyModel!.symbol.toString()}";
-      } else {
-        return "${Constant.currencyModel!.symbol.toString()}${double.parse(amount.toString()).toStringAsFixed(Constant.currencyModel!.decimalDigits!)}";
-      }
-    } catch (e) {
-      developer.log(
-        'Error formatting amount: ',
-        error: e,
-      );
-      return "${Constant.currencyModel!.symbol.toString()}0.00";
-    }
+    final value = double.tryParse(amount?.trim() ?? '');
+    final currencyLabel = Constant.currencySymbolOrCode;
+    if (value == null || !value.isFinite || currencyLabel == null) return 'N/A';
+
+    final digits =
+        (Constant.currencyModel?.decimalDigits ?? 2).clamp(0, 4).toInt();
+    final formatted = value.toStringAsFixed(digits);
+    return Constant.currencyModel?.symbolAtRight == true
+        ? '$formatted $currencyLabel'
+        : '$currencyLabel $formatted';
   }
 
   static double calculateTax({String? amount, TaxModel? taxModel}) {
@@ -621,7 +631,8 @@ class Constant {
           deliveryTip;
 
       return double.parse(
-        finalAmount.toStringAsFixed(Constant.currencyModel!.decimalDigits!),
+        finalAmount.toStringAsFixed(
+            (Constant.currencyModel?.decimalDigits ?? 2).clamp(0, 4).toInt()),
       );
     } catch (e) {
       developer.log(
@@ -638,13 +649,17 @@ class Constant {
       if (productModel.discountType == "Fixed") {
         discountedPrice.value = (double.parse(productModel.price.toString()) -
                 double.parse(productModel.discount.toString()))
-            .toStringAsFixed(Constant.currencyModel!.decimalDigits!);
+            .toStringAsFixed((Constant.currencyModel?.decimalDigits ?? 2)
+                .clamp(0, 4)
+                .toInt());
       } else {
         discountedPrice.value = (double.parse(productModel.price.toString()) -
                 (double.parse(productModel.discount.toString()) *
                     double.parse(productModel.price.toString()) /
                     100))
-            .toStringAsFixed(Constant.currencyModel!.decimalDigits!);
+            .toStringAsFixed((Constant.currencyModel?.decimalDigits ?? 2)
+                .clamp(0, 4)
+                .toInt());
       }
       return double.parse(discountedPrice.value);
     } catch (e) {
@@ -1173,7 +1188,8 @@ class Constant {
       final data = jsonDecode(response.body);
       final routes = data['routes'] as List?;
       if (routes != null && routes.isNotEmpty) {
-        final routeCoordinates = routes.first['geometry']['coordinates'] as List;
+        final routeCoordinates =
+            routes.first['geometry']['coordinates'] as List;
         return routeCoordinates
             .map<LatLng>((point) => LatLng(point[1], point[0]))
             .toList();

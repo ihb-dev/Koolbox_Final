@@ -46,22 +46,28 @@ class UploadBankDetailsWidget extends GetView<SignupScreenController> {
                             Expanded(
                               child: RoundShapeButton(
                                 title: "Next".tr,
-                                buttonColor: controller.isSecondButtonEnabled.value
-                                    ? AppThemeData.primary300
-                                    : themeChange.isDarkTheme()
-                                        ? AppThemeData.grey800
-                                        : AppThemeData.grey200,
-                                buttonTextColor: controller.isSecondButtonEnabled.value
-                                    ? themeChange.isDarkTheme()
-                                        ? AppThemeData.grey1000
-                                        : AppThemeData.grey50
-                                    : AppThemeData.grey500,
+                                buttonColor:
+                                    controller.isSecondButtonEnabled.value
+                                        ? AppThemeData.primary300
+                                        : themeChange.isDarkTheme()
+                                            ? AppThemeData.grey800
+                                            : AppThemeData.grey200,
+                                buttonTextColor:
+                                    controller.isSecondButtonEnabled.value
+                                        ? themeChange.isDarkTheme()
+                                            ? AppThemeData.grey1000
+                                            : AppThemeData.grey50
+                                        : AppThemeData.grey500,
                                 onTap: () {
-                                  if (controller.uploadBankDetailsFormKey.currentState!.validate()) {
+                                  if (controller
+                                      .uploadBankDetailsFormKey.currentState!
+                                      .validate()) {
                                     // Get.to(EnterEmailScreenView());
                                     controller.nextStep();
                                   } else {
-                                    ShowToastDialog.showToast("Please provide correct and complete information".tr);
+                                    ShowToastDialog.showToast(
+                                        "Please provide correct and complete information"
+                                            .tr);
                                   }
                                 },
                                 size: Size(358, ScreenSize.height(6, context)),
@@ -95,15 +101,21 @@ class UploadBankDetailsWidget extends GetView<SignupScreenController> {
             maxLine: 2,
             textAlign: TextAlign.start,
             fontFamily: FontFamily.bold,
-            color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+            color: themeChange.isDarkTheme()
+                ? AppThemeData.grey100
+                : AppThemeData.grey1000,
           ),
           TextCustom(
-            title: "Please provide your bank account information to enable secure payments for your deliveries.".tr,
+            title:
+                "Please provide your bank account information to enable secure payments for your deliveries."
+                    .tr,
             fontSize: 14,
             maxLine: 2,
             fontFamily: FontFamily.regular,
             textAlign: TextAlign.start,
-            color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+            color: themeChange.isDarkTheme()
+                ? AppThemeData.grey400
+                : AppThemeData.grey600,
           ),
           spaceH(height: 10)
         ],
@@ -121,7 +133,9 @@ class UploadBankDetailsWidget extends GetView<SignupScreenController> {
           title: "Bank Holder Name".tr,
           enable: true,
           textInputType: TextInputType.text,
-          validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+          validator: (value) => value != null && value.isNotEmpty
+              ? null
+              : "This field required".tr,
         ),
         TextFieldWidget(
           onPress: () {},
@@ -131,7 +145,9 @@ class UploadBankDetailsWidget extends GetView<SignupScreenController> {
           enable: true,
           textInputType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+          validator: (value) => value != null && value.isNotEmpty
+              ? null
+              : "This field required".tr,
         ),
         TextFieldWidget(
           onPress: () {},
@@ -140,7 +156,9 @@ class UploadBankDetailsWidget extends GetView<SignupScreenController> {
           title: "Swift Code".tr,
           enable: true,
           textInputType: TextInputType.text,
-          validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+          validator: (value) => value != null && value.isNotEmpty
+              ? null
+              : "This field required".tr,
         ),
         TextFieldWidget(
           onPress: () {},
@@ -149,7 +167,9 @@ class UploadBankDetailsWidget extends GetView<SignupScreenController> {
           title: "IFSC Code".tr,
           enable: true,
           textInputType: TextInputType.text,
-          validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+          validator: (value) => value != null && value.isNotEmpty
+              ? null
+              : "This field required".tr,
         ),
         TextFieldWidget(
           onPress: () {},
@@ -158,7 +178,9 @@ class UploadBankDetailsWidget extends GetView<SignupScreenController> {
           title: "Bank Name".tr,
           enable: true,
           textInputType: TextInputType.text,
-          validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+          validator: (value) => value != null && value.isNotEmpty
+              ? null
+              : "This field required".tr,
         ),
         TextFieldWidget(
           onPress: () {},
@@ -167,7 +189,9 @@ class UploadBankDetailsWidget extends GetView<SignupScreenController> {
           title: "Bank Branch City".tr,
           enable: true,
           textInputType: TextInputType.text,
-          validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+          validator: (value) => value != null && value.isNotEmpty
+              ? null
+              : "This field required".tr,
         ),
         TextFieldWidget(
           onPress: () {},
@@ -176,7 +200,9 @@ class UploadBankDetailsWidget extends GetView<SignupScreenController> {
           title: "Bank Branch Country".tr,
           enable: true,
           textInputType: TextInputType.text,
-          validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+          validator: (value) => value != null && value.isNotEmpty
+              ? null
+              : "This field required".tr,
         ),
       ],
     );

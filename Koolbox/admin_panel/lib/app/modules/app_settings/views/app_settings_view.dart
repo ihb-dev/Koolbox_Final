@@ -196,7 +196,7 @@ class AppSettingsView extends GetView<AppSettingsController> {
                                                 prefix: Padding(
                                                   padding: paddingEdgeInsets(vertical: 10, horizontal: 10),
                                                   child: TextCustom(
-                                                    title: '${Constant.currencyModel!.symbol}',
+                                                    title: '${Constant.currencyDisplaySymbol}',
                                                     color: AppThemeData.lynch500,
                                                     fontSize: 18,
                                                   ),
@@ -241,7 +241,7 @@ class AppSettingsView extends GetView<AppSettingsController> {
                                                 prefix: Padding(
                                                   padding: paddingEdgeInsets(vertical: 10, horizontal: 10),
                                                   child: TextCustom(
-                                                    title: '${Constant.currencyModel!.symbol}',
+                                                    title: '${Constant.currencyDisplaySymbol}',
                                                     color: AppThemeData.lynch500,
                                                     fontSize: 18,
                                                   ),
@@ -259,7 +259,7 @@ class AppSettingsView extends GetView<AppSettingsController> {
                                                 prefix: Padding(
                                                   padding: paddingEdgeInsets(vertical: 10, horizontal: 10),
                                                   child: TextCustom(
-                                                    title: '${Constant.currencyModel!.symbol}',
+                                                    title: '${Constant.currencyDisplaySymbol}',
                                                     color: AppThemeData.lynch500,
                                                     fontSize: 18,
                                                   ),
@@ -281,7 +281,7 @@ class AppSettingsView extends GetView<AppSettingsController> {
                                                 prefix: Padding(
                                                   padding: paddingEdgeInsets(vertical: 10, horizontal: 10),
                                                   child: TextCustom(
-                                                    title: '${Constant.currencyModel!.symbol}',
+                                                    title: '${Constant.currencyDisplaySymbol}',
                                                     color: AppThemeData.lynch500,
                                                     fontSize: 18,
                                                   ),
@@ -590,7 +590,7 @@ class AppSettingsView extends GetView<AppSettingsController> {
                                           prefix: Padding(
                                             padding: paddingEdgeInsets(vertical: 10, horizontal: 10),
                                             child: TextCustom(
-                                              title: '${Constant.currencyModel!.symbol}',
+                                              title: '${Constant.currencyDisplaySymbol}',
                                               color: AppThemeData.lynch500,
                                               fontSize: 18,
                                             ),
@@ -627,7 +627,7 @@ class AppSettingsView extends GetView<AppSettingsController> {
                                           prefix: Padding(
                                             padding: paddingEdgeInsets(vertical: 10, horizontal: 10),
                                             child: TextCustom(
-                                              title: '${Constant.currencyModel!.symbol}',
+                                              title: '${Constant.currencyDisplaySymbol}',
                                               color: AppThemeData.lynch500,
                                               fontSize: 18,
                                             ),
@@ -643,7 +643,7 @@ class AppSettingsView extends GetView<AppSettingsController> {
                                           prefix: Padding(
                                             padding: paddingEdgeInsets(vertical: 10, horizontal: 10),
                                             child: TextCustom(
-                                              title: '${Constant.currencyModel!.symbol}',
+                                              title: '${Constant.currencyDisplaySymbol}',
                                               color: AppThemeData.lynch500,
                                               fontSize: 18,
                                             ),
@@ -659,7 +659,7 @@ class AppSettingsView extends GetView<AppSettingsController> {
                                           prefix: Padding(
                                             padding: paddingEdgeInsets(vertical: 10, horizontal: 10),
                                             child: TextCustom(
-                                              title: '${Constant.currencyModel!.symbol}',
+                                              title: '${Constant.currencyDisplaySymbol}',
                                               color: AppThemeData.lynch500,
                                               fontSize: 18,
                                             ),

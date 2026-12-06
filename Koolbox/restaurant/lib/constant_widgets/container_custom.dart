@@ -28,7 +28,9 @@ class ContainerCustom extends StatelessWidget {
         padding: padding ?? paddingEdgeInsets(),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
-          color: themeChange.isDarkTheme() ? AppThemeData.surface1000 : AppThemeData.surface50,
+          color: themeChange.isDarkTheme()
+              ? AppThemeData.surface1000
+              : AppThemeData.surface50,
         ),
         child: child);
   }

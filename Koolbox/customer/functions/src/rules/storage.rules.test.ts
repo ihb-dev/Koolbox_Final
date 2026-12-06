@@ -24,10 +24,17 @@ before(async () => {
   // Seed the one Firestore document the storage rules consult: the vendor
   // ownership record used to authorize restaurantImages/{vendorId} writes.
   await environment.withSecurityRulesDisabled(async (context) => {
-    await context.firestore()
-      .collection("vendors")
+    const firestore = context.firestore();
+    await firestore.collection("vendors")
       .doc("vendor-7")
       .set({id: "vendor-7", ownerId: "owner-1", active: true});
+    await firestore.collection("admin").doc("landing-admin").set({
+      id: "landing-admin", isActive: true,
+      roleId: "e6b30c67-8bcf-4971-aaf7-b5e23284b77b",
+    });
+    await firestore.collection("admin").doc("regular-admin").set({
+      id: "regular-admin", isActive: true, roleId: "admin-role",
+    });
   });
 });
 
@@ -160,5 +167,31 @@ test("anonymous users cannot upload user files", async () => {
     ref(storage, "helpSupportImages/customer-1/anonymous.png"),
     new Uint8Array([1, 2, 3]),
     {contentType: "image/png"},
+  ));
+});
+
+test("landing-page images are public but uploads require the owner-admin role", async () => {
+  const ownerStorage = environment.authenticatedContext("landing-admin").storage();
+  const regularAdminStorage = environment.authenticatedContext("regular-admin").storage();
+  const strangerStorage = environment.authenticatedContext("customer-1").storage();
+  const anonymousStorage = environment.unauthenticatedContext().storage();
+  const file = new Uint8Array([137, 80, 78, 71]);
+  const imagePath = "landing_page/logo/brand.png";
+
+  await assertSucceeds(uploadBytes(
+    ref(ownerStorage, imagePath), file, {contentType: "image/png"},
+  ));
+  await assertSucceeds(getBytes(ref(anonymousStorage, imagePath)));
+  await assertFails(uploadBytes(
+    ref(regularAdminStorage, "landing_page/hero/hero.png"),
+    file, {contentType: "image/png"},
+  ));
+  await assertFails(uploadBytes(
+    ref(strangerStorage, "landing_page/hero/hero.png"),
+    file, {contentType: "image/png"},
+  ));
+  await assertFails(uploadBytes(
+    ref(ownerStorage, "landing_page/logo/unsafe.svg"),
+    file, {contentType: "image/svg+xml"},
   ));
 });

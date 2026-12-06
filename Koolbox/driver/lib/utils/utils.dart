@@ -36,7 +36,8 @@ class Utils {
 
       // 🚫 Handle permanently denied permission
       if (permission == LocationPermission.deniedForever) {
-        developer.log("Location permissions are permanently denied. Opening app settings...");
+        developer.log(
+            "Location permissions are permanently denied. Opening app settings...");
         await openAppSettings();
         return null;
       }
@@ -49,10 +50,12 @@ class Utils {
         desiredAccuracy: LocationAccuracy.high,
       );
 
-      developer.log("Current Location: Lat=${position.latitude}, Lng=${position.longitude}");
+      developer.log(
+          "Current Location: Lat=${position.latitude}, Lng=${position.longitude}");
       return position;
     } catch (e, stack) {
-      developer.log("Error getting current location", error: e, stackTrace: stack);
+      developer.log("Error getting current location",
+          error: e, stackTrace: stack);
       return null;
     }
   }

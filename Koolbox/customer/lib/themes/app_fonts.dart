@@ -1,4 +1,3 @@
-
 class FontFamily {
   static const String black = "Satoshi-Black";
   static const String blackItalic = "Satoshi-BlackItalic";

@@ -9,7 +9,8 @@ class GeoFirePoint {
   GeoFirePoint(this.latitude, this.longitude);
 
   /// return geographical distance between two Co-ordinates
-  static double kmDistanceBetween({required Coordinates to, required Coordinates from}) {
+  static double kmDistanceBetween(
+      {required Coordinates to, required Coordinates from}) {
     return MathUtils.kmDistance(to, from);
   }
 
@@ -48,7 +49,8 @@ class GeoFirePoint {
 
   /// haversine distance between [GeoFirePoint] and ([lat], [lng])
   double haversineDistance({required double lat, required double lng}) {
-    return GeoFirePoint.kmDistanceBetween(from: coords, to: Coordinates(lat, lng));
+    return GeoFirePoint.kmDistanceBetween(
+        from: coords, to: Coordinates(lat, lng));
   }
 }
 

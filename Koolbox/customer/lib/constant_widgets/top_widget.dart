@@ -23,7 +23,9 @@ Column buildTopWidget(
         maxLine: 2,
         textAlign: TextAlign.start,
         fontFamily: FontFamily.bold,
-        color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+        color: themeChange.isDarkTheme()
+            ? AppThemeData.grey50
+            : AppThemeData.grey1000,
       ),
       spaceH(height: 4),
       TextCustom(
@@ -32,7 +34,9 @@ Column buildTopWidget(
         maxLine: 3,
         fontFamily: FontFamily.regular,
         textAlign: TextAlign.start,
-        color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+        color: themeChange.isDarkTheme()
+            ? AppThemeData.grey400
+            : AppThemeData.grey600,
       ),
     ],
   );

@@ -72,7 +72,8 @@ class CustomerUserModel {
     searchEmailKeywords = json['searchEmailKeywords'] ?? [];
     if (json['customerAddresses'] != null) {
       if (json['customerAddresses'] is List) {
-        addAddresses = List<AddAddressModel>.from(json['customerAddresses'].map((x) => AddAddressModel.fromJson(x)));
+        addAddresses = List<AddAddressModel>.from(
+            json['customerAddresses'].map((x) => AddAddressModel.fromJson(x)));
       } else {
         addAddresses = [];
       }
@@ -101,7 +102,8 @@ class CustomerUserModel {
     data['searchNameKeywords'] = searchNameKeywords;
     data['searchEmailKeywords'] = searchEmailKeywords;
     if (addAddresses != null) {
-      data['customerAddresses'] = addAddresses!.map((address) => address.toJson()).toList();
+      data['customerAddresses'] =
+          addAddresses!.map((address) => address.toJson()).toList();
     }
     return data;
   }

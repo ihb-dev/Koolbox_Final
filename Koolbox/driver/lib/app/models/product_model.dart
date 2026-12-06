@@ -102,8 +102,12 @@ class ProductModel {
     likedUser = json['likedUser'] ?? [];
     searchKeywords = json['searchKeywords'] ?? [];
     itemTag = json['itemTag'];
-    subCategoryModel = json['subCategoryModel'] != null ? SubCategoryModel.fromJson(json['subCategoryModel']) : SubCategoryModel();
-    categoryModel = json['categoryModel'] != null ? CategoryModel.fromJson(json['categoryModel']) : CategoryModel();
+    subCategoryModel = json['subCategoryModel'] != null
+        ? SubCategoryModel.fromJson(json['subCategoryModel'])
+        : SubCategoryModel();
+    categoryModel = json['categoryModel'] != null
+        ? CategoryModel.fromJson(json['categoryModel'])
+        : CategoryModel();
     if (json['taxes'] != null) {
       taxes = <TaxModel>[];
       for (final v in (json['taxes'] as List<dynamic>)) {

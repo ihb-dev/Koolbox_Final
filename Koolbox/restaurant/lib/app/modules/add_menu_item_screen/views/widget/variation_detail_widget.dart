@@ -44,16 +44,22 @@ class VariationDetailWidget extends GetView<AddMenuItemsScreenController> {
                     title: "Add Variations Details".tr,
                     fontSize: 28,
                     maxLine: 2,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey100
+                        : AppThemeData.grey1000,
                     fontFamily: FontFamily.bold,
                     textAlign: TextAlign.start,
                   ),
                   spaceH(height: 2),
                   TextCustom(
-                    title: "Provide the details of the new menu item you want to add.".tr,
+                    title:
+                        "Provide the details of the new menu item you want to add."
+                            .tr,
                     fontSize: 16,
                     maxLine: 2,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey400
+                        : AppThemeData.grey600,
                     fontFamily: FontFamily.medium,
                     textAlign: TextAlign.start,
                   ),
@@ -65,28 +71,37 @@ class VariationDetailWidget extends GetView<AddMenuItemsScreenController> {
                       Expanded(
                         child: TextCustom(
                           title: "Variation Details".tr,
-                          color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey100
+                              : AppThemeData.grey900,
                           fontFamily: FontFamily.medium,
                           textAlign: TextAlign.start,
                         ),
                       ),
                       GestureDetector(
                         onTap: () async {
-                          if (controller.variationNameController.value.text.isEmpty) {
-                            ShowToastDialog.toast("Variation name is required".tr);
+                          if (controller
+                              .variationNameController.value.text.isEmpty) {
+                            ShowToastDialog.toast(
+                                "Variation name is required".tr);
                             return;
                           }
                           if (controller.optionNameController.isEmpty ||
                               controller.optionPriceController.isEmpty ||
-                              controller.optionNameController.first.text.isEmpty ||
-                              controller.optionPriceController.first.text.isEmpty) {
-                            ShowToastDialog.toast("At least one option is required".tr);
+                              controller
+                                  .optionNameController.first.text.isEmpty ||
+                              controller
+                                  .optionPriceController.first.text.isEmpty) {
+                            ShowToastDialog.toast(
+                                "At least one option is required".tr);
                             return;
                           }
                           controller.variationList.value.add(VariationModel(
                               inStock: controller.variationInStock.value,
-                              name: controller.variationNameController.value.text,
-                              optionList: controller.setOptionListFromController()));
+                              name:
+                                  controller.variationNameController.value.text,
+                              optionList:
+                                  controller.setOptionListFromController()));
                           controller.update();
 
                           controller.variationNameController.value.clear();
@@ -117,7 +132,9 @@ class VariationDetailWidget extends GetView<AddMenuItemsScreenController> {
                     children: [
                       TextCustom(
                         title: "In Stock".tr,
-                        color: themeChange.isDarkTheme() ? AppThemeData.grey300 : AppThemeData.grey700,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey300
+                            : AppThemeData.grey700,
                         fontSize: 16,
                       ),
                       spaceW(),
@@ -153,7 +170,8 @@ class VariationDetailWidget extends GetView<AddMenuItemsScreenController> {
                                     AppThemeData.info300,
                                   ],
                                 ).createShader(bounds),
-                                child: const Icon(Icons.auto_awesome, color: Colors.white, size: 20),
+                                child: const Icon(Icons.auto_awesome,
+                                    color: Colors.white, size: 20),
                               ),
                               const SizedBox(width: 6),
                               ShaderMask(
@@ -164,12 +182,13 @@ class VariationDetailWidget extends GetView<AddMenuItemsScreenController> {
                                     AppThemeData.info300,
                                   ],
                                 ).createShader(bounds),
-                                child: controller.generateVariationDataGenerated.value
+                                child: controller
+                                        .generateVariationDataGenerated.value
                                     ? TextCustom(title: "Please Wait..".tr)
-                                    : TextCustom(title:
-                                        "Generate".tr,
-                                  fontFamily: FontFamily.medium,
-                                  color: Colors.white,
+                                    : TextCustom(
+                                        title: "Generate".tr,
+                                        fontFamily: FontFamily.medium,
+                                        color: Colors.white,
                                       ),
                               ),
                             ],
@@ -179,12 +198,18 @@ class VariationDetailWidget extends GetView<AddMenuItemsScreenController> {
                   ),
                   AnimatedBorderContainer(
                     isLoading: controller.generateVariationDataGenerated.value,
-                    padding: controller.generateVariationDataGenerated.value ? EdgeInsets.fromLTRB(10, 0, 10, 20) : EdgeInsets.zero,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+                    padding: controller.generateVariationDataGenerated.value
+                        ? EdgeInsets.fromLTRB(10, 0, 10, 20)
+                        : EdgeInsets.zero,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey1000
+                        : AppThemeData.grey50,
                     child: Column(
                       children: [
                         TextFieldWidget(
-                          color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey900
+                              : AppThemeData.grey100,
                           title: "Name".tr,
                           hintText: "Enter Name".tr,
                           controller: controller.variationNameController.value,
@@ -199,10 +224,13 @@ class VariationDetailWidget extends GetView<AddMenuItemsScreenController> {
                                 Expanded(
                                   flex: 3,
                                   child: TextFieldWidget(
-                                    color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                                    color: themeChange.isDarkTheme()
+                                        ? AppThemeData.grey900
+                                        : AppThemeData.grey100,
                                     title: "Option Name".tr,
                                     hintText: "Enter Option Name".tr,
-                                    controller: controller.optionNameController[index],
+                                    controller:
+                                        controller.optionNameController[index],
                                     onPress: () {},
                                   ),
                                 ),
@@ -210,14 +238,20 @@ class VariationDetailWidget extends GetView<AddMenuItemsScreenController> {
                                 Expanded(
                                   flex: 2,
                                   child: TextFieldWidget(
-                                    color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                                    color: themeChange.isDarkTheme()
+                                        ? AppThemeData.grey900
+                                        : AppThemeData.grey100,
                                     title: "Price".tr,
                                     hintText: "Enter Price".tr,
-                                    textInputType: TextInputType.numberWithOptions(decimal: true, signed: true),
+                                    textInputType:
+                                        TextInputType.numberWithOptions(
+                                            decimal: true, signed: true),
                                     inputFormatters: <TextInputFormatter>[
-                                      FilteringTextInputFormatter.allow(RegExp("[0-9]")),
+                                      FilteringTextInputFormatter.allow(
+                                          RegExp("[0-9]")),
                                     ],
-                                    controller: controller.optionPriceController[index],
+                                    controller:
+                                        controller.optionPriceController[index],
                                     onPress: () {},
                                   ),
                                 ),
@@ -230,8 +264,13 @@ class VariationDetailWidget extends GetView<AddMenuItemsScreenController> {
                                         child: Container(
                                           height: 20,
                                           width: 20,
-                                          padding: paddingEdgeInsets(horizontal: 2, vertical: 2),
-                                          decoration: BoxDecoration(color: themeChange.isDarkTheme() ? AppThemeData.danger600 : AppThemeData.danger50, shape: BoxShape.circle),
+                                          padding: paddingEdgeInsets(
+                                              horizontal: 2, vertical: 2),
+                                          decoration: BoxDecoration(
+                                              color: themeChange.isDarkTheme()
+                                                  ? AppThemeData.danger600
+                                                  : AppThemeData.danger50,
+                                              shape: BoxShape.circle),
                                           child: SvgPicture.asset(
                                             "assets/icons/ic_delete.svg",
                                             color: AppThemeData.danger300,
@@ -248,7 +287,10 @@ class VariationDetailWidget extends GetView<AddMenuItemsScreenController> {
                         ),
                       ],
                     ),
-                  ).marginOnly(top: controller.generateVariationDataGenerated.value ? 10 : 0),
+                  ).marginOnly(
+                      top: controller.generateVariationDataGenerated.value
+                          ? 10
+                          : 0),
                   spaceH(),
                   GestureDetector(
                     onTap: () {
@@ -278,7 +320,11 @@ class VariationDetailWidget extends GetView<AddMenuItemsScreenController> {
                         return Container(
                           padding: paddingEdgeInsets(),
                           margin: const EdgeInsets.only(bottom: 16),
-                          decoration: BoxDecoration(color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.surface50, borderRadius: BorderRadius.circular(10)),
+                          decoration: BoxDecoration(
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey900
+                                  : AppThemeData.surface50,
+                              borderRadius: BorderRadius.circular(10)),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -286,26 +332,43 @@ class VariationDetailWidget extends GetView<AddMenuItemsScreenController> {
                                 children: [
                                   Expanded(
                                     child: TextCustom(
-                                      title: controller.variationList[index].name.toString(),
+                                      title: controller
+                                          .variationList[index].name
+                                          .toString(),
                                       maxLine: 3,
                                       textAlign: TextAlign.start,
                                       fontSize: 16,
                                       fontFamily: FontFamily.medium,
-                                      color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey100
+                                          : AppThemeData.grey1000,
                                     ),
                                   ),
                                   GestureDetector(
                                     onTap: () {
-                                      controller.variationNameController.value.text = controller.variationList[index].name.toString();
-                                      controller.variationInStock.value = controller.variationList[index].inStock!;
-                                      controller.setOptionControllersFromList(controller.variationList[index].optionList!);
-                                      controller.variationList.remove(controller.variationList[index]);
+                                      controller.variationNameController.value
+                                              .text =
+                                          controller.variationList[index].name
+                                              .toString();
+                                      controller.variationInStock.value =
+                                          controller
+                                              .variationList[index].inStock!;
+                                      controller.setOptionControllersFromList(
+                                          controller.variationList[index]
+                                              .optionList!);
+                                      controller.variationList.remove(
+                                          controller.variationList[index]);
                                     },
                                     child: Container(
                                       height: 38,
                                       width: 38,
-                                      padding: paddingEdgeInsets(horizontal: 10, vertical: 10),
-                                      decoration: BoxDecoration(color: themeChange.isDarkTheme() ? AppThemeData.secondary600 : AppThemeData.secondary50, shape: BoxShape.circle),
+                                      padding: paddingEdgeInsets(
+                                          horizontal: 10, vertical: 10),
+                                      decoration: BoxDecoration(
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.secondary600
+                                              : AppThemeData.secondary50,
+                                          shape: BoxShape.circle),
                                       child: SvgPicture.asset(
                                         "assets/icons/ic_edit_2.svg",
                                         color: AppThemeData.secondary300,
@@ -315,13 +378,19 @@ class VariationDetailWidget extends GetView<AddMenuItemsScreenController> {
                                   spaceW(),
                                   GestureDetector(
                                     onTap: () {
-                                      controller.variationList.remove(controller.variationList[index]);
+                                      controller.variationList.remove(
+                                          controller.variationList[index]);
                                     },
                                     child: Container(
                                       height: 38,
                                       width: 38,
-                                      padding: paddingEdgeInsets(horizontal: 10, vertical: 10),
-                                      decoration: BoxDecoration(color: themeChange.isDarkTheme() ? AppThemeData.danger600 : AppThemeData.danger50, shape: BoxShape.circle),
+                                      padding: paddingEdgeInsets(
+                                          horizontal: 10, vertical: 10),
+                                      decoration: BoxDecoration(
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.danger600
+                                              : AppThemeData.danger50,
+                                          shape: BoxShape.circle),
                                       child: SvgPicture.asset(
                                         "assets/icons/ic_delete.svg",
                                         color: AppThemeData.danger300,
@@ -334,10 +403,16 @@ class VariationDetailWidget extends GetView<AddMenuItemsScreenController> {
                                 padding: EdgeInsets.zero,
                                 physics: const NeverScrollableScrollPhysics(),
                                 shrinkWrap: true,
-                                itemCount: controller.variationList[index].optionList!.length,
+                                itemCount: controller
+                                    .variationList[index].optionList!.length,
                                 itemBuilder: (context, i) {
                                   return rowTextWidget(
-                                      name: controller.variationList[index].optionList![i].name.toString(), value: controller.variationList[index].optionList![i].price.toString());
+                                      name: controller.variationList[index]
+                                          .optionList![i].name
+                                          .toString(),
+                                      value: controller.variationList[index]
+                                          .optionList![i].price
+                                          .toString());
                                 },
                               ),
                               spaceH(),
@@ -346,7 +421,9 @@ class VariationDetailWidget extends GetView<AddMenuItemsScreenController> {
                                   TextCustom(
                                     title: "In Stock".tr,
                                     fontSize: 16,
-                                    color: themeChange.isDarkTheme() ? AppThemeData.grey300 : AppThemeData.grey700,
+                                    color: themeChange.isDarkTheme()
+                                        ? AppThemeData.grey300
+                                        : AppThemeData.grey700,
                                   ),
                                   spaceW(),
                                   Obx(
@@ -355,7 +432,8 @@ class VariationDetailWidget extends GetView<AddMenuItemsScreenController> {
                                       child: FittedBox(
                                         child: CupertinoSwitch(
                                           activeColor: AppThemeData.primary300,
-                                          value: controller.variationList[index].inStock!,
+                                          value: controller
+                                              .variationList[index].inStock!,
                                           onChanged: (value) {},
                                         ),
                                       ),
@@ -382,8 +460,11 @@ class VariationDetailWidget extends GetView<AddMenuItemsScreenController> {
               onTap: () async {
                 if (controller.variationNameController.value.text.isNotEmpty) {
                   bool hasValidOption = false;
-                  for (int i = 0; i < controller.optionNameController.length; i++) {
-                    if (controller.optionNameController[i].text.isNotEmpty && controller.optionPriceController[i].text.isNotEmpty) {
+                  for (int i = 0;
+                      i < controller.optionNameController.length;
+                      i++) {
+                    if (controller.optionNameController[i].text.isNotEmpty &&
+                        controller.optionPriceController[i].text.isNotEmpty) {
                       hasValidOption = true;
                       break;
                     }
@@ -394,7 +475,9 @@ class VariationDetailWidget extends GetView<AddMenuItemsScreenController> {
                   }
 
                   controller.variationList.add(VariationModel(
-                      inStock: controller.variationInStock.value, name: controller.variationNameController.value.text, optionList: controller.setOptionListFromController()));
+                      inStock: controller.variationInStock.value,
+                      name: controller.variationNameController.value.text,
+                      optionList: controller.setOptionListFromController()));
                   controller.update();
                 }
                 controller.nextStep();
@@ -418,14 +501,18 @@ Padding rowTextWidget({required String name, required String value}) {
           title: name.tr,
           fontSize: 16,
           fontFamily: FontFamily.regular,
-          color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+          color: themeChange.isDarkTheme()
+              ? AppThemeData.grey50
+              : AppThemeData.grey1000,
         ),
         const Spacer(),
         TextCustom(
           title: Constant.amountShow(amount: value),
           fontSize: 16,
           fontFamily: FontFamily.regular,
-          color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+          color: themeChange.isDarkTheme()
+              ? AppThemeData.grey50
+              : AppThemeData.grey1000,
         ),
       ],
     ),

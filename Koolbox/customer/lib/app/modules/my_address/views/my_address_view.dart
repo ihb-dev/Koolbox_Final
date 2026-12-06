@@ -167,7 +167,8 @@ class MyAddressView extends GetView<MyAddressController> {
                               title: "Add New Address".tr,
                               fontSize: 16,
                               fontFamily: FontFamily.regular,
-                              color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
+                              color: AppThemeData.accessibleBrandAccent(
+                                  isDarkTheme: themeChange.isDarkTheme()),
                             ),
                           ],
                         ),
@@ -219,7 +220,10 @@ class MyAddressView extends GetView<MyAddressController> {
                                                               "Friends and Family"
                                                           ? "assets/icons/ic_user.svg"
                                                           : "assets/icons/ic_location.svg",
-                                              color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
+                                              color: AppThemeData
+                                                  .accessibleBrandAccent(
+                                                      isDarkTheme: themeChange
+                                                          .isDarkTheme()),
                                             ),
                                           ),
                                           spaceW(width: 12),
@@ -438,7 +442,7 @@ class MyAddressView extends GetView<MyAddressController> {
                                                                     Constant
                                                                         .userModel;
                                                                 if (userAddresses !=
-                                                                    null &&
+                                                                        null &&
                                                                     profile !=
                                                                         null) {
                                                                   for (var element

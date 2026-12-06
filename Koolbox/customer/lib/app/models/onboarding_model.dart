@@ -11,7 +11,15 @@ class OnboardingScreenModel {
   bool? status;
   Timestamp? createdAt;
 
-  OnboardingScreenModel({this.id, this.title, this.description, this.lightModeImage, this.darkModeImage, this.type, this.status, this.createdAt});
+  OnboardingScreenModel(
+      {this.id,
+      this.title,
+      this.description,
+      this.lightModeImage,
+      this.darkModeImage,
+      this.type,
+      this.status,
+      this.createdAt});
 
   OnboardingScreenModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];

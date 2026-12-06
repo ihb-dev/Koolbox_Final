@@ -8,16 +8,40 @@ const Map<String, String> enUS = {
   "Browse through a variety of delicious cuisines, customize your order, and enjoy swift delivery":
       "Browse through a variety of delicious cuisines, customize your order, and enjoy swift delivery",
   "Find Restaurants": "Find Restaurants",
-  "Explore diverse cuisines and find your perfect dining spot effortlessly": "Explore diverse cuisines and find your perfect dining spot effortlessly",
+  "Explore diverse cuisines and find your perfect dining spot effortlessly":
+      "Explore diverse cuisines and find your perfect dining spot effortlessly",
   "Track Your Order": "Track Your Order",
   "Get Faster Delivery": "Get Faster Delivery",
-  "Our express service ensures that your food arrives hot and fresh in no time. ": "Our express service ensures that your food arrives hot and fresh in no time. ",
-  "Stay updated on your order status from preparation to delivery in real-time.": "Stay updated on your order status from preparation to delivery in real-time.",
+  "Our express service ensures that your food arrives hot and fresh in no time. ":
+      "Our express service ensures that your food arrives hot and fresh in no time. ",
+  "Stay updated on your order status from preparation to delivery in real-time.":
+      "Stay updated on your order status from preparation to delivery in real-time.",
   "Next": "Next",
   "forgot password?": "forgot password?",
   "Sign In": "Sign In",
   "Please enter valid information.": "Please enter valid information.",
   "Continue with mobile number": "Continue with mobile number",
+  "Google sign-in is not configured. Please contact support.":
+      "Google sign-in is not configured. Please contact support.",
+  "An account already exists with a different sign-in method.":
+      "An account already exists with a different sign-in method.",
+  "Unable to check your profile. Please check your connection and try again.":
+      "Unable to check your profile. Please check your connection and try again.",
+  "Unable to load your profile. Please try again.":
+      "Unable to load your profile. Please try again.",
+  "Retry": "Retry",
+  "Referral codes are temporarily unavailable. Please remove the code to continue.":
+      "Referral codes are temporarily unavailable. Please remove the code to continue.",
+  "Please sign out of the current account before registering another account.":
+      "Please sign out of the current account before registering another account.",
+  "This email is already in use. Please sign in to continue.":
+      "This email is already in use. Please sign in to continue.",
+  "Unable to sign up. Please check your connection and try again.":
+      "Unable to sign up. Please check your connection and try again.",
+  "Unable to save your profile. Sign in and try again.":
+      "Unable to save your profile. Sign in and try again.",
+  "Unable to determine your location. Please try again or enter it manually.":
+      "Unable to determine your location. Please try again or enter it manually.",
   "Continue with Google": "Continue with Google",
   "Continue with Apple": "Continue with Apple",
   "Continue": "Continue",
@@ -35,8 +59,10 @@ const Map<String, String> enUS = {
   "Sign Up": "Sign Up",
   "New in Koolbox? ": "New in Koolbox? ",
   "Hi There! 👋": "Hi There! 👋",
-  "Welcome Back, Login to explore a world of flavors": "Welcome Back, Login to explore a world of flavors",
-  "Unlock the World of Flavor - Log In Now!": "Unlock the World of Flavor - Log In Now!",
+  "Welcome Back, Login to explore a world of flavors":
+      "Welcome Back, Login to explore a world of flavors",
+  "Unlock the World of Flavor - Log In Now!":
+      "Unlock the World of Flavor - Log In Now!",
   "Email": "Email",
   "Enter Email": "Enter Email",
   "Password ": "Password ",
@@ -46,14 +72,18 @@ const Map<String, String> enUS = {
   "phone number required": "phone number required",
   "This field required": "This field required",
   "Already have an account? ": "Already have an account? ",
-  "Provide your full name to personalize your account.": "Provide your full name to personalize your account.",
+  "Provide your full name to personalize your account.":
+      "Provide your full name to personalize your account.",
   "First Name": "First Name",
   "Enter First Name": "Enter First Name",
   "Enter Your Mobile Number": "Enter Your Mobile Number",
-  "Provide your mobile number for order updates.": "Provide your mobile number for order updates.",
-  "Provide a valid email address for account verification.": "Provide a valid email address for account verification.",
+  "Provide your mobile number for order updates.":
+      "Provide your mobile number for order updates.",
+  "Provide a valid email address for account verification.":
+      "Provide a valid email address for account verification.",
   "Enter Your Email Address": "Enter Your Email Address",
-  "Choose a strong password to secure your account.": "Choose a strong password to secure your account.",
+  "Choose a strong password to secure your account.":
+      "Choose a strong password to secure your account.",
   "Create a Password": "Create a Password",
   "Save and Continue": "Save and Continue",
   "Please enter valid password": "Please enter valid password",
@@ -69,22 +99,26 @@ const Map<String, String> enUS = {
   "Enter the Code Sent to Your Phone": "Enter the Code Sent to Your Phone",
   "Verify Your Mobile Number": "Verify Your Mobile Number",
   "Didn’t received it? Retry in ": "Didn’t received it? Retry in ",
-  "Please enter the Verification code, we sent to": "Please enter the Verification code, we sent to",
+  "Please enter the Verification code, we sent to":
+      "Please enter the Verification code, we sent to",
   "Change Number": "Change Number",
   "Enter Your Full Name": "Enter Your Full Name",
   "Invalid phone number entered.": "Invalid phone number entered.",
-  "Too many requests. Processing, please wait...": "Too many requests. Processing, please wait...",
+  "Too many requests. Processing, please wait...":
+      "Too many requests. Processing, please wait...",
   "An unexpected error occurred.": "An unexpected error occurred.",
   "Email and Password is Wrong": "Email and Password is Wrong",
   "Please contact to administrator": "Please contact to administrator",
-  "Your account is disabled Please contact to administrator": "Your account is disabled Please contact to administrator",
+  "Your account is disabled Please contact to administrator":
+      "Your account is disabled Please contact to administrator",
   "Email and password doesn't match.": "Email and password doesn't match.",
   "No user found for that email.": "No user found for that email.",
   "Processing, please wait...": "Processing, please wait...",
   "Enter a valid phone number.": "Enter a valid phone number.",
   "No Restaurant": "No Restaurant",
   "Add Restaurant": "Add Restaurant",
-  "there are no restaurants listed in your area yet.": "there are no restaurants listed in your area yet.",
+  "there are no restaurants listed in your area yet.":
+      "there are no restaurants listed in your area yet.",
   "currently waiting for new orders.": "currently waiting for new orders.",
   "No Order Found": "No Order Found",
   "Add The Restaurant Details": "Add The Restaurant Details",
@@ -107,20 +141,28 @@ const Map<String, String> enUS = {
   "Non Veg": "Non Veg",
   "Both": "Both",
   "Upload License and ID Proof": "Upload License and ID Proof",
-  "Upload legal documents required for operating your restaurant.": "Upload legal documents required for operating your restaurant.",
+  "Upload legal documents required for operating your restaurant.":
+      "Upload legal documents required for operating your restaurant.",
   "Unable to select item.": "Unable to select item.",
   "Upload": "Upload",
-  "Please upload images of your restaurant.": "Please upload images of your restaurant.",
+  "Please upload images of your restaurant.":
+      "Please upload images of your restaurant.",
   "Select Opening Hours": "Select Opening Hours",
-  "Choose the days and times your restaurant is open for business.": "Choose the days and times your restaurant is open for business.",
-  "Please upload the required legal documents.": "Please upload the required legal documents.",
-  "Closing time must be later than opening time": "Closing time must be later than opening time",
-  "your documents is send to admin. Contact administrator for support.": "your documents is send to admin. Contact administrator for support.",
+  "Choose the days and times your restaurant is open for business.":
+      "Choose the days and times your restaurant is open for business.",
+  "Please upload the required legal documents.":
+      "Please upload the required legal documents.",
+  "Closing time must be later than opening time":
+      "Closing time must be later than opening time",
+  "your documents is send to admin. Contact administrator for support.":
+      "your documents is send to admin. Contact administrator for support.",
   "Please allow location permission from your app settings and receive more accurate delivery.":
       "Please allow location permission from your app settings and receive more accurate delivery.",
-  "Please enable the pickup time option.": "Please enable the pickup time option.",
+  "Please enable the pickup time option.":
+      "Please enable the pickup time option.",
   "Account Created Successfully": "Account Created Successfully",
-  "Congratulations! Your account has been successfully created. Start exploring now!": "Congratulations! Your account has been successfully created. Start exploring now!",
+  "Congratulations! Your account has been successfully created. Start exploring now!":
+      "Congratulations! Your account has been successfully created. Start exploring now!",
   "Set up Restaurant": "Set up Restaurant",
   "location permission": "location permission",
   "Cancel": "Cancel",
@@ -134,19 +176,22 @@ const Map<String, String> enUS = {
   "Services": "Services",
   "Total Amount": "Total Amount",
   "My Wallet": "My Wallet",
-  "Manage your personal information and settings here.": "Manage your personal information and settings here.",
+  "Manage your personal information and settings here.":
+      "Manage your personal information and settings here.",
   "My bank": "My bank",
   "Notifications": "Notifications",
   "About": "About",
   "Support": "Support",
   "Privacy Policy": "Privacy Policy",
-  "legal_content_fallback": "This section\u2019s content is currently being prepared. For immediate assistance, please contact our support team.",
+  "legal_content_fallback":
+      "This section\u2019s content is currently being prepared. For immediate assistance, please contact our support team.",
   "App Settings": "App Settings",
   "Language": "Language",
   "Light Mode": "Light Mode",
   "Log out": "Log out",
   "Edit Profile": "Edit Profile",
-  "Update your personal details and preferences here.": "Update your personal details and preferences here.",
+  "Update your personal details and preferences here.":
+      "Update your personal details and preferences here.",
   "Please Select": "Please Select",
   "Withdraw": "Withdraw",
   "Add Money": "Add Money",
@@ -158,7 +203,8 @@ const Map<String, String> enUS = {
   "Deliver to": "Deliver to",
   "Transaction History": "Transaction History",
   "No Transaction History": "No Transaction History",
-  "Track your order history and stay updated on your current deliveries.": "Track your order history and stay updated on your current deliveries.",
+  "Track your order history and stay updated on your current deliveries.":
+      "Track your order history and stay updated on your current deliveries.",
   "Favourites": "Favourites",
   "My Address": "My Address",
   "Logout": "Logout",
@@ -175,19 +221,24 @@ const Map<String, String> enUS = {
   "Receipt confirmed.": "Receipt confirmed.",
   "Order details are unavailable.": "Order details are unavailable.",
   "Receipt could not be confirmed.": "Receipt could not be confirmed.",
-  "There is an issue with delivery or cash collection. Our team is reviewing it.": "There is an issue with delivery or cash collection. Our team is reviewing it.",
+  "There is an issue with delivery or cash collection. Our team is reviewing it.":
+      "There is an issue with delivery or cash collection. Our team is reviewing it.",
   "Popular Restaurant": "Popular Restaurant",
   "Food You Love, Delivered to You...": "Food You Love, Delivered to You...",
   "Find Your Favorite Food": "Find Your Favorite Food",
-  "Find your favorite dishes from our extensive category list.": "Find your favorite dishes from our extensive category list.",
+  "Find your favorite dishes from our extensive category list.":
+      "Find your favorite dishes from our extensive category list.",
   "All Restaurants": "All Restaurants",
-  "Explore a world of flavors with our diverse selection of top-rated restaurants.": "Explore a world of flavors with our diverse selection of top-rated restaurants.",
+  "Explore a world of flavors with our diverse selection of top-rated restaurants.":
+      "Explore a world of flavors with our diverse selection of top-rated restaurants.",
   "Cancel Order": "Cancel Order",
   "Track Order": "Track Order",
   "Order Details": "Order Details",
-  "View the full details of the customer’s order below.": "View the full details of the customer’s order below.",
+  "View the full details of the customer’s order below.":
+      "View the full details of the customer’s order below.",
   "Rate Your Experience": "Rate Your Experience",
-  "Rate the restaurant, dish, and driver to help others make informed decisions.": "Rate the restaurant, dish, and driver to help others make informed decisions.",
+  "Rate the restaurant, dish, and driver to help others make informed decisions.":
+      "Rate the restaurant, dish, and driver to help others make informed decisions.",
   "Leave Review": "Leave Review",
   "Submit": "Submit",
   "All": "All",
@@ -219,12 +270,15 @@ const Map<String, String> enUS = {
   "Top-Rated Food": "Top-Rated Food",
   "Add New Bank": "Add New Bank",
   "My Bank": "My Bank",
-  "View and manage your linked bank accounts for withdrawals and transactions.": "View and manage your linked bank accounts for withdrawals and transactions.",
+  "View and manage your linked bank accounts for withdrawals and transactions.":
+      "View and manage your linked bank accounts for withdrawals and transactions.",
   "Select Delivery Address": "Select Delivery Address",
-  "Add, edit, or select your delivery address for a smooth ordering experience.": "Add, edit, or select your delivery address for a smooth ordering experience.",
+  "Add, edit, or select your delivery address for a smooth ordering experience.":
+      "Add, edit, or select your delivery address for a smooth ordering experience.",
   "Add New Address": "Add New Address",
   "Add Address": "Add Address",
-  "To ensure accurate delivery or service, please provide your address details below.": "To ensure accurate delivery or service, please provide your address details below.",
+  "To ensure accurate delivery or service, please provide your address details below.":
+      "To ensure accurate delivery or service, please provide your address details below.",
   "Save as": "Save as",
   "Work": "Work",
   "Friends and Family": "Friends and Family",
@@ -235,7 +289,8 @@ const Map<String, String> enUS = {
   "Confirm": "Confirm",
   "Add Bank": "Add Bank",
   "Add Bank Account": "Add Bank Account",
-  "Provide your bank details to enable withdrawals and payments.": "Provide your bank details to enable withdrawals and payments.",
+  "Provide your bank details to enable withdrawals and payments.":
+      "Provide your bank details to enable withdrawals and payments.",
   "Enter Bank Holder Name": "Enter Bank Holder Name",
   "Bank Holder Name": "Bank Holder Name",
   "Enter bank account number": "Enter bank account number",
@@ -255,7 +310,8 @@ const Map<String, String> enUS = {
   "About App": "About App",
   "Terms & Conditions": "Terms & Conditions",
   "Dark Mode": "Dark Mode",
-  "Top up your wallet by adding funds from your bank account or card.": "Top up your wallet by adding funds from your bank account or card.",
+  "Top up your wallet by adding funds from your bank account or card.":
+      "Top up your wallet by adding funds from your bank account or card.",
   "Select Ride Booking Date": "Select Ride Booking Date",
   "Statement Download": "Statement Download",
   "Download Order Statement": "Download Order Statement",
@@ -265,11 +321,13 @@ const Map<String, String> enUS = {
   "Select Star date to End Date": "Select Star date to End Date",
   "Download": "Download",
   "Select Order Booking Date": "Select Order Booking Date",
-  "Rate the driver based on service quality to help improve future deliveries.": "Rate the driver based on service quality to help improve future deliveries.",
+  "Rate the driver based on service quality to help improve future deliveries.":
+      "Rate the driver based on service quality to help improve future deliveries.",
   "Please enter a valid email": "Please enter a valid email",
   "Log in": "Log in",
   "Enter Basic Details": "Enter Basic Details",
-  "Please enter your basic details to set up your profile.": "Please enter your basic details to set up your profile.",
+  "Please enter your basic details to set up your profile.":
+      "Please enter your basic details to set up your profile.",
   "Mobile Number": "Mobile Number",
   "Confirm Password": "Confirm Password",
   "Enter Confirm Password": "Enter Confirm Password",
@@ -291,7 +349,8 @@ const Map<String, String> enUS = {
   "View Cart | Item": "View Cart | Item",
   "Addons": "Addons",
   "My Cart": "My Cart",
-  "Review your selections and customize your order before completing your purchase.": "Review your selections and customize your order before completing your purchase.",
+  "Review your selections and customize your order before completing your purchase.":
+      "Review your selections and customize your order before completing your purchase.",
   "Your Cart is Empty": "Your Cart is Empty",
   "Addons: ": "Addons: ",
   "Item removed from cart.": "Item removed from cart.",
@@ -301,7 +360,8 @@ const Map<String, String> enUS = {
   "Item updated successfully.": "Item updated successfully.",
   "Product details unavailable.": "Product details unavailable.",
   "Add Cooking Request": "Add Cooking Request",
-  "Add Cooking Request to your order to customize the preparation of your food.": "Add Cooking Request to your order to customize the preparation of your food.",
+  "Add Cooking Request to your order to customize the preparation of your food.":
+      "Add Cooking Request to your order to customize the preparation of your food.",
   "This item is already in your cart.": "This item is already in your cart.",
   "Apply coupon code for discount": "Apply coupon code for discount",
   "Remove": "Remove",
@@ -310,9 +370,12 @@ const Map<String, String> enUS = {
   "Payment Method": "Payment Method",
   "Place Order": "Place Order",
   "Payment successful.": "Payment successful.",
-  "Insufficient Balance in Wallet Amount": "Insufficient Balance in Wallet Amount",
-  'Add your email address in your profile.': 'Add your email address in your profile.',
-  "Add your payment method for seamless transactions.": "Add your payment method for seamless transactions.",
+  "Insufficient Balance in Wallet Amount":
+      "Insufficient Balance in Wallet Amount",
+  'Add your email address in your profile.':
+      'Add your email address in your profile.',
+  "Add your payment method for seamless transactions.":
+      "Add your payment method for seamless transactions.",
   "Add Your Coupon Code": "Add Your Coupon Code",
   "Apply": "Apply",
   "Please enter a coupon code.": "Please enter a coupon code.",
@@ -325,60 +388,79 @@ const Map<String, String> enUS = {
   "Unable to delete this address.": "Unable to delete this address.",
   "Address deleted successfully.": "Address deleted successfully.",
   "Address updated successfully.": "Address updated successfully.",
-  "Assigning a driver to pick it up shortly...": "Assigning a driver to pick it up shortly...",
-  "is on the way to the restaurant to pick up your order.": "is on the way to the restaurant to pick up your order.",
-  "has picked up your order and is on the way to your location": "has picked up your order and is on the way to your location",
+  "Assigning a driver to pick it up shortly...":
+      "Assigning a driver to pick it up shortly...",
+  "is on the way to the restaurant to pick up your order.":
+      "is on the way to the restaurant to pick up your order.",
+  "has picked up your order and is on the way to your location":
+      "has picked up your order and is on the way to your location",
   "Driver Assign": "Driver Assign",
   "Order cancelled successfully.": "Order cancelled successfully.",
   "Something went wrong.": "Something went wrong.",
   "Order Cancelled": "Order Cancelled",
-  "Your order has been successfully cancelled. We hope to serve you better next time.": "Your order has been successfully cancelled. We hope to serve you better next time.",
+  "Your order has been successfully cancelled. We hope to serve you better next time.":
+      "Your order has been successfully cancelled. We hope to serve you better next time.",
   "Order Cancelled Successfully": "Order Cancelled Successfully",
-  "View and manage your favorite restaurants and dishes.": "View and manage your favorite restaurants and dishes.",
+  "View and manage your favorite restaurants and dishes.":
+      "View and manage your favorite restaurants and dishes.",
   "Add to Favourites": "Add to Favourites",
   "Restaurant": "Restaurant",
   "Dishes": "Dishes",
   "No Favourite Restaurant Available": "No Favourite Restaurant Available",
   "5.0": "5.0",
   "No Favourite Dishes Available": "No Favourite Dishes Available",
-  "You’ve reached the maximum quantity allowed ": "You’ve reached the maximum quantity allowed ",
+  "You’ve reached the maximum quantity allowed ":
+      "You’ve reached the maximum quantity allowed ",
   'Please wait': 'Please wait',
   "Restaurant not found.": "Restaurant not found.",
-  "Something went wrong. Please try again.": "Something went wrong. Please try again.",
+  "Something went wrong. Please try again.":
+      "Something went wrong. Please try again.",
   "Select Place": "Select Place",
   "Edit Address": "Edit Address",
   "No Data Available": "No Data Available",
   "Notification": "Notification",
-  "Stay updated with the latest offers, order updates, and important notifications.": "Stay updated with the latest offers, order updates, and important notifications.",
+  "Stay updated with the latest offers, order updates, and important notifications.":
+      "Stay updated with the latest offers, order updates, and important notifications.",
   "Select Language": "Select Language",
-  "Choose your preferred language for the app interface.": "Choose your preferred language for the app interface.",
-  "Logging out will require you to sign in again to access your account.": "Logging out will require you to sign in again to access your account.",
+  "Choose your preferred language for the app interface.":
+      "Choose your preferred language for the app interface.",
+  "Logging out will require you to sign in again to access your account.":
+      "Logging out will require you to sign in again to access your account.",
   "Restaurant is Closed..": "Restaurant is Closed..",
-  "Password reset link sent successfully.": "Password reset link sent successfully.",
+  "Password reset link sent successfully.":
+      "Password reset link sent successfully.",
   "Error": "Error",
   "This email is already registered.": "This email is already registered.",
   "Invalid email format": "Invalid email format",
-  "The password is too weak. Try using a stronger password.": "The password is too weak. Try using a stronger password.",
-  "You have to allow location permission to use your location": "You have to allow location permission to use your location",
+  "The password is too weak. Try using a stronger password.":
+      "The password is too weak. Try using a stronger password.",
+  "You have to allow location permission to use your location":
+      "You have to allow location permission to use your location",
   "Create an account to explore food": "Create an account to explore food",
   "Please Wait..": "Please Wait..",
-  "Coupon removed: Minimum amount not added in your cart.": "Coupon removed: Minimum amount not added in your cart.",
+  "Coupon removed: Minimum amount not added in your cart.":
+      "Coupon removed: Minimum amount not added in your cart.",
   "The restaurant is currently closed.": "The restaurant is currently closed.",
   "Order placed successfully!": "Order placed successfully!",
-  "Amount successfully added to your wallet.": "Amount successfully added to your wallet.",
-  "An error occurred. Please contact support.": "An error occurred. Please contact support.",
+  "Amount successfully added to your wallet.":
+      "Amount successfully added to your wallet.",
+  "An error occurred. Please contact support.":
+      "An error occurred. Please contact support.",
   "Payment processed successfully.": "Payment processed successfully.",
   "Payment was canceled or failed.": "Payment was canceled or failed.",
-  "Payment could not be completed. Please try again.": "Payment could not be completed. Please try again.",
+  "Payment could not be completed. Please try again.":
+      "Payment could not be completed. Please try again.",
   "Payment was unsuccessful.": "Payment was unsuccessful.",
   "Payment could not be completed.": "Payment could not be completed.",
   "Transaction error occurred.": "Transaction error occurred.",
-  "This account is not valid for this app.": "This account is not valid for this app.",
+  "This account is not valid for this app.":
+      "This account is not valid for this app.",
   "Logged in successfully!": "Logged in successfully!",
   "Contact administrator for support.": "Contact administrator for support.",
   "Incorrect email or password.": "Incorrect email or password.",
   "Invalid login credentials.": "Invalid login credentials.",
-  "Too many requests.Processing, please wait...": "Too many requests.Processing, please wait...",
+  "Too many requests.Processing, please wait...":
+      "Too many requests.Processing, please wait...",
   "Please fill in all required fields.": "Please fill in all required fields.",
   "Refer & Earn": "Refer & Earn",
   "Create Your Referral Code": "Create Your Referral Code",
@@ -392,47 +474,64 @@ const Map<String, String> enUS = {
   "Copied": "Copied",
   "How it Works": "How it Works",
   "Refer Friends": "Refer Friends",
-  "Invite friends and family to join the app and experience our services.": "Invite friends and family to join the app and experience our services.",
+  "Invite friends and family to join the app and experience our services.":
+      "Invite friends and family to join the app and experience our services.",
   "Earn Credits": "Earn Credits",
-  "Get app credits for every friend who signs up with your code.": "Get app credits for every friend who signs up with your code.",
+  "Get app credits for every friend who signs up with your code.":
+      "Get app credits for every friend who signs up with your code.",
   "Refer Now": "Refer Now",
   "Choose Your Cuisine": "Choose Your Cuisine",
   "Discover delicious dishes from a variety of cuisines and find your next favorite meal.":
       "Discover delicious dishes from a variety of cuisines and find your next favorite meal.",
   "Top Rated Dishes": "Top Rated Dishes",
-  "Discover the most loved dishes, rated highly by our foodies.": "Discover the most loved dishes, rated highly by our foodies.",
+  "Discover the most loved dishes, rated highly by our foodies.":
+      "Discover the most loved dishes, rated highly by our foodies.",
   "It looks like our service is currently not available in your area. We’re constantly expanding and hope to reach your location soon.":
       "It looks like our service is currently not available in your area. We’re constantly expanding and hope to reach your location soon.",
   "Oops!": "Oops!",
   "Failed to initiate call.": "Failed to initiate call.",
   "Failed to open date picker.": "Failed to open date picker.",
-  "Sorry, service is not available in this area.": "Sorry, service is not available in this area.",
-  "You’ve reached the maximum quantity allowed": "You’ve reached the maximum quantity allowed",
+  "Sorry, service is not available in this area.":
+      "Sorry, service is not available in this area.",
+  "You’ve reached the maximum quantity allowed":
+      "You’ve reached the maximum quantity allowed",
   "Failed to add item to cart": "Failed to add item to cart",
   "Password reset email sent.": "Password reset email sent.",
-  "Too many requests. Please try again later.": "Too many requests. Please try again later.",
-  "Network error. Please check your connection.": "Network error. Please check your connection.",
-  "Too many attempts. Please try again later.": "Too many attempts. Please try again later.",
-  "Incorrect password. Please try again.": "Incorrect password. Please try again.",
+  "Too many requests. Please try again later.":
+      "Too many requests. Please try again later.",
+  "Network error. Please check your connection.":
+      "Network error. Please check your connection.",
+  "Too many attempts. Please try again later.":
+      "Too many attempts. Please try again later.",
+  "Incorrect password. Please try again.":
+      "Incorrect password. Please try again.",
   "No user found with this email.": "No user found with this email.",
-  "This user account has been disabled.": "This user account has been disabled.",
-  "Invalid email or password. Please try again.": "Invalid email or password. Please try again.",
+  "This user account has been disabled.":
+      "This user account has been disabled.",
+  "Invalid email or password. Please try again.":
+      "Invalid email or password. Please try again.",
   "The email address is not valid.": "The email address is not valid.",
   "Login failed:": "Login failed:",
   "Apple Sign-In failed.": "Apple Sign-In failed.",
   "Google sign-in failed.": "Google sign-in failed.",
-  "Failed to save address. Please try again.": "Failed to save address. Please try again.",
-  "An error occurred while creating payment intent. Please contact support.": "An error occurred while creating payment intent. Please contact support.",
-  "No past items available for reorder.": "No past items available for reorder.",
+  "Failed to save address. Please try again.":
+      "Failed to save address. Please try again.",
+  "An error occurred while creating payment intent. Please contact support.":
+      "An error occurred while creating payment intent. Please contact support.",
+  "No past items available for reorder.":
+      "No past items available for reorder.",
   "Reorder placed successfully.": "Reorder placed successfully.",
   "Failed to save address.": "Failed to save address.",
   "Failed to update user data.": "Failed to update user data.",
   "Invalid Referral Code": "Invalid Referral Code",
   "Failed to save user data.": "Failed to save user data.",
-  "Failed to initiate payment. Please try again.": "Failed to initiate payment. Please try again.",
-  "Something went wrong while initiating payment. Please try again.": "Something went wrong while initiating payment. Please try again.",
+  "Failed to initiate payment. Please try again.":
+      "Failed to initiate payment. Please try again.",
+  "Something went wrong while initiating payment. Please try again.":
+      "Something went wrong while initiating payment. Please try again.",
   "View Details": "View Details",
-  "Your order has been delivered. Enjoy your meal!": "Your order has been delivered. Enjoy your meal!",
+  "Your order has been delivered. Enjoy your meal!":
+      "Your order has been delivered. Enjoy your meal!",
   "Delivered": "Delivered",
   "Pickup": "Pickup",
   "Prepaid": "Prepaid",
@@ -445,9 +544,11 @@ const Map<String, String> enUS = {
   "Camera": "Camera",
   "Add Item |": "Add Item |",
   "Edit Item |": "Edit Item |",
-  "No address found for current location": "No address found for current location",
+  "No address found for current location":
+      "No address found for current location",
   "Please enter a valid number": "Please enter a valid number",
-  "Enter the email to recover the password": "Enter the email to recover the password",
+  "Enter the email to recover the password":
+      "Enter the email to recover the password",
   "Forgot Your Password?": "Forgot Your Password?",
   "Didn’t have an account? ": "Didn’t have an account? ",
   "Back to Sign In": "Back to Sign In",
@@ -459,20 +560,25 @@ const Map<String, String> enUS = {
   "No address data found.": "No address data found.",
   "Cannot delete default address.": "Cannot delete default address.",
   "Failed to delete address.": "Failed to delete address.",
-  "Location not selected properly. Please try again.": "Location not selected properly. Please try again.",
-  "Could not determine address from coordinates.": "Could not determine address from coordinates.",
-  "Something went wrong while fetching address.": "Something went wrong while fetching address.",
+  "Location not selected properly. Please try again.":
+      "Location not selected properly. Please try again.",
+  "Could not determine address from coordinates.":
+      "Could not determine address from coordinates.",
+  "Something went wrong while fetching address.":
+      "Something went wrong while fetching address.",
   "Default": "Default",
   "Set as Default": "Set as Default",
   "Location data is missing.": "Location data is missing.",
   "Type": "Type",
   "Home Delivery": "Home Delivery",
   "Take Away": "Take Away",
-  "Please enter the minimum required amount": "Please enter the minimum required amount",
+  "Please enter the minimum required amount":
+      "Please enter the minimum required amount",
   "Select a payment method.": "Select a payment method.",
   "Enter the amount.": "Enter the amount.",
   "Enter Amount": "Enter Amount",
-  "Your wallet has been successfully topped up with the added funds.": "Your wallet has been successfully topped up with the added funds.",
+  "Your wallet has been successfully topped up with the added funds.":
+      "Your wallet has been successfully topped up with the added funds.",
   "Money Added Successfully!": "Money Added Successfully!",
   "Notification deleted successfully.": "Notification deleted successfully.",
   "No Available Notification": "No Available Notification",
@@ -486,17 +592,21 @@ const Map<String, String> enUS = {
   "User ID is null": "User ID is null",
   "This email is already in use.": "This email is already in use.",
   "The password is too weak.": "The password is too weak.",
-  "Enter your area or apartment name here": "Enter your area or apartment name here",
+  "Enter your area or apartment name here":
+      "Enter your area or apartment name here",
   "Enter Manually": "Enter Manually",
   "Enter Refer Code": "Enter Refer Code",
   "Refer Code": "Refer Code",
   "Quick Bites, Big Delights": "Quick Bites, Big Delights",
-  "No data found for the selected date range.": "No data found for the selected date range.",
+  "No data found for the selected date range.":
+      "No data found for the selected date range.",
   "Unable to fetch route points.": "Unable to fetch route points.",
-  "Choose a reason for canceling your order.": "Choose a reason for canceling your order.",
+  "Choose a reason for canceling your order.":
+      "Choose a reason for canceling your order.",
   "Enter other reason": "Enter other reason",
   "Keep Order": "Keep Order",
-  "Access to your account has been disabled. please contact to the admin.": "Access to your account has been disabled. please contact to the admin.",
+  "Access to your account has been disabled. please contact to the admin.":
+      "Access to your account has been disabled. please contact to the admin.",
   "Your Account Has Been Disabled": "Your Account Has Been Disabled",
   "Search place": "Search place",
   "Confirm Location": "Confirm Location",
@@ -512,7 +622,8 @@ const Map<String, String> enUS = {
   "Login": "Login",
   "Pickup Point": "Pickup Point",
   "Dropout Point": "Dropout Point",
-  "MinimumAmountTo_Deposit": "Min. Add money amount will be a \@minimumAmountToDeposit",
+  "MinimumAmountTo_Deposit":
+      "Min. Add money amount will be a \@minimumAmountToDeposit",
   "GetCartItem_Count": "View Cart | @getCartItemCount Item",
   "Min_Amount": "Use @code above @minAmount",
   "Max_Quantity": "Max Quantity is @maxQuantity",
@@ -520,11 +631,13 @@ const Map<String, String> enUS = {
   "new_in": "New in @appName?",
   "welcome_back": "Welcome Back to  @appName",
   "cuisine_restaurant_title": "@cuisineName Restaurants",
-  "cuisine_restaurant_subtitle": "Handpicked restaurants serving authentic @cuisineName dishes.",
+  "cuisine_restaurant_subtitle":
+      "Handpicked restaurants serving authentic @cuisineName dishes.",
   "minimum_amount": "Minimum amount @amount required",
   "max_qty": "you can only add @qty Items..",
   "Delete Account": "Delete Account",
-  "Your account will be deleted permanently. Your Data will not be Restored Again.": "Your account will be deleted permanently. Your Data will not be Restored Again.",
+  "Your account will be deleted permanently. Your Data will not be Restored Again.":
+      "Your account will be deleted permanently. Your Data will not be Restored Again.",
   "Delete": "Delete",
   "Account Deleted Successfully..": "Account Deleted Successfully..",
   "No driver available": "No driver available",
@@ -539,8 +652,10 @@ const Map<String, String> enUS = {
   "Tax & Other Details": "Tax & Other Details",
   "Platform Fee": "Platform Fee",
   "Restaurant Packaging Fee": "Restaurant Packaging Fee",
-  "(Packaging may vary depending on the restaurant.)": "(Packaging may vary depending on the restaurant.)",
-  "Support your delivery partner! Even a small tip can brighten their day.🚴‍♂️": "Support your delivery partner! Even a small tip can brighten their day.🚴‍♂️",
+  "(Packaging may vary depending on the restaurant.)":
+      "(Packaging may vary depending on the restaurant.)",
+  "Support your delivery partner! Even a small tip can brighten their day.🚴‍♂️":
+      "Support your delivery partner! Even a small tip can brighten their day.🚴‍♂️",
   "Add Delivery Tip Amount": "Add Delivery Tip Amount",
   "Done": "Done",
   "late_minutes": "Running @minutes min late",
@@ -559,9 +674,11 @@ const Map<String, String> enUS = {
   "Search Restaurants": "Search Restaurants",
   "Currently closed": "Currently closed",
   "R_currently": "Restaurant is currently closed.\nNext opening: @nextTime.",
-  "Restaurant is currently offline or unavailable.": "Restaurant is currently offline or unavailable.",
+  "Restaurant is currently offline or unavailable.":
+      "Restaurant is currently offline or unavailable.",
   "Continue with Current Location": "Continue with Current Location",
-  "Please provide your current location to find nearby restaurant.": "Please provide your current location to find nearby restaurant.",
+  "Please provide your current location to find nearby restaurant.":
+      "Please provide your current location to find nearby restaurant.",
   "Something Went Wrong!": "Something Went Wrong!",
   "Support Ticket Saved": "Support Ticket Saved",
   "Chat with Us": "Chat with Us",
@@ -572,7 +689,8 @@ const Map<String, String> enUS = {
   "Enter Your Product Issue": "Enter Your Product Issue",
   "Product Issue": "Product Issue",
   "No support tickets found": "No support tickets found",
-  "View and manage all your support conversations in one place.": "View and manage all your support conversations in one place.",
+  "View and manage all your support conversations in one place.":
+      "View and manage all your support conversations in one place.",
   "All Support Tickets": "All Support Tickets",
   "Order ID: ": "Order ID: ",
   "Open At: ": "Open At: ",
@@ -581,14 +699,16 @@ const Map<String, String> enUS = {
   "Type here..": "Type here..",
   "RECENT ORDER": "RECENT ORDER",
   "No Recent Orders Available": "No Recent Orders Available",
-  "Get assistance with your orders, payments, deliveries, and account-related queries.": "Get assistance with your orders, payments, deliveries, and account-related queries.",
+  "Get assistance with your orders, payments, deliveries, and account-related queries.":
+      "Get assistance with your orders, payments, deliveries, and account-related queries.",
   "Help & Support": "Help & Support",
   "CHAT WITH US": "CHAT WITH US",
   "Addons : ": "Addons : ",
   "CONVERSATION ARCHIVE": "CONVERSATION ARCHIVE",
   "Issues with Previous Orders": "Issues with Previous Orders",
   "Help": "Help",
-  "We're here to help you with any issues or questions you may have.": "We're here to help you with any issues or questions you may have.",
+  "We're here to help you with any issues or questions you may have.":
+      "We're here to help you with any issues or questions you may have.",
   "PAST CONVERSATIONS": "PAST CONVERSATIONS",
   "Opened At: ": "Opened At: ",
   "Closed At: ": "Closed At: ",

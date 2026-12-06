@@ -26,7 +26,9 @@ class RedeemDialog extends StatelessWidget {
     final amount = rate > 0 ? points / rate : 0.0;
 
     return Dialog(
-      backgroundColor: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.primaryWhite,
+      backgroundColor: themeChange.isDarkTheme()
+          ? AppThemeData.grey900
+          : AppThemeData.primaryWhite,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
@@ -41,32 +43,43 @@ class RedeemDialog extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: AppThemeData.primary500.withOpacity(0.12),
               ),
-              child: const Icon(Icons.stars_rounded, color: AppThemeData.primary500, size: 30),
+              child: const Icon(Icons.stars_rounded,
+                  color: AppThemeData.primary500, size: 30),
             ),
             const SizedBox(height: 14),
             TextCustom(
               title: "Convert to Wallet".tr,
               fontFamily: FontFamily.bold,
               fontSize: 18,
-              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.grey50
+                  : AppThemeData.grey1000,
             ),
             const SizedBox(height: 6),
             TextCustom(
-              title: "All your reward points will be converted into wallet balance.".tr,
+              title:
+                  "All your reward points will be converted into wallet balance."
+                      .tr,
               fontFamily: FontFamily.regular,
               fontSize: 13,
               textAlign: TextAlign.center,
-              color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.grey400
+                  : AppThemeData.grey600,
             ),
             const SizedBox(height: 18),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
-                color: themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.grey50,
+                color: themeChange.isDarkTheme()
+                    ? AppThemeData.grey800
+                    : AppThemeData.grey50,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey100,
+                  color: themeChange.isDarkTheme()
+                      ? AppThemeData.grey700
+                      : AppThemeData.grey100,
                 ),
               ),
               child: Column(
@@ -80,24 +93,30 @@ class RedeemDialog extends StatelessWidget {
                   const SizedBox(height: 8),
                   Divider(
                     height: 1,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey100,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey700
+                        : AppThemeData.grey100,
                   ),
                   const SizedBox(height: 8),
                   _row(
                     themeChange,
                     label: "Conversion Rate".tr,
-                    value: "${rate.toStringAsFixed(0)} pts = 1 ${Constant.currencyModel?.symbol ?? '\$'}",
+                    value:
+                        "${rate.toStringAsFixed(0)} pts = 1 ${Constant.currencyDisplaySymbol}",
                   ),
                   const SizedBox(height: 8),
                   Divider(
                     height: 1,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey100,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey700
+                        : AppThemeData.grey100,
                   ),
                   const SizedBox(height: 8),
                   _row(
                     themeChange,
                     label: "You'll receive".tr,
-                    value: Constant.amountShow(amount: amount.toStringAsFixed(2)),
+                    value:
+                        Constant.amountShow(amount: amount.toStringAsFixed(2)),
                     valueColor: AppThemeData.primary500,
                     valueBold: true,
                   ),
@@ -113,14 +132,19 @@ class RedeemDialog extends StatelessWidget {
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       side: BorderSide(
-                        color: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey200,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey700
+                            : AppThemeData.grey200,
                       ),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8)),
                     ),
                     child: TextCustom(
                       title: "Cancel".tr,
                       fontFamily: FontFamily.medium,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey50
+                          : AppThemeData.grey1000,
                     ),
                   ),
                 ),
@@ -159,13 +183,18 @@ class RedeemDialog extends StatelessWidget {
           title: label,
           fontFamily: FontFamily.regular,
           fontSize: 13,
-          color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+          color: themeChange.isDarkTheme()
+              ? AppThemeData.grey400
+              : AppThemeData.grey600,
         ),
         TextCustom(
           title: value,
           fontFamily: valueBold ? FontFamily.bold : FontFamily.medium,
           fontSize: 13,
-          color: valueColor ?? (themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000),
+          color: valueColor ??
+              (themeChange.isDarkTheme()
+                  ? AppThemeData.grey50
+                  : AppThemeData.grey1000),
         ),
       ],
     );

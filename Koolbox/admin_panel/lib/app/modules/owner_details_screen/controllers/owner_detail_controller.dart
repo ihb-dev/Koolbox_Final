@@ -2,12 +2,10 @@
 
 import 'dart:developer';
 
-import 'package:admin_panel/app/constant/send_notification.dart';
 import 'package:admin_panel/app/models/owner_model.dart';
 import 'package:admin_panel/app/models/subscription_history_model.dart';
 import 'package:admin_panel/app/models/vendor_model.dart';
 import 'package:admin_panel/app/models/wallet_transaction_model.dart';
-import 'package:cloud_firestore/cloud_firestore.dart' hide Constant;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -139,61 +137,41 @@ class OwnerDetailController extends GetxController {
     }
   }
 
-  Future<void> completeTopUp(String transactionId) async {
-    final enteredAmount = double.tryParse(topUpAmountController.value.text.trim()) ?? 0;
-    if (enteredAmount <= 0) {
+  Future<void> completeTopUp(String idempotencyKey) async {
+    final rawAmount = topUpAmountController.value.text.trim();
+    final wholeAmount = int.tryParse(rawAmount);
+    if (wholeAmount == null || wholeAmount <= 0 || wholeAmount > 50000) {
       ShowToastDialog.errorToast("Please enter a valid amount.".tr);
       return;
     }
+
     Constant.waitingLoader();
-    WalletTransactionModel walletTransactionModel = WalletTransactionModel(
-      id: Constant.getUuid(),
-      amount: topUpAmountController.value.text,
-      createdDate: Timestamp.now(),
-      userId: ownerModel.value.id,
-      transactionId: transactionId,
-      paymentType: "admin",
-      note: "Wallet Top up by admin",
-      type: "owner",
-      isCredit: true,
-    );
-    await FireStoreUtils.addWalletTransaction(walletTransactionModel).then((value) {
-      if (value == true) {
-        FireStoreUtils.updateOwnerWallet(
-          amount: topUpAmountController.value.text,
-          userId: ownerModel.value.id.toString(),
-        ).then((value) async {
-          if (value == true) {
-            Get.back();
-            String formattedAmount = Constant.amountShow(amount: topUpAmountController.value.text);
-            ShowToastDialog.successToast("$formattedAmount has been added to the wallet.".tr);
-            ownerModel.value = (await FireStoreUtils.getOwnerByOwnerId(ownerModel.value.id.toString()))!;
-            getWalletTransaction();
-            Map<String, dynamic> payLoad = <String, dynamic>{
-              'ownerId': ownerModel.value.id.toString(),
-              'senderId': FireStoreUtils.getCurrentUid(),
-              'type': 'wallet-topup',
-              'userType': Constant.restaurant
-            };
-            if (ownerModel.value.fcmToken != null && ownerModel.value.fcmToken!.isNotEmpty) {
-              await SendNotification.sendOneNotification(
-                isSaveNotification: true,
-                isNewOrder: false,
-                token: ownerModel.value.fcmToken.toString(),
-                title: "Wallet Top-Up Successful",
-                body: "${Constant.amountShow(amount: topUpAmountController.value.text)} has been successfully added to your wallet by the Admin.",
-                payload: payLoad,
-              );
-            }
-            topUpAmountController.value.clear();
-          } else {
-            log("Failed to update wallet");
-          }
-        });
+    try {
+      final transactionId = await FireStoreUtils.adminCreditWallet(
+        recipientId: ownerModel.value.id.toString(),
+        recipientType: 'owner',
+        amountMinor: wholeAmount * 100,
+        reason: 'Owner wallet top up by admin',
+        idempotencyKey: idempotencyKey,
+      );
+      if (transactionId == null) {
+        Get.back();
+        ShowToastDialog.errorToast("An error occurred. Please try again.".tr);
+        return;
       }
-    }).catchError((error) {
+
+      Get.back();
+      final formattedAmount = Constant.amountShow(amount: rawAmount);
+      ShowToastDialog.successToast("$formattedAmount has been added to the wallet.".tr);
+      final refreshedOwner = await FireStoreUtils.getOwnerByOwnerId(ownerModel.value.id.toString());
+      if (refreshedOwner != null) ownerModel.value = refreshedOwner;
+      await getWalletTransaction();
+      topUpAmountController.value.clear();
+    } catch (error, stack) {
+      log('Owner wallet top-up failed: $error', error: error, stackTrace: stack);
+      Get.back();
       ShowToastDialog.errorToast("An error occurred. Please try again.".tr);
-    });
+    }
   }
 
   // ---------------------------------------------------------------------

@@ -35,7 +35,9 @@ class HomeView extends GetView<HomeController> {
           decoration: BoxDecoration(
               gradient: LinearGradient(
                   stops: const [0.1, 0.3],
-                  colors: themeChange.isDarkTheme() ? [const Color(0xff180202), const Color(0xff1C1C22)] : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
+                  colors: themeChange.isDarkTheme()
+                      ? [const Color(0xff180202), const Color(0xff1C1C22)]
+                      : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter)),
           child: Scaffold(
@@ -74,12 +76,18 @@ class HomeView extends GetView<HomeController> {
                   child: Container(
                     height: 36,
                     width: 36,
-                    decoration: BoxDecoration(color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100, shape: BoxShape.circle),
+                    decoration: BoxDecoration(
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey900
+                            : AppThemeData.grey100,
+                        shape: BoxShape.circle),
                     child: Padding(
                       padding: const EdgeInsets.all(8.0),
                       child: SvgPicture.asset(
                         "assets/icons/ic_wallet.svg",
-                        color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey200
+                            : AppThemeData.grey800,
                       ),
                     ),
                   ),
@@ -92,12 +100,18 @@ class HomeView extends GetView<HomeController> {
                   child: Container(
                     height: 36,
                     width: 36,
-                    decoration: BoxDecoration(color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100, shape: BoxShape.circle),
+                    decoration: BoxDecoration(
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey900
+                            : AppThemeData.grey100,
+                        shape: BoxShape.circle),
                     child: Padding(
                       padding: const EdgeInsets.all(8.0),
                       child: SvgPicture.asset(
                         "assets/icons/ic_bell.svg",
-                        color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey200
+                            : AppThemeData.grey800,
                       ),
                     ),
                   ),
@@ -115,10 +129,15 @@ class HomeView extends GetView<HomeController> {
                         : Constant.ownerModel!.isVerified != true
                             ? Container(
                                 height: 68,
-                                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                                decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: AppThemeData.secondary50),
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: 16, vertical: 12),
+                                decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(8),
+                                    color: AppThemeData.secondary50),
                                 child: TextCustom(
-                                  title: "Your restaurant account is not verified. Please contact the admin for approval.".tr,
+                                  title:
+                                      "Your restaurant account is not verified. Please contact the admin for approval."
+                                          .tr,
                                   maxLine: 3,
                                   fontFamily: FontFamily.mediumItalic,
                                   textAlign: TextAlign.left,
@@ -126,26 +145,50 @@ class HomeView extends GetView<HomeController> {
                                 ),
                               )
                             : Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  TextCustom(title: "Restaurant Status".tr, color: themeChange.isDarkTheme() ? AppThemeData.grey300 : AppThemeData.grey700, fontSize: 16),
+                                  TextCustom(
+                                      title: "Restaurant Status".tr,
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey300
+                                          : AppThemeData.grey700,
+                                      fontSize: 16),
                                   Switch(
                                     value: controller.restaurantStatus.value,
                                     onChanged: (value) {
-                                      if (Constant.ownerModel!.vendorId != null && Constant.ownerModel!.vendorId!.isNotEmpty) {
-                                        controller.restaurantStatus.value = value;
+                                      if (Constant.ownerModel!.vendorId !=
+                                              null &&
+                                          Constant.ownerModel!.vendorId!
+                                              .isNotEmpty) {
+                                        controller.restaurantStatus.value =
+                                            value;
                                         controller.isOnlineRestaurant();
                                       } else {
-                                        ShowToastDialog.toast("First Add your restaurant to change Status.".tr);
+                                        ShowToastDialog.toast(
+                                            "First Add your restaurant to change Status."
+                                                .tr);
                                       }
                                     },
                                     activeTrackColor: AppThemeData.primary300,
-                                    activeColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100,
-                                    inactiveTrackColor: themeChange.isDarkTheme() ? AppThemeData.grey500 : AppThemeData.primaryWhite,
-                                    inactiveThumbColor: themeChange.isDarkTheme() ? AppThemeData.grey300 : AppThemeData.grey500,
-                                    trackOutlineColor: MaterialStateProperty.resolveWith<Color>((states) {
-                                      if (!states.contains(MaterialState.selected)) {
-                                        return themeChange.isDarkTheme() ? AppThemeData.grey500 : AppThemeData.primaryWhite;
+                                    activeColor: themeChange.isDarkTheme()
+                                        ? AppThemeData.grey1000
+                                        : AppThemeData.grey100,
+                                    inactiveTrackColor:
+                                        themeChange.isDarkTheme()
+                                            ? AppThemeData.grey500
+                                            : AppThemeData.primaryWhite,
+                                    inactiveThumbColor:
+                                        themeChange.isDarkTheme()
+                                            ? AppThemeData.grey300
+                                            : AppThemeData.grey500,
+                                    trackOutlineColor: MaterialStateProperty
+                                        .resolveWith<Color>((states) {
+                                      if (!states
+                                          .contains(MaterialState.selected)) {
+                                        return themeChange.isDarkTheme()
+                                            ? AppThemeData.grey500
+                                            : AppThemeData.primaryWhite;
                                       }
                                       return AppThemeData.primary300;
                                     }),
@@ -163,13 +206,24 @@ class HomeView extends GetView<HomeController> {
                       children: [
                         Container(
                           padding: EdgeInsetsDirectional.all(6),
-                          decoration: BoxDecoration(color: themeChange.isDarkTheme() ? AppThemeData.primary500 : AppThemeData.primary50, borderRadius: BorderRadius.circular(50)),
+                          decoration: BoxDecoration(
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.primary500
+                                  : AppThemeData.primary50,
+                              borderRadius: BorderRadius.circular(50)),
                           child: TabBar(
                             controller: controller.tabController,
                             isScrollable: false,
-                            labelStyle: TextStyle(fontSize: 16, fontFamily: FontFamily.bold, color: AppThemeData.grey50),
-                            unselectedLabelStyle:
-                                TextStyle(fontSize: 16, fontFamily: FontFamily.medium, color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800),
+                            labelStyle: TextStyle(
+                                fontSize: 16,
+                                fontFamily: FontFamily.bold,
+                                color: AppThemeData.grey50),
+                            unselectedLabelStyle: TextStyle(
+                                fontSize: 16,
+                                fontFamily: FontFamily.medium,
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey200
+                                    : AppThemeData.grey800),
                             dividerColor: Colors.transparent,
                             indicator: BoxDecoration(
                               color: AppThemeData.primary300,
@@ -191,7 +245,10 @@ class HomeView extends GetView<HomeController> {
                         Expanded(
                           child: TabBarView(
                             controller: controller.tabController,
-                            children: [NewOrderWidget(), InPrepareOrderWidget()],
+                            children: [
+                              NewOrderWidget(),
+                              InPrepareOrderWidget()
+                            ],
                           ),
                         ),
                       ],

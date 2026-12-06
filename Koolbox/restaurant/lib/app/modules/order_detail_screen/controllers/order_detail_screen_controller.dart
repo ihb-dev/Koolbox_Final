@@ -64,7 +64,8 @@ class OrderDetailScreenController extends GetxController {
 
   Future<void> getCustomerProfile() async {
     try {
-      final profile = await FireStoreUtils.getCustomerUserProfile(bookingModel.value.customerId!);
+      final profile = await FireStoreUtils.getCustomerUserProfile(
+          bookingModel.value.customerId!);
       if (profile != null) {
         customerUserModel.value = profile;
       }
@@ -77,7 +78,8 @@ class OrderDetailScreenController extends GetxController {
 
   Future<void> getDriver() async {
     try {
-      final driver = await FireStoreUtils.getDriverUserProfile(bookingModel.value.driverId.toString());
+      final driver = await FireStoreUtils.getDriverUserProfile(
+          bookingModel.value.driverId.toString());
       if (driver != null) {
         driverModel.value = driver;
       }
@@ -99,7 +101,8 @@ class OrderDetailScreenController extends GetxController {
       pairedDevices.addAll(devices);
     } catch (e, s) {
       if (kDebugMode) {
-        developer.log('Error fetching paired printers:', error: e, stackTrace: s);
+        developer.log('Error fetching paired printers:',
+            error: e, stackTrace: s);
       }
       ShowToastDialog.toast("Failed to fetch paired Bluetooth printers.".tr);
     }
@@ -122,7 +125,8 @@ class OrderDetailScreenController extends GetxController {
   Future<void> printTicket() async {
     try {
       if (!await requestPermissions()) {
-        ShowToastDialog.toast("Bluetooth or Location permission is required.".tr);
+        ShowToastDialog.toast(
+            "Bluetooth or Location permission is required.".tr);
         return;
       }
 
@@ -132,7 +136,8 @@ class OrderDetailScreenController extends GetxController {
         isBluetoothEnabled = await PrintBluetoothThermal.bluetoothEnabled;
       } catch (e, s) {
         if (kDebugMode) {
-          developer.log('Error checking Bluetooth status:', error: e, stackTrace: s);
+          developer.log('Error checking Bluetooth status:',
+              error: e, stackTrace: s);
         }
         ShowToastDialog.toast("Failed to check Bluetooth status.".tr);
         return;
@@ -162,10 +167,12 @@ class OrderDetailScreenController extends GetxController {
 
       bool connected = false;
       try {
-        connected = await PrintBluetoothThermal.connect(macPrinterAddress: pickedMac);
+        connected =
+            await PrintBluetoothThermal.connect(macPrinterAddress: pickedMac);
       } catch (e, s) {
         if (kDebugMode) {
-          developer.log('Error connecting to printer:', error: e, stackTrace: s);
+          developer.log('Error connecting to printer:',
+              error: e, stackTrace: s);
         }
         ShowToastDialog.toast("Failed to connect to the Bluetooth printer.".tr);
         return;
@@ -178,12 +185,17 @@ class OrderDetailScreenController extends GetxController {
       final buffer = StringBuffer();
       buffer.writeln(Constant.vendorModel?.vendorName ?? 'Vendor');
       buffer.writeln(Constant.vendorModel?.address?.address ?? 'Address');
-      buffer.writeln('Phone: ${customerUserModel.value.countryCode ?? ''} ${customerUserModel.value.phoneNumber ?? ''}');
+      buffer.writeln(
+          'Phone: ${customerUserModel.value.countryCode ?? ''} ${customerUserModel.value.phoneNumber ?? ''}');
       buffer.writeln('Invoice');
-      buffer.writeln('Date: ${Constant.timestampToDateWithTime(bookingModel.value.createdAt!)}');
-      buffer.writeln('Customer: ${(customerUserModel.value.firstName ?? '')} ${(customerUserModel.value.lastName ?? '')}');
-      buffer.writeln('Bill No: ${Constant.showId(bookingModel.value.id.toString())}');
-      buffer.writeln('Payment Mode: ${bookingModel.value.paymentType ?? 'Cash'}');
+      buffer.writeln(
+          'Date: ${Constant.timestampToDateWithTime(bookingModel.value.createdAt!)}');
+      buffer.writeln(
+          'Customer: ${(customerUserModel.value.firstName ?? '')} ${(customerUserModel.value.lastName ?? '')}');
+      buffer.writeln(
+          'Bill No: ${Constant.showId(bookingModel.value.id.toString())}');
+      buffer
+          .writeln('Payment Mode: ${bookingModel.value.paymentType ?? 'Cash'}');
       buffer.writeln('-----------------------------');
 
       for (var item in bookingModel.value.items ?? []) {
@@ -202,7 +214,8 @@ class OrderDetailScreenController extends GetxController {
         await PrintBluetoothThermal.writeBytes(bytes);
       } catch (e, s) {
         if (kDebugMode) {
-          developer.log('Error writing bytes to printer:', error: e, stackTrace: s);
+          developer.log('Error writing bytes to printer:',
+              error: e, stackTrace: s);
         }
         ShowToastDialog.toast("Failed to send receipt to printer.".tr);
         return;
@@ -220,7 +233,8 @@ class OrderDetailScreenController extends GetxController {
         await PrintBluetoothThermal.disconnect;
       } catch (e, s) {
         if (kDebugMode) {
-          developer.log('Error disconnecting printer:', error: e, stackTrace: s);
+          developer.log('Error disconnecting printer:',
+              error: e, stackTrace: s);
         }
       }
     }
@@ -242,7 +256,8 @@ class OrderDetailScreenController extends GetxController {
       for (var element in taxList) {
         restaurantTaxAmount.value += Constant.calculateTax(
           amount: ((double.parse(bookingModel.value.subTotal ?? '0.0')) -
-                  double.parse((bookingModel.value.discount ?? '0.0').toString()))
+                  double.parse(
+                      (bookingModel.value.discount ?? '0.0').toString()))
               .toString(),
           taxModel: element,
         );
@@ -258,13 +273,16 @@ class OrderDetailScreenController extends GetxController {
         for (final t in itemTaxes) {
           if (t.active != true) continue;
           final rate = double.tryParse(t.value?.toString() ?? '0') ?? 0.0;
-          restaurantTaxAmount.value += t.isFix == true ? rate : (base * rate / 100);
+          restaurantTaxAmount.value +=
+              t.isFix == true ? rate : (base * rate / 100);
         }
       }
     }
 
     // DELIVERY TAX
-    if (Constant.isDeliveryCharge == true && bookingModel.value.deliveryCharge != "0.0" && bookingModel.value.deliveryCharge != "0") {
+    if (Constant.isDeliveryCharge == true &&
+        bookingModel.value.deliveryCharge != "0.0" &&
+        bookingModel.value.deliveryCharge != "0") {
       for (var element in (bookingModel.value.deliveryTaxList ?? [])) {
         deliveryTaxAmount.value += Constant.calculateTax(
           amount: bookingModel.value.deliveryCharge.toString(),
@@ -286,7 +304,9 @@ class OrderDetailScreenController extends GetxController {
     log("Packaging Tax: ${packagingTaxAmount.value}");
     log("Delivery Tax: ${deliveryTaxAmount.value}");
 
-    return restaurantTaxAmount.value + packagingTaxAmount.value + deliveryTaxAmount.value;
+    return restaurantTaxAmount.value +
+        packagingTaxAmount.value +
+        deliveryTaxAmount.value;
   }
 }
 

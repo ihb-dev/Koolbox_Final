@@ -3,8 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Koolbox — Fresh food, delivered fast, right to your door." />
-    <title>Koolbox — Fresh Food Delivered Fast</title>
+    <meta name="description" content="Official Koolbox website." />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Koolbox</title>
 
     <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
 
@@ -17,7 +18,7 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
 
-  <body>
+  <body class="hydrating">
     <!-- =================================================
          HEADER
          ================================================= -->
@@ -31,7 +32,6 @@
         <nav class="nav-links" aria-label="Primary">
           <a href="#home" class="active">Home</a>
           <a href="#about">About Us</a>
-          <a href="#features">Features</a>
           <a href="#contact">Contact</a>
         </nav>
 
@@ -66,10 +66,7 @@
           <h1 class="hero-title" data-field="heroTitle">
             <span class="text-brand">Koolbox</span> Fresh Food Delivered Fast, Right to Your Door.
           </h1>
-          <p data-field="heroSubtitle">
-            Order from your favorite restaurants and get your meal delivered hot,
-            fresh, and fast.
-          </p>
+          <p data-field="heroSubtitle"></p>
           <p class="hero-secondary" hidden>
             <a
               id="hero-secondary-cta"
@@ -109,7 +106,6 @@
         <div class="hero-visual">
           <img
             id="hero-image"
-            src="assets/hero-phone.svg"
             alt="Koolbox app preview"
           />
         </div>
@@ -121,22 +117,20 @@
          The heading + subtitle here are wired to the admin panel's
          "About Title" / "About Text" fields (data-field bindings below).
          This avoids having a redundant "About" section stacked on top
-         of a near-identical "Why Choose" section. When the admin hasn't
-         filled the About fields, the hardcoded fallback shows.
+         of a near-identical "Why Choose" section. The section remains
+         hidden until the published document supplies verified content.
          ================================================= -->
     <section id="about" class="why">
       <div class="container">
         <div class="eyebrow">
           <span class="rule"></span>
-          <h2 class="why-title" data-field="aboutTitle">
-            Why Choose <span class="text-brand">Koolbox</span>
-          </h2>
+          <h2 class="why-title" data-field="aboutTitle"></h2>
           <span class="rule"></span>
         </div>
-        <p class="eyebrow-sub" data-field="aboutText">Simple. Quick. Delicious.</p>
+        <p class="eyebrow-sub" data-field="aboutText"></p>
 
         <div id="why-grid" class="why-grid">
-          <!-- cards rendered by app.js (fallback below) -->
+          <!-- verified cards are rendered from the published Firestore document -->
         </div>
       </div>
     </section>
@@ -144,7 +138,7 @@
     <!-- =================================================
          FEATURES (with colorful inline illustrations)
          ================================================= -->
-    <section id="features" class="features">
+    <section id="features" class="features" hidden>
       <div class="container">
         <div class="eyebrow">
           <span class="rule"></span>
@@ -229,13 +223,8 @@
         <div class="cta-copy">
           <!-- Whole title is one editable field; the brand word is
                auto-highlighted at runtime (see renderCta in app.js). -->
-          <h2 class="cta-title" data-field="appDownloadTitle">
-            Download the <span class="text-brand">Koolbox</span> App Now
-          </h2>
-          <p data-field="appDownloadText">
-            Download our app from google play or app store and you don't have to
-            be worry about your food anymore.
-          </p>
+          <h2 class="cta-title" data-field="appDownloadTitle"></h2>
+          <p data-field="appDownloadText"></p>
           <div class="store-badges">
             <a id="cta-play-store" class="store-badge" href="#" target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -263,7 +252,6 @@
         <div class="cta-visual">
           <img
             id="cta-image"
-            src="assets/hero-phone.svg"
             alt="Koolbox app mockup"
           />
         </div>
@@ -281,10 +269,7 @@
             <span class="brand-text" data-field="brandName">Koolbox</span>
           </a>
           <p class="footer-tagline" data-field="tagline" hidden></p>
-          <p data-field="footerAbout">
-            Smart Food Delivery System — built for Customers, Restaurants &amp;
-            Drivers. Delivering convenience, speed, and satisfaction.
-          </p>
+          <p data-field="footerAbout"></p>
           <ul class="social-list" id="social-list">
             <!-- rendered by app.js -->
           </ul>
@@ -295,7 +280,6 @@
           <ul>
             <li><a href="#home">Home</a></li>
             <li><a href="#about">About Us</a></li>
-            <li><a href="#features">Features</a></li>
             <li><a href="#contact">Contact</a></li>
           </ul>
         </div>
@@ -303,20 +287,20 @@
         <div class="footer-col">
           <h4>Connect with us</h4>
           <ul class="contact-list">
-            <li>
+            <li hidden>
               <span class="ico ico-pin" aria-hidden="true"></span>
-              <span data-field="contactAddress">313, Pragati IT Park, Near STC, Surat, Gujarat</span>
+              <span data-field="contactAddress"></span>
             </li>
-            <li>
+            <li hidden>
               <span class="ico ico-mail" aria-hidden="true"></span>
               <a id="contact-email" href="mailto:"
-                ><span data-field="contactEmail">info@example.com</span></a
+                ><span data-field="contactEmail"></span></a
               >
             </li>
-            <li>
+            <li hidden>
               <span class="ico ico-phone" aria-hidden="true"></span>
               <a id="contact-phone" href="tel:"
-                ><span data-field="contactPhone">+91 99046-97433</span></a
+                ><span data-field="contactPhone"></span></a
               >
             </li>
           </ul>
@@ -325,7 +309,7 @@
 
       <div class="footer-bottom">
         <div class="container footer-bottom-inner">
-          <small data-field="footerText">© 2025 Koolbox All Rights Reserved.</small>
+          <small data-field="footerText"></small>
           <small class="legal">
             <a href="privacy-policy.html">Privacy Policy</a>
             <span>·</span>

@@ -38,19 +38,28 @@ class SignupScreenController extends GetxController {
   Rx<TextEditingController> firstNameController = TextEditingController().obs;
   Rx<TextEditingController> lastNameController = TextEditingController().obs;
   Rx<TextEditingController> vehicleNameController = TextEditingController().obs;
-  Rx<TextEditingController> vehicleNumberController = TextEditingController().obs;
-  Rx<TextEditingController> bankHolderNameController = TextEditingController().obs;
-  Rx<TextEditingController> bankAccountNumberController = TextEditingController().obs;
-  Rx<TextEditingController> bankIfscCodeController = TextEditingController().obs;
+  Rx<TextEditingController> vehicleNumberController =
+      TextEditingController().obs;
+  Rx<TextEditingController> bankHolderNameController =
+      TextEditingController().obs;
+  Rx<TextEditingController> bankAccountNumberController =
+      TextEditingController().obs;
+  Rx<TextEditingController> bankIfscCodeController =
+      TextEditingController().obs;
   Rx<TextEditingController> bankNameController = TextEditingController().obs;
-  Rx<TextEditingController> bankBranchCountryController = TextEditingController().obs;
-  Rx<TextEditingController> bankBranchCityController = TextEditingController().obs;
+  Rx<TextEditingController> bankBranchCountryController =
+      TextEditingController().obs;
+  Rx<TextEditingController> bankBranchCityController =
+      TextEditingController().obs;
   Rx<TextEditingController> swiftCodeController = TextEditingController().obs;
   Rx<TextEditingController> emailController = TextEditingController().obs;
   Rx<TextEditingController> passwordController = TextEditingController().obs;
-  Rx<TextEditingController> confirmPasswordController = TextEditingController().obs;
-  Rx<TextEditingController> mobileNumberController = TextEditingController().obs;
-  Rx<TextEditingController> referralCodeController = TextEditingController().obs;
+  Rx<TextEditingController> confirmPasswordController =
+      TextEditingController().obs;
+  Rx<TextEditingController> mobileNumberController =
+      TextEditingController().obs;
+  Rx<TextEditingController> referralCodeController =
+      TextEditingController().obs;
 
   RxList<String> pageList = <String>[
     "Enter Basic Details",
@@ -75,7 +84,8 @@ class SignupScreenController extends GetxController {
 
   RxList<DocumentModel> documentsList = <DocumentModel>[].obs;
 
-  RxList<DriverVerifyDocumentModel> verifyDocumentList = <DriverVerifyDocumentModel>[].obs;
+  RxList<DriverVerifyDocumentModel> verifyDocumentList =
+      <DriverVerifyDocumentModel>[].obs;
 
   Rx<BankDetailsModel> bankDetailsModel = BankDetailsModel().obs;
 
@@ -116,11 +126,14 @@ class SignupScreenController extends GetxController {
         }
 
         if (loginType.value == Constant.phoneLoginType) {
-          mobileNumberController.value.text = driverModel.value.phoneNumber.toString();
+          mobileNumberController.value.text =
+              driverModel.value.phoneNumber.toString();
           countryCode.value = driverModel.value.countryCode.toString();
-        } else if (loginType.value == Constant.googleLoginType || loginType.value == Constant.appleLoginType) {
+        } else if (loginType.value == Constant.googleLoginType ||
+            loginType.value == Constant.appleLoginType) {
           emailController.value.text = driverModel.value.email.toString();
-          firstNameController.value.text = driverModel.value.firstName.toString();
+          firstNameController.value.text =
+              driverModel.value.firstName.toString();
           countryCode.value = Constant.countryCode;
         }
       }
@@ -132,7 +145,8 @@ class SignupScreenController extends GetxController {
           DriverVerifyDocumentModel documentModel = DriverVerifyDocumentModel(
             documentId: element.id,
             documentImage: [],
-            isVerify: Constant.isDriverDocumentVerification == false ? true : false,
+            isVerify:
+                Constant.isDriverDocumentVerification == false ? true : false,
             isTwoSide: element.isTwoSide,
           );
           verifyDocumentList.add(documentModel);
@@ -152,13 +166,15 @@ class SignupScreenController extends GetxController {
 
   void checkIfFieldsAreFilled() {
     try {
-      if (vehicleNameController.value.text.isNotEmpty && vehicleNumberController.value.text.isNotEmpty) {
+      if (vehicleNameController.value.text.isNotEmpty &&
+          vehicleNumberController.value.text.isNotEmpty) {
         restaurantDetailButton.value = true;
       } else {
         restaurantDetailButton.value = false;
       }
     } catch (e, stack) {
-      developer.log("Error in checkIfFieldsAreFilled", error: e, stackTrace: stack);
+      developer.log("Error in checkIfFieldsAreFilled",
+          error: e, stackTrace: stack);
       restaurantDetailButton.value = false;
     }
   }
@@ -177,13 +193,14 @@ class SignupScreenController extends GetxController {
               mobileNumberController.value.text.isNotEmpty &&
               emailController.value.text.isNotEmpty;
 
-      isSecondButtonEnabled.value = bankHolderNameController.value.text.isNotEmpty &&
-          bankAccountNumberController.value.text.isNotEmpty &&
-          bankIfscCodeController.value.text.isNotEmpty &&
-          bankNameController.value.text.isNotEmpty &&
-          bankBranchCountryController.value.text.isNotEmpty &&
-          bankBranchCityController.value.text.isNotEmpty &&
-          swiftCodeController.value.text.isNotEmpty;
+      isSecondButtonEnabled.value =
+          bankHolderNameController.value.text.isNotEmpty &&
+              bankAccountNumberController.value.text.isNotEmpty &&
+              bankIfscCodeController.value.text.isNotEmpty &&
+              bankNameController.value.text.isNotEmpty &&
+              bankBranchCountryController.value.text.isNotEmpty &&
+              bankBranchCityController.value.text.isNotEmpty &&
+              swiftCodeController.value.text.isNotEmpty;
     } catch (e, stack) {
       developer.log("Error in checkFieldsFilled", error: e, stackTrace: stack);
       isFirstButtonEnabled.value = false;
@@ -271,9 +288,14 @@ class SignupScreenController extends GetxController {
 
   final ImagePicker documentImagePicker = ImagePicker();
 
-  Future<void> documentPickFile({required ImageSource source, required DriverVerifyDocumentModel verifyDocumentModel, required int index, required int imageIndex}) async {
+  Future<void> documentPickFile(
+      {required ImageSource source,
+      required DriverVerifyDocumentModel verifyDocumentModel,
+      required int index,
+      required int imageIndex}) async {
     try {
-      XFile? image = await documentImagePicker.pickImage(source: source, imageQuality: 60);
+      XFile? image =
+          await documentImagePicker.pickImage(source: source, imageQuality: 60);
       if (image == null) return;
 
       Uint8List? compressedBytes = await FlutterImageCompress.compressWithFile(
@@ -283,7 +305,8 @@ class SignupScreenController extends GetxController {
       File compressedFile = File(image.path);
       await compressedFile.writeAsBytes(compressedBytes!);
 
-      if (verifyDocumentModel.documentImage != null && verifyDocumentModel.documentImage!.length > imageIndex) {
+      if (verifyDocumentModel.documentImage != null &&
+          verifyDocumentModel.documentImage!.length > imageIndex) {
         verifyDocumentModel.documentImage![imageIndex] = compressedFile.path;
       } else {
         verifyDocumentModel.documentImage!.add(compressedFile.path);
@@ -299,27 +322,34 @@ class SignupScreenController extends GetxController {
   Future<void> saveData() async {
     try {
       ShowToastDialog.showLoader("Please Wait..".tr);
-      String firstTwoChar = firstNameController.value.text.substring(0, 2).toUpperCase();
+      String firstTwoChar =
+          firstNameController.value.text.substring(0, 2).toUpperCase();
 
       driverModel.value.firstName = firstNameController.value.text.trim();
       driverModel.value.lastName = lastNameController.value.text.trim();
       driverModel.value.email = emailController.value.text.trim();
       driverModel.value.countryCode = countryCode.value;
       driverModel.value.phoneNumber = mobileNumberController.value.text;
-      driverModel.value.slug = Constant.fullNameString(firstNameController.value.text, lastNameController.value.text).toSlug(delimiter: '-');
+      driverModel.value.slug = Constant.fullNameString(
+              firstNameController.value.text, lastNameController.value.text)
+          .toSlug(delimiter: '-');
       driverModel.value.createdAt = Timestamp.now();
       driverModel.value.active = true;
       driverModel.value.status = 'free';
       driverModel.value.activeOrderIds = [];
       driverModel.value.userType = Constant.driver;
       driverModel.value.walletAmount = "0.0";
-      driverModel.value.isVerified = Constant.isDriverDocumentVerification == false ? true : false;
-      driverModel.value.zoneIds = selectedZoneIds;
-      driverModel.value.searchEmailKeywords = Constant.generateKeywords(emailController.value.text);
-      driverModel.value.searchNameKeywords = Constant.generateKeywords(driverModel.value.fullNameString());
+      driverModel.value.isVerified =
+          Constant.isDriverDocumentVerification == false ? true : false;
+      driverModel.value.zoneIds = <String>[];
+      driverModel.value.searchEmailKeywords =
+          Constant.generateKeywords(emailController.value.text);
+      driverModel.value.searchNameKeywords =
+          Constant.generateKeywords(driverModel.value.fullNameString());
 
       driverModel.value.driverVehicleDetails = DriverVehicleDetails(
-        isVerified: Constant.isDriverDocumentVerification == false ? true : false,
+        isVerified:
+            Constant.isDriverDocumentVerification == false ? true : false,
         modelName: vehicleNameController.value.text.trim(),
         vehicleNumber: vehicleNumberController.value.text.trim(),
         vehicleTypeName: vehicleType.value.name.trim(),
@@ -353,13 +383,18 @@ class SignupScreenController extends GetxController {
       // );
 
       if (referralCodeController.value.text.isNotEmpty) {
-        await FireStoreUtils.checkReferralCodeValidOrNot(referralCodeController.value.text).then(
+        await FireStoreUtils.checkReferralCodeValidOrNot(
+                referralCodeController.value.text)
+            .then(
           (value) async {
             if (value == true) {
-              FireStoreUtils.getReferralUserByCode(referralCodeController.value.text).then(
+              FireStoreUtils.getReferralUserByCode(
+                      referralCodeController.value.text)
+                  .then(
                 (value) async {
                   if (value != null) {
-                    await addReferralAmount(value.userId.toString(), value.role.toString());
+                    await addReferralAmount(
+                        value.userId.toString(), value.role.toString());
                     ReferralModel ownReferralModel = ReferralModel(
                         userId: FireStoreUtils.getCurrentUid(),
                         referralBy: value.userId,
@@ -371,15 +406,20 @@ class SignupScreenController extends GetxController {
                     String? referrerEmail;
                     String? referrerName;
                     if (value.role == Constant.user) {
-                      CustomerUserModel? user = await FireStoreUtils.getCustomerUserData(value.userId.toString());
+                      CustomerUserModel? user =
+                          await FireStoreUtils.getCustomerUserData(
+                              value.userId.toString());
                       referrerEmail = user?.email;
                       referrerName = "${user?.firstName} ${user?.lastName}";
                     } else if (value.role == Constant.owner) {
-                      OwnerModel? owner = await FireStoreUtils.getOwnerProfile(value.userId.toString());
+                      OwnerModel? owner = await FireStoreUtils.getOwnerProfile(
+                          value.userId.toString());
                       referrerEmail = owner?.email;
                       referrerName = "${owner?.firstName} ${owner?.lastName}";
                     } else {
-                      DriverUserModel? driver = await FireStoreUtils.getDriverUserProfile(value.userId.toString());
+                      DriverUserModel? driver =
+                          await FireStoreUtils.getDriverUserProfile(
+                              value.userId.toString());
                       referrerEmail = driver?.email;
                       referrerName = "${driver?.firstName} ${driver?.lastName}";
                     }
@@ -387,17 +427,24 @@ class SignupScreenController extends GetxController {
                     if (referrerEmail != null) {
                       EmailTemplateService.sendEmail(
                         type: "refer_and_earn",
+                        referralCode: value.referralCode,
                         toEmail: referrerEmail,
                         variables: {
                           "name": referrerName,
-                          "referral_name": "${driverModel.value.firstName} ${driverModel.value.lastName}",
-                          "amount": Constant.amountShow(amount: Constant.referralAmount),
+                          "referral_name":
+                              "${driverModel.value.firstName} ${driverModel.value.lastName}",
+                          "amount": Constant.amountShow(
+                              amount: Constant.referralAmount),
                         },
                       );
                     }
                   } else {
                     ReferralModel referralModel = ReferralModel(
-                        userId: FireStoreUtils.getCurrentUid(), referralBy: "", role: Constant.driver, referralRole: "", referralCode: Constant.getReferralCode(firstTwoChar));
+                        userId: FireStoreUtils.getCurrentUid(),
+                        referralBy: "",
+                        role: Constant.driver,
+                        referralRole: "",
+                        referralCode: Constant.getReferralCode(firstTwoChar));
                     await FireStoreUtils.referralAdd(referralModel);
                   }
                 },
@@ -406,20 +453,29 @@ class SignupScreenController extends GetxController {
           },
         );
       } else {
-        ReferralModel referralModel =
-            ReferralModel(userId: FireStoreUtils.getCurrentUid(), referralBy: "", role: Constant.driver, referralRole: "", referralCode: Constant.getReferralCode(firstTwoChar));
+        ReferralModel referralModel = ReferralModel(
+            userId: FireStoreUtils.getCurrentUid(),
+            referralBy: "",
+            role: Constant.driver,
+            referralRole: "",
+            referralCode: Constant.getReferralCode(firstTwoChar));
         await FireStoreUtils.referralAdd(referralModel);
       }
 
       bankDetailsModel.value.id = Constant.getUuid();
       bankDetailsModel.value.driverId = FireStoreUtils.getCurrentUid();
-      bankDetailsModel.value.holderName = bankHolderNameController.value.text.trim();
-      bankDetailsModel.value.accountNumber = bankAccountNumberController.value.text.trim();
+      bankDetailsModel.value.holderName =
+          bankHolderNameController.value.text.trim();
+      bankDetailsModel.value.accountNumber =
+          bankAccountNumberController.value.text.trim();
       bankDetailsModel.value.swiftCode = swiftCodeController.value.text.trim();
-      bankDetailsModel.value.ifscCode = bankIfscCodeController.value.text.trim();
+      bankDetailsModel.value.ifscCode =
+          bankIfscCodeController.value.text.trim();
       bankDetailsModel.value.bankName = bankNameController.value.text.trim();
-      bankDetailsModel.value.branchCity = bankBranchCityController.value.text.trim();
-      bankDetailsModel.value.branchCountry = bankBranchCountryController.value.text.trim();
+      bankDetailsModel.value.branchCity =
+          bankBranchCityController.value.text.trim();
+      bankDetailsModel.value.branchCountry =
+          bankBranchCountryController.value.text.trim();
 
       await FireStoreUtils.addBankDetail(bankDetailsModel.value);
       // await FireStoreUtils.addVerifyDriver(verifyDriver);
@@ -427,14 +483,16 @@ class SignupScreenController extends GetxController {
       await FireStoreUtils.addDriver(driverModel.value).then((value) async {
         if (value == true) {
           if (Constant.isDriverDocumentVerification == true) {
-            EmployeeModel? employeeModel = await FireStoreUtils.getAdminProfile();
+            EmployeeModel? employeeModel =
+                await FireStoreUtils.getAdminProfile();
             if (employeeModel != null && employeeModel.fcmToken != null) {
               SendNotification.sendOneNotification(
                 isPayment: false,
                 isSaveNotification: true,
                 token: employeeModel.fcmToken.toString(),
                 title: 'Driver Verification Required'.tr,
-                body: '${driverModel.value.fullNameString()} has submitted documents for verification.',
+                body:
+                    '${driverModel.value.fullNameString()} has submitted documents for verification.',
                 payload: {
                   "orderId": verifyDocumentList.first.documentId,
                   "employeeId": employeeModel.id,
@@ -448,11 +506,16 @@ class SignupScreenController extends GetxController {
             }
           }
           Constant.isLogin = await FireStoreUtils.isLogin();
-          Constant.driverUserModel = await FireStoreUtils.getDriverProfile(FireStoreUtils.getCurrentUid());
+          Constant.driverUserModel = await FireStoreUtils.getDriverProfile(
+              FireStoreUtils.getCurrentUid());
           EmailTemplateService.sendEmail(
             type: "signup",
             toEmail: driverModel.value.email.toString(),
-            variables: {"name": "${driverModel.value.firstName} ${driverModel.value.lastName}", "app_name": Constant.appName.value},
+            variables: {
+              "name":
+                  "${driverModel.value.firstName} ${driverModel.value.lastName}",
+              "app_name": Constant.appName.value
+            },
           );
           Get.offAll(() => AccountCreatedSuccessfullyView());
         }
@@ -465,10 +528,12 @@ class SignupScreenController extends GetxController {
     }
   }
 
-  Future<UserCredential?> signUpEmailWithPass(String email, String password) async {
+  Future<UserCredential?> signUpEmailWithPass(
+      String email, String password) async {
     try {
       ShowToastDialog.showLoader("Please Wait...".tr);
-      final userCredential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+      final userCredential =
+          await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: email,
         password: password,
       );
@@ -485,10 +550,12 @@ class SignupScreenController extends GetxController {
       } else if (e.code == "invalid-email") {
         ShowToastDialog.showToast("Please enter a valid email address.".tr);
       } else if (e.code == "weak-password") {
-        ShowToastDialog.showToast("The password is too weak. Try using a stronger password.".tr);
+        ShowToastDialog.showToast(
+            "The password is too weak. Try using a stronger password.".tr);
       }
     } catch (e, stack) {
-      developer.log("Error in signUpEmailWithPass", error: e, stackTrace: stack);
+      developer.log("Error in signUpEmailWithPass",
+          error: e, stackTrace: stack);
       ShowToastDialog.showToast("Unexpected error during registration.".tr);
     }
     return null;
@@ -506,12 +573,15 @@ class SignupScreenController extends GetxController {
 
     try {
       String fcmToken = await NotificationService.getToken();
-      String firstTwoChar = firstNameController.value.text.substring(0, 2).toUpperCase();
+      String firstTwoChar =
+          firstNameController.value.text.substring(0, 2).toUpperCase();
 
       driverModel.value.driverId = value.user!.uid;
       driverModel.value.firstName = firstNameController.value.text.trim();
       driverModel.value.lastName = lastNameController.value.text.trim();
-      driverModel.value.slug = Constant.fullNameString(firstNameController.value.text, lastNameController.value.text).toSlug(delimiter: "-");
+      driverModel.value.slug = Constant.fullNameString(
+              firstNameController.value.text, lastNameController.value.text)
+          .toSlug(delimiter: "-");
       driverModel.value.loginType = Constant.emailLoginType;
       driverModel.value.email = emailController.value.text;
       driverModel.value.password = passwordController.value.text;
@@ -522,23 +592,32 @@ class SignupScreenController extends GetxController {
       driverModel.value.fcmToken = fcmToken;
       driverModel.value.createdAt = Timestamp.now();
       driverModel.value.walletAmount = "0.0";
-      driverModel.value.slug = '${firstNameController.value.text} ${lastNameController.value.text}';
+      driverModel.value.slug =
+          '${firstNameController.value.text} ${lastNameController.value.text}';
       driverModel.value.active = true;
       driverModel.value.status = 'free';
       driverModel.value.activeOrderIds = [];
-      driverModel.value.zoneIds = selectedZoneIds;
-      driverModel.value.isVerified = Constant.isDriverDocumentVerification == false ? true : false;
-      driverModel.value.searchEmailKeywords = Constant.generateKeywords(emailController.value.text);
-      driverModel.value.searchNameKeywords = Constant.generateKeywords(driverModel.value.fullNameString());
+      driverModel.value.zoneIds = <String>[];
+      driverModel.value.isVerified =
+          Constant.isDriverDocumentVerification == false ? true : false;
+      driverModel.value.searchEmailKeywords =
+          Constant.generateKeywords(emailController.value.text);
+      driverModel.value.searchNameKeywords =
+          Constant.generateKeywords(driverModel.value.fullNameString());
 
       if (referralCodeController.value.text.isNotEmpty) {
-        await FireStoreUtils.checkReferralCodeValidOrNot(referralCodeController.value.text).then(
+        await FireStoreUtils.checkReferralCodeValidOrNot(
+                referralCodeController.value.text)
+            .then(
           (value) async {
             if (value == true) {
-              FireStoreUtils.getReferralUserByCode(referralCodeController.value.text).then(
+              FireStoreUtils.getReferralUserByCode(
+                      referralCodeController.value.text)
+                  .then(
                 (value) async {
                   if (value != null) {
-                    await addReferralAmount(value.userId.toString(), value.role.toString());
+                    await addReferralAmount(
+                        value.userId.toString(), value.role.toString());
                     ReferralModel ownReferralModel = ReferralModel(
                         userId: FireStoreUtils.getCurrentUid(),
                         referralBy: value.userId,
@@ -550,15 +629,20 @@ class SignupScreenController extends GetxController {
                     String? referrerEmail;
                     String? referrerName;
                     if (value.role == Constant.user) {
-                      CustomerUserModel? user = await FireStoreUtils.getCustomerUserData(value.userId.toString());
+                      CustomerUserModel? user =
+                          await FireStoreUtils.getCustomerUserData(
+                              value.userId.toString());
                       referrerEmail = user?.email;
                       referrerName = "${user?.firstName} ${user?.lastName}";
                     } else if (value.role == Constant.owner) {
-                      OwnerModel? owner = await FireStoreUtils.getOwnerProfile(value.userId.toString());
+                      OwnerModel? owner = await FireStoreUtils.getOwnerProfile(
+                          value.userId.toString());
                       referrerEmail = owner?.email;
                       referrerName = "${owner?.firstName} ${owner?.lastName}";
                     } else {
-                      DriverUserModel? driver = await FireStoreUtils.getDriverUserProfile(value.userId.toString());
+                      DriverUserModel? driver =
+                          await FireStoreUtils.getDriverUserProfile(
+                              value.userId.toString());
                       referrerEmail = driver?.email;
                       referrerName = "${driver?.firstName} ${driver?.lastName}";
                     }
@@ -566,17 +650,24 @@ class SignupScreenController extends GetxController {
                     if (referrerEmail != null) {
                       EmailTemplateService.sendEmail(
                         type: "refer_and_earn",
+                        referralCode: value.referralCode,
                         toEmail: referrerEmail,
                         variables: {
                           "name": referrerName,
-                          "referral_name": "${driverModel.value.firstName} ${driverModel.value.lastName}",
-                          "amount": Constant.amountShow(amount: Constant.referralAmount),
+                          "referral_name":
+                              "${driverModel.value.firstName} ${driverModel.value.lastName}",
+                          "amount": Constant.amountShow(
+                              amount: Constant.referralAmount),
                         },
                       );
                     }
                   } else {
                     ReferralModel referralModel = ReferralModel(
-                        userId: FireStoreUtils.getCurrentUid(), referralBy: "", role: Constant.driver, referralRole: "", referralCode: Constant.getReferralCode(firstTwoChar));
+                        userId: FireStoreUtils.getCurrentUid(),
+                        referralBy: "",
+                        role: Constant.driver,
+                        referralRole: "",
+                        referralCode: Constant.getReferralCode(firstTwoChar));
                     await FireStoreUtils.referralAdd(referralModel);
                   }
                 },
@@ -585,13 +676,18 @@ class SignupScreenController extends GetxController {
           },
         );
       } else {
-        ReferralModel referralModel =
-            ReferralModel(userId: FireStoreUtils.getCurrentUid(), referralBy: "", role: Constant.driver, referralRole: "", referralCode: Constant.getReferralCode(firstTwoChar));
+        ReferralModel referralModel = ReferralModel(
+            userId: FireStoreUtils.getCurrentUid(),
+            referralBy: "",
+            role: Constant.driver,
+            referralRole: "",
+            referralCode: Constant.getReferralCode(firstTwoChar));
         await FireStoreUtils.referralAdd(referralModel);
       }
 
       driverModel.value.driverVehicleDetails = DriverVehicleDetails(
-        isVerified: Constant.isDriverDocumentVerification == false ? true : false,
+        isVerified:
+            Constant.isDriverDocumentVerification == false ? true : false,
         modelName: vehicleNameController.value.text.trim(),
         vehicleNumber: vehicleNumberController.value.text.trim(),
         vehicleTypeName: vehicleType.value.name.trim(),
@@ -624,13 +720,18 @@ class SignupScreenController extends GetxController {
 
       bankDetailsModel.value.id = Constant.getUuid();
       bankDetailsModel.value.driverId = FireStoreUtils.getCurrentUid();
-      bankDetailsModel.value.holderName = bankHolderNameController.value.text.trim();
-      bankDetailsModel.value.accountNumber = bankAccountNumberController.value.text.trim();
+      bankDetailsModel.value.holderName =
+          bankHolderNameController.value.text.trim();
+      bankDetailsModel.value.accountNumber =
+          bankAccountNumberController.value.text.trim();
       bankDetailsModel.value.swiftCode = swiftCodeController.value.text.trim();
-      bankDetailsModel.value.ifscCode = bankIfscCodeController.value.text.trim();
+      bankDetailsModel.value.ifscCode =
+          bankIfscCodeController.value.text.trim();
       bankDetailsModel.value.bankName = bankNameController.value.text.trim();
-      bankDetailsModel.value.branchCity = bankBranchCityController.value.text.trim();
-      bankDetailsModel.value.branchCountry = bankBranchCountryController.value.text.trim();
+      bankDetailsModel.value.branchCity =
+          bankBranchCityController.value.text.trim();
+      bankDetailsModel.value.branchCountry =
+          bankBranchCountryController.value.text.trim();
 
       await FireStoreUtils.addBankDetail(bankDetailsModel.value);
       // await FireStoreUtils.addVerifyDriver(verifyDriver);
@@ -639,14 +740,16 @@ class SignupScreenController extends GetxController {
         ShowToastDialog.closeLoader();
         if (value == true) {
           if (Constant.isDriverDocumentVerification == true) {
-            EmployeeModel? employeeModel = await FireStoreUtils.getAdminProfile();
+            EmployeeModel? employeeModel =
+                await FireStoreUtils.getAdminProfile();
             if (employeeModel != null && employeeModel.fcmToken != null) {
               SendNotification.sendOneNotification(
                 isPayment: false,
                 isSaveNotification: true,
                 token: employeeModel.fcmToken.toString(),
                 title: 'Driver Verification Required'.tr,
-                body: '${driverModel.value.fullNameString()} has submitted documents for verification.',
+                body:
+                    '${driverModel.value.fullNameString()} has submitted documents for verification.',
                 payload: {
                   "orderId": verifyDocumentList.first.documentId,
                   "employeeId": employeeModel.id,
@@ -660,21 +763,28 @@ class SignupScreenController extends GetxController {
             }
           }
           Constant.isLogin = await FireStoreUtils.isLogin();
-          Constant.driverUserModel = await FireStoreUtils.getDriverProfile(FireStoreUtils.getCurrentUid());
+          Constant.driverUserModel = await FireStoreUtils.getDriverProfile(
+              FireStoreUtils.getCurrentUid());
           Get.offAll(() => AccountCreatedSuccessfullyView());
           EmailTemplateService.sendEmail(
             type: "signup",
             toEmail: driverModel.value.email.toString(),
-            variables: {"name": "${driverModel.value.firstName} ${driverModel.value.lastName}", "app_name": Constant.appName.value},
+            variables: {
+              "name":
+                  "${driverModel.value.firstName} ${driverModel.value.lastName}",
+              "app_name": Constant.appName.value
+            },
           );
         } else {
-          ShowToastDialog.showToast("Registration failed. Please try again.".tr);
+          ShowToastDialog.showToast(
+              "Registration failed. Please try again.".tr);
         }
       });
     } catch (e, stack) {
       developer.log("Error in signUp", error: e, stackTrace: stack);
       ShowToastDialog.closeLoader();
-      ShowToastDialog.showToast("Something went wrong. Please try again later.".tr);
+      ShowToastDialog.showToast(
+          "Something went wrong. Please try again later.".tr);
     }
   }
 
@@ -689,18 +799,24 @@ class SignupScreenController extends GetxController {
         type: role,
         createdDate: Timestamp.now());
 
-    bool? isSuccess = await FireStoreUtils.setWalletTransaction(walletTransaction);
+    bool? isSuccess =
+        await FireStoreUtils.setWalletTransaction(walletTransaction);
     if (isSuccess == true) {
-      await FireStoreUtils.updateWalletForReferral(userId: userId, amount: double.parse(Constant.referralAmount!).toString(), role: role);
+      await FireStoreUtils.updateWalletForReferral(
+          userId: userId,
+          amount: double.parse(Constant.referralAmount!).toString(),
+          role: role);
     }
   }
 
   void syncSelectedZones() {
     try {
       List<String>? zoneIds;
-      if (driverModel.value.zoneIds != null && driverModel.value.zoneIds!.isNotEmpty) {
+      if (driverModel.value.zoneIds != null &&
+          driverModel.value.zoneIds!.isNotEmpty) {
         zoneIds = driverModel.value.zoneIds;
-      } else if (Constant.driverUserModel?.zoneIds != null && Constant.driverUserModel!.zoneIds!.isNotEmpty) {
+      } else if (Constant.driverUserModel?.zoneIds != null &&
+          Constant.driverUserModel!.zoneIds!.isNotEmpty) {
         zoneIds = Constant.driverUserModel!.zoneIds;
       }
 
@@ -726,41 +842,16 @@ class SignupScreenController extends GetxController {
       }
 
       // If controller has no driverModel data but app-wide Constant has it, use it
-      if ((driverModel.value.zoneIds == null || driverModel.value.zoneIds!.isEmpty) && Constant.driverUserModel != null) {
+      if ((driverModel.value.zoneIds == null ||
+              driverModel.value.zoneIds!.isEmpty) &&
+          Constant.driverUserModel != null) {
         driverModel.value = Constant.driverUserModel!;
       }
 
       syncSelectedZones();
     } catch (e, stack) {
-      developer.log("Error in ensureZonesAndSelectedForEdit", error: e, stackTrace: stack);
-    }
-  }
-
-  Future<void> updateZones() async {
-    ShowToastDialog.showLoader("Please Wait..".tr);
-    try {
-      // assign selected zones to driver model
-      driverModel.value.zoneIds = selectedZoneIds.toList();
-
-      // If driverModel has no driverId (edge case), try to use current user's id
-      if (driverModel.value.driverId == null || driverModel.value.driverId!.isEmpty) {
-        driverModel.value.driverId = FireStoreUtils.getCurrentUid();
-      }
-
-      bool isUpdated = await FireStoreUtils.updateDriverUser(driverModel.value);
-      if (isUpdated == true) {
-        // update global cached model
-        Constant.driverUserModel = driverModel.value;
-        ShowToastDialog.showToast("Zones updated successfully".tr);
-        Get.back();
-      } else {
-        ShowToastDialog.showToast("Failed to update zones".tr);
-      }
-    } catch (e, stack) {
-      developer.log("Error in updateProfile", error: e, stackTrace: stack);
-      ShowToastDialog.showToast("Something went wrong. Please try again.".tr);
-    } finally {
-      ShowToastDialog.closeLoader();
+      developer.log("Error in ensureZonesAndSelectedForEdit",
+          error: e, stackTrace: stack);
     }
   }
 }

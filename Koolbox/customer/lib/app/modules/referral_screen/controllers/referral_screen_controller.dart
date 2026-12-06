@@ -25,7 +25,8 @@ class ReferralScreenController extends GetxController {
 
   Future<void> createReferEarnCode() async {
     isLoading.value = true;
-    final user = await FireStoreUtils.getUserProfile(FireStoreUtils.getCurrentUid().toString());
+    final user = await FireStoreUtils.getUserProfile(
+        FireStoreUtils.getCurrentUid().toString());
     if (user != null) {
       userModel.value = user;
     }

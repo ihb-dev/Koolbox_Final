@@ -76,14 +76,19 @@ class OsmLocationPickerController extends GetxController {
         'https://nominatim.openstreetmap.org/search?q=$query&format=json&addressdetails=1&limit=10&dedupe=1&countrycodes=dz&accept-language=ar,fr,en');
 
     try {
-      final response = await http.get(url, headers: {'User-Agent': 'KoolboxApp/1.1 (contact@koolbox.app)'});
+      final response = await http.get(url,
+          headers: {'User-Agent': 'KoolboxApp/1.1 (contact@koolbox.app)'});
 
       // A newer request superseded this one — ignore its stale response.
       if (requestId != _searchRequestId) return;
 
       if (response.statusCode == 200) {
         final List data = json.decode(response.body);
-        final List<LocationSuggestion> cleaned = data.map<LocationSuggestion>((item) => LocationSuggestion.fromJson(item)).where((item) => item.displayName.length > 3).toList();
+        final List<LocationSuggestion> cleaned = data
+            .map<LocationSuggestion>(
+                (item) => LocationSuggestion.fromJson(item))
+            .where((item) => item.displayName.length > 3)
+            .toList();
 
         // Remove duplicates (using the improved case-insensitive logic)
         final Set<String> uniqueDisplayNames = <String>{};
@@ -107,7 +112,8 @@ class OsmLocationPickerController extends GetxController {
   void selectSuggestion(LocationSuggestion suggestion) {
     selectedLocation.value = LatLng(suggestion.lat, suggestion.lon);
     locationController.text = suggestion.displayName;
-    getAddressFromLatLng(selectedLocation.value!); // Assuming this function exists
+    getAddressFromLatLng(
+        selectedLocation.value!); // Assuming this function exists
     mapController.move(selectedLocation.value!, 16);
     suggestions.clear(); // Hide suggestions immediately
   }
@@ -116,7 +122,8 @@ class OsmLocationPickerController extends GetxController {
     isLoading.value = true;
     try {
       await getPackageInfo();
-      Position position = await Geolocator.getCurrentPosition(locationSettings: LocationSettings(accuracy: LocationAccuracy.high));
+      Position position = await Geolocator.getCurrentPosition(
+          locationSettings: LocationSettings(accuracy: LocationAccuracy.high));
 
       currentLocation.value = LatLng(position.latitude, position.longitude);
       log("Current location: ${currentLocation.value}");
@@ -140,12 +147,14 @@ class OsmLocationPickerController extends GetxController {
 
   Future<void> getAddressFromLatLng(LatLng latLng) async {
     try {
-      List<Placemark> placemarks = await placemarkFromCoordinates(latLng.latitude, latLng.longitude);
+      List<Placemark> placemarks =
+          await placemarkFromCoordinates(latLng.latitude, latLng.longitude);
 
       if (placemarks.isNotEmpty) {
         Placemark place = placemarks.first;
         selectedPlaceAddress.value = place;
-        address.value = "${place.street}, ${place.subLocality}, ${place.locality}, ${place.administrativeArea}, ${place.country}";
+        address.value =
+            "${place.street}, ${place.subLocality}, ${place.locality}, ${place.administrativeArea}, ${place.country}";
       }
       log('Address: ${address.value}');
     } catch (e) {
@@ -170,15 +179,23 @@ class OsmLocationPickerController extends GetxController {
     }
 
     try {
-      List<Placemark> placemarks = await placemarkFromCoordinates(point.latitude, point.longitude);
+      List<Placemark> placemarks =
+          await placemarkFromCoordinates(point.latitude, point.longitude);
 
       if (placemarks.isNotEmpty) {
         final Placemark place = placemarks.first;
         selectedPlaceAddress.value = place;
 
-        address.value = [place.street, place.subLocality, place.locality, place.administrativeArea, place.country].where((e) => e != null && e.isNotEmpty).join(', ');
+        address.value = [
+          place.street,
+          place.subLocality,
+          place.locality,
+          place.administrativeArea,
+          place.country
+        ].where((e) => e != null && e.isNotEmpty).join(', ');
 
-        OsmSelectedLocationModel model = OsmSelectedLocationModel(address: place, latLng: point);
+        OsmSelectedLocationModel model =
+            OsmSelectedLocationModel(address: place, latLng: point);
 
         log("Latitude: ${point.latitude}");
         log("Longitude: ${point.longitude}");
@@ -205,7 +222,8 @@ class OsmLocationPickerController extends GetxController {
         'https://nominatim.openstreetmap.org/search?q=$location&format=json&limit=1&countrycodes=dz&accept-language=ar,fr,en');
 
     try {
-      final response = await http.get(url, headers: {'User-Agent': 'KoolboxApp/1.1 (contact@koolbox.app)'});
+      final response = await http.get(url,
+          headers: {'User-Agent': 'KoolboxApp/1.1 (contact@koolbox.app)'});
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -217,7 +235,8 @@ class OsmLocationPickerController extends GetxController {
           mapController.move(destination.value!, 16);
 
           // Draw route if current location exists
-          if (currentLocation.value != null) getRoute(currentLocation.value!, destination.value!);
+          if (currentLocation.value != null)
+            getRoute(currentLocation.value!, destination.value!);
         } else {
           Get.snackbar("Not Found", "Location not found");
         }
@@ -228,7 +247,8 @@ class OsmLocationPickerController extends GetxController {
   }
 
   Future<void> getRoute(LatLng start, LatLng end) async {
-    final url = Uri.parse('https://router.project-osrm.org/route/v1/driving/${start.longitude},${start.latitude};${end.longitude},${end.latitude}?geometries=geojson');
+    final url = Uri.parse(
+        'https://router.project-osrm.org/route/v1/driving/${start.longitude},${start.latitude};${end.longitude},${end.latitude}?geometries=geojson');
 
     try {
       final response = await http.get(url);

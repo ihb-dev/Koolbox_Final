@@ -43,37 +43,36 @@ class DriverUserModel {
     return '$firstName $lastName';
   }
 
-  DriverUserModel({
-    this.driverId,
-    this.firstName,
-    this.lastName,
-    this.slug,
-    this.email,
-    this.countryCode,
-    this.phoneNumber,
-    this.userType,
-    this.loginType,
-    this.active,
-    this.isOnline,
-    this.isVerified,
-    this.profileImage,
-    this.fcmToken,
-    this.walletAmount,
-    this.createdAt,
-    this.location,
-    this.position,
-    this.driverVehicleDetails,
-    this.status,
-    this.activeOrderIds,
-    this.rotation,
-    this.reviewSum,
-    this.reviewCount,
-    this.vendorId,
-    this.searchNameKeywords,
-    this.searchEmailKeywords,
-    this.verifyDocument,
-    this.zoneIds
-  });
+  DriverUserModel(
+      {this.driverId,
+      this.firstName,
+      this.lastName,
+      this.slug,
+      this.email,
+      this.countryCode,
+      this.phoneNumber,
+      this.userType,
+      this.loginType,
+      this.active,
+      this.isOnline,
+      this.isVerified,
+      this.profileImage,
+      this.fcmToken,
+      this.walletAmount,
+      this.createdAt,
+      this.location,
+      this.position,
+      this.driverVehicleDetails,
+      this.status,
+      this.activeOrderIds,
+      this.rotation,
+      this.reviewSum,
+      this.reviewCount,
+      this.vendorId,
+      this.searchNameKeywords,
+      this.searchEmailKeywords,
+      this.verifyDocument,
+      this.zoneIds});
 
   @override
   String toString() {
@@ -99,22 +98,29 @@ class DriverUserModel {
     fcmToken = json['fcmToken'];
     createdAt = json['createdAt'];
     walletAmount = json['walletAmount'] ?? "0.0";
-    driverVehicleDetails = json['driverVehicleDetails'] != null ? DriverVehicleDetails.fromJson(json["driverVehicleDetails"]) : null;
-    location = json['location'] != null ? LocationLatLng.fromJson(json['location']) : LocationLatLng();
-    position = json['position'] != null ? Positions.fromJson(json['position']) : Positions();
+    driverVehicleDetails = json['driverVehicleDetails'] != null
+        ? DriverVehicleDetails.fromJson(json["driverVehicleDetails"])
+        : null;
+    location = json['location'] != null
+        ? LocationLatLng.fromJson(json['location'])
+        : LocationLatLng();
+    position = json['position'] != null
+        ? Positions.fromJson(json['position'])
+        : Positions();
     rotation = json['rotation'];
     status = json['status'];
-    activeOrderIds = json['activeOrderIds'] is List ? List<dynamic>.from(json['activeOrderIds']) : [];
+    activeOrderIds = json['activeOrderIds'] is List
+        ? List<dynamic>.from(json['activeOrderIds'])
+        : [];
     reviewSum = json['reviewSum'] ?? "0.0";
     reviewCount = json['reviewCount'] ?? "0.0";
     searchNameKeywords = json['searchNameKeywords'] ?? [];
     searchEmailKeywords = json['searchEmailKeywords'] ?? [];
-    zoneIds = json['zoneIds'] != null
-        ? List<String>.from(json['zoneIds'])
-        : [];
+    zoneIds = json['zoneIds'] != null ? List<String>.from(json['zoneIds']) : [];
     if (json['verifyDocument'] != null) {
       verifyDocument = List<DriverVerifyDocumentModel>.from(
-        (json['verifyDocument'] as List).map((x) => DriverVerifyDocumentModel.fromJson(x)),
+        (json['verifyDocument'] as List)
+            .map((x) => DriverVerifyDocumentModel.fromJson(x)),
       );
     } else {
       verifyDocument = [];
@@ -153,7 +159,8 @@ class DriverUserModel {
       data['position'] = position!.toJson();
     }
     if (verifyDocument != null) {
-      data['verifyDocument'] = List<dynamic>.from(verifyDocument!.map((x) => x.toJson()));
+      data['verifyDocument'] =
+          List<dynamic>.from(verifyDocument!.map((x) => x.toJson()));
     }
     data['rotation'] = rotation;
     data['reviewSum'] = reviewSum;
@@ -180,23 +187,25 @@ class DriverVehicleDetails {
     this.isVerified,
   });
 
-  factory DriverVehicleDetails.fromRawJson(String str) => DriverVehicleDetails.fromJson(json.decode(str));
+  factory DriverVehicleDetails.fromRawJson(String str) =>
+      DriverVehicleDetails.fromJson(json.decode(str));
 
   String toRawJson() => json.encode(toJson());
 
-  factory DriverVehicleDetails.fromJson(Map<String, dynamic> json) => DriverVehicleDetails(
-    vehicleTypeName: json["vehicleTypeName"],
-    vehicleImage: json["vehicleImage"],
-    modelName: json["modelName"],
-    vehicleNumber: json["vehicleNumber"],
-    isVerified: json["isVerified"],
-  );
+  factory DriverVehicleDetails.fromJson(Map<String, dynamic> json) =>
+      DriverVehicleDetails(
+        vehicleTypeName: json["vehicleTypeName"],
+        vehicleImage: json["vehicleImage"],
+        modelName: json["modelName"],
+        vehicleNumber: json["vehicleNumber"],
+        isVerified: json["isVerified"],
+      );
 
   Map<String, dynamic> toJson() => {
-    "vehicleTypeName": vehicleTypeName ?? '',
-    "vehicleImage": vehicleImage ?? '',
-    "modelName": modelName ?? '',
-    "vehicleNumber": vehicleNumber ?? '',
-    "isVerified": isVerified ?? false,
-  };
+        "vehicleTypeName": vehicleTypeName ?? '',
+        "vehicleImage": vehicleImage ?? '',
+        "modelName": modelName ?? '',
+        "vehicleNumber": vehicleNumber ?? '',
+        "isVerified": isVerified ?? false,
+      };
 }

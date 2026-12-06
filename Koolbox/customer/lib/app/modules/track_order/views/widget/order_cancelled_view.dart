@@ -74,7 +74,8 @@ class OrderCancelledView extends GetView {
                                       ? AppThemeData.grey1000
                                       : AppThemeData.grey50,
                                   onTap: () {
-                                    Get.offAll(const DashboardScreenView());
+                                    Get.offAll(
+                                        () => DashboardScreenView());
                                   },
                                   size: Size(0, ScreenSize.height(6, context))),
                             ),

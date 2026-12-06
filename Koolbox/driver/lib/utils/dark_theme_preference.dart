@@ -1,6 +1,5 @@
 // ignore_for_file: constant_identifier_names, depend_on_referenced_packages
 
-
 import 'package:shared_preferences/shared_preferences.dart';
 
 class DarkThemePreference {

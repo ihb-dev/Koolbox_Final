@@ -895,7 +895,10 @@ class OrdersView extends GetView<OrdersController> {
                                                             VendorModel vendorModel = vendorSnap.data!;
 
                                                             return AbsorbPointer(
-                                                              absorbing: isDropdownOpen,
+                                                              absorbing: isDropdownOpen ||
+                                                                  orderModel.orderStatus != OrderStatus.orderAccepted ||
+                                                                  orderModel.deliveryType == "take_away" ||
+                                                                  Constant.checkPermission("Orders", "isUpdate") == false,
                                                               child: Builder(builder: (context) {
                                                                 final currentStatus = orderModel.orderStatus.toString();
 
@@ -918,7 +921,10 @@ class OrdersView extends GetView<OrdersController> {
 
                                                                       return DropdownMenuItem<String>(
                                                                         value: status,
-                                                                        enabled: status != currentStatus && !driverStatuses.contains(status),
+                                                                        enabled: status != currentStatus &&
+                                                                            (!driverStatuses.contains(status) ||
+                                                                                (status == OrderStatus.driverAssigned &&
+                                                                                    currentStatus == OrderStatus.orderAccepted)),
                                                                         child: TextCustom(
                                                                           title: OrderStatus.getOrderStatusTitle(status),
                                                                           color: OrderStatus.getOrderStatusTitleColor(status, context),
@@ -932,6 +938,12 @@ class OrdersView extends GetView<OrdersController> {
                                                                         return;
                                                                       }
                                                                       String currentStatus = orderModel.orderStatus.toString();
+                                                                      if (value != OrderStatus.driverAssigned || currentStatus != OrderStatus.orderAccepted) {
+                                                                        ShowToastDialog.errorToast(
+                                                                          "Only driver assignment is available from Admin; other order lifecycle actions must be performed by the owning app.".tr,
+                                                                        );
+                                                                        return;
+                                                                      }
                                                                       if (currentStatus == OrderStatus.orderPending) {
                                                                         if (value != OrderStatus.orderAccepted &&
                                                                             value != OrderStatus.orderRejected &&
@@ -1549,7 +1561,8 @@ class OrdersView extends GetView<OrdersController> {
                                                                       }
 
                                                                       if (value == OrderStatus.driverAssigned) {
-                                                                        if (orderModel.orderStatus == OrderStatus.driverAssigned) {
+                                                                        if (currentStatus == OrderStatus.orderAccepted &&
+                                                                            orderModel.deliveryType != "take_away") {
                                                                           await controller.getNearestDrivers(
                                                                               orderModel.vendorAddress!.location!.latitude!, orderModel.vendorAddress!.location!.longitude!);
                                                                           if (controller.availableDriverList.isEmpty) {
@@ -2975,56 +2988,20 @@ class SelfDeliveryDriverDialog extends StatelessWidget {
                 }
                 try {
                   Constant.waitingLoader();
-                  DriverUserModel driver = controller.selectedSelfDeliveryDriver.value;
-                  order.driverId = driver.driverId;
+                  final driverId = controller.selectedSelfDeliveryDriver.value.driverId?.trim() ?? '';
+                  final orderId = order.id?.trim() ?? '';
+                  if (driverId.isEmpty || orderId.isEmpty ||
+                      !await FireStoreUtils.assignOrderDriver(orderId: orderId, driverId: driverId)) {
+                    throw StateError('Server rejected the driver assignment.');
+                  }
+
+                  // The callable updates order/driver state atomically and owns
+                  // the notification. Never write driver status or assignment
+                  // IDs from this client, or send a duplicate FCM here.
+                  order.driverId = driverId;
                   order.orderStatus = OrderStatus.driverAssigned;
                   order.foodIsReadyToPickup = false;
-                  order.assignedAt = Timestamp.now();
-                  driver.status = "busy";
-                  driver.activeOrderIds = [order.id];
-                  await FireStoreUtils.updateDriver(driver);
-                  await FireStoreUtils.updateOrder(order);
-                  await controller.selfDeliveryEtaLocalFallback(order);
-
-                  UserModel? customer = await FireStoreUtils.getCustomerByCustomerID(order.customerId.toString());
-                  if (customer != null && customer.fcmToken?.isNotEmpty == true) {
-                    Map<String, dynamic> payload = {
-                      "orderId": order.id,
-                      'customerId': customer.id,
-                      'senderId': FireStoreUtils.getCurrentUid(),
-                      'type': 'order',
-                      'userType': Constant.user,
-                    };
-
-                    await SendNotification.sendOneNotification(
-                      isSaveNotification: true,
-                      token: customer.fcmToken!,
-                      title: "Order Accepted by Restaurant",
-                      body: 'Your Order #${order.id!.substring(0, 5)} has been accepted by the restaurant.',
-                      payload: payload,
-                      isNewOrder: false,
-                    );
-                  }
-
-                  DriverUserModel? driverModel = await FireStoreUtils.getDriverByDriverID(driver.driverId!);
-                  if (driverModel != null && driverModel.fcmToken?.isNotEmpty == true) {
-                    Map<String, dynamic> payload = {
-                      "orderId": order.id,
-                      'driverId': driverModel.driverId,
-                      'senderId': FireStoreUtils.getCurrentUid(),
-                      'type': 'order',
-                      'userType': Constant.driver,
-                    };
-
-                    await SendNotification.sendOneNotification(
-                      isSaveNotification: true,
-                      token: driverModel.fcmToken!,
-                      title: "New Order Assigned",
-                      body: "You have been assigned Order #${order.id!.substring(0, 5)}",
-                      payload: payload,
-                      isNewOrder: true,
-                    );
-                  }
+                  controller.getOrders();
                   Get.back();
                   Navigator.pop(context);
                   ShowToastDialog.successToast("Driver assigned successfully".tr);

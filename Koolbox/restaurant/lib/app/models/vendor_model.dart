@@ -66,10 +66,15 @@ class VendorModel {
     ownerFullName = json['ownerFullName'];
     vendorName = json['vendorName'];
     if (json['openingHoursList'] != null) {
-      openingHoursList = List<OpeningHoursModel>.from(json['openingHoursList'].map((x) => OpeningHoursModel.fromJson(x)));
+      openingHoursList = List<OpeningHoursModel>.from(
+          json['openingHoursList'].map((x) => OpeningHoursModel.fromJson(x)));
     }
-    position = json['position'] != null ? Positions.fromJson(json['position']) : Positions();
-    packagingFee = json['packagingFee'] != null ? PackagingFeeModel.fromJson(json['packagingFee']) : PackagingFeeModel();
+    position = json['position'] != null
+        ? Positions.fromJson(json['position'])
+        : Positions();
+    packagingFee = json['packagingFee'] != null
+        ? PackagingFeeModel.fromJson(json['packagingFee'])
+        : PackagingFeeModel();
     vendorType = json['vendorType'];
     logoImage = json['logoImage'];
     coverImage = json['coverImage'];
@@ -79,7 +84,9 @@ class VendorModel {
     active = json['active'];
     isOnline = json['isOnline'];
     isSelfDelivery = json['isSelfDelivery'];
-    address = json['address'] != null ? AddAddressModel.fromJson(json['address']) : AddAddressModel();
+    address = json['address'] != null
+        ? AddAddressModel.fromJson(json['address'])
+        : AddAddressModel();
     createdAt = json['createdAt'];
     likedUser = json['likedUser'] ?? [];
     searchKeywords = json['searchKeywords'] ?? [];
@@ -94,7 +101,8 @@ class VendorModel {
     data['ownerFullName'] = ownerFullName ?? "";
     data['vendorName'] = vendorName ?? "";
     if (openingHoursList != null) {
-      data['openingHoursList'] = openingHoursList!.map((x) => x.toJson()).toList();
+      data['openingHoursList'] =
+          openingHoursList!.map((x) => x.toJson()).toList();
     }
     if (position != null) {
       data['position'] = position!.toJson();

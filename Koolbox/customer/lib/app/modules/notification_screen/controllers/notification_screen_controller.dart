@@ -32,7 +32,8 @@ class NotificationScreenController extends GetxController {
   @override
   void onInit() {
     scrollController.addListener(() {
-      if (scrollController.position.pixels == scrollController.position.maxScrollExtent) {
+      if (scrollController.position.pixels ==
+          scrollController.position.maxScrollExtent) {
         getNotifications(isLoadMore: true);
       }
     });
@@ -74,7 +75,10 @@ class NotificationScreenController extends GetxController {
       if (snapshot.docs.isNotEmpty) {
         lastDocument = snapshot.docs.last;
 
-        List<NotificationModel> newList = snapshot.docs.map((doc) => NotificationModel.fromJson(doc.data() as Map<String, dynamic>)).toList();
+        List<NotificationModel> newList = snapshot.docs
+            .map((doc) =>
+                NotificationModel.fromJson(doc.data() as Map<String, dynamic>))
+            .toList();
 
         notificationList.addAll(newList);
         groupNotificationsByDate();
@@ -97,7 +101,8 @@ class NotificationScreenController extends GetxController {
 
       for (var notification in notificationList) {
         if (notification.createdAt != null) {
-          String formattedDate = DateFormat('dd/MM/yyyy').format(notification.createdAt!.toDate());
+          String formattedDate =
+              DateFormat('dd/MM/yyyy').format(notification.createdAt!.toDate());
           tempGroupedNotifications.putIfAbsent(formattedDate, () => []);
           tempGroupedNotifications[formattedDate]!.add(notification);
         }
@@ -112,7 +117,10 @@ class NotificationScreenController extends GetxController {
 
   Future<void> deleteNotification(NotificationModel notification) async {
     try {
-      await fireStore.collection(CollectionName.notification).doc(notification.id).delete();
+      await fireStore
+          .collection(CollectionName.notification)
+          .doc(notification.id)
+          .delete();
 
       notificationList.removeWhere((n) => n.id == notification.id);
       groupNotificationsByDate();
@@ -129,8 +137,11 @@ class NotificationScreenController extends GetxController {
       if (FireStoreUtils.getCurrentUid() == null) return;
       isLoading.value == true;
 
-      QuerySnapshot snapshot =
-          await fireStore.collection(CollectionName.notification).where("customerId", isEqualTo: FireStoreUtils.getCurrentUid()).where("userType", isEqualTo: Constant.user).get();
+      QuerySnapshot snapshot = await fireStore
+          .collection(CollectionName.notification)
+          .where("customerId", isEqualTo: FireStoreUtils.getCurrentUid())
+          .where("userType", isEqualTo: Constant.user)
+          .get();
 
       for (var doc in snapshot.docs) {
         await doc.reference.delete();
