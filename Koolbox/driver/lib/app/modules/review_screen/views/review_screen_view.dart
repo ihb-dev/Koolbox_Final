@@ -32,7 +32,9 @@ class ReviewScreenView extends GetView {
             decoration: BoxDecoration(
                 gradient: LinearGradient(
                     stops: const [0.1, 0.3],
-                    colors: themeChange.isDarkTheme() ? [const Color(0xff01190B), const Color(0xff1C1C22)] : [const Color(0xffE6FEF1), const Color(0xffFFFFFF)],
+                    colors: themeChange.isDarkTheme()
+                        ? [const Color(0xff01190B), const Color(0xff1C1C22)]
+                        : [const Color(0xffE6FEF1), const Color(0xffFFFFFF)],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter)),
             child: Scaffold(
@@ -50,21 +52,26 @@ class ReviewScreenView extends GetView {
                     child: Container(
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey900
+                            : AppThemeData.grey100,
                       ),
                       height: 34,
                       width: 34,
                       child: Icon(
                         Icons.arrow_back_ios_new,
                         size: 20,
-                        color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey100
+                            : AppThemeData.grey900,
                       ),
                     ),
                   ),
                 ),
               ),
               body: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -72,16 +79,22 @@ class ReviewScreenView extends GetView {
                       title: "Customer Reviews".tr,
                       fontSize: 28,
                       maxLine: 2,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey100
+                          : AppThemeData.grey1000,
                       fontFamily: FontFamily.bold,
                       textAlign: TextAlign.start,
                     ),
                     spaceH(height: 2),
                     TextCustom(
-                      title: "See what customers say about your delivery service, timing, and professionalism.".tr,
+                      title:
+                          "See what customers say about your delivery service, timing, and professionalism."
+                              .tr,
                       fontSize: 16,
                       maxLine: 2,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey400
+                          : AppThemeData.grey600,
                       fontFamily: FontFamily.regular,
                       textAlign: TextAlign.start,
                     ),
@@ -89,33 +102,48 @@ class ReviewScreenView extends GetView {
                       height: 24,
                     ),
                     controller.reviewList.isEmpty
-                        ? NoDataView(themeChange: themeChange, title: "No Reviews Found".tr)
+                        ? NoDataView(
+                            themeChange: themeChange,
+                            title: "No Reviews Found".tr)
                         : ListView.builder(
                             shrinkWrap: true,
                             itemCount: controller.reviewList.length,
                             itemBuilder: (context, index) {
-                              ReviewModel reviewModel = controller.reviewList[index];
+                              ReviewModel reviewModel =
+                                  controller.reviewList[index];
                               return Container(
                                 padding: EdgeInsets.all(16),
                                 margin: EdgeInsets.only(bottom: 16),
-                                decoration: BoxDecoration(color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100, borderRadius: BorderRadius.circular(12)),
+                                decoration: BoxDecoration(
+                                    color: themeChange.isDarkTheme()
+                                        ? AppThemeData.grey1000
+                                        : AppThemeData.grey100,
+                                    borderRadius: BorderRadius.circular(12)),
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     FutureBuilder(
-                                        future: FireStoreUtils.getCustomerUserData(reviewModel.customerId.toString()),
+                                        future:
+                                            FireStoreUtils.getCustomerUserData(
+                                                reviewModel.customerId
+                                                    .toString()),
                                         builder: (context, snapshot) {
-                                          if (snapshot.connectionState == ConnectionState.waiting) {
+                                          if (snapshot.connectionState ==
+                                              ConnectionState.waiting) {
                                             return Center(
                                               child: Constant.loader(),
                                             );
                                           }
-                                          if (!snapshot.hasData || snapshot.data == null) {
+                                          if (!snapshot.hasData ||
+                                              snapshot.data == null) {
                                             return Container();
                                           }
-                                          CustomerUserModel customerModel = snapshot.data ?? CustomerUserModel();
+                                          CustomerUserModel customerModel =
+                                              snapshot.data ??
+                                                  CustomerUserModel();
                                           return NetworkImageWidget(
-                                            imageUrl: customerModel.profilePic.toString(),
+                                            imageUrl: customerModel.profilePic
+                                                .toString(),
                                             isProfile: true,
                                             height: 48,
                                             width: 48,
@@ -127,26 +155,39 @@ class ReviewScreenView extends GetView {
                                     ),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           FutureBuilder(
-                                              future: FireStoreUtils.getCustomerUserData(reviewModel.customerId.toString()),
+                                              future: FireStoreUtils
+                                                  .getCustomerUserData(
+                                                      reviewModel.customerId
+                                                          .toString()),
                                               builder: (context, snapshot) {
-                                                if (snapshot.connectionState == ConnectionState.waiting) {
+                                                if (snapshot.connectionState ==
+                                                    ConnectionState.waiting) {
                                                   return Center(
                                                     child: Constant.loader(),
                                                   );
                                                 }
-                                                if (!snapshot.hasData || snapshot.data == null) {
+                                                if (!snapshot.hasData ||
+                                                    snapshot.data == null) {
                                                   return Container();
                                                 }
-                                                CustomerUserModel customerModel = snapshot.data ?? CustomerUserModel();
+                                                CustomerUserModel
+                                                    customerModel =
+                                                    snapshot.data ??
+                                                        CustomerUserModel();
                                                 return TextCustom(
-                                                  title: customerModel.fullNameString(),
+                                                  title: customerModel
+                                                      .fullNameString(),
                                                   fontSize: 14,
                                                   maxLine: 1,
                                                   fontFamily: FontFamily.bold,
-                                                  color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                                  color: themeChange
+                                                          .isDarkTheme()
+                                                      ? AppThemeData.grey100
+                                                      : AppThemeData.grey900,
                                                 );
                                               }),
                                           SizedBox(
@@ -156,15 +197,23 @@ class ReviewScreenView extends GetView {
                                             onRatingChanged: (rating) {},
                                             color: AppThemeData.ratingBarColor,
                                             starCount: 5,
-                                            rating: reviewModel.rating != null ? double.tryParse(reviewModel.rating.toString()) ?? 0.0 : 0.0,
+                                            rating: reviewModel.rating != null
+                                                ? double.tryParse(reviewModel
+                                                        .rating
+                                                        .toString()) ??
+                                                    0.0
+                                                : 0.0,
                                           ),
                                           TextCustom(
-                                            title: reviewModel.comment.toString(),
+                                            title:
+                                                reviewModel.comment.toString(),
                                             fontSize: 12,
                                             maxLine: 2,
                                             textAlign: TextAlign.start,
                                             fontFamily: FontFamily.regular,
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey400
+                                                : AppThemeData.grey600,
                                           ),
                                         ],
                                       ),

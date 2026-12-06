@@ -33,7 +33,9 @@ class ImportAdminProductView extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           stops: const [0.1, 0.3],
-          colors: themeChange.isDarkTheme() ? const [Color(0xff180202), Color(0xff1C1C22)] : const [Color(0xffFDE7E7), Color(0xffFAFAFA)],
+          colors: themeChange.isDarkTheme()
+              ? const [Color(0xff180202), Color(0xff1C1C22)]
+              : const [Color(0xffFDE7E7), Color(0xffFAFAFA)],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ),
@@ -44,7 +46,10 @@ class ImportAdminProductView extends StatelessWidget {
           backgroundColor: Colors.transparent,
           elevation: 0,
           leading: IconButton(
-            icon: Icon(Icons.arrow_back, color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900),
+            icon: Icon(Icons.arrow_back,
+                color: themeChange.isDarkTheme()
+                    ? AppThemeData.grey100
+                    : AppThemeData.grey900),
             onPressed: () => Get.back(),
           ),
           title: TextCustom(
@@ -69,7 +74,8 @@ class ImportAdminProductView extends StatelessWidget {
           children: [
             Padding(
               padding: paddingEdgeInsets(horizontal: 16, vertical: 8),
-              child: _SearchBar(controller: controller, themeChange: themeChange),
+              child:
+                  _SearchBar(controller: controller, themeChange: themeChange),
             ),
             Expanded(
               child: Obx(() {
@@ -77,10 +83,13 @@ class ImportAdminProductView extends StatelessWidget {
                   return const Center(child: CircularProgressIndicator());
                 }
                 if (controller.products.isEmpty) {
-                  return _EmptyState(themeChange: themeChange, hasSearch: controller.searchQuery.value.isNotEmpty);
+                  return _EmptyState(
+                      themeChange: themeChange,
+                      hasSearch: controller.searchQuery.value.isNotEmpty);
                 }
                 return ListView.builder(
-                  padding: EdgeInsets.fromLTRB(16, 8, 16, controller.selectedIds.isEmpty ? 16 : 96),
+                  padding: EdgeInsets.fromLTRB(
+                      16, 8, 16, controller.selectedIds.isEmpty ? 16 : 96),
                   itemCount: controller.products.length,
                   itemBuilder: (context, index) {
                     final product = controller.products[index];
@@ -90,7 +99,8 @@ class ImportAdminProductView extends StatelessWidget {
                       themeChange: themeChange,
                       isSelected: controller.isSelected(id),
                       onToggle: () => controller.toggleSelected(id),
-                      onInfoTap: () => _showDetailsSheet(context, product, controller, themeChange),
+                      onInfoTap: () => _showDetailsSheet(
+                          context, product, controller, themeChange),
                     );
                   },
                 );
@@ -100,7 +110,8 @@ class ImportAdminProductView extends StatelessWidget {
         ),
         bottomNavigationBar: Obx(() {
           if (controller.selectedIds.isEmpty) return const SizedBox.shrink();
-          return _BulkImportBar(controller: controller, themeChange: themeChange);
+          return _BulkImportBar(
+              controller: controller, themeChange: themeChange);
         }),
       ),
     );
@@ -137,21 +148,30 @@ class _SearchBar extends StatelessWidget {
       controller: controller.searchController,
       onChanged: controller.onSearchChanged,
       style: TextStyle(
-        color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+        color: themeChange.isDarkTheme()
+            ? AppThemeData.grey200
+            : AppThemeData.grey800,
         fontFamily: FontFamily.regular,
         fontSize: 14,
       ),
       decoration: InputDecoration(
         isDense: true,
         filled: true,
-        fillColor: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50,
+        fillColor: themeChange.isDarkTheme()
+            ? AppThemeData.grey900
+            : AppThemeData.grey50,
         hintText: "Search admin products...".tr,
-        hintStyle: TextStyle(color: AppThemeData.grey500, fontFamily: FontFamily.regular, fontSize: 14),
+        hintStyle: TextStyle(
+            color: AppThemeData.grey500,
+            fontFamily: FontFamily.regular,
+            fontSize: 14),
         prefixIcon: Padding(
           padding: const EdgeInsets.all(14),
           child: SvgPicture.asset(
             "assets/icons/ic_search.svg",
-            color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+            color: themeChange.isDarkTheme()
+                ? AppThemeData.grey200
+                : AppThemeData.grey800,
             height: 18,
             width: 18,
           ),
@@ -162,14 +182,23 @@ class _SearchBar extends StatelessWidget {
                 icon: const Icon(Icons.clear, size: 18),
                 onPressed: controller.clearSearch,
               )),
-        contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+        contentPadding:
+            const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+          borderSide: BorderSide(
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.grey600
+                  : AppThemeData.grey400,
+              width: 1),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+          borderSide: BorderSide(
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.grey600
+                  : AppThemeData.grey400,
+              width: 1),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
@@ -194,17 +223,22 @@ class _EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.inventory_2_outlined, size: 64, color: AppThemeData.grey500),
+            Icon(Icons.inventory_2_outlined,
+                size: 64, color: AppThemeData.grey500),
             spaceH(height: 12),
             TextCustom(
-              title: hasSearch ? "No matching admin products.".tr : "No admin products available yet.".tr,
+              title: hasSearch
+                  ? "No matching admin products.".tr
+                  : "No admin products available yet.".tr,
               fontFamily: FontFamily.medium,
               fontSize: 16,
               textAlign: TextAlign.center,
             ),
             spaceH(height: 6),
             TextCustom(
-              title: hasSearch ? "Try a different search.".tr : "Ask your admin to add items to the catalog.".tr,
+              title: hasSearch
+                  ? "Try a different search.".tr
+                  : "Ask your admin to add items to the catalog.".tr,
               fontSize: 13,
               color: AppThemeData.grey500,
               textAlign: TextAlign.center,
@@ -233,10 +267,13 @@ class _ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50;
+    final bgColor =
+        themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50;
     final borderColor = isSelected
         ? AppThemeData.primary300
-        : (themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.grey400);
+        : (themeChange.isDarkTheme()
+            ? AppThemeData.grey800
+            : AppThemeData.grey400);
 
     final addonsCount = product.addonsList?.length ?? 0;
     final variationsCount = product.variationList?.length ?? 0;
@@ -254,7 +291,8 @@ class _ProductCard extends StatelessWidget {
           border: Border.all(color: borderColor, width: isSelected ? 1.6 : 1),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(themeChange.isDarkTheme() ? 0.3 : 0.04),
+              color: Colors.black
+                  .withOpacity(themeChange.isDarkTheme() ? 0.3 : 0.04),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),
@@ -281,7 +319,8 @@ class _ProductCard extends StatelessWidget {
                       top: 6,
                       left: 6,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 3),
                         decoration: BoxDecoration(
                           color: AppThemeData.primary300,
                           borderRadius: BorderRadius.circular(6),
@@ -320,13 +359,15 @@ class _ProductCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Constant.showFoodType(name: product.foodType.toString()),
+                        Constant.showFoodType(
+                            name: product.foodType.toString()),
                         if ((product.itemTag ?? '').isNotEmpty) ...[
                           spaceW(width: 6),
                           Flexible(child: _TagPill(label: product.itemTag!)),
                         ],
                         const Spacer(),
-                        _SelectCheckbox(isSelected: isSelected, onToggle: onToggle),
+                        _SelectCheckbox(
+                            isSelected: isSelected, onToggle: onToggle),
                       ],
                     ),
                     spaceH(height: 6),
@@ -347,34 +388,50 @@ class _ProductCard extends StatelessWidget {
                         textAlign: TextAlign.start,
                       ),
                     spaceH(height: 6),
-                    _PriceRow(discountInfo: discountInfo, rawPrice: product.price ?? '0'),
+                    _PriceRow(
+                        discountInfo: discountInfo,
+                        rawPrice: product.price ?? '0'),
                     spaceH(height: 8),
                     Wrap(
                       spacing: 10,
                       runSpacing: 4,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        if ((product.categoryModel?.categoryName ?? '').isNotEmpty)
+                        if ((product.categoryModel?.categoryName ?? '')
+                            .isNotEmpty)
                           _MetaChip(
                             icon: Icons.category_outlined,
                             label: [
                               product.categoryModel?.categoryName ?? '',
-                              if ((product.subCategoryModel?.subCategoryName ?? '').isNotEmpty) product.subCategoryModel!.subCategoryName!,
+                              if ((product.subCategoryModel?.subCategoryName ??
+                                      '')
+                                  .isNotEmpty)
+                                product.subCategoryModel!.subCategoryName!,
                             ].join(' › '),
                           ),
                         if ((product.preparationTime ?? '').isNotEmpty)
-                          _MetaChip(icon: Icons.timer_outlined, label: "${product.preparationTime} min"),
-                        if (addonsCount > 0) _MetaChip(icon: Icons.extension_outlined, label: "$addonsCount addons"),
-                        if (variationsCount > 0) _MetaChip(icon: Icons.tune, label: "$variationsCount variations"),
+                          _MetaChip(
+                              icon: Icons.timer_outlined,
+                              label: "${product.preparationTime} min"),
+                        if (addonsCount > 0)
+                          _MetaChip(
+                              icon: Icons.extension_outlined,
+                              label: "$addonsCount addons"),
+                        if (variationsCount > 0)
+                          _MetaChip(
+                              icon: Icons.tune,
+                              label: "$variationsCount variations"),
                         InkWell(
                           onTap: onInfoTap,
                           borderRadius: BorderRadius.circular(6),
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 4, vertical: 2),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.info_outline, size: 14, color: AppThemeData.primary300),
+                                Icon(Icons.info_outline,
+                                    size: 14, color: AppThemeData.primary300),
                                 const SizedBox(width: 4),
                                 TextCustom(
                                   title: "Details".tr,
@@ -404,12 +461,18 @@ class _ProductCard extends StatelessWidget {
     if (price == null || discount == null || discount <= 0) return null;
     if (p.discountType == 'Fixed') {
       if (discount >= price) return null;
-      return _DiscountInfo(finalPrice: price - discount, originalPrice: price, badgeText: "₹${discount.toInt()} off");
+      return _DiscountInfo(
+          finalPrice: price - discount,
+          originalPrice: price,
+          badgeText: "₹${discount.toInt()} off");
     }
     if (p.discountType == 'Percentage') {
       if (discount >= 100) return null;
       final finalPrice = price - (price * discount / 100);
-      return _DiscountInfo(finalPrice: finalPrice, originalPrice: price, badgeText: "${discount.toInt()}% off");
+      return _DiscountInfo(
+          finalPrice: finalPrice,
+          originalPrice: price,
+          badgeText: "${discount.toInt()}% off");
     }
     return null;
   }
@@ -419,7 +482,10 @@ class _DiscountInfo {
   final double finalPrice;
   final double originalPrice;
   final String badgeText;
-  _DiscountInfo({required this.finalPrice, required this.originalPrice, required this.badgeText});
+  _DiscountInfo(
+      {required this.finalPrice,
+      required this.originalPrice,
+      required this.badgeText});
 }
 
 class _PriceRow extends StatelessWidget {
@@ -442,14 +508,16 @@ class _PriceRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         TextCustom(
-          title: Constant.amountShow(amount: discountInfo!.finalPrice.toStringAsFixed(0)),
+          title: Constant.amountShow(
+              amount: discountInfo!.finalPrice.toStringAsFixed(0)),
           fontFamily: FontFamily.bold,
           fontSize: 16,
           color: AppThemeData.primary300,
         ),
         spaceW(width: 6),
         Text(
-          Constant.amountShow(amount: discountInfo!.originalPrice.toStringAsFixed(0)),
+          Constant.amountShow(
+              amount: discountInfo!.originalPrice.toStringAsFixed(0)),
           style: TextStyle(
             fontFamily: FontFamily.regular,
             fontSize: 12,
@@ -537,7 +605,9 @@ class _SelectCheckbox extends StatelessWidget {
             width: 1.6,
           ),
         ),
-        child: isSelected ? const Icon(Icons.check, size: 16, color: Colors.white) : const SizedBox.shrink(),
+        child: isSelected
+            ? const Icon(Icons.check, size: 16, color: Colors.white)
+            : const SizedBox.shrink(),
       ),
     );
   }
@@ -551,12 +621,17 @@ class _BulkImportBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50;
+    final bg =
+        themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50;
     return Container(
       decoration: BoxDecoration(
         color: bg,
         border: Border(
-          top: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.grey400, width: 1),
+          top: BorderSide(
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.grey800
+                  : AppThemeData.grey400,
+              width: 1),
         ),
       ),
       child: SafeArea(
@@ -579,16 +654,20 @@ class _BulkImportBar extends StatelessWidget {
                             // In product-wise mode, ask the user to pick
                             // taxes before actually importing.
                             if (Constant.taxMode == 'product_wise') {
-                              _showImportTaxDialog(context, controller, themeChange);
+                              _showImportTaxDialog(
+                                  context, controller, themeChange);
                             } else {
                               controller.importSelected();
                             }
                           },
                     borderRadius: BorderRadius.circular(10),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 20, vertical: 12),
                       decoration: BoxDecoration(
-                        color: controller.isImporting.value ? AppThemeData.primary300.withOpacity(0.6) : AppThemeData.primary300,
+                        color: controller.isImporting.value
+                            ? AppThemeData.primary300.withOpacity(0.6)
+                            : AppThemeData.primary300,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Row(
@@ -598,13 +677,18 @@ class _BulkImportBar extends StatelessWidget {
                             const SizedBox(
                               width: 16,
                               height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2, color: Colors.white),
                             )
                           else
-                            const Icon(Icons.download_outlined, color: Colors.white, size: 18),
+                            const Icon(Icons.download_outlined,
+                                color: Colors.white, size: 18),
                           const SizedBox(width: 8),
                           TextCustom(
-                            title: controller.isImporting.value ? "Importing...".tr : "Import ${controller.selectedIds.length} item(s)".tr,
+                            title: controller.isImporting.value
+                                ? "Importing...".tr
+                                : "Import ${controller.selectedIds.length} item(s)"
+                                    .tr,
                             color: Colors.white,
                             fontFamily: FontFamily.medium,
                             fontSize: 14,
@@ -629,11 +713,15 @@ class _ProductDetailsSheet extends StatelessWidget {
   final ImportAdminProductController controller;
   final DarkThemeProvider themeChange;
 
-  const _ProductDetailsSheet({required this.product, required this.controller, required this.themeChange});
+  const _ProductDetailsSheet(
+      {required this.product,
+      required this.controller,
+      required this.themeChange});
 
   @override
   Widget build(BuildContext context) {
-    final bg = themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50;
+    final bg =
+        themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50;
     return DraggableScrollableSheet(
       initialChildSize: 0.85,
       minChildSize: 0.5,
@@ -668,7 +756,8 @@ class _ProductDetailsSheet extends StatelessWidget {
                     spaceH(height: 14),
                     Row(
                       children: [
-                        Constant.showFoodType(name: product.foodType.toString()),
+                        Constant.showFoodType(
+                            name: product.foodType.toString()),
                         if ((product.itemTag ?? '').isNotEmpty) ...[
                           spaceW(width: 8),
                           _TagPill(label: product.itemTag!),
@@ -698,7 +787,8 @@ class _ProductDetailsSheet extends StatelessWidget {
                     _MetaGrid(product: product, themeChange: themeChange),
                     if ((product.addonsList ?? []).isNotEmpty) ...[
                       spaceH(height: 18),
-                      _SectionHeader(icon: Icons.extension_outlined, title: "Addons".tr),
+                      _SectionHeader(
+                          icon: Icons.extension_outlined, title: "Addons".tr),
                       spaceH(height: 8),
                       ..._buildAddonList(product),
                     ],
@@ -712,7 +802,10 @@ class _ProductDetailsSheet extends StatelessWidget {
                   ],
                 ),
               ),
-              _DetailsActionBar(product: product, controller: controller, themeChange: themeChange),
+              _DetailsActionBar(
+                  product: product,
+                  controller: controller,
+                  themeChange: themeChange),
             ],
           ),
         );
@@ -726,7 +819,9 @@ class _ProductDetailsSheet extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100,
+          color: themeChange.isDarkTheme()
+              ? AppThemeData.grey1000
+              : AppThemeData.grey100,
           borderRadius: BorderRadius.circular(10),
         ),
         child: Row(
@@ -760,9 +855,14 @@ class _ProductDetailsSheet extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100,
+          color: themeChange.isDarkTheme()
+              ? AppThemeData.grey1000
+              : AppThemeData.grey100,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.grey400),
+          border: Border.all(
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.grey800
+                  : AppThemeData.grey400),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -776,7 +876,8 @@ class _ProductDetailsSheet extends StatelessWidget {
                     fontSize: 14,
                   ),
                 ),
-                if (v.inStock == false) Icon(Icons.block, size: 14, color: AppThemeData.grey500),
+                if (v.inStock == false)
+                  Icon(Icons.block, size: 14, color: AppThemeData.grey500),
               ],
             ),
             if ((v.optionList ?? []).isNotEmpty) ...[
@@ -788,10 +889,14 @@ class _ProductDetailsSheet extends StatelessWidget {
                         Container(
                           width: 4,
                           height: 4,
-                          decoration: BoxDecoration(color: AppThemeData.primary300, shape: BoxShape.circle),
+                          decoration: BoxDecoration(
+                              color: AppThemeData.primary300,
+                              shape: BoxShape.circle),
                         ),
                         const SizedBox(width: 8),
-                        Expanded(child: TextCustom(title: o.name ?? '', fontSize: 13)),
+                        Expanded(
+                            child:
+                                TextCustom(title: o.name ?? '', fontSize: 13)),
                         TextCustom(
                           title: Constant.amountShow(amount: o.price ?? '0'),
                           fontSize: 13,
@@ -842,7 +947,8 @@ class _StockPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(inStock ? Icons.check_circle : Icons.block, size: 12, color: color),
+          Icon(inStock ? Icons.check_circle : Icons.block,
+              size: 12, color: color),
           const SizedBox(width: 4),
           TextCustom(
             title: inStock ? "In stock".tr : "Out of stock".tr,
@@ -878,7 +984,9 @@ class _PriceBlock extends StatelessWidget {
       }
     }
 
-    final bg = themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100;
+    final bg = themeChange.isDarkTheme()
+        ? AppThemeData.grey1000
+        : AppThemeData.grey100;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -891,13 +999,15 @@ class _PriceBlock extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextCustom(title: "Price".tr, fontSize: 12, color: AppThemeData.grey500),
+              TextCustom(
+                  title: "Price".tr, fontSize: 12, color: AppThemeData.grey500),
               spaceH(height: 2),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   TextCustom(
-                    title: Constant.amountShow(amount: (finalPrice ?? price ?? 0).toStringAsFixed(0)),
+                    title: Constant.amountShow(
+                        amount: (finalPrice ?? price ?? 0).toStringAsFixed(0)),
                     fontFamily: FontFamily.bold,
                     fontSize: 22,
                     color: AppThemeData.primary300,
@@ -929,7 +1039,11 @@ class _PriceBlock extends StatelessWidget {
                 color: AppThemeData.primary300,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: TextCustom(title: discountLabel, color: Colors.white, fontSize: 12, fontFamily: FontFamily.bold),
+              child: TextCustom(
+                  title: discountLabel,
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontFamily: FontFamily.bold),
             ),
         ],
       ),
@@ -947,13 +1061,25 @@ class _MetaGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final tiles = <_MetaTileData>[
       if ((product.categoryModel?.categoryName ?? '').isNotEmpty)
-        _MetaTileData(icon: Icons.category_outlined, label: "Category".tr, value: product.categoryModel?.categoryName ?? ''),
+        _MetaTileData(
+            icon: Icons.category_outlined,
+            label: "Category".tr,
+            value: product.categoryModel?.categoryName ?? ''),
       if ((product.subCategoryModel?.subCategoryName ?? '').isNotEmpty)
-        _MetaTileData(icon: Icons.subdirectory_arrow_right, label: "Sub-category".tr, value: product.subCategoryModel?.subCategoryName ?? ''),
+        _MetaTileData(
+            icon: Icons.subdirectory_arrow_right,
+            label: "Sub-category".tr,
+            value: product.subCategoryModel?.subCategoryName ?? ''),
       if ((product.preparationTime ?? '').isNotEmpty)
-        _MetaTileData(icon: Icons.timer_outlined, label: "Prep time".tr, value: "${product.preparationTime} min"),
+        _MetaTileData(
+            icon: Icons.timer_outlined,
+            label: "Prep time".tr,
+            value: "${product.preparationTime} min"),
       if ((product.maxQuantity ?? '').isNotEmpty)
-        _MetaTileData(icon: Icons.shopping_basket_outlined, label: "Max qty".tr, value: product.maxQuantity ?? ''),
+        _MetaTileData(
+            icon: Icons.shopping_basket_outlined,
+            label: "Max qty".tr,
+            value: product.maxQuantity ?? ''),
     ];
 
     if (tiles.isEmpty) return const SizedBox.shrink();
@@ -965,7 +1091,9 @@ class _MetaGrid extends StatelessWidget {
       mainAxisSpacing: 8,
       crossAxisSpacing: 8,
       childAspectRatio: 3.2,
-      children: tiles.map((t) => _MetaTile(data: t, themeChange: themeChange)).toList(),
+      children: tiles
+          .map((t) => _MetaTile(data: t, themeChange: themeChange))
+          .toList(),
     );
   }
 }
@@ -988,7 +1116,9 @@ class _MetaTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100,
+        color: themeChange.isDarkTheme()
+            ? AppThemeData.grey1000
+            : AppThemeData.grey100,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -1000,8 +1130,16 @@ class _MetaTile extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TextCustom(title: data.label, fontSize: 10, color: AppThemeData.grey500, maxLine: 1),
-                TextCustom(title: data.value, fontSize: 13, fontFamily: FontFamily.medium, maxLine: 1),
+                TextCustom(
+                    title: data.label,
+                    fontSize: 10,
+                    color: AppThemeData.grey500,
+                    maxLine: 1),
+                TextCustom(
+                    title: data.value,
+                    fontSize: 13,
+                    fontFamily: FontFamily.medium,
+                    maxLine: 1),
               ],
             ),
           ),
@@ -1034,14 +1172,23 @@ class _DetailsActionBar extends StatelessWidget {
   final ImportAdminProductController controller;
   final DarkThemeProvider themeChange;
 
-  const _DetailsActionBar({required this.product, required this.controller, required this.themeChange});
+  const _DetailsActionBar(
+      {required this.product,
+      required this.controller,
+      required this.themeChange});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50,
-        border: Border(top: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.grey400)),
+        color: themeChange.isDarkTheme()
+            ? AppThemeData.grey900
+            : AppThemeData.grey50,
+        border: Border(
+            top: BorderSide(
+                color: themeChange.isDarkTheme()
+                    ? AppThemeData.grey800
+                    : AppThemeData.grey400)),
       ),
       child: SafeArea(
         top: false,
@@ -1056,11 +1203,13 @@ class _DetailsActionBar extends StatelessWidget {
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10)),
                       side: BorderSide(color: AppThemeData.grey500),
                     ),
                     onPressed: () => Navigator.pop(context),
-                    child: TextCustom(title: "Close".tr, fontFamily: FontFamily.medium),
+                    child: TextCustom(
+                        title: "Close".tr, fontFamily: FontFamily.medium),
                   ),
                 ),
                 spaceW(width: 12),
@@ -1069,10 +1218,18 @@ class _DetailsActionBar extends StatelessWidget {
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      backgroundColor: isSelected ? AppThemeData.grey600 : AppThemeData.primary300,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      backgroundColor: isSelected
+                          ? AppThemeData.grey600
+                          : AppThemeData.primary300,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10)),
                     ),
-                    icon: Icon(isSelected ? Icons.check_box_rounded : Icons.check_box_outline_blank, color: Colors.white, size: 18),
+                    icon: Icon(
+                        isSelected
+                            ? Icons.check_box_rounded
+                            : Icons.check_box_outline_blank,
+                        color: Colors.white,
+                        size: 18),
                     label: TextCustom(
                       title: isSelected ? "Selected".tr : "Select".tr,
                       color: Colors.white,
@@ -1125,10 +1282,13 @@ void _showImportTaxDialog(
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: isDark ? AppThemeData.primary500.withOpacity(0.35) : AppThemeData.primary50,
+                          color: isDark
+                              ? AppThemeData.primary500.withOpacity(0.35)
+                              : AppThemeData.primary50,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(Icons.sell_outlined, size: 18, color: AppThemeData.primary500),
+                        child: const Icon(Icons.sell_outlined,
+                            size: 18, color: AppThemeData.primary500),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -1142,9 +1302,12 @@ void _showImportTaxDialog(
                               fontSize: 16,
                             ),
                             TextCustom(
-                              title: "${controller.selectedIds.length} ${"products will be imported.".tr}",
+                              title:
+                                  "${controller.selectedIds.length} ${"products will be imported.".tr}",
                               fontSize: 12,
-                              color: isDark ? AppThemeData.grey400 : AppThemeData.grey600,
+                              color: isDark
+                                  ? AppThemeData.grey400
+                                  : AppThemeData.grey600,
                             ),
                           ],
                         ),
@@ -1157,13 +1320,19 @@ void _showImportTaxDialog(
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: isDark ? AppThemeData.grey900 : AppThemeData.grey100,
+                        color: isDark
+                            ? AppThemeData.grey900
+                            : AppThemeData.grey100,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: TextCustom(
-                        title: "No product-wise taxes available. Ask admin to add some, or import without tax.".tr,
+                        title:
+                            "No product-wise taxes available. Ask admin to add some, or import without tax."
+                                .tr,
                         fontSize: 13,
-                        color: isDark ? AppThemeData.grey300 : AppThemeData.grey700,
+                        color: isDark
+                            ? AppThemeData.grey300
+                            : AppThemeData.grey700,
                       ),
                     )
                   else
@@ -1171,7 +1340,8 @@ void _showImportTaxDialog(
                       spacing: 8,
                       runSpacing: 8,
                       children: options.map<Widget>((TaxModel tax) {
-                        final isSelected = controller.pendingTaxes.any((t) => t.id == tax.id);
+                        final isSelected =
+                            controller.pendingTaxes.any((t) => t.id == tax.id);
                         final label = tax.isFix == true
                             ? "${tax.name ?? ''} (${tax.value ?? '0'})"
                             : "${tax.name ?? ''} (${tax.value ?? '0'}%)";
@@ -1181,24 +1351,32 @@ void _showImportTaxDialog(
                           onSelected: (_) => controller.togglePendingTax(tax),
                           selectedColor: AppThemeData.primary100,
                           checkmarkColor: AppThemeData.primary500,
-                          backgroundColor: isDark ? AppThemeData.grey900 : AppThemeData.grey100,
+                          backgroundColor: isDark
+                              ? AppThemeData.grey900
+                              : AppThemeData.grey100,
                           labelStyle: TextStyle(
                             color: isSelected
                                 ? AppThemeData.primary500
-                                : (isDark ? AppThemeData.grey200 : AppThemeData.grey800),
+                                : (isDark
+                                    ? AppThemeData.grey200
+                                    : AppThemeData.grey800),
                             fontFamily: FontFamily.medium,
                           ),
                           side: BorderSide(
                             color: isSelected
                                 ? AppThemeData.primary300
-                                : (isDark ? AppThemeData.grey800 : AppThemeData.grey300),
+                                : (isDark
+                                    ? AppThemeData.grey800
+                                    : AppThemeData.grey300),
                           ),
                         );
                       }).toList(),
                     ),
                   const SizedBox(height: 8),
                   TextCustom(
-                    title: "Tip: leave all unselected to import without any tax.".tr,
+                    title:
+                        "Tip: leave all unselected to import without any tax."
+                            .tr,
                     fontSize: 11,
                     color: isDark ? AppThemeData.grey500 : AppThemeData.grey600,
                   ),

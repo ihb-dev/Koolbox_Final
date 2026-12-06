@@ -64,7 +64,8 @@ class MyWalletView extends StatelessWidget {
                     TextCustom(
                       title: Constant.displayName.tr,
                       fontSize: 20,
-                      color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
+                      color: AppThemeData.accessibleBrandAccent(
+                          isDarkTheme: themeChange.isDarkTheme()),
                       fontFamily: FontFamily.bold,
                     ),
                   ],
@@ -134,7 +135,7 @@ class MyWalletView extends StatelessWidget {
                                         if (FireStoreUtils.getCurrentUid() !=
                                             null) {
                                           Get.to(
-                                              () => const AddMoneyDialogView());
+                                              () => AddMoneyDialogView());
                                         } else {
                                           showDialog(
                                               context: context,

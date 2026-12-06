@@ -23,7 +23,8 @@ class ProfileScreenController extends GetxController {
   Future<void> getData() async {
     try {
       ownerModel.value = Constant.ownerModel!;
-      if (Constant.ownerModel!.vendorId != null && Constant.ownerModel!.vendorId!.isNotEmpty) {
+      if (Constant.ownerModel!.vendorId != null &&
+          Constant.ownerModel!.vendorId!.isNotEmpty) {
         vendorModel.value = Constant.vendorModel!;
       }
 
@@ -31,7 +32,8 @@ class ProfileScreenController extends GetxController {
       update();
     } catch (e, stack) {
       if (kDebugMode) {
-        developer.log('Error fetching owner data: $e', error: e, stackTrace: stack);
+        developer.log('Error fetching owner data: $e',
+            error: e, stackTrace: stack);
       }
     }
   }
@@ -51,18 +53,23 @@ class ProfileScreenController extends GetxController {
   }
 
   bool get isSubscriptionActive {
-    if (ownerModel.value.subscriptionPlanId == null || ownerModel.value.subscriptionPlanId!.isEmpty) {
+    if (ownerModel.value.subscriptionPlanId == null ||
+        ownerModel.value.subscriptionPlanId!.isEmpty) {
       return false;
     }
     if (ownerModel.value.subscriptionExpiryDate == null) {
       return true;
     }
-    return ownerModel.value.subscriptionExpiryDate!.toDate().isAfter(DateTime.now());
+    return ownerModel.value.subscriptionExpiryDate!
+        .toDate()
+        .isAfter(DateTime.now());
   }
 
   bool get showSelfDelivery {
     if (Constant.isSubscriptionEnable == true) {
-      return isSubscriptionActive && Constant.isSelfDelivery == true && (ownerModel.value.subscriptionPlan?.isSelfDelivery ?? false);
+      return isSubscriptionActive &&
+          Constant.isSelfDelivery == true &&
+          (ownerModel.value.subscriptionPlan?.isSelfDelivery ?? false);
     } else {
       return Constant.isSelfDelivery == true;
     }
@@ -78,7 +85,8 @@ class ProfileScreenController extends GetxController {
           (Constant.vendorModel?.isSelfDelivery ?? false) &&
           (ownerModel.value.subscriptionPlan?.isSelfDelivery ?? false);
     } else {
-      return Constant.isSelfDelivery == true && (Constant.vendorModel?.isSelfDelivery ?? false);
+      return Constant.isSelfDelivery == true &&
+          (Constant.vendorModel?.isSelfDelivery ?? false);
     }
   }
 
@@ -87,8 +95,8 @@ class ProfileScreenController extends GetxController {
     // directly, bypassing wallet settlement and order-history safeguards.
     // Account removal now requires a dedicated server-side cascade workflow.
     ShowToastDialog.toast(
-      "Account removal is temporarily unavailable. Please contact support so active orders and wallet balances can be resolved safely.".tr,
+      "Account removal is temporarily unavailable. Please contact support so active orders and wallet balances can be resolved safely."
+          .tr,
     );
   }
-
 }

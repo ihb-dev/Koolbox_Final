@@ -120,7 +120,9 @@ class EditProfileScreenView extends StatelessWidget {
                                   width: 28,
                                   decoration: BoxDecoration(
                                       shape: BoxShape.circle,
-                                      color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
+                                      color: AppThemeData.accessibleBrandAccent(
+                                          isDarkTheme:
+                                              themeChange.isDarkTheme()),
                                       border: Border.all(
                                           width: 2,
                                           color: themeChange.isDarkTheme()
@@ -247,7 +249,8 @@ Future buildBottomSheet(BuildContext context,
                               icon: Icon(
                                 Icons.camera_alt,
                                 size: 32,
-                                color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
+                                color: AppThemeData.accessibleBrandAccent(
+                                    isDarkTheme: themeChange.isDarkTheme()),
                               )),
                           Padding(
                             padding: const EdgeInsets.only(top: 3),
@@ -271,7 +274,8 @@ Future buildBottomSheet(BuildContext context,
                               icon: Icon(
                                 Icons.photo,
                                 size: 32,
-                                color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
+                                color: AppThemeData.accessibleBrandAccent(
+                                    isDarkTheme: themeChange.isDarkTheme()),
                               )),
                           Padding(
                             padding: const EdgeInsets.only(top: 3),

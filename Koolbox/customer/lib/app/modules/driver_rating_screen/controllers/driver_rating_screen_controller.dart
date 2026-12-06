@@ -28,12 +28,14 @@ class DriverRatingScreenController extends GetxController {
     if (argumentData != null) {
       bookingModel.value = argumentData["bookingModel"];
     }
-    final driver = await FireStoreUtils.getDriverUserProfile(bookingModel.value.driverId.toString());
+    final driver = await FireStoreUtils.getDriverUserProfile(
+        bookingModel.value.driverId.toString());
     if (driver != null) {
       driverModel.value = driver;
     }
 
-    final review = await FireStoreUtils.getDriverReview(bookingModel.value.id.toString());
+    final review =
+        await FireStoreUtils.getDriverReview(bookingModel.value.id.toString());
     if (review != null) {
       isAlreadyAddReview.value = true;
       reviewModel.value = review;

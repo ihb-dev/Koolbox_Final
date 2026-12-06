@@ -10,7 +10,6 @@ import 'package:restaurant/constant/order_status.dart';
 import 'package:restaurant/constant/show_toast_dialogue.dart';
 import 'package:restaurant/utils/fire_store_utils.dart';
 
-
 class DriverOrderAssignController extends GetxController {
   RxList<DriverUserModel> driverList = <DriverUserModel>[].obs;
   RxBool isLoading = false.obs;
@@ -36,7 +35,8 @@ class DriverOrderAssignController extends GetxController {
   Future<void> getData() async {
     try {
       isLoading.value = true;
-      final value = await FireStoreUtils.getSelfDeliveryDriversByVendorId(Constant.vendorModel!.id.toString());
+      final value = await FireStoreUtils.getSelfDeliveryDriversByVendorId(
+          Constant.vendorModel!.id.toString());
       if (value != null) {
         driverList.value = value;
       }
@@ -51,11 +51,14 @@ class DriverOrderAssignController extends GetxController {
     try {
       ShowToastDialog.showLoader("Please Wait..".tr);
       final orderId = orderModel.value.id;
-      if (orderId == null || orderId.isEmpty || !await FireStoreUtils.cancelRestaurantOrder(
-        orderId: orderId,
-        reason: "No delivery driver was available",
-      )) {
-        ShowToastDialog.toast("Order could not be cancelled. Refresh and try again.".tr);
+      if (orderId == null ||
+          orderId.isEmpty ||
+          !await FireStoreUtils.cancelRestaurantOrder(
+            orderId: orderId,
+            reason: "No delivery driver was available",
+          )) {
+        ShowToastDialog.toast(
+            "Order could not be cancelled. Refresh and try again.".tr);
         return;
       }
       Get.back();
@@ -69,7 +72,8 @@ class DriverOrderAssignController extends GetxController {
     }
   }
 
-  Future<void> selectedDriverOrderAssign(String orderId, String driverId) async {
+  Future<void> selectedDriverOrderAssign(
+      String orderId, String driverId) async {
     try {
       ShowToastDialog.showLoader("Please Wait..".tr);
       // Server-authoritative assignment: the assign_driver transition sets
@@ -82,7 +86,8 @@ class DriverOrderAssignController extends GetxController {
       // orderModel.value.preparationTime = minutes.value.toString();
       computeAndSaveEtaLocalFallback(orderModel.value);
       if (!await FireStoreUtils.updateOrder(orderModel.value)) {
-        ShowToastDialog.toast("Driver assignment failed. Refresh and try again.".tr);
+        ShowToastDialog.toast(
+            "Driver assignment failed. Refresh and try again.".tr);
         return;
       }
       log("✅ Order $orderId assigned to Driver $driverId successfully");
@@ -94,7 +99,8 @@ class DriverOrderAssignController extends GetxController {
     }
   }
 
-  Future<void> computeAndSaveEtaLocalFallback(OrderModel order, {double avgKmph = 30.0}) async {
+  Future<void> computeAndSaveEtaLocalFallback(OrderModel order,
+      {double avgKmph = 30.0}) async {
     try {
       if (order.id == null) return;
 
@@ -111,9 +117,12 @@ class DriverOrderAssignController extends GetxController {
       // 2) VENDOR & CUSTOMER
       final vendorLoc = order.vendorAddress?.location;
       final customerLoc = order.customerAddress?.location;
-      if (vendorLoc == null || vendorLoc.latitude == null || vendorLoc.longitude == null) {
+      if (vendorLoc == null ||
+          vendorLoc.latitude == null ||
+          vendorLoc.longitude == null) {
         if (kDebugMode) {
-          print('computeAndSaveEtaLocalFallback: vendor location missing, skipping ETA write for order ${order.id}');
+          print(
+              'computeAndSaveEtaLocalFallback: vendor location missing, skipping ETA write for order ${order.id}');
         }
         return;
       }
@@ -121,33 +130,43 @@ class DriverOrderAssignController extends GetxController {
       final vendorLng = vendorLoc.longitude!.toDouble();
 
       int vendorToCustomerMin = 0;
-      if (customerLoc != null && customerLoc.latitude != null && customerLoc.longitude != null) {
+      if (customerLoc != null &&
+          customerLoc.latitude != null &&
+          customerLoc.longitude != null) {
         final km = Constant.haversineDistanceKm(
           vendorLat,
           vendorLng,
           customerLoc.latitude!.toDouble(),
           customerLoc.longitude!.toDouble(),
         );
-        vendorToCustomerMin = Constant.estimateMinutesByDistanceKm(km, avgKmph: avgKmph);
+        vendorToCustomerMin =
+            Constant.estimateMinutesByDistanceKm(km, avgKmph: avgKmph);
       }
 
       // 3) DRIVER -> VENDOR (only if driver already assigned)
       int driverToVendorMin = 0;
       if (order.driverId != null && order.driverId!.isNotEmpty) {
-        final drvDoc = await FirebaseFirestore.instance.collection(CollectionName.driver).doc(order.driverId).get();
+        final drvDoc = await FirebaseFirestore.instance
+            .collection(CollectionName.driver)
+            .doc(order.driverId)
+            .get();
         if (drvDoc.exists && drvDoc.data() != null) {
           final driver = DriverUserModel.fromJson(drvDoc.data()!);
-          if (driver.location != null && driver.location!.latitude != null && driver.location!.longitude != null) {
+          if (driver.location != null &&
+              driver.location!.latitude != null &&
+              driver.location!.longitude != null) {
             final km = Constant.haversineDistanceKm(
               driver.location!.latitude!.toDouble(),
               driver.location!.longitude!.toDouble(),
               vendorLat,
               vendorLng,
             );
-            driverToVendorMin = Constant.estimateMinutesByDistanceKm(km, avgKmph: avgKmph);
+            driverToVendorMin =
+                Constant.estimateMinutesByDistanceKm(km, avgKmph: avgKmph);
           } else {
             if (kDebugMode) {
-              print('computeAndSaveEtaLocalFallback: driver ${order.driverId} has no location yet');
+              print(
+                  'computeAndSaveEtaLocalFallback: driver ${order.driverId} has no location yet');
             }
           }
         }
@@ -170,7 +189,8 @@ class DriverOrderAssignController extends GetxController {
       // documents are never written from the restaurant client.
 
       if (kDebugMode) {
-        print('computeAndSaveEtaLocalFallback: local ETA for order ${order.id} -> '
+        print(
+            'computeAndSaveEtaLocalFallback: local ETA for order ${order.id} -> '
             'prep=$prepMinutes, d2v=$driverToVendorMin, v2c=$vendorToCustomerMin, total=$total, eta=$estimatedAt');
       }
     } catch (e, st) {

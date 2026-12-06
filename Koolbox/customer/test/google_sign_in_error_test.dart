@@ -24,11 +24,13 @@ void main() {
 
   test('network and existing-account errors remain distinguishable', () {
     expect(
-      googleSignInErrorMessage(FirebaseAuthException(code: 'network-request-failed')),
+      googleSignInErrorMessage(
+          FirebaseAuthException(code: 'network-request-failed')),
       'Network error. Please check your connection.',
     );
     expect(
-      googleSignInErrorMessage(FirebaseAuthException(code: 'account-exists-with-different-credential')),
+      googleSignInErrorMessage(FirebaseAuthException(
+          code: 'account-exists-with-different-credential')),
       'An account already exists with a different sign-in method.',
     );
   });

@@ -13,7 +13,13 @@ import '../../../../constant/show_toast_dialogue.dart';
 
 class DashboardScreenController extends GetxController {
   RxInt selectedIndex = 0.obs;
-  RxList pageList = [const HomeView(), const StatisticScreenView(), RestaurantScreenView(), const MenuScreenView(), const ProfileScreenView()].obs;
+  RxList pageList = [
+    const HomeView(),
+    const StatisticScreenView(),
+    RestaurantScreenView(),
+    const MenuScreenView(),
+    const ProfileScreenView()
+  ].obs;
 
   @override
   void onInit() {
@@ -29,8 +35,11 @@ class DashboardScreenController extends GetxController {
     try {
       await FireStoreUtils.getOwnerProfile(FireStoreUtils.getCurrentUid()!);
 
-      if (Constant.ownerModel != null && Constant.ownerModel!.vendorId != null && Constant.ownerModel!.vendorId!.isNotEmpty) {
-        final value = await FireStoreUtils.getRestaurant(Constant.ownerModel!.vendorId.toString());
+      if (Constant.ownerModel != null &&
+          Constant.ownerModel!.vendorId != null &&
+          Constant.ownerModel!.vendorId!.isNotEmpty) {
+        final value = await FireStoreUtils.getRestaurant(
+            Constant.ownerModel!.vendorId.toString());
         if (value != null) {
           Constant.vendorModel = value;
         }
@@ -38,7 +47,8 @@ class DashboardScreenController extends GetxController {
         Constant.vendorModel = null;
       }
     } catch (e, stack) {
-      developer.log("Error fetching owner/restaurant data: $e", stackTrace: stack);
+      developer.log("Error fetching owner/restaurant data: $e",
+          stackTrace: stack);
       ShowToastDialog.toast("Failed to fetch owner/restaurant data".tr);
     }
   }
@@ -47,7 +57,8 @@ class DashboardScreenController extends GetxController {
     try {
       if (Get.arguments == null) {
         if (Constant.ownerModel != null) {
-          selectedIndex.value = Constant.ownerModel!.isVerified == false ? 2 : 0;
+          selectedIndex.value =
+              Constant.ownerModel!.isVerified == false ? 2 : 0;
         }
       }
     } catch (e, stack) {

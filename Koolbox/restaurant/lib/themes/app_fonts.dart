@@ -17,6 +17,12 @@ class FontFamily {
 
   static Text regularText(BuildContext context, {String? title}) {
     final themeChange = Provider.of<DarkThemeProvider>(context);
-    return Text(title!, style: TextStyle(color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000, fontSize: 14, fontFamily: regular));
+    return Text(title!,
+        style: TextStyle(
+            color: themeChange.isDarkTheme()
+                ? AppThemeData.grey100
+                : AppThemeData.grey1000,
+            fontSize: 14,
+            fontFamily: regular));
   }
 }

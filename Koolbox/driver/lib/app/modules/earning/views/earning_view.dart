@@ -32,7 +32,9 @@ class EarningView extends GetView<EarningController> {
           decoration: BoxDecoration(
               gradient: LinearGradient(
                   stops: const [0.1, 0.3],
-                  colors: themeChange.isDarkTheme() ? [const Color(0xff01190B), const Color(0xff1C1C22)] : [const Color(0xffE6FEF1), const Color(0xffFFFFFF)],
+                  colors: themeChange.isDarkTheme()
+                      ? [const Color(0xff01190B), const Color(0xff1C1C22)]
+                      : [const Color(0xffE6FEF1), const Color(0xffFFFFFF)],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter)),
           child: Scaffold(
@@ -51,14 +53,18 @@ class EarningView extends GetView<EarningController> {
                       child: Container(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey900
+                              : AppThemeData.grey100,
                         ),
                         height: 34,
                         width: 34,
                         child: Icon(
                           Icons.arrow_back_ios_new,
                           size: 20,
-                          color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey100
+                              : AppThemeData.grey900,
                         ),
                       ),
                     ),
@@ -78,16 +84,22 @@ class EarningView extends GetView<EarningController> {
                                 title: "Earnings".tr,
                                 fontSize: 28,
                                 maxLine: 2,
-                                color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey100
+                                    : AppThemeData.grey1000,
                                 fontFamily: FontFamily.bold,
                                 textAlign: TextAlign.start,
                               ),
                               spaceH(height: 2),
                               TextCustom(
-                                title: "Track your daily, weekly, and monthly earnings with detailed.".tr,
+                                title:
+                                    "Track your daily, weekly, and monthly earnings with detailed."
+                                        .tr,
                                 fontSize: 16,
                                 maxLine: 2,
-                                color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey400
+                                    : AppThemeData.grey600,
                                 fontFamily: FontFamily.regular,
                                 textAlign: TextAlign.start,
                               ),
@@ -95,24 +107,34 @@ class EarningView extends GetView<EarningController> {
                               Row(
                                 children: [
                                   Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       TextCustom(
                                         title: "Total Earning".tr,
-                                        color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                        color: themeChange.isDarkTheme()
+                                            ? AppThemeData.grey50
+                                            : AppThemeData.grey1000,
                                         fontFamily: FontFamily.medium,
                                         textAlign: TextAlign.start,
                                         fontSize: 16,
                                       ),
                                       spaceH(height: 2),
                                       Row(
-                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
                                         children: [
                                           TextCustom(
-                                            title: controller.selectedTimeRevenue.value == 'Monthly'
-                                                ? controller.totalEarning.value.toStringAsFixed(2)
-                                                : controller.weeklyEarning.value.toStringAsFixed(2),
+                                            title: controller
+                                                        .selectedTimeRevenue
+                                                        .value ==
+                                                    'Monthly'
+                                                ? controller.totalEarning.value
+                                                    .toStringAsFixed(2)
+                                                : controller.weeklyEarning.value
+                                                    .toStringAsFixed(2),
                                             fontSize: 12,
                                             color: AppThemeData.secondary300,
                                           ),
@@ -123,14 +145,17 @@ class EarningView extends GetView<EarningController> {
                                             color: AppThemeData.secondary300,
                                           ),
                                           spaceW(width: 4),
-                                          TextCustom(title: "${"From Last".tr} ${controller.selectedTimeRevenue.value}")
+                                          TextCustom(
+                                              title:
+                                                  "${"From Last".tr} ${controller.selectedTimeRevenue.value}")
                                         ],
                                       )
                                     ],
                                   ),
                                   Spacer(),
                                   Container(
-                                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 16, vertical: 8),
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(8),
                                       border: Border.all(
@@ -139,28 +164,37 @@ class EarningView extends GetView<EarningController> {
                                       ),
                                     ),
                                     child: PopupMenuButton<String>(
-                                      color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey900
+                                          : AppThemeData.grey100,
                                       padding: EdgeInsets.all(16),
                                       onSelected: (value) {
-                                        controller.selectedTimeRevenue.value = value;
+                                        controller.selectedTimeRevenue.value =
+                                            value;
                                       },
                                       itemBuilder: (context) => [
                                         PopupMenuItem(
                                           value: 'Weekly',
-                                          child: TextCustom(title:"Weekly".tr),
+                                          child: TextCustom(title: "Weekly".tr),
                                         ),
                                         PopupMenuItem(
                                           value: 'Monthly',
-                                          child: TextCustom(title:"Monthly".tr),
+                                          child:
+                                              TextCustom(title: "Monthly".tr),
                                         ),
                                       ],
                                       child: Row(
-                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
                                         children: [
                                           TextCustom(
-                                            title: controller.selectedTimeRevenue.value,
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey800,
+                                            title: controller
+                                                .selectedTimeRevenue.value,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey100
+                                                : AppThemeData.grey800,
                                             fontSize: 14,
                                           ),
                                           spaceW(width: 4),
@@ -168,7 +202,9 @@ class EarningView extends GetView<EarningController> {
                                             "assets/icons/ic_down.svg",
                                             height: 8,
                                             width: 14,
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey100
+                                                : AppThemeData.grey900,
                                           ),
                                         ],
                                       ),
@@ -184,19 +220,24 @@ class EarningView extends GetView<EarningController> {
                               Row(
                                 children: [
                                   Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       TextCustom(
                                         title: "Total Orders".tr,
-                                        color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                        color: themeChange.isDarkTheme()
+                                            ? AppThemeData.grey50
+                                            : AppThemeData.grey1000,
                                         fontFamily: FontFamily.medium,
                                         textAlign: TextAlign.start,
                                         fontSize: 16,
                                       ),
                                       spaceH(height: 2),
                                       Row(
-                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
                                         children: [
                                           TextCustom(
                                             title:
@@ -211,14 +252,17 @@ class EarningView extends GetView<EarningController> {
                                             color: AppThemeData.secondary300,
                                           ),
                                           spaceW(width: 4),
-                                          TextCustom(title: "${"From Last".tr} ${controller.selectedTimeTotalOrders.value}")
+                                          TextCustom(
+                                              title:
+                                                  "${"From Last".tr} ${controller.selectedTimeTotalOrders.value}")
                                         ],
                                       )
                                     ],
                                   ),
                                   Spacer(),
                                   Container(
-                                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 16, vertical: 8),
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(8),
                                       border: Border.all(
@@ -227,29 +271,38 @@ class EarningView extends GetView<EarningController> {
                                       ),
                                     ),
                                     child: PopupMenuButton<String>(
-                                      color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey900
+                                          : AppThemeData.grey100,
                                       padding: EdgeInsets.all(16),
                                       onSelected: (value) {
-                                        controller.selectedTimeTotalOrders.value = value;
+                                        controller.selectedTimeTotalOrders
+                                            .value = value;
                                         controller.fetchOrderStats();
                                       },
                                       itemBuilder: (context) => [
                                         PopupMenuItem(
                                           value: 'Weekly',
-                                          child: TextCustom(title:"Weekly".tr),
+                                          child: TextCustom(title: "Weekly".tr),
                                         ),
                                         PopupMenuItem(
                                           value: 'Monthly',
-                                          child: TextCustom(title:"Monthly".tr),
+                                          child:
+                                              TextCustom(title: "Monthly".tr),
                                         ),
                                       ],
                                       child: Row(
-                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
                                         children: [
                                           TextCustom(
-                                            title: controller.selectedTimeTotalOrders.value,
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey800,
+                                            title: controller
+                                                .selectedTimeTotalOrders.value,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey100
+                                                : AppThemeData.grey800,
                                             fontSize: 14,
                                           ),
                                           spaceW(width: 4),
@@ -257,7 +310,9 @@ class EarningView extends GetView<EarningController> {
                                             "assets/icons/ic_down.svg",
                                             height: 8,
                                             width: 14,
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey100
+                                                : AppThemeData.grey900,
                                           ),
                                         ],
                                       ),
@@ -273,26 +328,40 @@ class EarningView extends GetView<EarningController> {
                                         Obx(() {
                                           if (controller.isChartDataEmpty) {
                                             return Center(
-                                              child: TextCustom(title:
-                                                "No data available".tr,
-                                                  fontSize: 16, color: Colors.grey
-                                              ),
+                                              child: TextCustom(
+                                                  title: "No data available".tr,
+                                                  fontSize: 16,
+                                                  color: Colors.grey),
                                             );
                                           } else {
                                             return SfCircularChart(
                                               margin: EdgeInsets.all(0),
                                               legend: Legend(isVisible: true),
-                                              series: <CircularSeries<PieData, String>>[
+                                              series: <CircularSeries<PieData,
+                                                  String>>[
                                                 DoughnutSeries<PieData, String>(
                                                   explode: false,
                                                   explodeIndex: 0,
-                                                  dataSource: controller.pieData,
-                                                  xValueMapper: (PieData data, _) => data.xData,
-                                                  yValueMapper: (PieData data, _) => data.yData,
-                                                  dataLabelMapper: (PieData data, _) => data.text,
-                                                  pointColorMapper: (PieData data, _) => data.color,
-                                                  dataLabelSettings: DataLabelSettings(isVisible: true),
-                                                  groupMode: CircularChartGroupMode.point,
+                                                  dataSource:
+                                                      controller.pieData,
+                                                  xValueMapper:
+                                                      (PieData data, _) =>
+                                                          data.xData,
+                                                  yValueMapper:
+                                                      (PieData data, _) =>
+                                                          data.yData,
+                                                  dataLabelMapper:
+                                                      (PieData data, _) =>
+                                                          data.text,
+                                                  pointColorMapper:
+                                                      (PieData data, _) =>
+                                                          data.color,
+                                                  dataLabelSettings:
+                                                      DataLabelSettings(
+                                                          isVisible: true),
+                                                  groupMode:
+                                                      CircularChartGroupMode
+                                                          .point,
                                                   groupTo: 3,
                                                 ),
                                               ],
@@ -320,7 +389,9 @@ class _BarChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    double maxY = barGroups.map((group) => group.barRods[0].toY).reduce((a, b) => a > b ? a : b);
+    double maxY = barGroups
+        .map((group) => group.barRods[0].toY)
+        .reduce((a, b) => a > b ? a : b);
 
     maxY = maxY + (maxY * 0.1);
 
@@ -478,10 +549,10 @@ class BarChartRevenue extends StatelessWidget {
     return Obx(() {
       if (!controller!.shouldShowChart()) {
         return Center(
-          child: TextCustom(title:
-            "No data available for the selected timeframe.".tr,
-              fontSize: 16, color: Colors.grey
-          ),
+          child: TextCustom(
+              title: "No data available for the selected timeframe.".tr,
+              fontSize: 16,
+              color: Colors.grey),
         );
       }
 

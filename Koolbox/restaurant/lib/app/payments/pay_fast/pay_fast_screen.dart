@@ -13,7 +13,8 @@ class PayFastScreen extends StatefulWidget {
   final String htmlData;
   final PayFast payFastSettingData;
 
-  const PayFastScreen({super.key, required this.htmlData, required this.payFastSettingData});
+  const PayFastScreen(
+      {super.key, required this.htmlData, required this.payFastSettingData});
 
   @override
   State<PayFastScreen> createState() => _PayFastScreenState();

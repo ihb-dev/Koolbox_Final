@@ -25,11 +25,13 @@ class ChatScreenSupportView extends GetView<ChatScreenSupportController> {
       init: ChatScreenSupportController(),
       builder: (controller) {
         return Scaffold(
-          backgroundColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+          backgroundColor: themeChange.isDarkTheme()
+              ? AppThemeData.grey1000
+              : AppThemeData.grey50,
           appBar: UiInterface.customAppBar(
             context,
             themeChange,
-                () {
+            () {
               Get.back();
             },
             title: "Chat With Us",
@@ -37,80 +39,105 @@ class ChatScreenSupportView extends GetView<ChatScreenSupportController> {
           body: controller.isLoading.value
               ? Constant.loader()
               : Padding(
-            padding: const EdgeInsets.all(10.0),
-            child: Column(
-              children: [
-                Expanded(
-                  child: PaginateFirestore(
-                    scrollDirection: Axis.vertical,
-                    query: FireStoreUtils.fireStore
-                        .collection(CollectionName.helpSupportChat)
-                        .doc(controller.helpSupportChatModel.value.id)
-                        .collection("chats")
-                        .orderBy("timestamp", descending: true),
-                    itemBuilderType: PaginateBuilderType.listView,
-                    isLive: true,
-                    reverse: true,
-                    physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-                    onEmpty: Constant.showEmptyView(message: "No conversation found".tr, context),
-                    itemBuilder: (context, documentSnapshots, index) {
-                      final hasStaticMessage = controller.helpSupportChatModel.value.issue?.isNotEmpty ?? false;
-                      ChatModel chatModel;
-                      if (hasStaticMessage && index == documentSnapshots.length) {
-                        chatModel = ChatModel(
-                          message: controller.helpSupportChatModel.value.issue!,
-                          timestamp: Timestamp.now(),
-                          senderId: Constant.driverUserModel!.driverId.toString(),
-                        );
-                      } else {
-                        chatModel = ChatModel.fromJson(documentSnapshots[index].data() as Map<String, dynamic>);
-                      }
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                        child: chatBubbles(
-                          chatModel.senderId == Constant.driverUserModel!.driverId.toString() ? true : false,
-                          chatModel,
-                          themeChange,
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                if (controller.helpSupportChatModel.value.employeeId != null &&
-                    controller.helpSupportChatModel.value.employeeId!.isNotEmpty &&
-                    controller.helpSupportChatModel.value.status != Constant.ticketComplete &&
-                    controller.helpSupportChatModel.value.status != Constant.ticketPending)
-                  TextFieldWidget(
-                    title: "",
-                    hintText: "Type here..".tr,
-                    controller: controller.messageController.value,
-                    onPress: () {},
-                    textInputType: TextInputType.text,
-                    suffix: InkWell(
-                      onTap: controller.canChat.value
-                          ? () {
-                        if (controller.messageController.value.text.trim().isNotEmpty) {
-                          controller.sendMessage();
-                        }
-                      }
-                          : null,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(2, 2, 2, 2),
-                        child: SvgPicture.asset(
-                          "assets/icons/ic_send.svg",
-                          height: 25,
-                          width: 25,
-                          colorFilter: ColorFilter.mode(
-                            controller.canChat.value ? AppThemeData.primary300 : Colors.grey,
-                            BlendMode.srcIn,
-                          ),
+                  padding: const EdgeInsets.all(10.0),
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: PaginateFirestore(
+                          scrollDirection: Axis.vertical,
+                          query: FireStoreUtils.fireStore
+                              .collection(CollectionName.helpSupportChat)
+                              .doc(controller.helpSupportChatModel.value.id)
+                              .collection("chats")
+                              .orderBy("timestamp", descending: true),
+                          itemBuilderType: PaginateBuilderType.listView,
+                          isLive: true,
+                          reverse: true,
+                          physics: const BouncingScrollPhysics(
+                              parent: AlwaysScrollableScrollPhysics()),
+                          onEmpty: Constant.showEmptyView(
+                              message: "No conversation found".tr, context),
+                          itemBuilder: (context, documentSnapshots, index) {
+                            final hasStaticMessage = controller
+                                    .helpSupportChatModel
+                                    .value
+                                    .issue
+                                    ?.isNotEmpty ??
+                                false;
+                            ChatModel chatModel;
+                            if (hasStaticMessage &&
+                                index == documentSnapshots.length) {
+                              chatModel = ChatModel(
+                                message: controller
+                                    .helpSupportChatModel.value.issue!,
+                                timestamp: Timestamp.now(),
+                                senderId: Constant.driverUserModel!.driverId
+                                    .toString(),
+                              );
+                            } else {
+                              chatModel = ChatModel.fromJson(
+                                  documentSnapshots[index].data()
+                                      as Map<String, dynamic>);
+                            }
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 6),
+                              child: chatBubbles(
+                                chatModel.senderId ==
+                                        Constant.driverUserModel!.driverId
+                                            .toString()
+                                    ? true
+                                    : false,
+                                chatModel,
+                                themeChange,
+                              ),
+                            );
+                          },
                         ),
                       ),
-                    ),
-                  ).paddingOnly(top: 8),
-              ],
-            ),
-          ),
+                      if (controller.helpSupportChatModel.value.employeeId !=
+                              null &&
+                          controller.helpSupportChatModel.value.employeeId!
+                              .isNotEmpty &&
+                          controller.helpSupportChatModel.value.status !=
+                              Constant.ticketComplete &&
+                          controller.helpSupportChatModel.value.status !=
+                              Constant.ticketPending)
+                        TextFieldWidget(
+                          title: "",
+                          hintText: "Type here..".tr,
+                          controller: controller.messageController.value,
+                          onPress: () {},
+                          textInputType: TextInputType.text,
+                          suffix: InkWell(
+                            onTap: controller.canChat.value
+                                ? () {
+                                    if (controller.messageController.value.text
+                                        .trim()
+                                        .isNotEmpty) {
+                                      controller.sendMessage();
+                                    }
+                                  }
+                                : null,
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(2, 2, 2, 2),
+                              child: SvgPicture.asset(
+                                "assets/icons/ic_send.svg",
+                                height: 25,
+                                width: 25,
+                                colorFilter: ColorFilter.mode(
+                                  controller.canChat.value
+                                      ? AppThemeData.primary300
+                                      : Colors.grey,
+                                  BlendMode.srcIn,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ).paddingOnly(top: 8),
+                    ],
+                  ),
+                ),
         );
       },
     );
@@ -118,7 +145,8 @@ class ChatScreenSupportView extends GetView<ChatScreenSupportController> {
 
   Row chatBubbles(bool isMe, ChatModel chatModel, themeChange) {
     return Row(
-      mainAxisAlignment: isMe == false ? MainAxisAlignment.start : MainAxisAlignment.end,
+      mainAxisAlignment:
+          isMe == false ? MainAxisAlignment.start : MainAxisAlignment.end,
       children: [
         Flexible(
           child: Container(
@@ -127,21 +155,23 @@ class ChatScreenSupportView extends GetView<ChatScreenSupportController> {
                 color: isMe
                     ? AppThemeData.primary100
                     : themeChange.isDarkTheme()
-                    ? AppThemeData.grey800
-                    : AppThemeData.grey200,
+                        ? AppThemeData.grey800
+                        : AppThemeData.grey200,
                 borderRadius: isMe
                     ? const BorderRadius.only(
-                  topLeft: Radius.circular(12),
-                  topRight: Radius.circular(12),
-                  bottomLeft: Radius.circular(12),
-                )
+                        topLeft: Radius.circular(12),
+                        topRight: Radius.circular(12),
+                        bottomLeft: Radius.circular(12),
+                      )
                     : const BorderRadius.only(
-                  topLeft: Radius.circular(12),
-                  topRight: Radius.circular(12),
-                  bottomRight: Radius.circular(12),
-                )),
+                        topLeft: Radius.circular(12),
+                        topRight: Radius.circular(12),
+                        bottomRight: Radius.circular(12),
+                      )),
             child: Column(
-              crossAxisAlignment: isMe == false ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+              crossAxisAlignment: isMe == false
+                  ? CrossAxisAlignment.start
+                  : CrossAxisAlignment.end,
               children: [
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -152,8 +182,8 @@ class ChatScreenSupportView extends GetView<ChatScreenSupportController> {
                       color: isMe
                           ? AppThemeData.primaryBlack
                           : themeChange.isDarkTheme()
-                          ? AppThemeData.primaryWhite
-                          : AppThemeData.primaryBlack,
+                              ? AppThemeData.primaryWhite
+                              : AppThemeData.primaryBlack,
                     ),
                   ],
                 ),
@@ -161,17 +191,19 @@ class ChatScreenSupportView extends GetView<ChatScreenSupportController> {
                   height: 10,
                 ),
                 TextCustom(
-                  title: "${Constant.timestampToDate(chatModel.timestamp!)} at ${Constant.timestampToTime12Hour(chatModel.timestamp!)}",
+                  title:
+                      "${Constant.timestampToDate(chatModel.timestamp!)} at ${Constant.timestampToTime12Hour(chatModel.timestamp!)}",
                   fontSize: 12,
                   color: isMe
                       ? AppThemeData.primaryBlack
                       : themeChange.isDarkTheme()
-                      ? AppThemeData.primaryWhite
-                      : AppThemeData.primaryBlack,
+                          ? AppThemeData.primaryWhite
+                          : AppThemeData.primaryBlack,
                 ),
               ],
             ),
-          ).paddingOnly(left: isMe == false ? 0 : 70, right: isMe == false ? 70 : 0),
+          ).paddingOnly(
+              left: isMe == false ? 0 : 70, right: isMe == false ? 70 : 0),
         ),
       ],
     );

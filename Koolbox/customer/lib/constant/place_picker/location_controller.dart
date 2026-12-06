@@ -46,11 +46,13 @@ class LocationController extends GetxController {
 
   Future<void> getAddressFromLatLng(LatLng latLng) async {
     try {
-      List<Placemark> placemarks = await placemarkFromCoordinates(latLng.latitude, latLng.longitude);
+      List<Placemark> placemarks =
+          await placemarkFromCoordinates(latLng.latitude, latLng.longitude);
       if (placemarks.isNotEmpty) {
         Placemark place = placemarks.first;
         selectedPlaceAddress.value = place;
-        address.value = "${place.street}, ${place.subLocality}, ${place.locality}, ${place.administrativeArea}, ${place.country}";
+        address.value =
+            "${place.street}, ${place.subLocality}, ${place.locality}, ${place.administrativeArea}, ${place.country}";
       }
     } catch (e) {
       if (kDebugMode) {
@@ -65,7 +67,8 @@ class LocationController extends GetxController {
 
   void confirmLocation() {
     if (selectedLocation.value != null) {
-      SelectedLocationModel selectedLocationModel = SelectedLocationModel(address: selectedPlaceAddress.value, latLng: selectedLocation.value);
+      SelectedLocationModel selectedLocationModel = SelectedLocationModel(
+          address: selectedPlaceAddress.value, latLng: selectedLocation.value);
       log("Selected location model: ${selectedLocationModel.toJson()}");
       Get.back(result: selectedLocationModel);
     }

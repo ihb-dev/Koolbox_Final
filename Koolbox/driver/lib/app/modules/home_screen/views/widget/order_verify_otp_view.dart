@@ -33,10 +33,14 @@ class OrderVerifyOtpView extends StatelessWidget {
             }
           },
           child: Scaffold(
-            backgroundColor: themeChange.isDarkTheme() ? AppThemeData.black : AppThemeData.white,
+            backgroundColor: themeChange.isDarkTheme()
+                ? AppThemeData.black
+                : AppThemeData.white,
             appBar: AppBar(
               forceMaterialTransparency: true,
-              backgroundColor: themeChange.isDarkTheme() ? AppThemeData.black : AppThemeData.white,
+              backgroundColor: themeChange.isDarkTheme()
+                  ? AppThemeData.black
+                  : AppThemeData.white,
               centerTitle: true,
               automaticallyImplyLeading: false,
               leading: InkWell(
@@ -44,7 +48,9 @@ class OrderVerifyOtpView extends StatelessWidget {
                 child: const Icon(Icons.arrow_back_rounded),
               ),
               iconTheme: IconThemeData(
-                color: themeChange.isDarkTheme() ? AppThemeData.white : AppThemeData.black,
+                color: themeChange.isDarkTheme()
+                    ? AppThemeData.white
+                    : AppThemeData.black,
               ),
             ),
             body: Padding(
@@ -55,17 +61,23 @@ class OrderVerifyOtpView extends StatelessWidget {
                     title: "Confirm Delivery with OTP".tr,
                     fontSize: 24,
                     maxLine: 2,
-                    color: themeChange.isDarkTheme() ? AppThemeData.white : AppThemeData.black,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.white
+                        : AppThemeData.black,
                     fontWeight: FontWeight.w700,
                   ),
                   Padding(
                     padding: const EdgeInsets.only(top: 8, bottom: 33),
                     child: TextCustom(
-                      title: "Please enter the 6-digit OTP shared by the customer to confirm successful food delivery.".tr,
+                      title:
+                          "Please enter the 6-digit OTP shared by the customer to confirm successful food delivery."
+                              .tr,
                       textAlign: TextAlign.center,
                       maxLine: 2,
                       fontSize: 14,
-                      color: themeChange.isDarkTheme() ? AppThemeData.white : AppThemeData.black,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.white
+                          : AppThemeData.black,
                       fontWeight: FontWeight.w400,
                     ),
                   ),
@@ -75,10 +87,18 @@ class OrderVerifyOtpView extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     cursorColor: AppThemeData.primary300,
                     borderRadius: BorderRadius.circular(10),
-                    borderColor: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
-                    enabledBorderColor: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
-                    disabledBorderColor: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
-                    fillColor: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50,
+                    borderColor: themeChange.isDarkTheme()
+                        ? AppThemeData.grey600
+                        : AppThemeData.grey400,
+                    enabledBorderColor: themeChange.isDarkTheme()
+                        ? AppThemeData.grey600
+                        : AppThemeData.grey400,
+                    disabledBorderColor: themeChange.isDarkTheme()
+                        ? AppThemeData.grey600
+                        : AppThemeData.grey400,
+                    fillColor: themeChange.isDarkTheme()
+                        ? AppThemeData.grey900
+                        : AppThemeData.grey50,
                     focusedBorderColor: AppThemeData.primary300,
                     showFieldAsBox: true,
                     onSubmit: (value) {
@@ -95,7 +115,8 @@ class OrderVerifyOtpView extends StatelessWidget {
                     onTap: () async {
                       final deliveryOtp = controller.enteredOtp.value.trim();
                       if (deliveryOtp.length != 4) {
-                        ShowToastDialog.showToast("Please enter the 4 digit delivery code".tr);
+                        ShowToastDialog.showToast(
+                            "Please enter the 4 digit delivery code".tr);
                         return;
                       }
 
@@ -107,7 +128,9 @@ class OrderVerifyOtpView extends StatelessWidget {
                       );
                       if (!wasReported) {
                         ShowToastDialog.closeLoader();
-                        ShowToastDialog.showToast("The delivery code could not be verified. Please check it and try again.".tr);
+                        ShowToastDialog.showToast(
+                            "The delivery code could not be verified. Please check it and try again."
+                                .tr);
                         return;
                       }
 
@@ -117,19 +140,35 @@ class OrderVerifyOtpView extends StatelessWidget {
                       log("Delivery report accepted for ${controller.orderModel.value.id}");
                       ShowToastDialog.closeLoader();
                       Get.offAll(() => CompleteDeliveryView());
-                      CustomerUserModel? userModel = await FireStoreUtils.getCustomerUserData(controller.orderModel.value.customerId.toString());
-                      VendorModel? vendorModel = await FireStoreUtils.getRestaurant(controller.orderModel.value.vendorId.toString());
+                      CustomerUserModel? userModel =
+                          await FireStoreUtils.getCustomerUserData(controller
+                              .orderModel.value.customerId
+                              .toString());
+                      VendorModel? vendorModel =
+                          await FireStoreUtils.getRestaurant(
+                              controller.orderModel.value.vendorId.toString());
                       if (userModel != null && vendorModel != null) {
-                        await EmailTemplateService.sendEmail(type: "order_delivered", orderId: controller.orderModel.value.id?.toString(), toEmail: userModel.email.toString(), variables: {
-                          'name': userModel.fullNameString(),
-                          'order_id': controller.orderModel.value.id.toString(),
-                          'restaurant_name': vendorModel.vendorName.toString(),
-                          'total_amount': Constant.amountShow(amount: controller.orderModel.value.totalAmount.toString()),
-                          'delivery_address': controller.orderModel.value.customerAddress?.address.toString() ?? "",
-                          'app_name': Constant.appName.value
-                        });
+                        await EmailTemplateService.sendEmail(
+                            type: "order_delivered",
+                            orderId: controller.orderModel.value.id?.toString(),
+                            toEmail: userModel.email.toString(),
+                            variables: {
+                              'name': userModel.fullNameString(),
+                              'order_id':
+                                  controller.orderModel.value.id.toString(),
+                              'restaurant_name':
+                                  vendorModel.vendorName.toString(),
+                              'total_amount': Constant.amountShow(
+                                  amount: controller
+                                      .orderModel.value.totalAmount
+                                      .toString()),
+                              'delivery_address': controller
+                                      .orderModel.value.customerAddress?.address
+                                      .toString() ??
+                                  "",
+                              'app_name': Constant.appName.value
+                            });
                       }
-
                     },
                   ),
                   const SizedBox(height: 24),

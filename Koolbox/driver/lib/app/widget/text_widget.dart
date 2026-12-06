@@ -39,8 +39,14 @@ class TextCustom extends StatelessWidget {
         style: TextStyle(
             overflow: textOverflow,
             fontSize: fontSize,
-            color: color ?? (themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack),
-            decorationColor: color ?? (themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack),
+            color: color ??
+                (themeChange.isDarkTheme()
+                    ? AppThemeData.primaryWhite
+                    : AppThemeData.primaryBlack),
+            decorationColor: color ??
+                (themeChange.isDarkTheme()
+                    ? AppThemeData.primaryWhite
+                    : AppThemeData.primaryBlack),
             decoration: isLineThrough
                 ? TextDecoration.lineThrough
                 : isUnderLine

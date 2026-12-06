@@ -55,10 +55,13 @@ class HomeScreenView extends StatelessWidget {
                   SizedBox(
                     height: Responsive.height(100, context),
                     child: Obx(() {
-                      if (controller.isLoading.value || controller.driverUserModel.value.location == null) {
+                      if (controller.isLoading.value ||
+                          controller.driverUserModel.value.location == null) {
                         return Constant.loader();
                       }
-                      return Constant.selectedMap == "Google Map" ? HomeGoogleMap() : const HomeOsmMap();
+                      return Constant.selectedMap == "Google Map"
+                          ? HomeGoogleMap()
+                          : const HomeOsmMap();
                     }),
                   ),
                   // SizedBox(
@@ -79,22 +82,28 @@ class HomeScreenView extends StatelessWidget {
                             return Constant.loader();
                           }
                           return controller.orderModel.value.orderStatus != null
-                              ? controller.orderModel.value.orderStatus == OrderStatus.driverAssigned || controller.orderModel.value.orderStatus == OrderStatus.orderPending
+                              ? controller.orderModel.value.orderStatus ==
+                                          OrderStatus.driverAssigned ||
+                                      controller.orderModel.value.orderStatus ==
+                                          OrderStatus.orderPending
                                   ? ContainerCustom(
                                       child: Column(
                                         children: [
                                           Row(
-                                            crossAxisAlignment: CrossAxisAlignment.center,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.center,
                                             children: [
                                               Stack(
                                                 children: [
                                                   Builder(builder: (context) {
                                                     return GestureDetector(
                                                       onTap: () {
-                                                        Scaffold.of(context).openDrawer();
+                                                        Scaffold.of(context)
+                                                            .openDrawer();
                                                       },
                                                       child: NetworkImageWidget(
-                                                        imageUrl: "${Constant.driverUserModel!.profileImage}",
+                                                        imageUrl:
+                                                            "${Constant.driverUserModel!.profileImage}",
                                                         height: 42,
                                                         width: 42,
                                                         borderRadius: 200,
@@ -108,12 +117,22 @@ class HomeScreenView extends StatelessWidget {
                                                       child: Container(
                                                         height: 10,
                                                         width: 10,
-                                                        alignment: Alignment.center,
-                                                        decoration: BoxDecoration(
-                                                          shape: BoxShape.circle,
-                                                          color: controller.driverStatus.value ? AppThemeData.success300 : AppThemeData.grey500,
+                                                        alignment:
+                                                            Alignment.center,
+                                                        decoration:
+                                                            BoxDecoration(
+                                                          shape:
+                                                              BoxShape.circle,
+                                                          color: controller
+                                                                  .driverStatus
+                                                                  .value
+                                                              ? AppThemeData
+                                                                  .success300
+                                                              : AppThemeData
+                                                                  .grey500,
                                                           border: Border.all(
-                                                            color: AppThemeData.grey100,
+                                                            color: AppThemeData
+                                                                .grey100,
                                                             width: 1.0,
                                                           ),
                                                         ),
@@ -122,15 +141,20 @@ class HomeScreenView extends StatelessWidget {
                                               ),
                                               spaceW(width: 12),
                                               Column(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
                                                 children: [
                                                   TextCustom(
-                                                    title: Constant.driverUserModel!.firstName.toString(),
+                                                    title: Constant
+                                                        .driverUserModel!
+                                                        .firstName
+                                                        .toString(),
                                                     fontSize: 18,
                                                     fontWeight: FontWeight.w700,
                                                   ),
                                                   TextCustom(
-                                                    title: '${Constant.driverUserModel!.countryCode.toString()} ${Constant.driverUserModel!.phoneNumber.toString()}',
+                                                    title:
+                                                        '${Constant.driverUserModel!.countryCode.toString()} ${Constant.driverUserModel!.phoneNumber.toString()}',
                                                     fontSize: 14,
                                                     fontWeight: FontWeight.w400,
                                                     color: AppThemeData.grey600,
@@ -146,35 +170,72 @@ class HomeScreenView extends StatelessWidget {
                                               ),
                                               spaceW(width: 8),
                                               Switch(
-                                                value: controller.driverStatus.value,
+                                                value: controller
+                                                    .driverStatus.value,
                                                 onChanged: (value) async {
-                                                  if (Constant.driverUserModel!.isVerified != true) {
-                                                    ShowToastDialog.showToast("Your Account is not verify".tr);
+                                                  if (Constant.driverUserModel!
+                                                          .isVerified !=
+                                                      true) {
+                                                    ShowToastDialog.showToast(
+                                                        "Your Account is not verify"
+                                                            .tr);
                                                     return;
                                                   }
 
-                                                  double minimumAmountToDeposit = double.tryParse(Constant.minimumAmountToDeposit) ?? 0;
+                                                  double
+                                                      minimumAmountToDeposit =
+                                                      double.tryParse(Constant
+                                                              .minimumAmountToDeposit) ??
+                                                          0;
 
-                                                  double walletAmount = double.tryParse(Constant.driverUserModel!.walletAmount!) ?? 0;
+                                                  double walletAmount =
+                                                      double.tryParse(Constant
+                                                              .driverUserModel!
+                                                              .walletAmount!) ??
+                                                          0;
 
-                                                  if (value == true && walletAmount < minimumAmountToDeposit) {
+                                                  if (value == true &&
+                                                      walletAmount <
+                                                          minimumAmountToDeposit) {
                                                     ShowToastDialog.showToast(
                                                         "${"Not enough balance in your wallet.".tr} ${Constant.amountShow(amount: minimumAmountToDeposit.toStringAsFixed(2))}");
                                                     return;
                                                   }
 
-                                                  controller.driverStatus.value = value;
-                                                  await controller.updateDriverIsOnline();
+                                                  controller.driverStatus
+                                                      .value = value;
+                                                  await controller
+                                                      .updateDriverIsOnline();
                                                 },
-                                                activeTrackColor: AppThemeData.primary300,
-                                                activeColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100,
-                                                inactiveTrackColor: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey400,
-                                                inactiveThumbColor: themeChange.isDarkTheme() ? AppThemeData.darkBackGroundColor : AppThemeData.grey50,
-                                                trackOutlineColor: WidgetStateProperty.resolveWith<Color>((states) {
-                                                  if (!states.contains(WidgetState.selected)) {
-                                                    return themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.primaryWhite;
+                                                activeTrackColor:
+                                                    AppThemeData.primary300,
+                                                activeColor:
+                                                    themeChange.isDarkTheme()
+                                                        ? AppThemeData.grey1000
+                                                        : AppThemeData.grey100,
+                                                inactiveTrackColor:
+                                                    themeChange.isDarkTheme()
+                                                        ? AppThemeData.grey400
+                                                        : AppThemeData.grey400,
+                                                inactiveThumbColor:
+                                                    themeChange.isDarkTheme()
+                                                        ? AppThemeData
+                                                            .darkBackGroundColor
+                                                        : AppThemeData.grey50,
+                                                trackOutlineColor:
+                                                    WidgetStateProperty
+                                                        .resolveWith<Color>(
+                                                            (states) {
+                                                  if (!states.contains(
+                                                      WidgetState.selected)) {
+                                                    return themeChange
+                                                            .isDarkTheme()
+                                                        ? AppThemeData.grey400
+                                                        : AppThemeData
+                                                            .primaryWhite;
                                                   }
-                                                  return AppThemeData.primary300;
+                                                  return AppThemeData
+                                                      .primary300;
                                                 }),
                                               ),
                                             ],
@@ -183,30 +244,46 @@ class HomeScreenView extends StatelessWidget {
                                       ),
                                     )
                                   : Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
                                         Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             TextCustom(
-                                              title: Constant.showId(controller.orderModel.value.id.toString()),
+                                              title: Constant.showId(controller
+                                                  .orderModel.value.id
+                                                  .toString()),
                                               fontSize: 18,
                                               fontFamily: FontFamily.medium,
                                               fontWeight: FontWeight.w500,
                                             ),
                                             // Batching (Phase 1): if driver has more than one active
                                             // order, show a small "+N" chip next to the current order ID.
-                                            if ((Constant.driverUserModel?.activeOrderIds?.length ?? 0) > 1)
+                                            if ((Constant
+                                                        .driverUserModel
+                                                        ?.activeOrderIds
+                                                        ?.length ??
+                                                    0) >
+                                                1)
                                               Padding(
-                                                padding: const EdgeInsets.only(left: 8),
+                                                padding: const EdgeInsets.only(
+                                                    left: 8),
                                                 child: Container(
-                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                      horizontal: 8,
+                                                      vertical: 3),
                                                   decoration: BoxDecoration(
-                                                    color: AppThemeData.primary300,
-                                                    borderRadius: BorderRadius.circular(10),
+                                                    color:
+                                                        AppThemeData.primary300,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            10),
                                                   ),
                                                   child: TextCustom(
-                                                    title: "+${(Constant.driverUserModel!.activeOrderIds!.length - 1)} more",
+                                                    title:
+                                                        "+${(Constant.driverUserModel!.activeOrderIds!.length - 1)} more",
                                                     fontSize: 11,
                                                     fontWeight: FontWeight.w600,
                                                     color: AppThemeData.grey50,
@@ -223,12 +300,17 @@ class HomeScreenView extends StatelessWidget {
                                             height: 32,
                                             width: 91,
                                             alignment: Alignment.center,
-                                            decoration: BoxDecoration(borderRadius: BorderRadius.circular(100), color: AppThemeData.primary300),
+                                            decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(100),
+                                                color: AppThemeData.primary300),
                                             child: TextCustom(
                                               title: "Go to Map".tr,
                                               fontWeight: FontWeight.w500,
                                               fontSize: 14,
-                                              color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey100,
+                                              color: themeChange.isDarkTheme()
+                                                  ? AppThemeData.grey100
+                                                  : AppThemeData.grey100,
                                               maxLine: 1,
                                             ),
                                           ),
@@ -239,17 +321,20 @@ class HomeScreenView extends StatelessWidget {
                                   child: Column(
                                     children: [
                                       Row(
-                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
                                         children: [
                                           Stack(
                                             children: [
                                               Builder(builder: (context) {
                                                 return GestureDetector(
                                                   onTap: () {
-                                                    Scaffold.of(context).openDrawer();
+                                                    Scaffold.of(context)
+                                                        .openDrawer();
                                                   },
                                                   child: NetworkImageWidget(
-                                                    imageUrl: "${Constant.driverUserModel!.profileImage}",
+                                                    imageUrl:
+                                                        "${Constant.driverUserModel!.profileImage}",
                                                     height: 42,
                                                     width: 42,
                                                     borderRadius: 200,
@@ -266,9 +351,16 @@ class HomeScreenView extends StatelessWidget {
                                                     alignment: Alignment.center,
                                                     decoration: BoxDecoration(
                                                       shape: BoxShape.circle,
-                                                      color: controller.driverStatus.value ? AppThemeData.success300 : AppThemeData.grey500,
+                                                      color: controller
+                                                              .driverStatus
+                                                              .value
+                                                          ? AppThemeData
+                                                              .success300
+                                                          : AppThemeData
+                                                              .grey500,
                                                       border: Border.all(
-                                                        color: AppThemeData.grey100,
+                                                        color: AppThemeData
+                                                            .grey100,
                                                         width: 1.0,
                                                       ),
                                                     ),
@@ -279,17 +371,23 @@ class HomeScreenView extends StatelessWidget {
                                           SizedBox(
                                             width: 120,
                                             child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              mainAxisAlignment: MainAxisAlignment.start,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.start,
                                               children: [
                                                 TextCustom(
-                                                  title: Constant.driverUserModel!.firstName.toString(),
+                                                  title: Constant
+                                                      .driverUserModel!
+                                                      .firstName
+                                                      .toString(),
                                                   fontSize: 16,
                                                   fontWeight: FontWeight.w700,
                                                   maxLine: 1,
                                                 ),
                                                 TextCustom(
-                                                  title: '${Constant.driverUserModel!.countryCode.toString()} ${Constant.driverUserModel!.phoneNumber.toString()}',
+                                                  title:
+                                                      '${Constant.driverUserModel!.countryCode.toString()} ${Constant.driverUserModel!.phoneNumber.toString()}',
                                                   fontSize: 12,
                                                   fontWeight: FontWeight.w400,
                                                   color: AppThemeData.grey600,
@@ -308,94 +406,179 @@ class HomeScreenView extends StatelessWidget {
                                           Transform.scale(
                                             scale: 0.8,
                                             child: Switch(
-                                              value: controller.driverStatus.value,
+                                              value:
+                                                  controller.driverStatus.value,
                                               onChanged: (value) async {
-                                                if (Constant.driverUserModel!.isVerified != true) {
-                                                  ShowToastDialog.showToast("Your Account is not verify".tr);
+                                                if (Constant.driverUserModel!
+                                                        .isVerified !=
+                                                    true) {
+                                                  ShowToastDialog.showToast(
+                                                      "Your Account is not verify"
+                                                          .tr);
                                                   return;
                                                 }
 
-                                                double minimumAmountToDeposit = double.tryParse(Constant.minimumAmountToDeposit) ?? 0;
+                                                double minimumAmountToDeposit =
+                                                    double.tryParse(Constant
+                                                            .minimumAmountToDeposit) ??
+                                                        0;
 
-                                                double walletAmount = double.tryParse(Constant.driverUserModel!.walletAmount!) ?? 0;
+                                                double walletAmount =
+                                                    double.tryParse(Constant
+                                                            .driverUserModel!
+                                                            .walletAmount!) ??
+                                                        0;
 
-                                                if (value == true && walletAmount < minimumAmountToDeposit) {
+                                                if (value == true &&
+                                                    walletAmount <
+                                                        minimumAmountToDeposit) {
                                                   ShowToastDialog.showToast(
                                                       "${"Not enough balance in your wallet.".tr} ${Constant.amountShow(amount: minimumAmountToDeposit.toStringAsFixed(2))}");
                                                   return;
                                                 }
 
-                                                controller.driverStatus.value = value;
-                                                await controller.updateDriverIsOnline();
+                                                controller.driverStatus.value =
+                                                    value;
+                                                await controller
+                                                    .updateDriverIsOnline();
                                               },
-                                              activeTrackColor: AppThemeData.primary300,
-                                              activeColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100,
-                                              inactiveTrackColor: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey400,
-                                              inactiveThumbColor: themeChange.isDarkTheme() ? AppThemeData.darkBackGroundColor : AppThemeData.grey50,
-                                              trackOutlineColor: WidgetStateProperty.resolveWith<Color>((states) {
-                                                if (!states.contains(WidgetState.selected)) {
-                                                  return themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.primaryWhite;
+                                              activeTrackColor:
+                                                  AppThemeData.primary300,
+                                              activeColor:
+                                                  themeChange.isDarkTheme()
+                                                      ? AppThemeData.grey1000
+                                                      : AppThemeData.grey100,
+                                              inactiveTrackColor:
+                                                  themeChange.isDarkTheme()
+                                                      ? AppThemeData.grey400
+                                                      : AppThemeData.grey400,
+                                              inactiveThumbColor:
+                                                  themeChange.isDarkTheme()
+                                                      ? AppThemeData
+                                                          .darkBackGroundColor
+                                                      : AppThemeData.grey50,
+                                              trackOutlineColor:
+                                                  WidgetStateProperty
+                                                      .resolveWith<Color>(
+                                                          (states) {
+                                                if (!states.contains(
+                                                    WidgetState.selected)) {
+                                                  return themeChange
+                                                          .isDarkTheme()
+                                                      ? AppThemeData.grey400
+                                                      : AppThemeData
+                                                          .primaryWhite;
                                                 }
                                                 return AppThemeData.primary300;
                                               }),
                                             ),
                                           ),
-                                          if (Constant.driverUserModel!.walletAmount == '0' || Constant.driverUserModel!.walletAmount == '0.0')
+                                          if (Constant.driverUserModel!
+                                                      .walletAmount ==
+                                                  '0' ||
+                                              Constant.driverUserModel!
+                                                      .walletAmount ==
+                                                  '0.0')
                                             GestureDetector(
                                                 onTap: () {
                                                   showDialog(
                                                     context: context,
                                                     builder: (context) {
                                                       return Dialog(
-                                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                                        shape: RoundedRectangleBorder(
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .circular(
+                                                                        16)),
                                                         child: Padding(
-                                                          padding: const EdgeInsets.all(16.0),
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .all(16.0),
                                                           child: Column(
-                                                            mainAxisSize: MainAxisSize.min,
+                                                            mainAxisSize:
+                                                                MainAxisSize
+                                                                    .min,
                                                             children: [
-                                                              const Icon(Icons.account_balance_wallet_outlined, size: 60, color: Colors.redAccent),
-                                                              const SizedBox(height: 16),
+                                                              const Icon(
+                                                                  Icons
+                                                                      .account_balance_wallet_outlined,
+                                                                  size: 60,
+                                                                  color: Colors
+                                                                      .redAccent),
+                                                              const SizedBox(
+                                                                  height: 16),
                                                               TextCustom(
-                                                                title: "Insufficient Wallet Balance".tr,
+                                                                title:
+                                                                    "Insufficient Wallet Balance"
+                                                                        .tr,
                                                                 fontSize: 16,
-                                                                fontFamily: FontFamily.bold,
+                                                                fontFamily:
+                                                                    FontFamily
+                                                                        .bold,
                                                               ),
-                                                              spaceH(height: 12),
+                                                              spaceH(
+                                                                  height: 12),
                                                               TextCustom(
-                                                                title: 'wallet_balance_message'.trParams({'amount': Constant.amountShow(amount: '0.0')}),
-                                                                fontFamily: FontFamily.medium,
+                                                                title: 'wallet_balance_message'
+                                                                    .trParams({
+                                                                  'amount': Constant
+                                                                      .amountShow(
+                                                                          amount:
+                                                                              '0.0')
+                                                                }),
+                                                                fontFamily:
+                                                                    FontFamily
+                                                                        .medium,
                                                                 fontSize: 14,
                                                                 maxLine: 4,
-                                                                color: AppThemeData.grey500,
+                                                                color:
+                                                                    AppThemeData
+                                                                        .grey500,
                                                               ),
                                                               RichText(
-                                                                textAlign: TextAlign.center,
+                                                                textAlign:
+                                                                    TextAlign
+                                                                        .center,
                                                                 text: TextSpan(
                                                                   children: [
                                                                     TextSpan(
-                                                                      text: "💡 ",
-                                                                      style: TextStyle(
-                                                                        fontFamily: FontFamily.medium,
-                                                                        fontSize: 14,
-                                                                        color: AppThemeData.thunderBird600,
-                                                                      ),
-                                                                    ),
-                                                                    TextSpan(
-                                                                      text: "Note: ".tr,
-                                                                      style: TextStyle(
-                                                                        fontFamily: FontFamily.medium,
-                                                                        fontSize: 14,
-                                                                        color: AppThemeData.thunderBird600,
-                                                                      ),
-                                                                    ),
-                                                                    TextSpan(
                                                                       text:
-                                                                          "For Cash on Delivery (COD) orders, your wallet balance must be equal to or greater than the total order amount, otherwise you cannot accept the order."
-                                                                              .tr,
-                                                                      style: TextStyle(
-                                                                        fontFamily: FontFamily.medium,
-                                                                        fontSize: 14,
-                                                                        color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack,
+                                                                          "💡 ",
+                                                                      style:
+                                                                          TextStyle(
+                                                                        fontFamily:
+                                                                            FontFamily.medium,
+                                                                        fontSize:
+                                                                            14,
+                                                                        color: AppThemeData
+                                                                            .thunderBird600,
+                                                                      ),
+                                                                    ),
+                                                                    TextSpan(
+                                                                      text: "Note: "
+                                                                          .tr,
+                                                                      style:
+                                                                          TextStyle(
+                                                                        fontFamily:
+                                                                            FontFamily.medium,
+                                                                        fontSize:
+                                                                            14,
+                                                                        color: AppThemeData
+                                                                            .thunderBird600,
+                                                                      ),
+                                                                    ),
+                                                                    TextSpan(
+                                                                      text: "For Cash on Delivery (COD) orders, your wallet balance must be equal to or greater than the total order amount, otherwise you cannot accept the order."
+                                                                          .tr,
+                                                                      style:
+                                                                          TextStyle(
+                                                                        fontFamily:
+                                                                            FontFamily.medium,
+                                                                        fontSize:
+                                                                            14,
+                                                                        color: themeChange.isDarkTheme()
+                                                                            ? AppThemeData.primaryWhite
+                                                                            : AppThemeData.primaryBlack,
                                                                       ),
                                                                     ),
                                                                   ],
@@ -408,44 +591,66 @@ class HomeScreenView extends StatelessWidget {
                                                     },
                                                   );
                                                 },
-                                                child: SvgPicture.asset("assets/icons/ic_Info.svg", color: AppThemeData.red)),
+                                                child: SvgPicture.asset(
+                                                    "assets/icons/ic_Info.svg",
+                                                    color: AppThemeData.red)),
                                         ],
                                       ),
                                       Obx(() {
-                                        final driver = controller.driverUserModel.value;
-                                        final bool zoneRemoved = (driver.zoneIds == null || driver.zoneIds!.isEmpty) && driver.vendorId == null;
+                                        final driver =
+                                            controller.driverUserModel.value;
+                                        final bool zoneRemoved =
+                                            (driver.zoneIds == null ||
+                                                    driver.zoneIds!.isEmpty) &&
+                                                driver.vendorId == null;
                                         if (zoneRemoved) {
                                           return Padding(
-                                            padding: const EdgeInsets.only(top: 10),
+                                            padding:
+                                                const EdgeInsets.only(top: 10),
                                             child: GestureDetector(
                                               onTap: () {
-                                                Get.to(SelectZoneWidget(editMode: true));
+                                                Get.to(SelectZoneWidget(
+                                                    editMode: true));
                                               },
                                               child: Container(
                                                 width: double.infinity,
-                                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 10,
+                                                        vertical: 8),
                                                 decoration: BoxDecoration(
-                                                  color: AppThemeData.danger300.withOpacity(0.12),
-                                                  borderRadius: const BorderRadius.only(
-                                                    bottomLeft: Radius.circular(20),
-                                                    bottomRight: Radius.circular(20),
+                                                  color: AppThemeData.danger300
+                                                      .withOpacity(0.12),
+                                                  borderRadius:
+                                                      const BorderRadius.only(
+                                                    bottomLeft:
+                                                        Radius.circular(20),
+                                                    bottomRight:
+                                                        Radius.circular(20),
                                                   ),
                                                 ),
                                                 child: Row(
                                                   children: [
                                                     const Icon(
-                                                      Icons.warning_amber_rounded,
-                                                      color: AppThemeData.danger300,
+                                                      Icons
+                                                          .warning_amber_rounded,
+                                                      color: AppThemeData
+                                                          .danger300,
                                                       size: 18,
                                                     ),
                                                     spaceW(width: 4),
                                                     Expanded(
                                                       child: TextCustom(
-                                                        title: "Zone removed. Please select another zone to continue receiving orders.".tr,
+                                                        title:
+                                                            "Zone removed. Please select another zone to continue receiving orders."
+                                                                .tr,
                                                         fontSize: 14,
-                                                        fontWeight: FontWeight.w500,
-                                                        color: AppThemeData.danger300,
-                                                        textAlign: TextAlign.start,
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                        color: AppThemeData
+                                                            .danger300,
+                                                        textAlign:
+                                                            TextAlign.start,
                                                         maxLine: 2,
                                                       ),
                                                     ),
@@ -477,77 +682,173 @@ class HomeScreenView extends StatelessWidget {
                                             height: 52,
                                             child: ListView.builder(
                                               scrollDirection: Axis.horizontal,
-                                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                                              itemCount: controller.activeOrders.length,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 12),
+                                              itemCount: controller
+                                                  .activeOrders.length,
                                               itemBuilder: (context, i) {
-                                                final o = controller.activeOrders[i];
-                                                final isSelected = o.id == controller.orderModel.value.id;
-                                                final isPending = o.orderStatus == OrderStatus.driverAssigned || o.orderStatus == OrderStatus.orderPending;
-                                                final isPickup = o.orderStatus == OrderStatus.driverAccepted || o.orderStatus == OrderStatus.orderOnReady;
-                                                final status = isPending ? "New" : isPickup ? "Pickup" : "Drop";
+                                                final o =
+                                                    controller.activeOrders[i];
+                                                final isSelected = o.id ==
+                                                    controller
+                                                        .orderModel.value.id;
+                                                final isPending = o
+                                                            .orderStatus ==
+                                                        OrderStatus
+                                                            .driverAssigned ||
+                                                    o.orderStatus ==
+                                                        OrderStatus
+                                                            .orderPending;
+                                                final isPickup = o
+                                                            .orderStatus ==
+                                                        OrderStatus
+                                                            .driverAccepted ||
+                                                    o.orderStatus ==
+                                                        OrderStatus
+                                                            .orderOnReady;
+                                                final status = isPending
+                                                    ? "New"
+                                                    : isPickup
+                                                        ? "Pickup"
+                                                        : "Drop";
                                                 final statusColor = isPending
                                                     ? AppThemeData.warning06
                                                     : isPickup
                                                         ? AppThemeData.info300
-                                                        : AppThemeData.success300;
+                                                        : AppThemeData
+                                                            .success300;
                                                 return GestureDetector(
-                                                  onTap: () => controller.switchToOrder(o.id.toString()),
+                                                  onTap: () =>
+                                                      controller.switchToOrder(
+                                                          o.id.toString()),
                                                   child: AnimatedContainer(
-                                                    duration: const Duration(milliseconds: 200),
-                                                    margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
-                                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                                    duration: const Duration(
+                                                        milliseconds: 200),
+                                                    margin: const EdgeInsets
+                                                        .symmetric(
+                                                        horizontal: 5,
+                                                        vertical: 4),
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                        horizontal: 14,
+                                                        vertical: 8),
                                                     decoration: BoxDecoration(
                                                       color: isSelected
-                                                          ? (themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.grey1000)
-                                                          : (themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100),
-                                                      borderRadius: BorderRadius.circular(12),
+                                                          ? (themeChange
+                                                                  .isDarkTheme()
+                                                              ? AppThemeData
+                                                                  .grey800
+                                                              : AppThemeData
+                                                                  .grey1000)
+                                                          : (themeChange
+                                                                  .isDarkTheme()
+                                                              ? AppThemeData
+                                                                  .grey900
+                                                              : AppThemeData
+                                                                  .grey100),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              12),
                                                       border: Border.all(
-                                                        color: isSelected ? statusColor : AppThemeData.grey400,
-                                                        width: isSelected ? 2.0 : 1.0,
+                                                        color: isSelected
+                                                            ? statusColor
+                                                            : AppThemeData
+                                                                .grey400,
+                                                        width: isSelected
+                                                            ? 2.0
+                                                            : 1.0,
                                                       ),
                                                       boxShadow: isSelected
-                                                          ? [BoxShadow(color: statusColor.withOpacity(0.3), blurRadius: 8, offset: const Offset(0, 2))]
+                                                          ? [
+                                                              BoxShadow(
+                                                                  color: statusColor
+                                                                      .withOpacity(
+                                                                          0.3),
+                                                                  blurRadius: 8,
+                                                                  offset:
+                                                                      const Offset(
+                                                                          0, 2))
+                                                            ]
                                                           : null,
                                                     ),
                                                     child: Row(
-                                                      mainAxisSize: MainAxisSize.min,
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
                                                       children: [
                                                         Container(
                                                           height: 8,
                                                           width: 8,
-                                                          decoration: BoxDecoration(
-                                                            shape: BoxShape.circle,
+                                                          decoration:
+                                                              BoxDecoration(
+                                                            shape:
+                                                                BoxShape.circle,
                                                             color: statusColor,
                                                           ),
                                                         ),
                                                         spaceW(width: 6),
                                                         TextCustom(
-                                                          title: "#${o.id.toString().substring(0, 4)}",
+                                                          title:
+                                                              "#${o.id.toString().substring(0, 4)}",
                                                           fontSize: 13,
-                                                          fontWeight: FontWeight.w700,
+                                                          fontWeight:
+                                                              FontWeight.w700,
                                                           color: isSelected
-                                                              ? (themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryWhite)
-                                                              : (themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800),
+                                                              ? (themeChange
+                                                                      .isDarkTheme()
+                                                                  ? AppThemeData
+                                                                      .primaryWhite
+                                                                  : AppThemeData
+                                                                      .primaryWhite)
+                                                              : (themeChange
+                                                                      .isDarkTheme()
+                                                                  ? AppThemeData
+                                                                      .grey200
+                                                                  : AppThemeData
+                                                                      .grey800),
                                                         ),
                                                         spaceW(width: 6),
                                                         Container(
-                                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                                          decoration: BoxDecoration(
-                                                            color: statusColor.withOpacity(isSelected ? 0.3 : 0.15),
-                                                            borderRadius: BorderRadius.circular(8),
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .symmetric(
+                                                                  horizontal: 6,
+                                                                  vertical: 2),
+                                                          decoration:
+                                                              BoxDecoration(
+                                                            color: statusColor
+                                                                .withOpacity(
+                                                                    isSelected
+                                                                        ? 0.3
+                                                                        : 0.15),
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .circular(
+                                                                        8),
                                                           ),
                                                           child: TextCustom(
                                                             title: status,
                                                             fontSize: 10,
-                                                            fontWeight: FontWeight.w600,
+                                                            fontWeight:
+                                                                FontWeight.w600,
                                                             color: isSelected
-                                                                ? (themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryWhite)
+                                                                ? (themeChange
+                                                                        .isDarkTheme()
+                                                                    ? AppThemeData
+                                                                        .primaryWhite
+                                                                    : AppThemeData
+                                                                        .primaryWhite)
                                                                 : statusColor,
                                                           ),
                                                         ),
                                                         if (isSelected) ...[
                                                           spaceW(width: 4),
-                                                          Icon(Icons.chevron_right_rounded, size: 16, color: AppThemeData.primaryWhite),
+                                                          Icon(
+                                                              Icons
+                                                                  .chevron_right_rounded,
+                                                              size: 16,
+                                                              color: AppThemeData
+                                                                  .primaryWhite),
                                                         ],
                                                       ],
                                                     ),
@@ -557,96 +858,188 @@ class HomeScreenView extends StatelessWidget {
                                             ),
                                           ),
                                         // Existing order UI — driven by controller.orderModel
-                                        controller.orderModel.value.id != null && controller.orderModel.value.id!.isNotEmpty
-                                            ? controller.orderModel.value.orderStatus == OrderStatus.driverAssigned || controller.orderModel.value.orderStatus == OrderStatus.orderPending
+                                        controller.orderModel.value.id !=
+                                                    null &&
+                                                controller.orderModel.value.id!
+                                                    .isNotEmpty
+                                            ? controller.orderModel.value
+                                                            .orderStatus ==
+                                                        OrderStatus
+                                                            .driverAssigned ||
+                                                    controller.orderModel.value
+                                                            .orderStatus ==
+                                                        OrderStatus.orderPending
                                                 ? NewOrderWidget()
-                                                : controller.orderModel.value.orderStatus == OrderStatus.driverAccepted || controller.orderModel.value.orderStatus == OrderStatus.orderOnReady
+                                                : controller.orderModel.value
+                                                                .orderStatus ==
+                                                            OrderStatus
+                                                                .driverAccepted ||
+                                                        controller
+                                                                .orderModel
+                                                                .value
+                                                                .orderStatus ==
+                                                            OrderStatus
+                                                                .orderOnReady
                                                     ? ContainerCustom(
-                                                        margin: const EdgeInsets.all(16),
-                                                        padding: const EdgeInsets.all(16),
+                                                        margin: const EdgeInsets
+                                                            .all(16),
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .all(16),
                                                         child: Column(
-                                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                                          crossAxisAlignment:
+                                                              CrossAxisAlignment
+                                                                  .start,
                                                           children: [
                                                             Row(
                                                               children: [
                                                                 TextCustom(
-                                                                  title: "Your Location To Pickup Point: ".tr,
+                                                                  title:
+                                                                      "Your Location To Pickup Point: "
+                                                                          .tr,
                                                                   fontSize: 14,
-                                                                  fontWeight: FontWeight.w400,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w400,
                                                                 ),
                                                                 TextCustom(
                                                                   title:
                                                                       "${Constant.calculateDistance(Constant.driverUserModel!.location!.latitude!, Constant.driverUserModel!.location!.longitude!, controller.orderModel.value.vendorAddress!.location!.latitude!, controller.orderModel.value.vendorAddress!.location!.longitude!)} ${Constant.distanceType.toLowerCase() == 'miles' ? 'Miles' : 'Km'}",
                                                                   fontSize: 14,
-                                                                  fontWeight: FontWeight.w500,
-                                                                  color: AppThemeData.info300,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w500,
+                                                                  color: AppThemeData
+                                                                      .info300,
                                                                 ),
                                                                 Spacer(),
                                                                 GestureDetector(
                                                                   onTap: () {
-                                                                    Get.to(const HelpSupportView(), arguments: {"orderId": controller.orderModel.value.id});
+                                                                    Get.to(
+                                                                        const HelpSupportView(),
+                                                                        arguments: {
+                                                                          "orderId": controller
+                                                                              .orderModel
+                                                                              .value
+                                                                              .id
+                                                                        });
                                                                   },
-                                                                  child: TextCustom(
-                                                                    title: "Help".tr,
-                                                                    fontSize: 14,
-                                                                    fontFamily: FontFamily.bold,
-                                                                    color: AppThemeData.secondary300,
-                                                                    textAlign: TextAlign.center,
-                                                                    isUnderLine: true,
+                                                                  child:
+                                                                      TextCustom(
+                                                                    title:
+                                                                        "Help"
+                                                                            .tr,
+                                                                    fontSize:
+                                                                        14,
+                                                                    fontFamily:
+                                                                        FontFamily
+                                                                            .bold,
+                                                                    color: AppThemeData
+                                                                        .secondary300,
+                                                                    textAlign:
+                                                                        TextAlign
+                                                                            .center,
+                                                                    isUnderLine:
+                                                                        true,
                                                                   ),
                                                                 ),
                                                               ],
                                                             ),
                                                             spaceH(height: 20),
                                                             ContainerCustomSub(
-                                                              padding: const EdgeInsets.all(16),
+                                                              padding:
+                                                                  const EdgeInsets
+                                                                      .all(16),
                                                               child: Row(
-                                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                                crossAxisAlignment:
+                                                                    CrossAxisAlignment
+                                                                        .start,
                                                                 children: [
                                                                   NetworkImageWidget(
-                                                                    imageUrl: controller.restaurantModel.value.logoImage.toString(),
+                                                                    imageUrl: controller
+                                                                        .restaurantModel
+                                                                        .value
+                                                                        .logoImage
+                                                                        .toString(),
                                                                     height: 40,
                                                                     width: 40,
-                                                                    borderRadius: 200,
-                                                                    fit: BoxFit.cover,
+                                                                    borderRadius:
+                                                                        200,
+                                                                    fit: BoxFit
+                                                                        .cover,
                                                                   ),
-                                                                  spaceW(width: 8),
+                                                                  spaceW(
+                                                                      width: 8),
                                                                   Expanded(
-                                                                    child: Column(
-                                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                                    child:
+                                                                        Column(
+                                                                      crossAxisAlignment:
+                                                                          CrossAxisAlignment
+                                                                              .start,
                                                                       children: [
                                                                         TextCustom(
-                                                                          title: controller.restaurantModel.value.vendorName.toString(),
-                                                                          fontSize: 16,
-                                                                          fontWeight: FontWeight.w700,
+                                                                          title: controller
+                                                                              .restaurantModel
+                                                                              .value
+                                                                              .vendorName
+                                                                              .toString(),
+                                                                          fontSize:
+                                                                              16,
+                                                                          fontWeight:
+                                                                              FontWeight.w700,
                                                                         ),
                                                                         TextCustom(
-                                                                          textAlign: TextAlign.start,
-                                                                          title: controller.orderModel.value.vendorAddress!.address.toString(),
-                                                                          fontSize: 14,
-                                                                          fontWeight: FontWeight.w500,
-                                                                          maxLine: 4,
+                                                                          textAlign:
+                                                                              TextAlign.start,
+                                                                          title: controller
+                                                                              .orderModel
+                                                                              .value
+                                                                              .vendorAddress!
+                                                                              .address
+                                                                              .toString(),
+                                                                          fontSize:
+                                                                              14,
+                                                                          fontWeight:
+                                                                              FontWeight.w500,
+                                                                          maxLine:
+                                                                              4,
                                                                         ),
                                                                       ],
                                                                     ),
                                                                   ),
                                                                   GestureDetector(
-                                                                    onTap: () async {
-                                                                      final fullPhoneNumber = '${controller.ownerModel.value.countryCode}${controller.ownerModel.value.phoneNumber}';
-                                                                      final url = 'tel:$fullPhoneNumber';
-                                                                      if (await canLaunch(url)) {
-                                                                        await launch(url);
+                                                                    onTap:
+                                                                        () async {
+                                                                      final fullPhoneNumber =
+                                                                          '${controller.ownerModel.value.countryCode}${controller.ownerModel.value.phoneNumber}';
+                                                                      final url =
+                                                                          'tel:$fullPhoneNumber';
+                                                                      if (await canLaunch(
+                                                                          url)) {
+                                                                        await launch(
+                                                                            url);
                                                                       } else {}
                                                                     },
-                                                                    child: Container(
-                                                                      height: 34,
+                                                                    child:
+                                                                        Container(
+                                                                      height:
+                                                                          34,
                                                                       width: 34,
-                                                                      alignment: Alignment.center,
-                                                                      decoration: const BoxDecoration(shape: BoxShape.circle, color: AppThemeData.secondary300),
-                                                                      child: SvgPicture.asset(
+                                                                      alignment:
+                                                                          Alignment
+                                                                              .center,
+                                                                      decoration: const BoxDecoration(
+                                                                          shape: BoxShape
+                                                                              .circle,
+                                                                          color:
+                                                                              AppThemeData.secondary300),
+                                                                      child: SvgPicture
+                                                                          .asset(
                                                                         'assets/icons/ic_call.svg',
-                                                                        height: 16,
-                                                                        width: 16,
+                                                                        height:
+                                                                            16,
+                                                                        width:
+                                                                            16,
                                                                       ),
                                                                     ),
                                                                   ),
@@ -655,110 +1048,209 @@ class HomeScreenView extends StatelessWidget {
                                                             ),
                                                             spaceH(height: 20),
                                                             RoundShapeButton(
-                                                                size: Size(326, ScreenSize.height(6, context)),
-                                                                title: "Arrive to Pickup location".tr,
-                                                                buttonColor: AppThemeData.primary300,
-                                                                buttonTextColor: AppThemeData.primaryWhite,
+                                                                size: Size(
+                                                                    326,
+                                                                    ScreenSize
+                                                                        .height(
+                                                                            6,
+                                                                            context)),
+                                                                title:
+                                                                    "Arrive to Pickup location"
+                                                                        .tr,
+                                                                buttonColor:
+                                                                    AppThemeData
+                                                                        .primary300,
+                                                                buttonTextColor:
+                                                                    AppThemeData
+                                                                        .primaryWhite,
                                                                 onTap: () {
-                                                                  orderIsReadyBottomSheet(context, controller, themeChange);
+                                                                  orderIsReadyBottomSheet(
+                                                                      context,
+                                                                      controller,
+                                                                      themeChange);
                                                                 }),
                                                           ],
                                                         ),
                                                       )
                                                     : ContainerCustom(
-                                                        margin: const EdgeInsets.all(16),
-                                                        padding: const EdgeInsets.all(16),
+                                                        margin: const EdgeInsets
+                                                            .all(16),
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .all(16),
                                                         child: Column(
-                                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                                          crossAxisAlignment:
+                                                              CrossAxisAlignment
+                                                                  .start,
                                                           children: [
                                                             Row(
                                                               children: [
                                                                 TextCustom(
-                                                                  title: "Your Location To Drop Point: ".tr,
+                                                                  title:
+                                                                      "Your Location To Drop Point: "
+                                                                          .tr,
                                                                   fontSize: 14,
-                                                                  fontWeight: FontWeight.w400,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w400,
                                                                 ),
                                                                 TextCustom(
-                                                                  title: controller.orderModel.value.customerAddress?.location != null
+                                                                  title: controller
+                                                                              .orderModel
+                                                                              .value
+                                                                              .customerAddress
+                                                                              ?.location !=
+                                                                          null
                                                                       ? "${Constant.calculateDistance(
-                                                                          Constant.driverUserModel?.location?.latitude ?? 0,
-                                                                          Constant.driverUserModel?.location?.longitude ?? 0,
-                                                                          controller.orderModel.value.customerAddress!.location!.latitude!,
-                                                                          controller.orderModel.value.customerAddress!.location!.longitude!,
+                                                                          Constant.driverUserModel?.location?.latitude ??
+                                                                              0,
+                                                                          Constant.driverUserModel?.location?.longitude ??
+                                                                              0,
+                                                                          controller
+                                                                              .orderModel
+                                                                              .value
+                                                                              .customerAddress!
+                                                                              .location!
+                                                                              .latitude!,
+                                                                          controller
+                                                                              .orderModel
+                                                                              .value
+                                                                              .customerAddress!
+                                                                              .location!
+                                                                              .longitude!,
                                                                         )} ${Constant.distanceType.toLowerCase() == 'miles' ? 'Miles' : 'Km'}"
                                                                       : "-",
                                                                   fontSize: 14,
-                                                                  fontWeight: FontWeight.w500,
-                                                                  color: AppThemeData.info300,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w500,
+                                                                  color: AppThemeData
+                                                                      .info300,
                                                                 ),
                                                                 Spacer(),
                                                                 GestureDetector(
                                                                   onTap: () {
-                                                                    Get.to(const HelpSupportView(), arguments: {"orderId": controller.orderModel.value.id});
+                                                                    Get.to(
+                                                                        const HelpSupportView(),
+                                                                        arguments: {
+                                                                          "orderId": controller
+                                                                              .orderModel
+                                                                              .value
+                                                                              .id
+                                                                        });
                                                                   },
-                                                                  child: TextCustom(
-                                                                    title: "Help".tr,
-                                                                    fontSize: 14,
-                                                                    fontFamily: FontFamily.bold,
-                                                                    color: AppThemeData.secondary300,
-                                                                    textAlign: TextAlign.center,
-                                                                    isUnderLine: true,
+                                                                  child:
+                                                                      TextCustom(
+                                                                    title:
+                                                                        "Help"
+                                                                            .tr,
+                                                                    fontSize:
+                                                                        14,
+                                                                    fontFamily:
+                                                                        FontFamily
+                                                                            .bold,
+                                                                    color: AppThemeData
+                                                                        .secondary300,
+                                                                    textAlign:
+                                                                        TextAlign
+                                                                            .center,
+                                                                    isUnderLine:
+                                                                        true,
                                                                   ),
                                                                 ),
                                                               ],
                                                             ),
                                                             spaceH(height: 20),
                                                             ContainerCustomSub(
-                                                              padding: const EdgeInsets.all(16),
+                                                              padding:
+                                                                  const EdgeInsets
+                                                                      .all(16),
                                                               child: Row(
-                                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                                crossAxisAlignment:
+                                                                    CrossAxisAlignment
+                                                                        .start,
                                                                 children: [
                                                                   NetworkImageWidget(
-                                                                    imageUrl: controller.customerModel.value.profilePic.toString(),
+                                                                    imageUrl: controller
+                                                                        .customerModel
+                                                                        .value
+                                                                        .profilePic
+                                                                        .toString(),
                                                                     height: 40,
                                                                     width: 40,
-                                                                    borderRadius: 200,
-                                                                    fit: BoxFit.cover,
+                                                                    borderRadius:
+                                                                        200,
+                                                                    fit: BoxFit
+                                                                        .cover,
                                                                   ),
-                                                                  spaceW(width: 8),
+                                                                  spaceW(
+                                                                      width: 8),
                                                                   Expanded(
-                                                                    child: Column(
-                                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                                    child:
+                                                                        Column(
+                                                                      crossAxisAlignment:
+                                                                          CrossAxisAlignment
+                                                                              .start,
                                                                       children: [
                                                                         TextCustom(
-                                                                          title: controller.customerModel.value.fullNameString(),
-                                                                          fontSize: 16,
-                                                                          fontWeight: FontWeight.w700,
+                                                                          title: controller
+                                                                              .customerModel
+                                                                              .value
+                                                                              .fullNameString(),
+                                                                          fontSize:
+                                                                              16,
+                                                                          fontWeight:
+                                                                              FontWeight.w700,
                                                                         ),
                                                                         TextCustom(
-                                                                          textAlign: TextAlign.start,
+                                                                          textAlign:
+                                                                              TextAlign.start,
                                                                           title: (controller.orderModel.value.customerAddress?.address?.isNotEmpty ?? false)
                                                                               ? controller.orderModel.value.customerAddress!.address!
                                                                               : "-",
-                                                                          fontSize: 14,
-                                                                          fontWeight: FontWeight.w500,
-                                                                          maxLine: 4,
+                                                                          fontSize:
+                                                                              14,
+                                                                          fontWeight:
+                                                                              FontWeight.w500,
+                                                                          maxLine:
+                                                                              4,
                                                                         ),
                                                                       ],
                                                                     ),
                                                                   ),
                                                                   GestureDetector(
-                                                                    onTap: () async {
-                                                                      final fullPhoneNumber = '${controller.customerModel.value.countryCode}${controller.customerModel.value.phoneNumber}';
-                                                                      final url = 'tel:$fullPhoneNumber';
-                                                                      if (await canLaunch(url)) {
-                                                                        await launch(url);
+                                                                    onTap:
+                                                                        () async {
+                                                                      final fullPhoneNumber =
+                                                                          '${controller.customerModel.value.countryCode}${controller.customerModel.value.phoneNumber}';
+                                                                      final url =
+                                                                          'tel:$fullPhoneNumber';
+                                                                      if (await canLaunch(
+                                                                          url)) {
+                                                                        await launch(
+                                                                            url);
                                                                       } else {}
                                                                     },
-                                                                    child: Container(
-                                                                      height: 34,
+                                                                    child:
+                                                                        Container(
+                                                                      height:
+                                                                          34,
                                                                       width: 34,
-                                                                      alignment: Alignment.center,
-                                                                      decoration: const BoxDecoration(shape: BoxShape.circle, color: AppThemeData.secondary300),
-                                                                      child: SvgPicture.asset(
+                                                                      alignment:
+                                                                          Alignment
+                                                                              .center,
+                                                                      decoration: const BoxDecoration(
+                                                                          shape: BoxShape
+                                                                              .circle,
+                                                                          color:
+                                                                              AppThemeData.secondary300),
+                                                                      child: SvgPicture
+                                                                          .asset(
                                                                         'assets/icons/ic_call.svg',
-                                                                        height: 16,
-                                                                        width: 16,
+                                                                        height:
+                                                                            16,
+                                                                        width:
+                                                                            16,
                                                                       ),
                                                                     ),
                                                                   ),
@@ -767,12 +1259,26 @@ class HomeScreenView extends StatelessWidget {
                                                             ),
                                                             spaceH(height: 20),
                                                             RoundShapeButton(
-                                                                size: Size(326, ScreenSize.height(6, context)),
-                                                                title: "Arrive to Drop location".tr,
-                                                                buttonColor: AppThemeData.primary300,
-                                                                buttonTextColor: AppThemeData.primaryWhite,
+                                                                size: Size(
+                                                                    326,
+                                                                    ScreenSize
+                                                                        .height(
+                                                                            6,
+                                                                            context)),
+                                                                title:
+                                                                    "Arrive to Drop location"
+                                                                        .tr,
+                                                                buttonColor:
+                                                                    AppThemeData
+                                                                        .primary300,
+                                                                buttonTextColor:
+                                                                    AppThemeData
+                                                                        .primaryWhite,
                                                                 onTap: () {
-                                                                  orderDetailsBottomSheet(context, controller, themeChange);
+                                                                  orderDetailsBottomSheet(
+                                                                      context,
+                                                                      controller,
+                                                                      themeChange);
                                                                 }),
                                                           ],
                                                         ),
@@ -789,20 +1295,26 @@ class HomeScreenView extends StatelessWidget {
                                             'assets/icons/ic_search.svg',
                                             height: 22,
                                             width: 22,
-                                            color: themeChange.isDarkTheme() ? AppThemeData.primary300 : AppThemeData.primary300,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.primary300
+                                                : AppThemeData.primary300,
                                           ),
                                           spaceW(width: 12),
                                           Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
                                               TextCustom(
-                                                title: "Searching for Orders".tr,
+                                                title:
+                                                    "Searching for Orders".tr,
                                                 fontSize: 18,
                                                 fontWeight: FontWeight.w700,
                                               ),
                                               FittedBox(
                                                 child: TextCustom(
-                                                  title: "We are finding new orders for you...".tr,
+                                                  title:
+                                                      "We are finding new orders for you..."
+                                                          .tr,
                                                   fontSize: 13,
                                                   fontWeight: FontWeight.w400,
                                                   color: AppThemeData.grey600,
@@ -822,12 +1334,15 @@ class HomeScreenView extends StatelessWidget {
                                     'assets/icons/ic_offline.svg',
                                     height: 22,
                                     width: 22,
-                                    color: themeChange.isDarkTheme() ? AppThemeData.primary300 : AppThemeData.grey600,
+                                    color: themeChange.isDarkTheme()
+                                        ? AppThemeData.primary300
+                                        : AppThemeData.grey600,
                                   ),
                                   spaceW(width: 12),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         TextCustom(
                                           title: "You're Offline".tr,
@@ -835,7 +1350,9 @@ class HomeScreenView extends StatelessWidget {
                                           fontWeight: FontWeight.w700,
                                         ),
                                         TextCustom(
-                                          title: "Go online to begin accepting new orders.".tr,
+                                          title:
+                                              "Go online to begin accepting new orders."
+                                                  .tr,
                                           fontSize: 13,
                                           fontWeight: FontWeight.w400,
                                           color: AppThemeData.grey600,
@@ -854,7 +1371,8 @@ class HomeScreenView extends StatelessWidget {
   }
 }
 
-void orderIsReadyBottomSheet(BuildContext context, HomeScreenController controller, DarkThemeProvider themeChange) {
+void orderIsReadyBottomSheet(BuildContext context,
+    HomeScreenController controller, DarkThemeProvider themeChange) {
   if (!controller.isBottomSheetOpen.value) {
     controller.isBottomSheetOpen.value = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -862,7 +1380,9 @@ void orderIsReadyBottomSheet(BuildContext context, HomeScreenController controll
         context: context,
         isScrollControlled: true,
         isDismissible: true,
-        backgroundColor: themeChange.isDarkTheme() ? AppThemeData.darkBackGroundColor : AppThemeData.primaryWhite,
+        backgroundColor: themeChange.isDarkTheme()
+            ? AppThemeData.darkBackGroundColor
+            : AppThemeData.primaryWhite,
         builder: (context) {
           return SizedBox(
             height: ScreenSize.height(70, context),
@@ -882,7 +1402,9 @@ void orderIsReadyBottomSheet(BuildContext context, HomeScreenController controll
                             margin: EdgeInsets.only(top: 20),
                             width: 72,
                             height: 8,
-                            decoration: BoxDecoration(color: AppThemeData.grey400, borderRadius: BorderRadius.circular(100)),
+                            decoration: BoxDecoration(
+                                color: AppThemeData.grey400,
+                                borderRadius: BorderRadius.circular(100)),
                           ),
                         ),
                         spaceH(height: 13),
@@ -904,7 +1426,9 @@ void orderIsReadyBottomSheet(BuildContext context, HomeScreenController controll
                                     fontWeight: FontWeight.w700,
                                   ),
                                   TextCustom(
-                                    title: "Please wait at the restaurant or nearby. You will be notified when the order is ready for pickup.".tr,
+                                    title:
+                                        "Please wait at the restaurant or nearby. You will be notified when the order is ready for pickup."
+                                            .tr,
                                     fontSize: 14,
                                     textAlign: TextAlign.start,
                                     fontWeight: FontWeight.w400,
@@ -923,7 +1447,8 @@ void orderIsReadyBottomSheet(BuildContext context, HomeScreenController controll
                                   Row(
                                     children: [
                                       TextCustom(
-                                        title: "${"ID".tr} ${controller.orderModel.value.id!.substring(0, 4)}",
+                                        title:
+                                            "${"ID".tr} ${controller.orderModel.value.id!.substring(0, 4)}",
                                         fontSize: 14,
                                         textAlign: TextAlign.start,
                                         fontWeight: FontWeight.w400,
@@ -932,7 +1457,11 @@ void orderIsReadyBottomSheet(BuildContext context, HomeScreenController controll
                                       Spacer(),
                                       GestureDetector(
                                         onTap: () {
-                                          Get.to(const HelpSupportView(), arguments: {"orderId": controller.orderModel.value.id});
+                                          Get.to(const HelpSupportView(),
+                                              arguments: {
+                                                "orderId": controller
+                                                    .orderModel.value.id
+                                              });
                                         },
                                         child: TextCustom(
                                           title: "Help".tr,
@@ -954,13 +1483,17 @@ void orderIsReadyBottomSheet(BuildContext context, HomeScreenController controll
                                 padding: const EdgeInsets.all(16),
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(12),
-                                  color: themeChange.isDarkTheme() ? AppThemeData.primaryBlack : AppThemeData.backGroundColor,
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.primaryBlack
+                                      : AppThemeData.backGroundColor,
                                 ),
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     NetworkImageWidget(
-                                      imageUrl: controller.restaurantModel.value.logoImage.toString(),
+                                      imageUrl: controller
+                                          .restaurantModel.value.logoImage
+                                          .toString(),
                                       height: 40,
                                       width: 40,
                                       borderRadius: 200,
@@ -970,16 +1503,21 @@ void orderIsReadyBottomSheet(BuildContext context, HomeScreenController controll
                                     SizedBox(
                                       width: 200,
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           TextCustom(
-                                            title: controller.restaurantModel.value.vendorName.toString(),
+                                            title: controller.restaurantModel
+                                                .value.vendorName
+                                                .toString(),
                                             fontSize: 16,
                                             fontWeight: FontWeight.w700,
                                           ),
                                           TextCustom(
                                             textAlign: TextAlign.start,
-                                            title: controller.restaurantModel.value.address!.address!.toString(),
+                                            title: controller.restaurantModel
+                                                .value.address!.address!
+                                                .toString(),
                                             fontSize: 14,
                                             fontWeight: FontWeight.w500,
                                             maxLine: 3,
@@ -990,7 +1528,8 @@ void orderIsReadyBottomSheet(BuildContext context, HomeScreenController controll
                                     spaceW(width: 8),
                                     GestureDetector(
                                       onTap: () async {
-                                        final fullPhoneNumber = '${controller.ownerModel.value.countryCode}${controller.ownerModel.value.phoneNumber}';
+                                        final fullPhoneNumber =
+                                            '${controller.ownerModel.value.countryCode}${controller.ownerModel.value.phoneNumber}';
                                         final url = 'tel:$fullPhoneNumber';
                                         if (await canLaunch(url)) {
                                           await launch(url);
@@ -1000,7 +1539,9 @@ void orderIsReadyBottomSheet(BuildContext context, HomeScreenController controll
                                         height: 34,
                                         width: 34,
                                         alignment: Alignment.center,
-                                        decoration: const BoxDecoration(shape: BoxShape.circle, color: AppThemeData.secondary300),
+                                        decoration: const BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: AppThemeData.secondary300),
                                         child: SvgPicture.asset(
                                           'assets/icons/ic_call.svg',
                                           height: 16,
@@ -1011,7 +1552,10 @@ void orderIsReadyBottomSheet(BuildContext context, HomeScreenController controll
                                   ],
                                 ),
                               ),
-                        if (controller.orderModel.value.deliveryInstruction != null && controller.orderModel.value.deliveryInstruction!.isNotEmpty) ...[
+                        if (controller.orderModel.value.deliveryInstruction !=
+                                null &&
+                            controller.orderModel.value.deliveryInstruction!
+                                .isNotEmpty) ...[
                           Column(
                             mainAxisAlignment: MainAxisAlignment.start,
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1029,10 +1573,14 @@ void orderIsReadyBottomSheet(BuildContext context, HomeScreenController controll
                                 padding: const EdgeInsets.all(16),
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(12),
-                                  color: themeChange.isDarkTheme() ? AppThemeData.primaryBlack : AppThemeData.backGroundColor,
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.primaryBlack
+                                      : AppThemeData.backGroundColor,
                                 ),
                                 child: TextCustom(
-                                  title: controller.orderModel.value.deliveryInstruction.toString(),
+                                  title: controller
+                                      .orderModel.value.deliveryInstruction
+                                      .toString(),
                                   fontSize: 14,
                                   maxLine: 3,
                                   textAlign: TextAlign.start,
@@ -1045,7 +1593,11 @@ void orderIsReadyBottomSheet(BuildContext context, HomeScreenController controll
                         ],
                         spaceH(height: 20),
                         Visibility(
-                          visible: controller.orderModel.value.foodIsReadyToPickup == false ? false : true,
+                          visible:
+                              controller.orderModel.value.foodIsReadyToPickup ==
+                                      false
+                                  ? false
+                                  : true,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -1059,42 +1611,61 @@ void orderIsReadyBottomSheet(BuildContext context, HomeScreenController controll
                                 padding: EdgeInsets.all(16),
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(12),
-                                  color: themeChange.isDarkTheme() ? AppThemeData.primaryBlack : AppThemeData.backGroundColor,
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.primaryBlack
+                                      : AppThemeData.backGroundColor,
                                 ),
                                 child: SingleChildScrollView(
                                   child: Column(
                                     children: [
                                       ListView.builder(
                                         shrinkWrap: true,
-                                        physics: const NeverScrollableScrollPhysics(),
-                                        itemCount: controller.orderModel.value.items!.length,
+                                        physics:
+                                            const NeverScrollableScrollPhysics(),
+                                        itemCount: controller
+                                            .orderModel.value.items!.length,
                                         itemBuilder: (context, index) {
-                                          CartModel cartModel = controller.orderModel.value.items![index];
+                                          CartModel cartModel = controller
+                                              .orderModel.value.items![index];
                                           return Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
                                               Row(
                                                 children: [
                                                   SvgPicture.asset(
                                                     "assets/icons/ic_veg.svg",
-                                                    color: AppThemeData.success300,
+                                                    color:
+                                                        AppThemeData.success300,
                                                   ),
                                                   spaceW(width: 5),
                                                   TextCustom(
-                                                    title: '${cartModel.quantity}x ',
-                                                    color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                    title:
+                                                        '${cartModel.quantity}x ',
+                                                    color: themeChange
+                                                            .isDarkTheme()
+                                                        ? AppThemeData.grey50
+                                                        : AppThemeData.grey1000,
                                                     fontFamily: FontFamily.bold,
                                                     fontSize: 16,
                                                   ),
                                                   spaceW(width: 5),
                                                   Expanded(
                                                     child: TextCustom(
-                                                      title: cartModel.productName ?? '',
+                                                      title: cartModel
+                                                              .productName ??
+                                                          '',
                                                       fontSize: 16,
-                                                      fontFamily: FontFamily.bold,
-                                                      textAlign: TextAlign.start,
-                                                      color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                      fontFamily:
+                                                          FontFamily.bold,
+                                                      textAlign:
+                                                          TextAlign.start,
+                                                      color: themeChange
+                                                              .isDarkTheme()
+                                                          ? AppThemeData.grey50
+                                                          : AppThemeData
+                                                              .grey1000,
                                                       maxLine: 3,
                                                     ),
                                                   ),
@@ -1108,64 +1679,125 @@ void orderIsReadyBottomSheet(BuildContext context, HomeScreenController controll
                                                 ],
                                               ),
                                               if (cartModel.variation != null &&
-                                                  cartModel.variation!.name?.trim().isNotEmpty == true &&
-                                                  (cartModel.variation!.optionList?.isNotEmpty ?? false))
+                                                  cartModel.variation!.name
+                                                          ?.trim()
+                                                          .isNotEmpty ==
+                                                      true &&
+                                                  (cartModel
+                                                          .variation!
+                                                          .optionList
+                                                          ?.isNotEmpty ??
+                                                      false))
                                                 Padding(
-                                                  padding: const EdgeInsets.only(left: 28, top: 3),
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          left: 28, top: 3),
                                                   child: Row(
-                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
                                                     children: [
                                                       TextCustom(
-                                                          title: "${cartModel.variation!.name} : ",
+                                                          title:
+                                                              "${cartModel.variation!.name} : ",
                                                           fontSize: 14,
-                                                          fontFamily: FontFamily.light,
-                                                          textAlign: TextAlign.start,
+                                                          fontFamily:
+                                                              FontFamily.light,
+                                                          textAlign:
+                                                              TextAlign.start,
                                                           maxLine: 1,
-                                                          color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600),
+                                                          color: themeChange
+                                                                  .isDarkTheme()
+                                                              ? AppThemeData
+                                                                  .grey400
+                                                              : AppThemeData
+                                                                  .grey600),
                                                       Expanded(
                                                         child: TextCustom(
-                                                          title: cartModel.variation!.optionList!.first.name ?? '',
+                                                          title: cartModel
+                                                                  .variation!
+                                                                  .optionList!
+                                                                  .first
+                                                                  .name ??
+                                                              '',
                                                           fontSize: 14,
                                                           maxLine: 2,
-                                                          fontFamily: FontFamily.regular,
-                                                          textAlign: TextAlign.start,
-                                                          color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                          fontFamily: FontFamily
+                                                              .regular,
+                                                          textAlign:
+                                                              TextAlign.start,
+                                                          color: themeChange
+                                                                  .isDarkTheme()
+                                                              ? AppThemeData
+                                                                  .grey50
+                                                              : AppThemeData
+                                                                  .grey1000,
                                                         ),
                                                       ),
                                                     ],
                                                   ),
                                                 ),
-                                              if (cartModel.addOns != null && cartModel.addOns!.isNotEmpty)
+                                              if (cartModel.addOns != null &&
+                                                  cartModel.addOns!.isNotEmpty)
                                                 Padding(
-                                                  padding: const EdgeInsets.only(left: 28, top: 3),
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          left: 28, top: 3),
                                                   child: Row(
-                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
                                                     children: [
                                                       TextCustom(
                                                           title: "Addons : ",
                                                           fontSize: 14,
-                                                          fontFamily: FontFamily.light,
-                                                          textAlign: TextAlign.start,
+                                                          fontFamily:
+                                                              FontFamily.light,
+                                                          textAlign:
+                                                              TextAlign.start,
                                                           maxLine: 1,
-                                                          color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600),
+                                                          color: themeChange
+                                                                  .isDarkTheme()
+                                                              ? AppThemeData
+                                                                  .grey400
+                                                              : AppThemeData
+                                                                  .grey600),
                                                       Expanded(
                                                         child: TextCustom(
-                                                          title: cartModel.addOns!.map((addon) => addon['name']).join(", "),
+                                                          title: cartModel
+                                                              .addOns!
+                                                              .map((addon) =>
+                                                                  addon['name'])
+                                                              .join(", "),
                                                           fontSize: 14,
                                                           maxLine: 4,
-                                                          fontFamily: FontFamily.regular,
-                                                          textAlign: TextAlign.start,
-                                                          color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                          fontFamily: FontFamily
+                                                              .regular,
+                                                          textAlign:
+                                                              TextAlign.start,
+                                                          color: themeChange
+                                                                  .isDarkTheme()
+                                                              ? AppThemeData
+                                                                  .grey50
+                                                              : AppThemeData
+                                                                  .grey1000,
                                                         ),
                                                       ),
                                                     ],
                                                   ),
                                                 ),
-                                              if (index != controller.orderModel.value.items!.length - 1)
+                                              if (index !=
+                                                  controller.orderModel.value
+                                                          .items!.length -
+                                                      1)
                                                 Padding(
-                                                  padding: const EdgeInsets.symmetric(vertical: 6),
+                                                  padding: const EdgeInsets
+                                                      .symmetric(vertical: 6),
                                                   child: Divider(
-                                                    color: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey300,
+                                                    color: themeChange
+                                                            .isDarkTheme()
+                                                        ? AppThemeData.grey700
+                                                        : AppThemeData.grey300,
                                                   ),
                                                 ),
                                             ],
@@ -1184,26 +1816,38 @@ void orderIsReadyBottomSheet(BuildContext context, HomeScreenController controll
                     spaceH(height: 10),
                     RoundShapeButton(
                       title: "Pickup Complete".tr,
-                      buttonColor: controller.orderModel.value.foodIsReadyToPickup == true
-                          ? AppThemeData.primary300
-                          : themeChange.isDarkTheme()
-                              ? AppThemeData.grey800
-                              : AppThemeData.grey200,
-                      buttonTextColor: controller.orderModel.value.foodIsReadyToPickup == true
-                          ? themeChange.isDarkTheme()
-                              ? AppThemeData.grey1000
-                              : AppThemeData.grey50
-                          : AppThemeData.grey500,
+                      buttonColor:
+                          controller.orderModel.value.foodIsReadyToPickup ==
+                                  true
+                              ? AppThemeData.primary300
+                              : themeChange.isDarkTheme()
+                                  ? AppThemeData.grey800
+                                  : AppThemeData.grey200,
+                      buttonTextColor:
+                          controller.orderModel.value.foodIsReadyToPickup ==
+                                  true
+                              ? themeChange.isDarkTheme()
+                                  ? AppThemeData.grey1000
+                                  : AppThemeData.grey50
+                              : AppThemeData.grey500,
                       onTap: () async {
-                        if (controller.orderModel.value.foodIsReadyToPickup == true) {
-                          CustomerUserModel? userModel = await FireStoreUtils.getCustomerUserData(controller.orderModel.value.customerId.toString());
+                        if (controller.orderModel.value.foodIsReadyToPickup ==
+                            true) {
+                          CustomerUserModel? userModel =
+                              await FireStoreUtils.getCustomerUserData(
+                                  controller.orderModel.value.customerId
+                                      .toString());
 
                           SendNotification.sendOneNotification(
-                              isPayment: controller.orderModel.value.paymentStatus ?? false,
+                              isPayment:
+                                  controller.orderModel.value.paymentStatus ??
+                                      false,
                               isSaveNotification: true,
-                              token: controller.customerModel.value.fcmToken.toString(),
+                              token: controller.customerModel.value.fcmToken
+                                  .toString(),
                               title: 'Order pickup completed 🍽️'.tr,
-                              body: 'Order pickup completed 🍽️ order#${controller.orderModel.value.id.toString().substring(0, 4)}',
+                              body:
+                                  'Order pickup completed 🍽️ order#${controller.orderModel.value.id.toString().substring(0, 4)}',
                               payload: {
                                 "orderId": controller.orderModel.value.id,
                                 "senderId": FireStoreUtils.getCurrentUid(),
@@ -1212,13 +1856,19 @@ void orderIsReadyBottomSheet(BuildContext context, HomeScreenController controll
                               },
                               isNewOrder: false);
 
-                          OwnerModel? ownerModel = await FireStoreUtils.getOwnerProfile(controller.ownerModel.value.id.toString());
+                          OwnerModel? ownerModel =
+                              await FireStoreUtils.getOwnerProfile(
+                                  controller.ownerModel.value.id.toString());
                           SendNotification.sendOneNotification(
-                              isPayment: controller.orderModel.value.paymentStatus ?? false,
+                              isPayment:
+                                  controller.orderModel.value.paymentStatus ??
+                                      false,
                               isSaveNotification: true,
-                              token: controller.ownerModel.value.fcmToken.toString(),
+                              token: controller.ownerModel.value.fcmToken
+                                  .toString(),
                               title: 'Order pickup completed 🍽️'.tr,
-                              body: 'Order pickup completed 🍽️ order#${controller.orderModel.value.id.toString().substring(0, 4)}',
+                              body:
+                                  'Order pickup completed 🍽️ order#${controller.orderModel.value.id.toString().substring(0, 4)}',
                               payload: {
                                 "orderId": controller.orderModel.value.id,
                                 "senderId": FireStoreUtils.getCurrentUid(),
@@ -1228,8 +1878,10 @@ void orderIsReadyBottomSheet(BuildContext context, HomeScreenController controll
                               isNewOrder: false);
 
                           Navigator.pop(context);
-                          controller.orderModel.value.orderStatus = OrderStatus.driverPickup;
-                          FireStoreUtils.updateOrder(controller.orderModel.value);
+                          controller.orderModel.value.orderStatus =
+                              OrderStatus.driverPickup;
+                          FireStoreUtils.updateOrder(
+                              controller.orderModel.value);
 
                           // if (controller.driverUserModel.value.location != null) {
                           //   await Constant.updateEtaFromDriverLocation(
@@ -1243,23 +1895,32 @@ void orderIsReadyBottomSheet(BuildContext context, HomeScreenController controll
                           //   }
                           // }
 
-                          final String? currentDriverId = FireStoreUtils.getCurrentUid();
-                          if (currentDriverId == null || currentDriverId.isEmpty) {
+                          final String? currentDriverId =
+                              FireStoreUtils.getCurrentUid();
+                          if (currentDriverId == null ||
+                              currentDriverId.isEmpty) {
                             if (kDebugMode) {
-                              print('PickupComplete: currentDriverId is null — user not logged in');
+                              print(
+                                  'PickupComplete: currentDriverId is null — user not logged in');
                             }
                             return;
                           }
 
-                          if (controller.driverUserModel.value.location != null) {
+                          if (controller.driverUserModel.value.location !=
+                              null) {
                             await Constant.updateEtaFromDriverLocation(
                               driverId: currentDriverId,
-                              driverLat: controller.driverUserModel.value.location!.latitude ?? 0.0,
-                              driverLng: controller.driverUserModel.value.location!.longitude ?? 0.0,
+                              driverLat: controller.driverUserModel.value
+                                      .location!.latitude ??
+                                  0.0,
+                              driverLng: controller.driverUserModel.value
+                                      .location!.longitude ??
+                                  0.0,
                             );
                           } else {
                             if (kDebugMode) {
-                              print('PickupComplete: driver location is null, cannot update ETA yet');
+                              print(
+                                  'PickupComplete: driver location is null, cannot update ETA yet');
                             }
                           }
                         } else {
@@ -1281,14 +1942,17 @@ void orderIsReadyBottomSheet(BuildContext context, HomeScreenController controll
   }
 }
 
-void orderDetailsBottomSheet(BuildContext context, HomeScreenController controller, DarkThemeProvider themeChange) {
+void orderDetailsBottomSheet(BuildContext context,
+    HomeScreenController controller, DarkThemeProvider themeChange) {
   if (!controller.isBottomSheetOpenDetail.value) {
     controller.isBottomSheetOpenDetail.value = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       showModalBottomSheet(
         context: context,
         isDismissible: true,
-        backgroundColor: themeChange.isDarkTheme() ? AppThemeData.darkBackGroundColor : AppThemeData.primaryWhite,
+        backgroundColor: themeChange.isDarkTheme()
+            ? AppThemeData.darkBackGroundColor
+            : AppThemeData.primaryWhite,
         isScrollControlled: true,
         builder: (context) {
           return StatefulBuilder(
@@ -1311,7 +1975,10 @@ void orderDetailsBottomSheet(BuildContext context, HomeScreenController controll
                                     margin: EdgeInsets.only(top: 20),
                                     width: 72,
                                     height: 8,
-                                    decoration: BoxDecoration(color: AppThemeData.grey400, borderRadius: BorderRadius.circular(100)),
+                                    decoration: BoxDecoration(
+                                        color: AppThemeData.grey400,
+                                        borderRadius:
+                                            BorderRadius.circular(100)),
                                   ),
                                 ),
                                 spaceH(height: 13),
@@ -1324,9 +1991,14 @@ void orderDetailsBottomSheet(BuildContext context, HomeScreenController controll
                                       fontWeight: FontWeight.w700,
                                     ),
                                     Spacer(),
-                                    if (controller.orderModel.value.id != null && controller.orderModel.value.id!.isNotEmpty)
+                                    if (controller.orderModel.value.id !=
+                                            null &&
+                                        controller
+                                            .orderModel.value.id!.isNotEmpty)
                                       TextCustom(
-                                        title: Constant.showId(controller.orderModel.value.id.toString()),
+                                        title: Constant.showId(controller
+                                            .orderModel.value.id
+                                            .toString()),
                                         fontSize: 14,
                                         isUnderLine: true,
                                         fontWeight: FontWeight.w400,
@@ -1335,7 +2007,11 @@ void orderDetailsBottomSheet(BuildContext context, HomeScreenController controll
                                     spaceW(),
                                     GestureDetector(
                                       onTap: () {
-                                        Get.to(const HelpSupportView(), arguments: {"orderId": controller.orderModel.value.id});
+                                        Get.to(const HelpSupportView(),
+                                            arguments: {
+                                              "orderId":
+                                                  controller.orderModel.value.id
+                                            });
                                       },
                                       child: TextCustom(
                                         title: "Help".tr,
@@ -1349,15 +2025,18 @@ void orderDetailsBottomSheet(BuildContext context, HomeScreenController controll
                                   ],
                                 ),
                                 spaceH(height: 20),
-                                if (controller.isRestaurantDataLoading.value == true)
+                                if (controller.isRestaurantDataLoading.value ==
+                                    true)
                                   Constant.loader()
                                 else
                                   ContainerCustomSub(
                                     child: Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         NetworkImageWidget(
-                                          imageUrl: "${controller.customerModel.value.profilePic}",
+                                          imageUrl:
+                                              "${controller.customerModel.value.profilePic}",
                                           height: 40,
                                           width: 40,
                                           borderRadius: 200,
@@ -1366,17 +2045,21 @@ void orderDetailsBottomSheet(BuildContext context, HomeScreenController controll
                                         spaceW(width: 8),
                                         Expanded(
                                           child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
                                               TextCustom(
-                                                title: controller.customerModel.value.firstName.toString(),
+                                                title: controller.customerModel
+                                                    .value.firstName
+                                                    .toString(),
                                                 fontSize: 16,
                                                 fontWeight: FontWeight.w700,
                                                 maxLine: 1,
                                               ),
                                               TextCustom(
                                                 textAlign: TextAlign.start,
-                                                title: "${controller.customerModel.value.countryCode} ${controller.customerModel.value.phoneNumber}",
+                                                title:
+                                                    "${controller.customerModel.value.countryCode} ${controller.customerModel.value.phoneNumber}",
                                                 fontSize: 14,
                                                 fontWeight: FontWeight.w500,
                                                 maxLine: 2,
@@ -1387,7 +2070,8 @@ void orderDetailsBottomSheet(BuildContext context, HomeScreenController controll
                                         spaceW(width: 8),
                                         GestureDetector(
                                           onTap: () async {
-                                            final fullPhoneNumber = '${controller.customerModel.value.countryCode}${controller.customerModel.value.phoneNumber}';
+                                            final fullPhoneNumber =
+                                                '${controller.customerModel.value.countryCode}${controller.customerModel.value.phoneNumber}';
                                             final url = 'tel:$fullPhoneNumber';
                                             if (await canLaunch(url)) {
                                               await launch(url);
@@ -1397,7 +2081,10 @@ void orderDetailsBottomSheet(BuildContext context, HomeScreenController controll
                                             height: 34,
                                             width: 34,
                                             alignment: Alignment.center,
-                                            decoration: const BoxDecoration(shape: BoxShape.circle, color: AppThemeData.secondary300),
+                                            decoration: const BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                color:
+                                                    AppThemeData.secondary300),
                                             child: SvgPicture.asset(
                                               'assets/icons/ic_call.svg',
                                               height: 16,
@@ -1418,7 +2105,8 @@ void orderDetailsBottomSheet(BuildContext context, HomeScreenController controll
                                 ContainerCustomSub(
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.start,
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       SvgPicture.asset(
                                         'assets/icons/ic_drop_out.svg',
@@ -1428,7 +2116,8 @@ void orderDetailsBottomSheet(BuildContext context, HomeScreenController controll
                                       spaceW(width: 8),
                                       Expanded(
                                         child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             TextCustom(
                                               title: "Dropout Point".tr,
@@ -1436,7 +2125,12 @@ void orderDetailsBottomSheet(BuildContext context, HomeScreenController controll
                                               fontWeight: FontWeight.w400,
                                             ),
                                             TextCustom(
-                                              title: controller.orderModel.value.customerAddress?.address ?? "No address available",
+                                              title: controller
+                                                      .orderModel
+                                                      .value
+                                                      .customerAddress
+                                                      ?.address ??
+                                                  "No address available",
                                               fontSize: 16,
                                               textAlign: TextAlign.start,
                                               maxLine: 3,
@@ -1458,12 +2152,16 @@ void orderDetailsBottomSheet(BuildContext context, HomeScreenController controll
                                 ContainerCustomSub(
                                   child: ListView.builder(
                                     shrinkWrap: true,
-                                    physics: const NeverScrollableScrollPhysics(),
-                                    itemCount: controller.orderModel.value.items!.length,
+                                    physics:
+                                        const NeverScrollableScrollPhysics(),
+                                    itemCount: controller
+                                        .orderModel.value.items!.length,
                                     itemBuilder: (context, index) {
-                                      CartModel cartModel = controller.orderModel.value.items![index];
+                                      CartModel cartModel = controller
+                                          .orderModel.value.items![index];
                                       return Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Row(
@@ -1474,19 +2172,27 @@ void orderDetailsBottomSheet(BuildContext context, HomeScreenController controll
                                               ),
                                               spaceW(width: 5),
                                               TextCustom(
-                                                title: '${cartModel.quantity}x ',
-                                                color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                title:
+                                                    '${cartModel.quantity}x ',
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey50
+                                                    : AppThemeData.grey1000,
                                                 fontFamily: FontFamily.bold,
                                                 fontSize: 16,
                                               ),
                                               spaceW(width: 5),
                                               Expanded(
                                                 child: TextCustom(
-                                                  title: cartModel.productName ?? '',
+                                                  title:
+                                                      cartModel.productName ??
+                                                          '',
                                                   fontSize: 16,
                                                   fontFamily: FontFamily.bold,
                                                   textAlign: TextAlign.start,
-                                                  color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                  color: themeChange
+                                                          .isDarkTheme()
+                                                      ? AppThemeData.grey50
+                                                      : AppThemeData.grey1000,
                                                   maxLine: 3,
                                                 ),
                                               ),
@@ -1500,64 +2206,114 @@ void orderDetailsBottomSheet(BuildContext context, HomeScreenController controll
                                             ],
                                           ),
                                           if (cartModel.variation != null &&
-                                              cartModel.variation!.name?.trim().isNotEmpty == true &&
-                                              (cartModel.variation!.optionList?.isNotEmpty ?? false))
+                                              cartModel.variation!.name
+                                                      ?.trim()
+                                                      .isNotEmpty ==
+                                                  true &&
+                                              (cartModel.variation!.optionList
+                                                      ?.isNotEmpty ??
+                                                  false))
                                             Padding(
-                                              padding: const EdgeInsets.only(left: 28, top: 3),
+                                              padding: const EdgeInsets.only(
+                                                  left: 28, top: 3),
                                               child: Row(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
                                                 children: [
                                                   TextCustom(
-                                                      title: "${cartModel.variation!.name} : ",
+                                                      title:
+                                                          "${cartModel.variation!.name} : ",
                                                       fontSize: 14,
-                                                      fontFamily: FontFamily.light,
-                                                      textAlign: TextAlign.start,
+                                                      fontFamily:
+                                                          FontFamily.light,
+                                                      textAlign:
+                                                          TextAlign.start,
                                                       maxLine: 1,
-                                                      color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600),
+                                                      color: themeChange
+                                                              .isDarkTheme()
+                                                          ? AppThemeData.grey400
+                                                          : AppThemeData
+                                                              .grey600),
                                                   Expanded(
                                                     child: TextCustom(
-                                                      title: cartModel.variation!.optionList!.first.name ?? '',
+                                                      title: cartModel
+                                                              .variation!
+                                                              .optionList!
+                                                              .first
+                                                              .name ??
+                                                          '',
                                                       fontSize: 14,
                                                       maxLine: 2,
-                                                      fontFamily: FontFamily.regular,
-                                                      textAlign: TextAlign.start,
-                                                      color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                      fontFamily:
+                                                          FontFamily.regular,
+                                                      textAlign:
+                                                          TextAlign.start,
+                                                      color: themeChange
+                                                              .isDarkTheme()
+                                                          ? AppThemeData.grey50
+                                                          : AppThemeData
+                                                              .grey1000,
                                                     ),
                                                   ),
                                                 ],
                                               ),
                                             ),
-                                          if (cartModel.addOns != null && cartModel.addOns!.isNotEmpty)
+                                          if (cartModel.addOns != null &&
+                                              cartModel.addOns!.isNotEmpty)
                                             Padding(
-                                              padding: const EdgeInsets.only(left: 28, top: 3),
+                                              padding: const EdgeInsets.only(
+                                                  left: 28, top: 3),
                                               child: Row(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
                                                 children: [
                                                   TextCustom(
                                                       title: "Addons : ",
                                                       fontSize: 14,
-                                                      fontFamily: FontFamily.light,
-                                                      textAlign: TextAlign.start,
+                                                      fontFamily:
+                                                          FontFamily.light,
+                                                      textAlign:
+                                                          TextAlign.start,
                                                       maxLine: 1,
-                                                      color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600),
+                                                      color: themeChange
+                                                              .isDarkTheme()
+                                                          ? AppThemeData.grey400
+                                                          : AppThemeData
+                                                              .grey600),
                                                   Expanded(
                                                     child: TextCustom(
-                                                      title: cartModel.addOns!.map((addon) => addon['name']).join(", "),
+                                                      title: cartModel.addOns!
+                                                          .map((addon) =>
+                                                              addon['name'])
+                                                          .join(", "),
                                                       fontSize: 14,
                                                       maxLine: 4,
-                                                      fontFamily: FontFamily.regular,
-                                                      textAlign: TextAlign.start,
-                                                      color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                      fontFamily:
+                                                          FontFamily.regular,
+                                                      textAlign:
+                                                          TextAlign.start,
+                                                      color: themeChange
+                                                              .isDarkTheme()
+                                                          ? AppThemeData.grey50
+                                                          : AppThemeData
+                                                              .grey1000,
                                                     ),
                                                   ),
                                                 ],
                                               ),
                                             ),
-                                          if (index != controller.orderModel.value.items!.length - 1)
+                                          if (index !=
+                                              controller.orderModel.value.items!
+                                                      .length -
+                                                  1)
                                             Padding(
-                                              padding: const EdgeInsets.symmetric(vertical: 6),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      vertical: 6),
                                               child: Divider(
-                                                color: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey300,
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey700
+                                                    : AppThemeData.grey300,
                                               ),
                                             ),
                                         ],
@@ -1565,10 +2321,15 @@ void orderDetailsBottomSheet(BuildContext context, HomeScreenController controll
                                     },
                                   ),
                                 ),
-                                if (controller.orderModel.value.deliveryInstruction != null && controller.orderModel.value.deliveryInstruction!.isNotEmpty) ...[
+                                if (controller.orderModel.value
+                                            .deliveryInstruction !=
+                                        null &&
+                                    controller.orderModel.value
+                                        .deliveryInstruction!.isNotEmpty) ...[
                                   Column(
                                     mainAxisAlignment: MainAxisAlignment.start,
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       spaceH(height: 16),
                                       TextCustom(
@@ -1582,11 +2343,16 @@ void orderDetailsBottomSheet(BuildContext context, HomeScreenController controll
                                         width: double.infinity,
                                         padding: const EdgeInsets.all(16),
                                         decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(12),
-                                          color: themeChange.isDarkTheme() ? AppThemeData.primaryBlack : AppThemeData.backGroundColor,
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.primaryBlack
+                                              : AppThemeData.backGroundColor,
                                         ),
                                         child: TextCustom(
-                                          title: controller.orderModel.value.deliveryInstruction.toString(),
+                                          title: controller.orderModel.value
+                                              .deliveryInstruction
+                                              .toString(),
                                           fontSize: 14,
                                           maxLine: 3,
                                           textAlign: TextAlign.start,
@@ -1601,9 +2367,11 @@ void orderDetailsBottomSheet(BuildContext context, HomeScreenController controll
                                 SizedBox(
                                   height: 16,
                                 ),
-                                controller.orderModel.value.paymentType == "Cash on Delivery"
+                                controller.orderModel.value.paymentType ==
+                                        "Cash on Delivery"
                                     ? Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           TextCustom(
                                             title: "Bill Details".tr,
@@ -1614,85 +2382,173 @@ void orderDetailsBottomSheet(BuildContext context, HomeScreenController controll
                                           spaceH(height: 8),
                                           ContainerCustomSub(
                                             child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
                                               children: [
                                                 PriceRowView(
                                                     title: "Item Total".tr,
-                                                    price: Constant.amountShow(amount: controller.orderModel.value.subTotal.toString()),
-                                                    priceColor: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
-                                                    titleColor: const Color(0xff656565)),
+                                                    price: Constant.amountShow(
+                                                        amount: controller
+                                                            .orderModel
+                                                            .value
+                                                            .subTotal
+                                                            .toString()),
+                                                    priceColor: themeChange
+                                                            .isDarkTheme()
+                                                        ? AppThemeData.grey100
+                                                        : AppThemeData.grey900,
+                                                    titleColor: const Color(
+                                                        0xff656565)),
                                                 spaceH(height: 12),
                                                 PriceRowView(
                                                     title: "Discount".tr,
-                                                    price: "-${Constant.amountShow(amount: controller.orderModel.value.discount ?? '0.0')}",
-                                                    priceColor: themeChange.isDarkTheme() ? AppThemeData.success200 : AppThemeData.success400,
-                                                    titleColor: const Color(0xff656565)),
+                                                    price:
+                                                        "-${Constant.amountShow(amount: controller.orderModel.value.discount ?? '0.0')}",
+                                                    priceColor: themeChange
+                                                            .isDarkTheme()
+                                                        ? AppThemeData
+                                                            .success200
+                                                        : AppThemeData
+                                                            .success400,
+                                                    titleColor: const Color(
+                                                        0xff656565)),
                                                 spaceH(height: 12),
                                                 PriceRowView(
                                                     title: "Delivery Fee".tr,
-                                                    price: controller.orderModel.value.deliveryCharge == null ||
-                                                            controller.orderModel.value.deliveryCharge == "0.0" ||
-                                                            controller.orderModel.value.deliveryCharge == "0"
+                                                    price: controller
+                                                                    .orderModel
+                                                                    .value
+                                                                    .deliveryCharge ==
+                                                                null ||
+                                                            controller
+                                                                    .orderModel
+                                                                    .value
+                                                                    .deliveryCharge ==
+                                                                "0.0" ||
+                                                            controller
+                                                                    .orderModel
+                                                                    .value
+                                                                    .deliveryCharge ==
+                                                                "0"
                                                         ? "Free".tr
-                                                        : Constant.amountShow(amount: controller.orderModel.value.deliveryCharge.toString()),
-                                                    priceColor: AppThemeData.secondary300,
-                                                    titleColor: const Color(0xff656565)),
+                                                        : Constant.amountShow(
+                                                            amount: controller
+                                                                .orderModel
+                                                                .value
+                                                                .deliveryCharge
+                                                                .toString()),
+                                                    priceColor: AppThemeData
+                                                        .secondary300,
+                                                    titleColor: const Color(
+                                                        0xff656565)),
                                                 Padding(
-                                                    padding: const EdgeInsets.symmetric(vertical: 8),
+                                                    padding: const EdgeInsets
+                                                        .symmetric(vertical: 8),
                                                     child: DashedLine(
                                                       width: 320,
                                                       dashWidth: 6,
                                                       dashSpacing: 4,
                                                       thickness: 1.5,
-                                                      color: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey300,
+                                                      color: themeChange
+                                                              .isDarkTheme()
+                                                          ? AppThemeData.grey700
+                                                          : AppThemeData
+                                                              .grey300,
                                                     )),
                                                 PriceRowView(
                                                     title: "Delivery Tip".tr,
-                                                    price: Constant.amountShow(amount: controller.orderModel.value.deliveryTip.toString()),
-                                                    priceColor: AppThemeData.secondary300,
-                                                    titleColor: const Color(0xff656565)),
+                                                    price: Constant.amountShow(
+                                                        amount: controller
+                                                            .orderModel
+                                                            .value
+                                                            .deliveryTip
+                                                            .toString()),
+                                                    priceColor: AppThemeData
+                                                        .secondary300,
+                                                    titleColor: const Color(
+                                                        0xff656565)),
                                                 spaceH(height: 12),
                                                 GestureDetector(
                                                   onTap: () {
                                                     showDialog(
                                                       context: context,
-                                                      builder: (_) => GSTDetailsPopup(
+                                                      builder: (_) =>
+                                                          GSTDetailsPopup(
                                                         controller: controller,
-                                                        coupon: controller.orderModel.value.discount == null || controller.orderModel.value.discount.toString().isEmpty
+                                                        coupon: controller
+                                                                        .orderModel
+                                                                        .value
+                                                                        .discount ==
+                                                                    null ||
+                                                                controller
+                                                                    .orderModel
+                                                                    .value
+                                                                    .discount
+                                                                    .toString()
+                                                                    .isEmpty
                                                             ? "0"
-                                                            : controller.orderModel.value.discount.toString(),
-                                                        themeChange: themeChange,
+                                                            : controller
+                                                                .orderModel
+                                                                .value
+                                                                .discount
+                                                                .toString(),
+                                                        themeChange:
+                                                            themeChange,
                                                       ),
                                                     );
                                                   },
                                                   child: Obx(() {
-                                                    double totalTax = controller.restaurantTaxAmount.value +
-                                                        controller.deliveryTaxAmount.value +
-                                                        controller.packagingTaxAmount.value +
-                                                        double.parse(controller.orderModel.value.packagingFee!) +
-                                                        double.parse(controller.orderModel.value.platFormFee.toString());
+                                                    double totalTax = controller
+                                                            .restaurantTaxAmount
+                                                            .value +
+                                                        controller
+                                                            .deliveryTaxAmount
+                                                            .value +
+                                                        controller
+                                                            .packagingTaxAmount
+                                                            .value +
+                                                        double.parse(controller
+                                                            .orderModel
+                                                            .value
+                                                            .packagingFee!) +
+                                                        double.parse(controller
+                                                            .orderModel
+                                                            .value
+                                                            .platFormFee
+                                                            .toString());
 
                                                     return PriceRowView(
                                                       title: "".tr,
-                                                      price: Constant.amountShow(
-                                                        amount: totalTax.toString(),
+                                                      price:
+                                                          Constant.amountShow(
+                                                        amount:
+                                                            totalTax.toString(),
                                                       ),
-                                                      priceColor: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
-                                                      titleColor: const Color(0xff656565),
+                                                      priceColor: themeChange
+                                                              .isDarkTheme()
+                                                          ? AppThemeData.grey100
+                                                          : AppThemeData
+                                                              .grey900,
+                                                      titleColor: const Color(
+                                                          0xff656565),
                                                       titleWidget: Row(
-                                                        mainAxisSize: MainAxisSize.min,
+                                                        mainAxisSize:
+                                                            MainAxisSize.min,
                                                         children: [
                                                           TextCustom(
-                                                            title: "Tax & Other".tr,
+                                                            title: "Tax & Other"
+                                                                .tr,
                                                             fontSize: 14,
-                                                            color: Color(0xff656565),
+                                                            color: Color(
+                                                                0xff656565),
                                                             isUnderLine: true,
                                                           ),
                                                           SizedBox(width: 4),
                                                           Icon(
                                                             Icons.error_outline,
                                                             size: 16,
-                                                            color: Color(0xff656565),
+                                                            color: Color(
+                                                                0xff656565),
                                                           ),
                                                         ],
                                                       ),
@@ -1700,29 +2556,44 @@ void orderDetailsBottomSheet(BuildContext context, HomeScreenController controll
                                                   }),
                                                 ),
                                                 Padding(
-                                                    padding: const EdgeInsets.symmetric(vertical: 8),
+                                                    padding: const EdgeInsets
+                                                        .symmetric(vertical: 8),
                                                     child: DashedLine(
                                                       width: 320,
                                                       dashWidth: 6,
                                                       dashSpacing: 4,
                                                       thickness: 1.5,
-                                                      color: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey300,
+                                                      color: themeChange
+                                                              .isDarkTheme()
+                                                          ? AppThemeData.grey700
+                                                          : AppThemeData
+                                                              .grey300,
                                                     )),
                                                 Row(
                                                   children: [
                                                     TextCustom(
                                                         title: "Total".tr,
                                                         fontSize: 16,
-                                                        textAlign: TextAlign.start,
-                                                        fontFamily: FontFamily.regular,
-                                                        color: AppThemeData.primary300),
+                                                        textAlign:
+                                                            TextAlign.start,
+                                                        fontFamily:
+                                                            FontFamily.regular,
+                                                        color: AppThemeData
+                                                            .primary300),
                                                     const Spacer(),
                                                     Obx(
                                                       () => TextCustom(
-                                                        title: Constant.amountShow(amount: Constant.calculateFinalAmount(controller.orderModel.value).toString()),
+                                                        title: Constant.amountShow(
+                                                            amount: Constant.calculateFinalAmount(
+                                                                    controller
+                                                                        .orderModel
+                                                                        .value)
+                                                                .toString()),
                                                         fontSize: 16,
-                                                        fontFamily: FontFamily.bold,
-                                                        color: AppThemeData.primary300,
+                                                        fontFamily:
+                                                            FontFamily.bold,
+                                                        color: AppThemeData
+                                                            .primary300,
                                                       ),
                                                     ),
                                                   ],
@@ -1734,13 +2605,29 @@ void orderDetailsBottomSheet(BuildContext context, HomeScreenController controll
                                         ],
                                       )
                                     : (controller.orderModel.value.deliveryCharge != null &&
-                                                double.tryParse(controller.orderModel.value.deliveryCharge!) != null &&
-                                                double.parse(controller.orderModel.value.deliveryCharge!) > 0) ||
-                                            (controller.orderModel.value.deliveryTip != null &&
-                                                double.tryParse(controller.orderModel.value.deliveryTip!) != null &&
-                                                double.parse(controller.orderModel.value.deliveryTip!) > 0)
+                                                double.tryParse(controller
+                                                        .orderModel
+                                                        .value
+                                                        .deliveryCharge!) !=
+                                                    null &&
+                                                double.parse(controller
+                                                        .orderModel
+                                                        .value
+                                                        .deliveryCharge!) >
+                                                    0) ||
+                                            (controller.orderModel.value
+                                                        .deliveryTip !=
+                                                    null &&
+                                                double.tryParse(controller
+                                                        .orderModel
+                                                        .value
+                                                        .deliveryTip!) !=
+                                                    null &&
+                                                double.parse(controller.orderModel.value.deliveryTip!) >
+                                                    0)
                                         ? Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
                                               TextCustom(
                                                 title: "Bill Details".tr,
@@ -1751,36 +2638,106 @@ void orderDetailsBottomSheet(BuildContext context, HomeScreenController controll
                                               spaceH(height: 8),
                                               ContainerCustomSub(
                                                 child: Column(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
                                                   children: [
-                                                    if (controller.orderModel.value.deliveryCharge != null &&
-                                                        controller.orderModel.value.deliveryCharge!.isNotEmpty &&
-                                                        double.parse(controller.orderModel.value.deliveryCharge!) > 0)
+                                                    if (controller
+                                                                .orderModel
+                                                                .value
+                                                                .deliveryCharge !=
+                                                            null &&
+                                                        controller
+                                                            .orderModel
+                                                            .value
+                                                            .deliveryCharge!
+                                                            .isNotEmpty &&
+                                                        double.parse(controller
+                                                                .orderModel
+                                                                .value
+                                                                .deliveryCharge!) >
+                                                            0)
                                                       PriceRowView(
-                                                          title: "Delivery Charge".tr,
-                                                          price: Constant.amountShow(
-                                                            amount: controller.orderModel.value.deliveryCharge,
+                                                          title:
+                                                              "Delivery Charge"
+                                                                  .tr,
+                                                          price: Constant
+                                                              .amountShow(
+                                                            amount: controller
+                                                                .orderModel
+                                                                .value
+                                                                .deliveryCharge,
                                                           ),
-                                                          priceColor: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
-                                                          titleColor: const Color(0xff656565)),
-                                                    if ((controller.orderModel.value.deliveryCharge != null && double.parse(controller.orderModel.value.deliveryCharge!) > 0) &&
-                                                        (controller.orderModel.value.deliveryTip != null && double.parse(controller.orderModel.value.deliveryTip!) > 0))
+                                                          priceColor: themeChange
+                                                                  .isDarkTheme()
+                                                              ? AppThemeData
+                                                                  .grey100
+                                                              : AppThemeData
+                                                                  .grey900,
+                                                          titleColor:
+                                                              const Color(
+                                                                  0xff656565)),
+                                                    if ((controller
+                                                                    .orderModel
+                                                                    .value
+                                                                    .deliveryCharge !=
+                                                                null &&
+                                                            double.parse(controller
+                                                                    .orderModel
+                                                                    .value
+                                                                    .deliveryCharge!) >
+                                                                0) &&
+                                                        (controller
+                                                                    .orderModel
+                                                                    .value
+                                                                    .deliveryTip !=
+                                                                null &&
+                                                            double.parse(controller
+                                                                    .orderModel
+                                                                    .value
+                                                                    .deliveryTip!) >
+                                                                0))
                                                       Padding(
-                                                          padding: const EdgeInsets.symmetric(vertical: 8),
+                                                          padding: const EdgeInsets
+                                                              .symmetric(
+                                                              vertical: 8),
                                                           child: DashedLine(
                                                             width: 320,
                                                             dashWidth: 6,
                                                             dashSpacing: 4,
                                                             thickness: 1.5,
-                                                            color: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey300,
+                                                            color: themeChange
+                                                                    .isDarkTheme()
+                                                                ? AppThemeData
+                                                                    .grey700
+                                                                : AppThemeData
+                                                                    .grey300,
                                                           )),
-                                                    if (controller.orderModel.value.deliveryTip != null &&
-                                                        controller.orderModel.value.deliveryTip!.isNotEmpty &&
-                                                        double.parse(controller.orderModel.value.deliveryTip!) > 0)
+                                                    if (controller
+                                                                .orderModel
+                                                                .value
+                                                                .deliveryTip !=
+                                                            null &&
+                                                        controller
+                                                            .orderModel
+                                                            .value
+                                                            .deliveryTip!
+                                                            .isNotEmpty &&
+                                                        double.parse(controller.orderModel.value.deliveryTip!) >
+                                                            0)
                                                       PriceRowView(
-                                                          title: "Delivery Tip".tr,
-                                                          price: Constant.amountShow(amount: controller.orderModel.value.deliveryTip),
-                                                          priceColor: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                                          title:
+                                                              "Delivery Tip".tr,
+                                                          price: Constant.amountShow(
+                                                              amount: controller
+                                                                  .orderModel
+                                                                  .value
+                                                                  .deliveryTip),
+                                                          priceColor: themeChange
+                                                                  .isDarkTheme()
+                                                              ? AppThemeData
+                                                                  .grey100
+                                                              : AppThemeData
+                                                                  .grey900,
                                                           titleColor: const Color(0xff656565)),
                                                   ],
                                                 ),
@@ -1789,10 +2746,13 @@ void orderDetailsBottomSheet(BuildContext context, HomeScreenController controll
                                           )
                                         : SizedBox(),
                                 spaceH(height: 12),
-                                controller.orderModel.value.paymentStatus == true
+                                controller.orderModel.value.paymentStatus ==
+                                        true
                                     ? Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        mainAxisAlignment: MainAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.start,
                                         children: [
                                           SvgPicture.asset(
                                             'assets/icons/ic_right.svg',
@@ -1808,8 +2768,10 @@ void orderDetailsBottomSheet(BuildContext context, HomeScreenController controll
                                         ],
                                       )
                                     : Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        mainAxisAlignment: MainAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.start,
                                         children: [
                                           SvgPicture.asset(
                                             'assets/icons/ic_right.svg',
@@ -1819,7 +2781,8 @@ void orderDetailsBottomSheet(BuildContext context, HomeScreenController controll
                                           ),
                                           spaceW(width: 4),
                                           TextCustom(
-                                            title: "Payment is Not completed".tr,
+                                            title:
+                                                "Payment is Not completed".tr,
                                             fontSize: 14,
                                             fontWeight: FontWeight.w500,
                                           )
@@ -1839,9 +2802,11 @@ void orderDetailsBottomSheet(BuildContext context, HomeScreenController controll
                               () => OrderVerifyOtpView(),
                               arguments: {
                                 "orderModel": controller.orderModel.value,
-                                "driverUserModel": controller.driverUserModel.value,
+                                "driverUserModel":
+                                    controller.driverUserModel.value,
                                 "ownerModel": controller.ownerModel.value,
-                                "restaurantModel": controller.restaurantModel.value,
+                                "restaurantModel":
+                                    controller.restaurantModel.value,
                                 "customerModel": controller.customerModel.value,
                               },
                             );
@@ -1881,7 +2846,9 @@ class GSTDetailsPopup extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
-      backgroundColor: themeChange.isDarkTheme() ? AppThemeData.primaryBlack : AppThemeData.primaryWhite,
+      backgroundColor: themeChange.isDarkTheme()
+          ? AppThemeData.primaryBlack
+          : AppThemeData.primaryWhite,
       child: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1889,8 +2856,12 @@ class GSTDetailsPopup extends StatelessWidget {
             Container(
               padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               decoration: BoxDecoration(
-                color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey200,
-                borderRadius: BorderRadius.only(topLeft: Radius.circular(16), topRight: Radius.circular(16)),
+                color: themeChange.isDarkTheme()
+                    ? AppThemeData.grey900
+                    : AppThemeData.grey200,
+                borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(16),
+                    topRight: Radius.circular(16)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1904,7 +2875,9 @@ class GSTDetailsPopup extends StatelessWidget {
                     child: Icon(
                       Icons.close,
                       size: 22,
-                      color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.primaryWhite
+                          : AppThemeData.primaryBlack,
                     ),
                   )
                 ],
@@ -1915,22 +2888,33 @@ class GSTDetailsPopup extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (Constant.isDeliveryCharge == true && controller.deliveryTaxAmount.value > 0 && (controller.orderModel.value.deliveryTaxList ?? []).isNotEmpty)
+                  if (Constant.isDeliveryCharge == true &&
+                      controller.deliveryTaxAmount.value > 0 &&
+                      (controller.orderModel.value.deliveryTaxList ?? [])
+                          .isNotEmpty)
                     ListView.builder(
                       shrinkWrap: true,
                       physics: NeverScrollableScrollPhysics(),
-                      itemCount: controller.orderModel.value.deliveryTaxList!.length,
+                      itemCount:
+                          controller.orderModel.value.deliveryTaxList!.length,
                       itemBuilder: (context, index) {
-                        TaxModel tax = controller.orderModel.value.deliveryTaxList![index];
+                        TaxModel tax =
+                            controller.orderModel.value.deliveryTaxList![index];
                         double amount = Constant.calculateTax(
-                          amount: controller.orderModel.value.deliveryCharge.toString(),
+                          amount: controller.orderModel.value.deliveryCharge
+                              .toString(),
                           taxModel: tax,
                         );
                         return PriceRowView(
-                          title: "${tax.name} (${tax.isFix == true ? Constant.amountShow(amount: tax.value) : "${tax.value}%"} )",
+                          title:
+                              "${tax.name} (${tax.isFix == true ? Constant.amountShow(amount: tax.value) : "${tax.value}%"} )",
                           price: Constant.amountShow(amount: amount.toString()),
-                          priceColor: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
-                          titleColor: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                          priceColor: themeChange.isDarkTheme()
+                              ? AppThemeData.grey100
+                              : AppThemeData.grey900,
+                          titleColor: themeChange.isDarkTheme()
+                              ? AppThemeData.grey400
+                              : AppThemeData.grey600,
                         );
                       },
                     ),
@@ -1942,7 +2926,9 @@ class GSTDetailsPopup extends StatelessWidget {
                           dashWidth: 6,
                           dashSpacing: 4,
                           thickness: 1.5,
-                          color: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey300,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey700
+                              : AppThemeData.grey300,
                         )),
                   // Product tax rendering — same three-case handling as the
                   // restaurant side so the driver sees the product tax line
@@ -1956,17 +2942,29 @@ class GSTDetailsPopup extends StatelessWidget {
                         itemCount: taxList.length,
                         itemBuilder: (context, index) {
                           TaxModel tax = taxList[index];
-                          double discountValue = double.tryParse(coupon.toString()) ?? 0.0;
-                          double taxableAmount = controller.orderModel.value.subTotal.toDouble() - discountValue;
-                          double amount = Constant.calculateTax(amount: taxableAmount.toString(), taxModel: tax);
-                          final bool isProductTaxTotal = tax.id == 'product_tax_total' || (tax.name ?? '').toLowerCase() == 'product tax';
-                          final String title =
-                              isProductTaxTotal ? (tax.name ?? 'Product Tax'.tr) : "${tax.name} (${tax.isFix == true ? Constant.amountShow(amount: tax.value) : "${tax.value}%"} )";
+                          double discountValue =
+                              double.tryParse(coupon.toString()) ?? 0.0;
+                          double taxableAmount =
+                              controller.orderModel.value.subTotal.toDouble() -
+                                  discountValue;
+                          double amount = Constant.calculateTax(
+                              amount: taxableAmount.toString(), taxModel: tax);
+                          final bool isProductTaxTotal = tax.id ==
+                                  'product_tax_total' ||
+                              (tax.name ?? '').toLowerCase() == 'product tax';
+                          final String title = isProductTaxTotal
+                              ? (tax.name ?? 'Product Tax'.tr)
+                              : "${tax.name} (${tax.isFix == true ? Constant.amountShow(amount: tax.value) : "${tax.value}%"} )";
                           return PriceRowView(
                             title: title,
-                            price: Constant.amountShow(amount: amount.toString()),
-                            priceColor: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
-                            titleColor: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                            price:
+                                Constant.amountShow(amount: amount.toString()),
+                            priceColor: themeChange.isDarkTheme()
+                                ? AppThemeData.grey100
+                                : AppThemeData.grey900,
+                            titleColor: themeChange.isDarkTheme()
+                                ? AppThemeData.grey400
+                                : AppThemeData.grey600,
                           );
                         },
                       );
@@ -1979,40 +2977,60 @@ class GSTDetailsPopup extends StatelessWidget {
                       final base = item.totalAmount ?? 0.0;
                       for (final t in itemTaxes) {
                         if (t.active != true) continue;
-                        final rate = double.tryParse(t.value?.toString() ?? '0') ?? 0.0;
-                        productTaxTotal += t.isFix == true ? rate : (base * rate / 100);
+                        final rate =
+                            double.tryParse(t.value?.toString() ?? '0') ?? 0.0;
+                        productTaxTotal +=
+                            t.isFix == true ? rate : (base * rate / 100);
                       }
                     }
                     if (productTaxTotal <= 0) return const SizedBox.shrink();
                     return PriceRowView(
                       title: "Product Tax".tr,
-                      price: Constant.amountShow(amount: productTaxTotal.toStringAsFixed(2)),
-                      priceColor: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
-                      titleColor: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                      price: Constant.amountShow(
+                          amount: productTaxTotal.toStringAsFixed(2)),
+                      priceColor: themeChange.isDarkTheme()
+                          ? AppThemeData.grey100
+                          : AppThemeData.grey900,
+                      titleColor: themeChange.isDarkTheme()
+                          ? AppThemeData.grey400
+                          : AppThemeData.grey600,
                     );
                   }),
-                  if (controller.orderModel.value.platFormFee != null && controller.orderModel.value.platFormFee != '0.0' && controller.orderModel.value.platFormFee != '0')
+                  if (controller.orderModel.value.platFormFee != null &&
+                      controller.orderModel.value.platFormFee != '0.0' &&
+                      controller.orderModel.value.platFormFee != '0')
                     PriceRowView(
                       title: "Platform Fee".tr,
-                      price: Constant.amountShow(amount: controller.orderModel.value.platFormFee.toString()),
+                      price: Constant.amountShow(
+                          amount: controller.orderModel.value.platFormFee
+                              .toString()),
                       priceColor: AppThemeData.secondary300,
-                      titleColor: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                      titleColor: themeChange.isDarkTheme()
+                          ? AppThemeData.grey400
+                          : AppThemeData.grey600,
                     ).paddingOnly(top: 10),
-                  if (controller.orderModel.value.packagingFee != null && controller.orderModel.value.packagingFee != '0.0' && controller.orderModel.value.packagingFee != '0')
+                  if (controller.orderModel.value.packagingFee != null &&
+                      controller.orderModel.value.packagingFee != '0.0' &&
+                      controller.orderModel.value.packagingFee != '0')
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         PriceRowView(
                           title: "Restaurant Packaging Fee".tr,
                           price: Constant.amountShow(
-                            amount: controller.orderModel.value.packagingFee.toString(),
+                            amount: controller.orderModel.value.packagingFee
+                                .toString(),
                           ),
                           priceColor: AppThemeData.secondary300,
-                          titleColor: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                          titleColor: themeChange.isDarkTheme()
+                              ? AppThemeData.grey400
+                              : AppThemeData.grey600,
                         ),
                         SizedBox(height: 4),
                         TextCustom(
-                          title: "(Packaging may vary depending on the restaurant.)".tr,
+                          title:
+                              "(Packaging may vary depending on the restaurant.)"
+                                  .tr,
                           fontSize: 12,
                           maxLine: 2,
                           textAlign: TextAlign.start,
@@ -2023,22 +3041,31 @@ class GSTDetailsPopup extends StatelessWidget {
                   if (controller.orderModel.value.packagingFee != null &&
                       controller.orderModel.value.packagingFee != '0.0' &&
                       controller.orderModel.value.packagingFee != '0' &&
-                      (controller.orderModel.value.packagingTaxList ?? []).isNotEmpty)
+                      (controller.orderModel.value.packagingTaxList ?? [])
+                          .isNotEmpty)
                     ListView.builder(
                       shrinkWrap: true,
                       physics: NeverScrollableScrollPhysics(),
-                      itemCount: controller.orderModel.value.packagingTaxList!.length,
+                      itemCount:
+                          controller.orderModel.value.packagingTaxList!.length,
                       itemBuilder: (context, index) {
-                        TaxModel tax = controller.orderModel.value.packagingTaxList![index];
+                        TaxModel tax = controller
+                            .orderModel.value.packagingTaxList![index];
                         double amount = Constant.calculateTax(
-                          amount: controller.orderModel.value.packagingFee.toString(),
+                          amount: controller.orderModel.value.packagingFee
+                              .toString(),
                           taxModel: tax,
                         );
                         return PriceRowView(
-                          title: "${tax.name} (${tax.isFix == true ? Constant.amountShow(amount: tax.value) : "${tax.value}%"} )",
+                          title:
+                              "${tax.name} (${tax.isFix == true ? Constant.amountShow(amount: tax.value) : "${tax.value}%"} )",
                           price: Constant.amountShow(amount: amount.toString()),
-                          priceColor: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
-                          titleColor: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                          priceColor: themeChange.isDarkTheme()
+                              ? AppThemeData.grey100
+                              : AppThemeData.grey900,
+                          titleColor: themeChange.isDarkTheme()
+                              ? AppThemeData.grey400
+                              : AppThemeData.grey600,
                         );
                       },
                     ).paddingOnly(bottom: 10),

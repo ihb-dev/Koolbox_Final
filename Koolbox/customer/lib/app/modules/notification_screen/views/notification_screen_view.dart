@@ -129,7 +129,8 @@ class NotificationScreenView extends StatelessWidget {
                               title: "Clear All".tr,
                               fontSize: 16,
                               maxLine: 2,
-                              color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
+                              color: AppThemeData.accessibleBrandAccent(
+                                  isDarkTheme: themeChange.isDarkTheme()),
                               fontFamily: FontFamily.medium,
                               textAlign: TextAlign.end,
                               isUnderLine: true,

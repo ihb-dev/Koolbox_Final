@@ -7,14 +7,21 @@ class GlobalValueModel {
   String? restaurantRadius;
   DriverDeliveryChargeModel? deliveryCharge;
 
-  GlobalValueModel({this.distanceType, this.driverLocationUpdate, this.radius, this.restaurantRadius, this.deliveryCharge});
+  GlobalValueModel(
+      {this.distanceType,
+      this.driverLocationUpdate,
+      this.radius,
+      this.restaurantRadius,
+      this.deliveryCharge});
 
   GlobalValueModel.fromJson(Map<String, dynamic> json) {
     distanceType = json['distanceType'];
     driverLocationUpdate = json['driverLocationUpdate'];
     radius = json['radius'];
     restaurantRadius = json['restaurantRadius'];
-    deliveryCharge = json['deliveryCharge'] != null ? DriverDeliveryChargeModel.fromJson(json['deliveryCharge']) : DriverDeliveryChargeModel();
+    deliveryCharge = json['deliveryCharge'] != null
+        ? DriverDeliveryChargeModel.fromJson(json['deliveryCharge'])
+        : DriverDeliveryChargeModel();
   }
 
   Map<String, dynamic> toJson() {

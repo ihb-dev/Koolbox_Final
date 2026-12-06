@@ -28,7 +28,9 @@ class PickDropPointView extends StatelessWidget {
       width: Responsive.width(100, context),
       padding: const EdgeInsets.all(16),
       decoration: ShapeDecoration(
-        color: themeChange.isDarkTheme() ? AppThemeData.surface1000 : AppThemeData.surface50,
+        color: themeChange.isDarkTheme()
+            ? AppThemeData.surface1000
+            : AppThemeData.surface50,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
@@ -45,10 +47,14 @@ class PickDropPointView extends StatelessWidget {
           connectionDirection: ConnectionDirection.before,
           indicatorBuilder: (context, index) {
             return SvgPicture.asset(
-              index == 0 ? "assets/icons/ic_pick_up.svg" : "assets/icons/ic_drop_out.svg",
+              index == 0
+                  ? "assets/icons/ic_pick_up.svg"
+                  : "assets/icons/ic_drop_out.svg",
               height: 24,
               width: 24,
-              color: index == 0 ? AppThemeData.primary300 : AppThemeData.secondary300,
+              color: index == 0
+                  ? AppThemeData.primary300
+                  : AppThemeData.secondary300,
             );
           },
           connectorBuilder: (context, index, connectorType) {
@@ -75,7 +81,9 @@ class PickDropPointView extends StatelessWidget {
                         fontSize: 14,
                         fontFamily: FontFamily.light,
                         textAlign: TextAlign.start,
-                        color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey200
+                            : AppThemeData.grey800,
                       ),
                       TextCustom(
                         title: pickUpAddress,
@@ -83,7 +91,9 @@ class PickDropPointView extends StatelessWidget {
                         maxLine: 3,
                         textAlign: TextAlign.start,
                         fontFamily: FontFamily.medium,
-                        color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey100
+                            : AppThemeData.grey900,
                       ),
                     ],
                   ),
@@ -102,7 +112,9 @@ class PickDropPointView extends StatelessWidget {
                         fontSize: 14,
                         fontFamily: FontFamily.light,
                         textAlign: TextAlign.start,
-                        color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey200
+                            : AppThemeData.grey800,
                       ),
                       TextCustom(
                         title: dropOutAddress,
@@ -110,7 +122,9 @@ class PickDropPointView extends StatelessWidget {
                         maxLine: 3,
                         fontFamily: FontFamily.medium,
                         textAlign: TextAlign.start,
-                        color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey100
+                            : AppThemeData.grey900,
                       ),
                     ],
                   ),

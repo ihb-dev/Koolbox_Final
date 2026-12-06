@@ -42,7 +42,6 @@ class PaypalPaymentState extends State<PaypalPayment> {
 
   @override
   void initState() {
-
     getCheckoutURL();
     initController();
     super.initState();
@@ -62,7 +61,7 @@ class PaypalPaymentState extends State<PaypalPayment> {
         controller!.loadRequest(Uri.parse(checkoutUrl));
         controller!.clearCache();
       }
-    } catch (e,stack) {
+    } catch (e, stack) {
       developer.log(
         "Error in getCheckoutURL",
         error: e,
@@ -72,7 +71,7 @@ class PaypalPaymentState extends State<PaypalPayment> {
     }
   }
 
-  void initController(){
+  void initController() {
     controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(const Color(0x00000000))
@@ -86,7 +85,7 @@ class PaypalPaymentState extends State<PaypalPayment> {
           onPageFinished: (String url) {},
           onWebResourceError: (WebResourceError error) {},
           onNavigationRequest: (NavigationRequest request) {
-           Uri.parse(request.url);
+            Uri.parse(request.url);
             if (request.url.contains('https://example.com/return')) {
               final uri = Uri.parse(request.url);
               final payerID = uri.queryParameters['PayerID'];
@@ -96,7 +95,10 @@ class PaypalPaymentState extends State<PaypalPayment> {
                 setState(() {
                   isLoading = true;
                 });
-                services.authorizePayment(Uri.parse(executeUrl), payerID, accessToken).then((id) {
+                services
+                    .authorizePayment(
+                        Uri.parse(executeUrl), payerID, accessToken)
+                    .then((id) {
                   widget.onFinish({"orderId": orderId, "authorizeId": id});
                 });
               } else {
@@ -122,26 +124,34 @@ class PaypalPaymentState extends State<PaypalPayment> {
               "name": widget.title.toString(),
               "description": widget.description.toString(),
               "quantity": "1",
-              "unit_amount": {"currency_code": widget.currencyCode.toString(), "value": widget.price.toString()}
+              "unit_amount": {
+                "currency_code": widget.currencyCode.toString(),
+                "value": widget.price.toString()
+              }
             }
           ],
           "amount": {
             "currency_code": widget.currencyCode.toString(),
             "value": widget.price.toString(),
             "breakdown": {
-              "item_total": {"currency_code": widget.currencyCode.toString(), "value": widget.price.toString()}
+              "item_total": {
+                "currency_code": widget.currencyCode.toString(),
+                "value": widget.price.toString()
+              }
             }
           }
         }
       ],
-      "application_context": {"return_url": "https://example.com/return", "cancel_url": "https://example.com/cancel"}
+      "application_context": {
+        "return_url": "https://example.com/return",
+        "cancel_url": "https://example.com/cancel"
+      }
     };
     return temp;
   }
 
   @override
   Widget build(BuildContext context) {
-
     if (checkoutUrl.isNotEmpty) {
       return WillPopScope(
         onWillPop: () {
@@ -160,7 +170,7 @@ class PaypalPaymentState extends State<PaypalPayment> {
             elevation: 0.0,
           ),
           body: isLoading
-            ?  Center(child: Constant.loader())
+              ? Center(child: Constant.loader())
               : WebViewWidget(
                   controller: controller!,
                 ),
@@ -183,7 +193,7 @@ class PaypalPaymentState extends State<PaypalPayment> {
             backgroundColor: Colors.white,
             elevation: 0.0,
           ),
-          body:  Center(child:  Constant.loader()),
+          body: Center(child: Constant.loader()),
         ),
       );
     }
@@ -194,17 +204,18 @@ class PaypalPaymentState extends State<PaypalPayment> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const TextCustom(title:"Alert!"),
-          content: const TextCustom(title:"Would you like to cancel this payment?"),
+          title: const TextCustom(title: "Alert!"),
+          content:
+              const TextCustom(title: "Would you like to cancel this payment?"),
           actions: [
             TextButton(
-              child: const TextCustom(title:"Continue to Paypal"),
+              child: const TextCustom(title: "Continue to Paypal"),
               onPressed: () {
                 Navigator.of(context).pop();
               },
             ),
             TextButton(
-              child: const TextCustom(title:"Cancel Payment"),
+              child: const TextCustom(title: "Cancel Payment"),
               onPressed: () {
                 Navigator.of(context).pop();
                 Navigator.of(contextt).pop();

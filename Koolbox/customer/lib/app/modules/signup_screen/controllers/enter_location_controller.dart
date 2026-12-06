@@ -35,7 +35,8 @@ class EnterLocationController extends GetxController {
 
         final placeMark = placemarks.first;
 
-        final fullAddress = "${placeMark.name ?? ''}, ${placeMark.subLocality ?? ''}, "
+        final fullAddress =
+            "${placeMark.name ?? ''}, ${placeMark.subLocality ?? ''}, "
             "${placeMark.locality ?? ''}, ${placeMark.administrativeArea ?? ''}, "
             "${placeMark.postalCode ?? ''}, ${placeMark.country ?? ''}";
 
@@ -61,17 +62,21 @@ class EnterLocationController extends GetxController {
         if (await FireStoreUtils.isLogin()) {
           await saveAddress();
         } else {
-          await Preferences.setString(Preferences.selectedAddressKey, jsonEncode(addAddressModel.value.toJson()));
+          await Preferences.setString(Preferences.selectedAddressKey,
+              jsonEncode(addAddressModel.value.toJson()));
         }
 
         ShowToastDialog.closeLoader();
-        Get.offAll(const DashboardScreenView());
+        Get.offAll(() => DashboardScreenView());
       } catch (e, stackTrace) {
-        developer.log("❌ Error in getUserLocation", error: e, stackTrace: stackTrace);
+        developer.log("❌ Error in getUserLocation",
+            error: e, stackTrace: stackTrace);
 
         // Never substitute an unrelated location when GPS or geocoding fails.
         ShowToastDialog.closeLoader();
-        ShowToastDialog.showToast('Unable to determine your location. Please try again or enter it manually.'.tr);
+        ShowToastDialog.showToast(
+            'Unable to determine your location. Please try again or enter it manually.'
+                .tr);
       }
     });
   }
@@ -88,9 +93,11 @@ class EnterLocationController extends GetxController {
       ShowToastDialog.closeLoader();
 
       if (result == true) {
-        Constant.userModel = await FireStoreUtils.getUserProfile(FireStoreUtils.getCurrentUid()!);
+        Constant.userModel = await FireStoreUtils.getUserProfile(
+            FireStoreUtils.getCurrentUid()!);
       } else {
-        ShowToastDialog.showToast("Failed to save address. Please try again.".tr);
+        ShowToastDialog.showToast(
+            "Failed to save address. Please try again.".tr);
       }
     } catch (e, stackTrace) {
       developer.log("Error in saveAddress: $e", stackTrace: stackTrace);

@@ -118,7 +118,8 @@ class SignupScreenController extends GetxController {
     if (_profileSaveInProgress) return;
     if (referralCodeController.value.text.trim().isNotEmpty) {
       ShowToastDialog.showToast(
-        'Referral codes are temporarily unavailable. Please remove the code to continue.'.tr,
+        'Referral codes are temporarily unavailable. Please remove the code to continue.'
+            .tr,
       );
       return;
     }
@@ -131,7 +132,8 @@ class SignupScreenController extends GetxController {
       _ => null,
     };
     if (expectedProvider == null ||
-        !authUser.providerData.any((provider) => provider.providerId == expectedProvider)) {
+        !authUser.providerData
+            .any((provider) => provider.providerId == expectedProvider)) {
       ShowToastDialog.showToast(
           'Unable to save your profile. Sign in and try again.'.tr);
       return;
@@ -149,13 +151,15 @@ class SignupScreenController extends GetxController {
             .timeout(const Duration(seconds: 5));
         if (currentToken.isNotEmpty) fcmToken = currentToken;
       } catch (e) {
-        developer.log('Unable to read notification token during signup', error: e);
+        developer.log('Unable to read notification token during signup',
+            error: e);
       }
       final candidate = UserModel(
         id: authUid,
         firstName: firstName,
         lastName: lastName,
-        slug: Constant.fullNameString(firstName, lastName).toSlug(delimiter: "-"),
+        slug:
+            Constant.fullNameString(firstName, lastName).toSlug(delimiter: "-"),
         email: email,
         loginType: loginType,
         userType: Constant.user,
@@ -184,7 +188,7 @@ class SignupScreenController extends GetxController {
       }
       Constant.userModel = result.profile;
       if (result.profile.isActive != true) {
-        Get.offAll(const AccountDisabledScreen());
+        Get.offAll(() => AccountDisabledScreen());
         return;
       }
 
@@ -195,7 +199,7 @@ class SignupScreenController extends GetxController {
         } catch (e) {
           developer.log('Unable to restore selected address', error: e);
         }
-        Get.offAll(const DashboardScreenView());
+        Get.offAll(() => DashboardScreenView());
         return;
       }
 
@@ -207,9 +211,10 @@ class SignupScreenController extends GetxController {
           developer.log('Unable to send signup email', error: e);
         }
       }
-      Get.offAll(const AccountCreatedView());
+      Get.offAll(() => AccountCreatedView());
     } catch (e, stack) {
-      developer.log("Error saving customer profile", error: e, stackTrace: stack);
+      developer.log("Error saving customer profile",
+          error: e, stackTrace: stack);
       ShowToastDialog.showToast(
           'Unable to save your profile. Sign in and try again.'.tr);
     } finally {
@@ -225,7 +230,9 @@ class SignupScreenController extends GetxController {
     final email = emailController.value.text.trim();
     final password = passwordController.value.text;
     if (referralCodeController.value.text.trim().isNotEmpty) {
-      ShowToastDialog.showToast('Referral codes are temporarily unavailable. Please remove the code to continue.'.tr);
+      ShowToastDialog.showToast(
+          'Referral codes are temporarily unavailable. Please remove the code to continue.'
+              .tr);
       return;
     }
     _emailSignupInProgress = true;
@@ -236,8 +243,10 @@ class SignupScreenController extends GetxController {
       var user = auth.currentUser;
       if (user != null) {
         if (user.email?.toLowerCase() != email.toLowerCase() ||
-            !user.providerData.any((provider) => provider.providerId == 'password')) {
-          errorMessage = 'Please sign out of the current account before registering another account.';
+            !user.providerData
+                .any((provider) => provider.providerId == 'password')) {
+          errorMessage =
+              'Please sign out of the current account before registering another account.';
           return;
         }
         // A retry can only repair the currently authenticated password account;
@@ -256,14 +265,16 @@ class SignupScreenController extends GetxController {
         fcmToken = await NotificationService.getToken()
             .timeout(const Duration(seconds: 5));
       } catch (e) {
-        developer.log('Unable to read notification token during signup', error: e);
+        developer.log('Unable to read notification token during signup',
+            error: e);
       }
       final candidate = UserModel(
         id: uid,
         firstName: firstNameController.value.text.trim(),
         lastName: lastNameController.value.text.trim(),
-        slug: Constant.fullNameString(firstNameController.value.text,
-            lastNameController.value.text).toSlug(delimiter: '-'),
+        slug: Constant.fullNameString(
+                firstNameController.value.text, lastNameController.value.text)
+            .toSlug(delimiter: '-'),
         loginType: Constant.emailLoginType,
         email: user.email ?? email,
         fcmToken: fcmToken,
@@ -276,11 +287,15 @@ class SignupScreenController extends GetxController {
         rewardPoints: '0',
         userType: Constant.user,
       );
-      candidate.searchEmailKeywords = Constant.generateKeywords(candidate.email ?? '');
-      candidate.searchNameKeywords = Constant.generateKeywords(candidate.fullNameString());
-      final result = await ensureCustomerProfile(
-          FireStoreUtils.fireStore, uid, candidate).timeout(const Duration(seconds: 20));
-      if (auth.currentUser?.uid != uid) throw StateError('Authentication changed during signup.');
+      candidate.searchEmailKeywords =
+          Constant.generateKeywords(candidate.email ?? '');
+      candidate.searchNameKeywords =
+          Constant.generateKeywords(candidate.fullNameString());
+      final result =
+          await ensureCustomerProfile(FireStoreUtils.fireStore, uid, candidate)
+              .timeout(const Duration(seconds: 20));
+      if (auth.currentUser?.uid != uid)
+        throw StateError('Authentication changed during signup.');
       final profile = result.profile;
       Constant.userModel = profile;
       if (profile.isActive != true) {
@@ -295,12 +310,13 @@ class SignupScreenController extends GetxController {
           developer.log('Unable to send signup email', error: e);
         }
       }
-      Get.offAll(const AccountCreatedView());
+      Get.offAll(() => AccountCreatedView());
     } on FirebaseAuthException catch (e) {
       developer.log('Email signup authentication failed', error: e.code);
       switch (e.code) {
         case 'email-already-in-use':
-          errorMessage = 'This email is already in use. Please sign in to continue.';
+          errorMessage =
+              'This email is already in use. Please sign in to continue.';
           break;
         case 'invalid-email':
           errorMessage = 'The email address is not valid.';
@@ -313,10 +329,12 @@ class SignupScreenController extends GetxController {
           errorMessage = 'Invalid email or password. Please try again.';
           break;
         default:
-          errorMessage = 'Unable to sign up. Please check your connection and try again.';
+          errorMessage =
+              'Unable to sign up. Please check your connection and try again.';
       }
     } catch (e, stack) {
-      developer.log('Could not save customer profile', error: e, stackTrace: stack);
+      developer.log('Could not save customer profile',
+          error: e, stackTrace: stack);
       errorMessage = 'Unable to save your profile. Sign in and try again.';
     } finally {
       ShowToastDialog.closeLoader();

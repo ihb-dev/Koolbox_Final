@@ -42,5 +42,4 @@ class OrderVerifyOtpController extends GetxController {
       isLoading.value = false;
     }
   }
-
 }

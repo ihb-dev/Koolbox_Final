@@ -28,11 +28,15 @@ class EnterMobileNumberScreenView extends GetView<EnterMobileNumberController> {
     return GetBuilder(
       init: EnterMobileNumberController(),
       builder: (controller) {
-        controller.mobileNumberController.value.addListener(() => controller.checkFieldsFilled());
+        controller.mobileNumberController.value
+            .addListener(() => controller.checkFieldsFilled());
 
         return Scaffold(
-          backgroundColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
-          appBar: UiInterface.customAppBar(context, themeChange, "", backgroundColor: Colors.transparent),
+          backgroundColor: themeChange.isDarkTheme()
+              ? AppThemeData.grey1000
+              : AppThemeData.grey50,
+          appBar: UiInterface.customAppBar(context, themeChange, "",
+              backgroundColor: Colors.transparent),
           body: Form(
             key: controller.mobileNumberFormKey,
             child: SingleChildScrollView(
@@ -52,10 +56,12 @@ class EnterMobileNumberScreenView extends GetView<EnterMobileNumberController> {
                           buttonColor: AppThemeData.orange300,
                           buttonTextColor: AppThemeData.primaryWhite,
                           onTap: () {
-                            if (controller.mobileNumberController.value.text.isNotEmpty) {
+                            if (controller
+                                .mobileNumberController.value.text.isNotEmpty) {
                               controller.sendCode();
                             } else {
-                              ShowToastDialog.showToast("Please enter a valid number".tr);
+                              ShowToastDialog.showToast(
+                                  "Please enter a valid number".tr);
                             }
                           },
                           size: Size(358, ScreenSize.height(6, context)),
@@ -75,17 +81,24 @@ class EnterMobileNumberScreenView extends GetView<EnterMobileNumberController> {
                 RichText(
                   text: TextSpan(
                       text: "Already have an account? ".tr,
-                      style: TextStyle(fontSize: 16, color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800, fontFamily: FontFamily.regular),
+                      style: TextStyle(
+                          fontSize: 16,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey200
+                              : AppThemeData.grey800,
+                          fontFamily: FontFamily.regular),
                       children: [
                         TextSpan(
                           text: "Log in".tr,
                           style: TextStyle(
                             fontSize: 16,
-                            color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
+                            color: AppThemeData.accessibleBrandAccent(
+                                isDarkTheme: themeChange.isDarkTheme()),
                             fontFamily: FontFamily.medium,
                             decoration: TextDecoration.underline,
                           ),
-                          recognizer: TapGestureRecognizer()..onTap = () => Get.to(LoginScreenView()),
+                          recognizer: TapGestureRecognizer()
+                            ..onTap = () => Get.to(LoginScreenView()),
                         )
                       ]),
                 ),
@@ -110,7 +123,9 @@ class EnterMobileNumberScreenView extends GetView<EnterMobileNumberController> {
             fontSize: 28,
             maxLine: 2,
             textAlign: TextAlign.start,
-            color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+            color: themeChange.isDarkTheme()
+                ? AppThemeData.grey50
+                : AppThemeData.grey1000,
           ),
           TextCustom(
             title: "Provide your mobile number for order updates.".tr,
@@ -118,7 +133,9 @@ class EnterMobileNumberScreenView extends GetView<EnterMobileNumberController> {
             fontFamily: FontFamily.regular,
             textAlign: TextAlign.start,
             maxLine: 2,
-            color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+            color: themeChange.isDarkTheme()
+                ? AppThemeData.grey400
+                : AppThemeData.grey600,
           ),
         ],
       ),

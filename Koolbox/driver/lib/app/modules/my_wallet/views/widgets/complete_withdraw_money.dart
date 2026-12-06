@@ -26,14 +26,20 @@ class CompleteWithdrawView extends StatelessWidget {
             width: ScreenSize.width(100, context),
             decoration: BoxDecoration(
                 gradient: themeChange.isDarkTheme()
-                    ? const LinearGradient(colors: [
-                        Color(0xff04BF55),
-                        Color(0xff9AE9BD),
-                      ], begin: Alignment.topCenter, end: Alignment.bottomCenter)
-                    : const LinearGradient(colors: [
-                        Color(0xff04BF55),
-                        Color(0xff025024),
-                      ], begin: Alignment.topCenter, end: Alignment.bottomCenter)),
+                    ? const LinearGradient(
+                        colors: [
+                            Color(0xff04BF55),
+                            Color(0xff9AE9BD),
+                          ],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter)
+                    : const LinearGradient(
+                        colors: [
+                            Color(0xff04BF55),
+                            Color(0xff025024),
+                          ],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter)),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -51,7 +57,9 @@ class CompleteWithdrawView extends StatelessWidget {
                   child: TextCustom(
                     title: "Withdrawal Successful!".tr,
                     maxLine: 2,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey1000
+                        : AppThemeData.grey100,
                     fontSize: 28,
                     fontFamily: FontFamily.bold,
                   ),
@@ -59,9 +67,13 @@ class CompleteWithdrawView extends StatelessWidget {
                 Padding(
                   padding: paddingEdgeInsets(horizontal: 28, vertical: 0),
                   child: TextCustom(
-                    title: "Your withdrawal request has been processed successfully. The amount will be credited to your bank account shortly.".tr,
+                    title:
+                        "Your withdrawal request has been processed successfully. The amount will be credited to your bank account shortly."
+                            .tr,
                     maxLine: 4,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey1000
+                        : AppThemeData.grey100,
                     fontSize: 16,
                     fontFamily: FontFamily.regular,
                   ),
@@ -75,8 +87,12 @@ class CompleteWithdrawView extends StatelessWidget {
                         child: RoundShapeButton(
                             size: Size(0, ScreenSize.height(6, context)),
                             title: "Continue".tr,
-                            buttonColor: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack,
-                            buttonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100,
+                            buttonColor: themeChange.isDarkTheme()
+                                ? AppThemeData.primaryWhite
+                                : AppThemeData.primaryBlack,
+                            buttonTextColor: themeChange.isDarkTheme()
+                                ? AppThemeData.grey1000
+                                : AppThemeData.grey100,
                             onTap: () {
                               Get.offAll(() => MyWalletView());
                             }),

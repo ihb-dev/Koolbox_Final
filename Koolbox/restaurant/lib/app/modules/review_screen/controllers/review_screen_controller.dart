@@ -14,7 +14,8 @@ class ReviewScreenController extends GetxController {
   void onInit() {
     getReview();
     scrollController.addListener(() {
-      if (scrollController.position.pixels == scrollController.position.maxScrollExtent) {
+      if (scrollController.position.pixels ==
+          scrollController.position.maxScrollExtent) {
         reviewLoad();
       }
     });
@@ -30,7 +31,8 @@ class ReviewScreenController extends GetxController {
   Future<void> getReview() async {
     isLoading.value = true;
     try {
-      final value = await FireStoreUtils.getRestaurantReview(Constant.ownerModel!.vendorId.toString());
+      final value = await FireStoreUtils.getRestaurantReview(
+          Constant.ownerModel!.vendorId.toString());
       print("Review Data: ${value!.length}");
       reviewList.assignAll(value);
     } catch (e) {

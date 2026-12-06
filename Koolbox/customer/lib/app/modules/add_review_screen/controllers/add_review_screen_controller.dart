@@ -31,12 +31,14 @@ class AddReviewScreenController extends GetxController {
     if (argumentData != null) {
       bookingModel.value = argumentData["bookingModel"];
     }
-    final restaurant = await FireStoreUtils.getRestaurant(bookingModel.value.vendorId.toString());
+    final restaurant = await FireStoreUtils.getRestaurant(
+        bookingModel.value.vendorId.toString());
     if (restaurant != null) {
       restaurantModel.value = restaurant;
     }
 
-    final review = await FireStoreUtils.getRestaurantReview(bookingModel.value.id.toString());
+    final review = await FireStoreUtils.getRestaurantReview(
+        bookingModel.value.id.toString());
     if (review != null) {
       isAlreadyAddReview.value = true;
       reviewModel.value = review;
@@ -45,7 +47,8 @@ class AddReviewScreenController extends GetxController {
     }
 
     for (var item in bookingModel.value.items!) {
-      final product = await FireStoreUtils.getProductByID(item.productId.toString());
+      final product =
+          await FireStoreUtils.getProductByID(item.productId.toString());
 
       if (product != null) {
         productList.add(product);

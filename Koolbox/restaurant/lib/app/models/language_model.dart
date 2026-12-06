@@ -5,7 +5,8 @@ class LanguageModel {
   bool? active;
   bool? defaultLanguage;
 
-  LanguageModel({this.id, this.name, this.code, this.active,  this.defaultLanguage});
+  LanguageModel(
+      {this.id, this.name, this.code, this.active, this.defaultLanguage});
 
   @override
   String toString() {

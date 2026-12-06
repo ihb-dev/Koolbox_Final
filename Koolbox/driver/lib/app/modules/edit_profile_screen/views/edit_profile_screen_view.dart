@@ -39,7 +39,9 @@ class EditProfileScreenView extends StatelessWidget {
             decoration: BoxDecoration(
                 gradient: LinearGradient(
                     stops: const [0.1, 0.3],
-                    colors: themeChange.isDarkTheme() ? [const Color(0xff01190B), const Color(0xff1C1C22)] : [const Color(0xffE6FEF1), const Color(0xffFFFFFF)],
+                    colors: themeChange.isDarkTheme()
+                        ? [const Color(0xff01190B), const Color(0xff1C1C22)]
+                        : [const Color(0xffE6FEF1), const Color(0xffFFFFFF)],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter)),
             child: Scaffold(
@@ -57,14 +59,18 @@ class EditProfileScreenView extends StatelessWidget {
                     child: Container(
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey900
+                            : AppThemeData.grey100,
                       ),
                       child: Padding(
                         padding: const EdgeInsets.only(right: 3),
                         child: Icon(
                           Icons.arrow_back_ios_new,
                           size: 20,
-                          color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey100
+                              : AppThemeData.grey900,
                         ),
                       ),
                     ),
@@ -83,16 +89,22 @@ class EditProfileScreenView extends StatelessWidget {
                           title: "Edit Profile".tr,
                           fontSize: 28,
                           maxLine: 2,
-                          color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey100
+                              : AppThemeData.grey1000,
                           fontFamily: FontFamily.bold,
                           textAlign: TextAlign.start,
                         ),
                         spaceH(height: 2),
                         TextCustom(
-                          title: "Update your personal details and preferences here.".tr,
+                          title:
+                              "Update your personal details and preferences here."
+                                  .tr,
                           fontSize: 16,
                           maxLine: 2,
-                          color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey400
+                              : AppThemeData.grey600,
                           fontFamily: FontFamily.regular,
                           textAlign: TextAlign.start,
                         ),
@@ -106,22 +118,28 @@ class EditProfileScreenView extends StatelessWidget {
                                 Container(
                                   height: 116,
                                   width: 116,
-                                  decoration: BoxDecoration(shape: BoxShape.circle),
+                                  decoration:
+                                      BoxDecoration(shape: BoxShape.circle),
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(200),
                                     child: Obx(() {
                                       if (controller.isLoading.value) {
                                         return Constant.loader();
-                                      } else if (controller.profileImage.value.isNotEmpty && !Constant.hasValidUrl(controller.profileImage.value)) {
+                                      } else if (controller
+                                              .profileImage.value.isNotEmpty &&
+                                          !Constant.hasValidUrl(
+                                              controller.profileImage.value)) {
                                         return Image.file(
                                           File(controller.profileImage.value),
                                           height: 116,
                                           width: 116,
                                           fit: BoxFit.cover,
                                         );
-                                      } else if (Constant.hasValidUrl(controller.profileImage.value)) {
+                                      } else if (Constant.hasValidUrl(
+                                          controller.profileImage.value)) {
                                         return NetworkImageWidget(
-                                          imageUrl: controller.profileImage.value,
+                                          imageUrl:
+                                              controller.profileImage.value,
                                           height: 116,
                                           width: 116,
                                           borderRadius: 0,
@@ -141,10 +159,12 @@ class EditProfileScreenView extends StatelessWidget {
                                 ),
                                 GestureDetector(
                                   onTap: () {
-                                    buildBottomSheet(context, controller, themeChange);
+                                    buildBottomSheet(
+                                        context, controller, themeChange);
                                   },
                                   child: Container(
-                                    margin: EdgeInsets.only(right: 4, bottom: 4),
+                                    margin:
+                                        EdgeInsets.only(right: 4, bottom: 4),
                                     height: 32,
                                     width: 32,
                                     decoration: BoxDecoration(
@@ -166,14 +186,20 @@ class EditProfileScreenView extends StatelessWidget {
                         TextFieldWidget(
                           title: "First Name".tr,
                           hintText: "Enter First Name".tr,
-                          validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+                          validator: (value) =>
+                              value != null && value.isNotEmpty
+                                  ? null
+                                  : "This field required".tr,
                           controller: controller.firstNameController.value,
                           onPress: () {},
                         ),
                         TextFieldWidget(
                           title: "Last Name".tr,
                           hintText: "Enter Last Name".tr,
-                          validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+                          validator: (value) =>
+                              value != null && value.isNotEmpty
+                                  ? null
+                                  : "This field required".tr,
                           controller: controller.lastNameController.value,
                           onPress: () {},
                         ),
@@ -183,23 +209,34 @@ class EditProfileScreenView extends StatelessWidget {
                           validator: (value) => Constant.validateEmail(value),
                           controller: controller.emailController.value,
                           onPress: () {},
-                          readOnly: Constant.driverUserModel!.loginType == Constant.emailLoginType ||
-                                  Constant.driverUserModel!.loginType == Constant.googleLoginType ||
-                                  Constant.driverUserModel!.loginType == Constant.appleLoginType
+                          readOnly: Constant.driverUserModel!.loginType ==
+                                      Constant.emailLoginType ||
+                                  Constant.driverUserModel!.loginType ==
+                                      Constant.googleLoginType ||
+                                  Constant.driverUserModel!.loginType ==
+                                      Constant.appleLoginType
                               ? true
                               : false,
                         ),
                         MobileNumberTextField(
                           controller: controller.mobileNumberController.value,
-                          countryCode: Constant.driverUserModel!.countryCode.toString(),
+                          countryCode:
+                              Constant.driverUserModel!.countryCode.toString(),
                           onPress: () {},
                           onCountryCodeChanged: (code) {
                             controller.countryCode.value = code;
                             controller.mobileNumberController.value.clear();
                           },
                           title: "Mobile Number".tr,
-                          disableCountryPicker: Constant.driverUserModel!.loginType == Constant.phoneLoginType ? true : false,
-                          readOnly: Constant.driverUserModel!.loginType == Constant.phoneLoginType ? true : false,
+                          disableCountryPicker:
+                              Constant.driverUserModel!.loginType ==
+                                      Constant.phoneLoginType
+                                  ? true
+                                  : false,
+                          readOnly: Constant.driverUserModel!.loginType ==
+                                  Constant.phoneLoginType
+                              ? true
+                              : false,
                         ),
                       ],
                     ),
@@ -210,7 +247,9 @@ class EditProfileScreenView extends StatelessWidget {
                 padding: paddingEdgeInsets(vertical: 8),
                 child: RoundShapeButton(
                   title: "Save Details".tr,
-                  buttonColor: themeChange.isDarkTheme() ? AppThemeData.primary300 : AppThemeData.primary300,
+                  buttonColor: themeChange.isDarkTheme()
+                      ? AppThemeData.primary300
+                      : AppThemeData.primary300,
                   buttonTextColor: AppThemeData.grey50,
                   onTap: () {
                     if (controller.formKey.currentState!.validate()) {
@@ -226,10 +265,13 @@ class EditProfileScreenView extends StatelessWidget {
   }
 }
 
-Future buildBottomSheet(BuildContext context, EditProfileScreenController controller, DarkThemeProvider themeChange) {
+Future buildBottomSheet(BuildContext context,
+    EditProfileScreenController controller, DarkThemeProvider themeChange) {
   return showModalBottomSheet(
     context: context,
-    backgroundColor: themeChange.isDarkTheme() ? AppThemeData.primaryBlack : AppThemeData.primaryWhite,
+    backgroundColor: themeChange.isDarkTheme()
+        ? AppThemeData.primaryBlack
+        : AppThemeData.primaryWhite,
     builder: (context) {
       return StatefulBuilder(
         builder: (context, setState) {
@@ -256,7 +298,8 @@ Future buildBottomSheet(BuildContext context, EditProfileScreenController contro
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           IconButton(
-                              onPressed: () => controller.pickFile(source: ImageSource.camera),
+                              onPressed: () => controller.pickFile(
+                                  source: ImageSource.camera),
                               icon: Icon(
                                 Icons.camera_alt,
                                 size: 32,
@@ -279,7 +322,8 @@ Future buildBottomSheet(BuildContext context, EditProfileScreenController contro
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           IconButton(
-                              onPressed: () => controller.pickFile(source: ImageSource.gallery),
+                              onPressed: () => controller.pickFile(
+                                  source: ImageSource.gallery),
                               icon: Icon(
                                 Icons.photo,
                                 size: 32,

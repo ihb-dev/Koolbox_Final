@@ -27,7 +27,11 @@ class AccountCreatedView extends StatelessWidget {
             height: ScreenSize.height(100, context),
             width: ScreenSize.width(100, context),
             decoration: const BoxDecoration(
-                gradient: LinearGradient(colors: [Color(0xff3232AA), Color(0xff4A4AF2), Color(0xff3232AA)], begin: Alignment.topCenter, end: Alignment.bottomCenter)),
+                gradient: LinearGradient(colors: [
+              Color(0xff3232AA),
+              Color(0xff4A4AF2),
+              Color(0xff3232AA)
+            ], begin: Alignment.topCenter, end: Alignment.bottomCenter)),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -53,7 +57,9 @@ class AccountCreatedView extends StatelessWidget {
                 Padding(
                   padding: paddingEdgeInsets(horizontal: 50, vertical: 0),
                   child: TextCustom(
-                    title: "Congratulations! Your account has been successfully created. Start exploring now!".tr,
+                    title:
+                        "Congratulations! Your account has been successfully created. Start exploring now!"
+                            .tr,
                     maxLine: 3,
                     color: AppThemeData.secondary100,
                     fontSize: 16,

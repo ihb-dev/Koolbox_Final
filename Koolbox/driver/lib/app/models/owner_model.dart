@@ -101,7 +101,9 @@ class OwnerModel {
     subscriptionExpiryDate = json['subscriptionExpiryDate'];
     remainingOrders = json['remainingOrders'];
     remainingProducts = json['remainingProducts'];
-    subscriptionPlan = json['subscriptionPlan'] != null ? SubscriptionPlanModel.fromJson(json['subscriptionPlan']) : SubscriptionPlanModel();
+    subscriptionPlan = json['subscriptionPlan'] != null
+        ? SubscriptionPlanModel.fromJson(json['subscriptionPlan'])
+        : SubscriptionPlanModel();
   }
 
   Map<String, dynamic> toJson() {

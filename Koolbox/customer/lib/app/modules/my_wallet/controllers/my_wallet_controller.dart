@@ -52,7 +52,8 @@ class MyWalletController extends GetxController {
       walletTransactionList.clear();
       return;
     }
-    walletTransactionList.assignAll(await FireStoreUtils.getWalletTransaction());
+    walletTransactionList
+        .assignAll(await FireStoreUtils.getWalletTransaction());
   }
 
   Future<void> getProfileData() async {
@@ -73,7 +74,8 @@ class MyWalletController extends GetxController {
     isTransferring.value = true;
     ShowToastDialog.showLoader("Please wait..".tr);
     try {
-      final fingerprint = '$recipientId:${transferAmountController.text.trim()}';
+      final fingerprint =
+          '$recipientId:${transferAmountController.text.trim()}';
       if (_pendingTransferFingerprint != fingerprint) {
         _pendingTransferFingerprint = fingerprint;
         _pendingTransferIdempotencyKey = const Uuid().v4();
@@ -94,7 +96,8 @@ class MyWalletController extends GetxController {
       ShowToastDialog.showToast(error.message);
       return false;
     } catch (error, stackTrace) {
-      developer.log("Wallet transfer failed", error: error, stackTrace: stackTrace);
+      developer.log("Wallet transfer failed",
+          error: error, stackTrace: stackTrace);
       ShowToastDialog.showToast(
         "Transfer could not be completed. Check your balance and try again.".tr,
       );

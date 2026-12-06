@@ -22,7 +22,7 @@ class CompleteAddMoneyView extends StatelessWidget {
     final themeChange = Provider.of<DarkThemeProvider>(context);
     return WillPopScope(
       onWillPop: () async {
-        Get.offAll(const DashboardScreenView());
+        Get.offAll(() => DashboardScreenView());
         return false;
       },
       child: GetBuilder(
@@ -86,7 +86,7 @@ class CompleteAddMoneyView extends StatelessWidget {
                                   ? AppThemeData.grey1000
                                   : AppThemeData.grey100,
                               onTap: () {
-                                Get.offAll(const DashboardScreenView(),
+                                Get.offAll(() => DashboardScreenView(),
                                     arguments: {"initialIndex": 2});
                               }),
                         ),

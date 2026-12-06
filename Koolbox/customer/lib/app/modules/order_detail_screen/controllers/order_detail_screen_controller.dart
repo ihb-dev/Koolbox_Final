@@ -19,7 +19,8 @@ class OrderDetailScreenController extends GetxController {
   Rx<OrderModel> bookingModel = OrderModel().obs;
   Rx<ReviewModel> reviewModel = ReviewModel().obs;
   Rx<DriverUserModel> driverModel = DriverUserModel().obs;
-  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _orderSubscription;
+  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>?
+      _orderSubscription;
 
   @override
   void onInit() {
@@ -59,7 +60,8 @@ class OrderDetailScreenController extends GetxController {
         getDriver();
       }
     }, onError: (Object error, StackTrace stackTrace) {
-      developer.log("Order detail updates unavailable", error: error, stackTrace: stackTrace);
+      developer.log("Order detail updates unavailable",
+          error: error, stackTrace: stackTrace);
     });
   }
 
@@ -77,7 +79,8 @@ class OrderDetailScreenController extends GetxController {
         idempotencyKey: 'customer_confirm_receipt_$orderId',
       );
       bookingModel.value.customerReceiptConfirmed = true;
-      if (bookingModel.value.paymentState == 'paid' || bookingModel.value.paymentStatus == true) {
+      if (bookingModel.value.paymentState == 'paid' ||
+          bookingModel.value.paymentStatus == true) {
         bookingModel.value.customerStatus = 'completed';
         bookingModel.value.orderStatus = OrderStatus.orderComplete;
       }
@@ -86,17 +89,20 @@ class OrderDetailScreenController extends GetxController {
       ShowToastDialog.showToast("Receipt confirmed.".tr);
     } on FirebaseException catch (error) {
       ShowToastDialog.closeLoader();
-      ShowToastDialog.showToast(error.message ?? "Receipt could not be confirmed.".tr);
+      ShowToastDialog.showToast(
+          error.message ?? "Receipt could not be confirmed.".tr);
     } catch (error, stackTrace) {
       ShowToastDialog.closeLoader();
-      developer.log("Could not confirm order receipt", error: error, stackTrace: stackTrace);
+      developer.log("Could not confirm order receipt",
+          error: error, stackTrace: stackTrace);
       ShowToastDialog.showToast("Receipt could not be confirmed.".tr);
     }
   }
 
   Future<void> getReview() async {
     try {
-      final value = await FireStoreUtils.getRestaurantReview(bookingModel.value.id.toString());
+      final value = await FireStoreUtils.getRestaurantReview(
+          bookingModel.value.id.toString());
       if (value != null) {
         reviewModel.value = value;
       }
@@ -107,7 +113,8 @@ class OrderDetailScreenController extends GetxController {
 
   Future<void> getDriver() async {
     try {
-      final value = await FireStoreUtils.getDriverUserProfile(bookingModel.value.driverId.toString());
+      final value = await FireStoreUtils.getDriverUserProfile(
+          bookingModel.value.driverId.toString());
       if (value != null) {
         driverModel.value = value;
       }
@@ -135,20 +142,25 @@ class OrderDetailScreenController extends GetxController {
         final base = item.totalAmount ?? 0.0;
         for (final t in taxes) {
           final rate = double.tryParse(t.value ?? '0') ?? 0.0;
-          restaurantTaxAmount.value += t.isFix == true ? rate : (base * rate / 100);
+          restaurantTaxAmount.value +=
+              t.isFix == true ? rate : (base * rate / 100);
         }
       }
     } else {
       for (var element in (bookingModel.value.taxList ?? [])) {
         restaurantTaxAmount.value += Constant.calculateTax(
-          amount: ((double.parse(bookingModel.value.subTotal ?? '0.0')) - double.parse((bookingModel.value.discount ?? '0.0').toString())).toString(),
+          amount: ((double.parse(bookingModel.value.subTotal ?? '0.0')) -
+                  double.parse(
+                      (bookingModel.value.discount ?? '0.0').toString()))
+              .toString(),
           taxModel: element,
         );
       }
     }
 
     // 🔴 FIX: deliveryCharge proper parse
-    double deliveryCharge = double.tryParse(bookingModel.value.deliveryCharge ?? "0") ?? 0;
+    double deliveryCharge =
+        double.tryParse(bookingModel.value.deliveryCharge ?? "0") ?? 0;
     // DELIVERY TAX
     if (Constant.isDeliveryCharge == true && deliveryCharge > 0) {
       for (var element in (bookingModel.value.deliveryTaxList ?? [])) {
@@ -172,7 +184,9 @@ class OrderDetailScreenController extends GetxController {
     log("Packaging Tax: ${packagingTaxAmount.value}");
     log("Delivery Tax: ${deliveryTaxAmount.value}");
 
-    return restaurantTaxAmount.value + packagingTaxAmount.value + deliveryTaxAmount.value;
+    return restaurantTaxAmount.value +
+        packagingTaxAmount.value +
+        deliveryTaxAmount.value;
   }
 
   @override

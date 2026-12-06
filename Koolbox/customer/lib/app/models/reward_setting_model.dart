@@ -32,7 +32,9 @@ class RewardSettingModel {
   }
 
   int get pointsPerOrderInt => int.tryParse(pointsPerOrder ?? '0') ?? 0;
-  double get conversionRateDouble => double.tryParse(conversionRate ?? '0') ?? 0.0;
+  double get conversionRateDouble =>
+      double.tryParse(conversionRate ?? '0') ?? 0.0;
   int get minRedemptionInt => int.tryParse(minRedemptionPoints ?? '0') ?? 0;
-  double get minOrderAmountDouble => double.tryParse(minOrderAmount ?? '0') ?? 0.0;
+  double get minOrderAmountDouble =>
+      double.tryParse(minOrderAmount ?? '0') ?? 0.0;
 }

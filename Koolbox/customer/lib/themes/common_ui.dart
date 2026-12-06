@@ -46,14 +46,19 @@ class UiInterface {
                 child: Container(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey900
+                        : AppThemeData.grey100,
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.only(left: 6, right: 10, bottom: 6, top: 6),
+                    padding: const EdgeInsets.only(
+                        left: 6, right: 10, bottom: 6, top: 6),
                     child: Icon(
                       Icons.arrow_back_ios_rounded,
                       size: 20,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey100
+                          : AppThemeData.grey900,
                     ),
                   ),
                 ),
@@ -62,9 +67,17 @@ class UiInterface {
           : SizedBox(),
       title: Padding(
         padding: const EdgeInsets.only(left: 8.0),
-        child: TextCustom(color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900, fontFamily: FontFamily.bold, fontSize: 18, title: title.tr),
+        child: TextCustom(
+            color: themeChange.isDarkTheme()
+                ? AppThemeData.grey100
+                : AppThemeData.grey900,
+            fontFamily: FontFamily.bold,
+            fontSize: 18,
+            title: title.tr),
       ),
-      backgroundColor: themeChange.isDarkTheme() ? backgroundColor ?? AppThemeData.primaryBlack : backgroundColor ?? AppThemeData.primaryWhite,
+      backgroundColor: themeChange.isDarkTheme()
+          ? backgroundColor ?? AppThemeData.primaryBlack
+          : backgroundColor ?? AppThemeData.primaryWhite,
       automaticallyImplyLeading: false,
       elevation: 0,
       centerTitle: false,
@@ -74,7 +87,8 @@ class UiInterface {
     );
   }
 
-  static Widget buildCartButton(BuildContext context, DarkThemeProvider themeChange, dynamic controller) {
+  static Widget buildCartButton(
+      BuildContext context, DarkThemeProvider themeChange, dynamic controller) {
     return GestureDetector(
       onTap: () {
         Get.to(const MyCartView());
@@ -83,7 +97,9 @@ class UiInterface {
         height: 36,
         width: 36,
         decoration: BoxDecoration(
-          color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+          color: themeChange.isDarkTheme()
+              ? AppThemeData.grey900
+              : AppThemeData.grey100,
           shape: BoxShape.circle,
         ),
         child: Padding(
@@ -98,16 +114,22 @@ class UiInterface {
                     title: controller.getCartItemCount().toString(),
                     fontSize: 12,
                     fontFamily: FontFamily.regular,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey1000
+                        : AppThemeData.grey50,
                   ),
                   child: SvgPicture.asset(
                     "assets/icons/ic_cart.svg",
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey200
+                        : AppThemeData.grey800,
                   ),
                 )
               : SvgPicture.asset(
                   "assets/icons/ic_cart.svg",
-                  color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                  color: themeChange.isDarkTheme()
+                      ? AppThemeData.grey200
+                      : AppThemeData.grey800,
                 )),
         ),
       ),

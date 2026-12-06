@@ -58,8 +58,10 @@ class CartDatabaseHelper {
   Future<void> insertCartItem(CartModel cartModel) async {
     final db = await database;
 
-    String addOnsJson = cartModel.addOns != null ? jsonEncode(cartModel.addOns) : '[]';
-    String variationJson = cartModel.variation != null ? jsonEncode(cartModel.variation) : 'null';
+    String addOnsJson =
+        cartModel.addOns != null ? jsonEncode(cartModel.addOns) : '[]';
+    String variationJson =
+        cartModel.variation != null ? jsonEncode(cartModel.variation) : 'null';
     // Serialize taxes as a JSON array so the list survives a SQLite round-trip.
     String? taxesJson = cartModel.taxes != null
         ? jsonEncode(cartModel.taxes!.map((t) => t.toJson()).toList())
@@ -84,7 +86,8 @@ class CartDatabaseHelper {
 
   Future<List<CartModel>> getAllCartItems(String customerId) async {
     final db = await database;
-    final List<Map<String, dynamic>> maps = await db.query('my_cart', where: 'customerId = ?', whereArgs: [customerId]);
+    final List<Map<String, dynamic>> maps = await db
+        .query('my_cart', where: 'customerId = ?', whereArgs: [customerId]);
     return List.generate(maps.length, (i) {
       return CartModel.fromJson(maps[i]);
     });
@@ -96,11 +99,15 @@ class CartDatabaseHelper {
   }) async {
     final db = await database;
 
-    String oldAddonsJson = oldCart.addOns != null ? jsonEncode(oldCart.addOns) : '[]';
-    String oldVariationJson = oldCart.variation != null ? jsonEncode(oldCart.variation) : 'null';
+    String oldAddonsJson =
+        oldCart.addOns != null ? jsonEncode(oldCart.addOns) : '[]';
+    String oldVariationJson =
+        oldCart.variation != null ? jsonEncode(oldCart.variation) : 'null';
 
-    String newAddonsJson = newCart.addOns != null ? jsonEncode(newCart.addOns) : '[]';
-    String newVariationJson = newCart.variation != null ? jsonEncode(newCart.variation) : 'null';
+    String newAddonsJson =
+        newCart.addOns != null ? jsonEncode(newCart.addOns) : '[]';
+    String newVariationJson =
+        newCart.variation != null ? jsonEncode(newCart.variation) : 'null';
 
     String? newTaxesJson = newCart.taxes != null
         ? jsonEncode(newCart.taxes!.map((t) => t.toJson()).toList())
@@ -130,7 +137,8 @@ class CartDatabaseHelper {
     return await db.delete('my_cart', where: 'id = ?', whereArgs: [id]);
   }
 
-  Future<void> deleteCartItemByProductId(String productId, String variationJson, String addOnsJson) async {
+  Future<void> deleteCartItemByProductId(
+      String productId, String variationJson, String addOnsJson) async {
     final db = await database;
     await db.delete(
       'my_cart',
@@ -139,7 +147,8 @@ class CartDatabaseHelper {
     );
   }
 
-  Future<bool> isItemInCart(String productId, String? variationJson, String addOnsJson) async {
+  Future<bool> isItemInCart(
+      String productId, String? variationJson, String addOnsJson) async {
     final db = await database;
 
     var result = await db.query(
@@ -153,7 +162,8 @@ class CartDatabaseHelper {
 
   Future<bool> isSameRestaurant(String vendorId) async {
     final db = await database;
-    List<Map<String, dynamic>> cartItems = await db.rawQuery('SELECT vendorId FROM my_cart');
+    List<Map<String, dynamic>> cartItems =
+        await db.rawQuery('SELECT vendorId FROM my_cart');
 
     if (cartItems.isEmpty) {
       return true;

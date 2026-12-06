@@ -30,12 +30,18 @@ class SignupScreenView extends GetView<SignupScreenController> {
     return GetBuilder(
       init: SignupScreenController(),
       builder: (controller) {
-        controller.firstNameController.value.addListener(() => controller.checkFieldsFilled());
-        controller.lastNameController.value.addListener(() => controller.checkFieldsFilled());
-        controller.mobileNumberController.value.addListener(() => controller.checkFieldsFilled());
-        controller.emailController.value.addListener(() => controller.checkFieldsFilled());
-        controller.passwordController.value.addListener(() => controller.checkFieldsFilled());
-        controller.confirmPasswordController.value.addListener(() => controller.checkFieldsFilled());
+        controller.firstNameController.value
+            .addListener(() => controller.checkFieldsFilled());
+        controller.lastNameController.value
+            .addListener(() => controller.checkFieldsFilled());
+        controller.mobileNumberController.value
+            .addListener(() => controller.checkFieldsFilled());
+        controller.emailController.value
+            .addListener(() => controller.checkFieldsFilled());
+        controller.passwordController.value
+            .addListener(() => controller.checkFieldsFilled());
+        controller.confirmPasswordController.value
+            .addListener(() => controller.checkFieldsFilled());
 
         return Scaffold(
           appBar: AppBar(
@@ -54,79 +60,102 @@ class SignupScreenView extends GetView<SignupScreenController> {
                 child: Container(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey900
+                        : AppThemeData.grey100,
                   ),
                   child: Icon(
                     Icons.arrow_back_ios_sharp,
                     size: 20,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey100
+                        : AppThemeData.grey900,
                   ),
                 ),
               ),
             ),
           ),
-          backgroundColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+          backgroundColor: themeChange.isDarkTheme()
+              ? AppThemeData.grey1000
+              : AppThemeData.grey50,
           body: SingleChildScrollView(
               child: Stack(
-                children: [
-                  Padding(
-                    padding: paddingEdgeInsets(),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        buildTopWidget(context),
-                        buildEmailPasswordWidget(context),
-                        spaceH(height: 34),
-                        Obx(
-                              () =>
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: RoundShapeButton(
-                                      title: "Save and Continue".tr,
-                                      buttonColor: controller.isFirstButtonEnabled.value
-                                          ? AppThemeData.primary300
-                                          : themeChange.isDarkTheme()
-                                          ? AppThemeData.grey800
-                                          : AppThemeData.grey200,
-                                      buttonTextColor: controller.isFirstButtonEnabled.value ? AppThemeData.primaryWhite : AppThemeData.grey500,
-                                      onTap: () async {
-                                        if (controller.firstNameController.value.text.isEmpty ||
-                                            controller.lastNameController.value.text.isEmpty ||
-                                            controller.mobileNumberController.value.text.isEmpty ||
-                                            controller.emailController.value.text.isEmpty ||
-                                            (controller.loginType.value == Constant.emailLoginType && controller.passwordController.value.text.isEmpty)) {
-                                          ShowToastDialog.toast("Please fill in all required fields.".tr);
-                                          return;
-                                        }
+            children: [
+              Padding(
+                padding: paddingEdgeInsets(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    buildTopWidget(context),
+                    buildEmailPasswordWidget(context),
+                    spaceH(height: 34),
+                    Obx(
+                      () => Row(
+                        children: [
+                          Expanded(
+                            child: RoundShapeButton(
+                              title: "Save and Continue".tr,
+                              buttonColor: controller.isFirstButtonEnabled.value
+                                  ? AppThemeData.primary300
+                                  : themeChange.isDarkTheme()
+                                      ? AppThemeData.grey800
+                                      : AppThemeData.grey200,
+                              buttonTextColor:
+                                  controller.isFirstButtonEnabled.value
+                                      ? AppThemeData.primaryWhite
+                                      : AppThemeData.grey500,
+                              onTap: () async {
+                                if (controller.firstNameController.value.text
+                                        .isEmpty ||
+                                    controller.lastNameController.value.text
+                                        .isEmpty ||
+                                    controller.mobileNumberController.value.text
+                                        .isEmpty ||
+                                    controller
+                                        .emailController.value.text.isEmpty ||
+                                    (controller.loginType.value ==
+                                            Constant.emailLoginType &&
+                                        controller.passwordController.value.text
+                                            .isEmpty)) {
+                                  ShowToastDialog.toast(
+                                      "Please fill in all required fields.".tr);
+                                  return;
+                                }
 
-                                        // Password check
-                                        if (controller.loginType.value == Constant.emailLoginType) {
-                                          if (controller.passwordController.value.text != controller.confirmPasswordController.value.text) {
-                                            ShowToastDialog.toast("Passwords do not match. Please Enter Same Password.".tr);
-                                            return;
-                                          }
-                                        }
+                                // Password check
+                                if (controller.loginType.value ==
+                                    Constant.emailLoginType) {
+                                  if (controller
+                                          .passwordController.value.text !=
+                                      controller.confirmPasswordController.value
+                                          .text) {
+                                    ShowToastDialog.toast(
+                                        "Passwords do not match. Please Enter Same Password."
+                                            .tr);
+                                    return;
+                                  }
+                                }
 
-                                        // Proceed to signup
-                                        if (controller.loginType.value == Constant.emailLoginType) {
-                                          await controller.signUp();
-                                        } else {
-                                          controller.saveData();
-                                        }
-                                      },
-                                      size: Size(358, ScreenSize.height(6, context)),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                        ),
-                        spaceH(height: 20),
-                      ],
+                                // Proceed to signup
+                                if (controller.loginType.value ==
+                                    Constant.emailLoginType) {
+                                  await controller.signUp();
+                                } else {
+                                  controller.saveData();
+                                }
+                              },
+                              size: Size(358, ScreenSize.height(6, context)),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              )),
+                    spaceH(height: 20),
+                  ],
+                ),
+              ),
+            ],
+          )),
           bottomNavigationBar: Padding(
             padding: const EdgeInsets.all(8.0),
             child: Row(
@@ -135,11 +164,20 @@ class SignupScreenView extends GetView<SignupScreenController> {
                 RichText(
                   text: TextSpan(
                       text: "Already have an account? ".tr,
-                      style: TextStyle(fontSize: 16, color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800, fontFamily: FontFamily.regular),
+                      style: TextStyle(
+                          fontSize: 16,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey200
+                              : AppThemeData.grey800,
+                          fontFamily: FontFamily.regular),
                       children: [
                         TextSpan(
                           text: "Log in".tr,
-                          style: TextStyle(fontSize: 16, color: AppThemeData.primary300, fontFamily: FontFamily.medium, decoration: TextDecoration.underline),
+                          style: TextStyle(
+                              fontSize: 16,
+                              color: AppThemeData.primary300,
+                              fontFamily: FontFamily.medium,
+                              decoration: TextDecoration.underline),
                           recognizer: TapGestureRecognizer()
                             ..onTap = () => Get.to(() => LoginScreenView()),
                         )
@@ -165,16 +203,20 @@ class SignupScreenView extends GetView<SignupScreenController> {
               title: "Enter Basic Details".tr,
               fontFamily: FontFamily.bold,
               fontSize: 24,
-              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey900,
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.grey50
+                  : AppThemeData.grey900,
             ),
             TextCustom(
-                title: "Please enter your basic details to set up your profile.".tr,
+                title: "Please enter your basic details to set up your profile."
+                    .tr,
                 fontSize: 14,
                 fontFamily: FontFamily.regular,
-                color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey900,
+                color: themeChange.isDarkTheme()
+                    ? AppThemeData.grey50
+                    : AppThemeData.grey900,
                 textAlign: TextAlign.start,
-                maxLine: 2
-            ),
+                maxLine: 2),
             spaceH(height: 24)
           ],
         ),
@@ -197,14 +239,18 @@ class SignupScreenView extends GetView<SignupScreenController> {
           TextFieldWidget(
             title: "First Name".tr,
             hintText: "Enter First Name".tr,
-            validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+            validator: (value) => value != null && value.isNotEmpty
+                ? null
+                : "This field required".tr,
             controller: controller.firstNameController.value,
             onPress: () {},
           ),
           TextFieldWidget(
             title: "Last Name".tr,
             hintText: "Enter Last Name".tr,
-            validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+            validator: (value) => value != null && value.isNotEmpty
+                ? null
+                : "This field required".tr,
             controller: controller.lastNameController.value,
             onPress: () {},
           ),
@@ -217,26 +263,28 @@ class SignupScreenView extends GetView<SignupScreenController> {
               controller.mobileNumberController.value.clear();
             },
             title: "Mobile Number".tr,
-            readOnly: controller.ownerModel.value.loginType == Constant.phoneLoginType,
+            readOnly: controller.ownerModel.value.loginType ==
+                Constant.phoneLoginType,
           ),
           Obx(
-                () =>
-                Column(
-                  children: [
-                    TextFieldWidget(
-                      title: "Email".tr,
-                      hintText: "Enter Email".tr,
-                      validator: (value) => Constant.validateEmail(value),
-                      controller: controller.emailController.value,
-                      onPress: () {},
-                      readOnly: (controller.ownerModel.value.loginType == Constant.googleLoginType || controller.ownerModel.value.loginType == Constant.appleLoginType),
-                    ),
-                  ],
+            () => Column(
+              children: [
+                TextFieldWidget(
+                  title: "Email".tr,
+                  hintText: "Enter Email".tr,
+                  validator: (value) => Constant.validateEmail(value),
+                  controller: controller.emailController.value,
+                  onPress: () {},
+                  readOnly: (controller.ownerModel.value.loginType ==
+                          Constant.googleLoginType ||
+                      controller.ownerModel.value.loginType ==
+                          Constant.appleLoginType),
                 ),
+              ],
+            ),
           ),
           if (controller.loginType.value == Constant.emailLoginType)
-            Obx(() =>
-                Column(
+            Obx(() => Column(
                   children: [
                     TextFieldWidget(
                       title: "Password".tr,
@@ -246,34 +294,45 @@ class SignupScreenView extends GetView<SignupScreenController> {
                       obscureText: controller.isPasswordVisible.value,
                       suffix: GestureDetector(
                         onTap: () {
-                          controller.isPasswordVisible.value = !controller.isPasswordVisible.value;
+                          controller.isPasswordVisible.value =
+                              !controller.isPasswordVisible.value;
                         },
                         child: Padding(
                           padding: const EdgeInsets.all(6.0),
                           child: SvgPicture.asset(
-                            controller.isPasswordVisible.value ? "assets/icons/ic_hide_password.svg" : "assets/icons/ic_show_password.svg",
-                            color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                            controller.isPasswordVisible.value
+                                ? "assets/icons/ic_hide_password.svg"
+                                : "assets/icons/ic_show_password.svg",
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey200
+                                : AppThemeData.grey800,
                           ),
                         ),
                       ),
                       onPress: () {},
                     ),
-                    Obx(() =>
-                        TextFieldWidget(
+                    Obx(() => TextFieldWidget(
                           title: "Confirm Password".tr,
                           hintText: "Enter Confirm Password".tr,
-                          validator: (value) => Constant.validatePassword(value),
-                          controller: controller.confirmPasswordController.value,
+                          validator: (value) =>
+                              Constant.validatePassword(value),
+                          controller:
+                              controller.confirmPasswordController.value,
                           obscureText: controller.isPasswordVisible.value,
                           suffix: GestureDetector(
                             onTap: () {
-                              controller.isPasswordVisible.value = !controller.isPasswordVisible.value;
+                              controller.isPasswordVisible.value =
+                                  !controller.isPasswordVisible.value;
                             },
                             child: Padding(
                               padding: const EdgeInsets.all(6.0),
                               child: SvgPicture.asset(
-                                controller.isPasswordVisible.value ? "assets/icons/ic_hide_password.svg" : "assets/icons/ic_show_password.svg",
-                                color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                                controller.isPasswordVisible.value
+                                    ? "assets/icons/ic_hide_password.svg"
+                                    : "assets/icons/ic_show_password.svg",
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey200
+                                    : AppThemeData.grey800,
                               ),
                             ),
                           ),

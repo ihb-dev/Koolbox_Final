@@ -33,12 +33,15 @@ class YourSubscriptionView extends GetView<YourSubscriptionController> {
           decoration: BoxDecoration(
               gradient: LinearGradient(
                   stops: const [0.1, 0.3],
-                  colors: themeChange.isDarkTheme() ? [const Color(0xff180202), const Color(0xff1C1C22)] : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
+                  colors: themeChange.isDarkTheme()
+                      ? [const Color(0xff180202), const Color(0xff1C1C22)]
+                      : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter)),
           child: Scaffold(
             backgroundColor: Colors.transparent,
-            appBar: UiInterface.customAppBar(context, themeChange, "", backgroundColor: Colors.transparent),
+            appBar: UiInterface.customAppBar(context, themeChange, "",
+                backgroundColor: Colors.transparent),
             body: Padding(
               padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: Column(
@@ -48,16 +51,22 @@ class YourSubscriptionView extends GetView<YourSubscriptionController> {
                     title: "Your Subscription".tr,
                     fontSize: 28,
                     maxLine: 2,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey100
+                        : AppThemeData.grey1000,
                     fontFamily: FontFamily.bold,
                     textAlign: TextAlign.start,
                   ),
                   spaceH(height: 2),
                   TextCustom(
-                    title: "View your current subscription plan, included features, and expiration details.".tr,
+                    title:
+                        "View your current subscription plan, included features, and expiration details."
+                            .tr,
                     fontSize: 16,
                     maxLine: 3,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey400
+                        : AppThemeData.grey600,
                     fontFamily: FontFamily.regular,
                     textAlign: TextAlign.start,
                   ),
@@ -69,55 +78,103 @@ class YourSubscriptionView extends GetView<YourSubscriptionController> {
                           : controller.subscriptionHistory.isEmpty
                               ? Padding(
                                   padding: const EdgeInsets.only(top: 150),
-                                  child: NoDataView(themeChange: themeChange, title: "No Purchased Subscription Available".tr),
+                                  child: NoDataView(
+                                      themeChange: themeChange,
+                                      title:
+                                          "No Purchased Subscription Available"
+                                              .tr),
                                 )
                               : ListView.builder(
                                   shrinkWrap: true,
                                   physics: NeverScrollableScrollPhysics(),
-                                  itemCount: controller.subscriptionHistory.length,
+                                  itemCount:
+                                      controller.subscriptionHistory.length,
                                   itemBuilder: (context, index) {
-                                    SubscriptionHistoryModel subscriptionHistory = controller.subscriptionHistory[index];
+                                    SubscriptionHistoryModel
+                                        subscriptionHistory =
+                                        controller.subscriptionHistory[index];
                                     return Container(
                                       margin: EdgeInsets.only(bottom: 16),
                                       padding: EdgeInsets.all(12),
-                                      decoration:
-                                          BoxDecoration(color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100, borderRadius: BorderRadius.circular(12)),
+                                      decoration: BoxDecoration(
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey1000
+                                              : AppThemeData.grey100,
+                                          borderRadius:
+                                              BorderRadius.circular(12)),
                                       child: Column(
                                         children: [
                                           Row(
                                             children: [
                                               NetworkImageWidget(
-                                                imageUrl: subscriptionHistory.subscriptionPlan!.image.toString(),
+                                                imageUrl: subscriptionHistory
+                                                    .subscriptionPlan!.image
+                                                    .toString(),
                                                 height: 32,
                                                 width: 32,
                                                 borderRadius: 50,
                                               ),
                                               spaceW(width: 10),
                                               TextCustom(
-                                                title: subscriptionHistory.subscriptionPlan!.title.toString(),
+                                                title: subscriptionHistory
+                                                    .subscriptionPlan!.title
+                                                    .toString(),
                                                 fontSize: 18,
                                                 fontFamily: FontFamily.medium,
-                                                color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey50
+                                                    : AppThemeData.grey1000,
                                               ),
                                               Spacer(),
                                               Container(
-                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                padding: EdgeInsets.symmetric(
+                                                    horizontal: 8, vertical: 4),
                                                 decoration: BoxDecoration(
-                                                    color: (subscriptionHistory.expireDate == null || subscriptionHistory.expireDate!.toDate().isAfter(DateTime.now()))
-                                                        ? themeChange.isDarkTheme()
-                                                            ? AppThemeData.success500
-                                                            : AppThemeData.success50
-                                                        : themeChange.isDarkTheme()
-                                                            ? AppThemeData.danger500
-                                                            : AppThemeData.danger50,
-                                                    borderRadius: BorderRadius.circular(8)),
+                                                    color: (subscriptionHistory
+                                                                    .expireDate ==
+                                                                null ||
+                                                            subscriptionHistory
+                                                                .expireDate!
+                                                                .toDate()
+                                                                .isAfter(
+                                                                    DateTime
+                                                                        .now()))
+                                                        ? themeChange
+                                                                .isDarkTheme()
+                                                            ? AppThemeData
+                                                                .success500
+                                                            : AppThemeData
+                                                                .success50
+                                                        : themeChange
+                                                                .isDarkTheme()
+                                                            ? AppThemeData
+                                                                .danger500
+                                                            : AppThemeData
+                                                                .danger50,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            8)),
                                                 child: TextCustom(
-                                                  title: (subscriptionHistory.expireDate == null || subscriptionHistory.expireDate!.toDate().isAfter(DateTime.now()))
+                                                  title: (subscriptionHistory
+                                                                  .expireDate ==
+                                                              null ||
+                                                          subscriptionHistory
+                                                              .expireDate!
+                                                              .toDate()
+                                                              .isAfter(DateTime
+                                                                  .now()))
                                                       ? "Active".tr
                                                       : "Expired".tr,
                                                   fontSize: 12,
                                                   fontFamily: FontFamily.medium,
-                                                  color: (subscriptionHistory.expireDate == null || subscriptionHistory.expireDate!.toDate().isAfter(DateTime.now()))
+                                                  color: (subscriptionHistory
+                                                                  .expireDate ==
+                                                              null ||
+                                                          subscriptionHistory
+                                                              .expireDate!
+                                                              .toDate()
+                                                              .isAfter(DateTime
+                                                                  .now()))
                                                       ? AppThemeData.success300
                                                       : AppThemeData.danger300,
                                                 ),
@@ -125,55 +182,119 @@ class YourSubscriptionView extends GetView<YourSubscriptionController> {
                                             ],
                                           ),
                                           Divider(
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.grey300,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey800
+                                                : AppThemeData.grey300,
                                           ),
                                           subscriptionFeatureRow(
                                               themeChange: themeChange,
                                               title: "Validity".tr,
-                                              value: (subscriptionHistory.subscriptionPlan!.expireDays == null || subscriptionHistory.subscriptionPlan!.expireDays == "-1")
+                                              value: (subscriptionHistory
+                                                              .subscriptionPlan!
+                                                              .expireDays ==
+                                                          null ||
+                                                      subscriptionHistory
+                                                              .subscriptionPlan!
+                                                              .expireDays ==
+                                                          "-1")
                                                   ? "Unlimited Days".tr
                                                   : "${subscriptionHistory.subscriptionPlan!.expireDays} Days"),
                                           spaceH(height: 2),
                                           subscriptionFeatureRow(
                                               themeChange: themeChange,
                                               title: "Price".tr,
-                                              value: (subscriptionHistory.subscriptionPlan!.type == "free" &&
-                                                      (subscriptionHistory.subscriptionPlan!.price == null ||
-                                                          subscriptionHistory.subscriptionPlan!.price!.isEmpty ||
-                                                          subscriptionHistory.subscriptionPlan!.price == "0"))
+                                              value: (subscriptionHistory
+                                                              .subscriptionPlan!
+                                                              .type ==
+                                                          "free" &&
+                                                      (subscriptionHistory
+                                                                  .subscriptionPlan!
+                                                                  .price ==
+                                                              null ||
+                                                          subscriptionHistory
+                                                              .subscriptionPlan!
+                                                              .price!
+                                                              .isEmpty ||
+                                                          subscriptionHistory
+                                                                  .subscriptionPlan!
+                                                                  .price ==
+                                                              "0"))
                                                   ? "Free".tr
-                                                  : Constant.amountShow(amount: subscriptionHistory.subscriptionPlan!.price)),
+                                                  : Constant.amountShow(
+                                                      amount:
+                                                          subscriptionHistory
+                                                              .subscriptionPlan!
+                                                              .price)),
                                           spaceH(height: 2),
                                           subscriptionFeatureRow(
-                                              themeChange: themeChange, title: "Purchase Date".tr, value: Constant.timestampToDateWithTime(subscriptionHistory.createdAt!)),
+                                              themeChange: themeChange,
+                                              title: "Purchase Date".tr,
+                                              value: Constant
+                                                  .timestampToDateWithTime(
+                                                      subscriptionHistory
+                                                          .createdAt!)),
                                           spaceH(height: 2),
                                           subscriptionFeatureRow(
                                               themeChange: themeChange,
                                               title: "Expire Date".tr,
-                                              value: subscriptionHistory.expireDate != null ? Constant.timestampToDateWithTime(subscriptionHistory.expireDate!) : 'Unlimited'.tr),
-                                          if (subscriptionHistory.subscriptionPlan!.type != "free") ...[
+                                              value: subscriptionHistory
+                                                          .expireDate !=
+                                                      null
+                                                  ? Constant
+                                                      .timestampToDateWithTime(
+                                                          subscriptionHistory
+                                                              .expireDate!)
+                                                  : 'Unlimited'.tr),
+                                          if (subscriptionHistory
+                                                  .subscriptionPlan!.type !=
+                                              "free") ...[
                                             Divider(
-                                              color: themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.grey300,
+                                              color: themeChange.isDarkTheme()
+                                                  ? AppThemeData.grey800
+                                                  : AppThemeData.grey300,
                                             ),
                                             Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
                                               children: [
                                                 TextCustom(
                                                   title: "Payment Type".tr,
                                                   fontSize: 14,
-                                                  fontFamily: FontFamily.regular,
-                                                  color: themeChange.isDarkTheme() ? AppThemeData.grey500 : AppThemeData.grey600,
+                                                  fontFamily:
+                                                      FontFamily.regular,
+                                                  color: themeChange
+                                                          .isDarkTheme()
+                                                      ? AppThemeData.grey500
+                                                      : AppThemeData.grey600,
                                                 ),
                                                 spaceW(width: 12),
                                                 Row(
                                                   children: [
-                                                    Icon(Icons.receipt_long_outlined, size: 22, color: themeChange.isDarkTheme() ? AppThemeData.grey300 : AppThemeData.grey700),
+                                                    Icon(
+                                                        Icons
+                                                            .receipt_long_outlined,
+                                                        size: 22,
+                                                        color: themeChange
+                                                                .isDarkTheme()
+                                                            ? AppThemeData
+                                                                .grey300
+                                                            : AppThemeData
+                                                                .grey700),
                                                     spaceW(width: 10),
                                                     TextCustom(
-                                                      title: subscriptionHistory.paymentType.toString(),
+                                                      title: subscriptionHistory
+                                                          .paymentType
+                                                          .toString(),
                                                       fontSize: 14,
-                                                      fontFamily: FontFamily.medium,
-                                                      color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack,
+                                                      fontFamily:
+                                                          FontFamily.medium,
+                                                      color: themeChange
+                                                              .isDarkTheme()
+                                                          ? AppThemeData
+                                                              .primaryWhite
+                                                          : AppThemeData
+                                                              .primaryBlack,
                                                     ),
                                                   ],
                                                 )
@@ -197,7 +318,8 @@ class YourSubscriptionView extends GetView<YourSubscriptionController> {
   }
 }
 
-Row subscriptionFeatureRow({required themeChange, required String title, required String value}) {
+Row subscriptionFeatureRow(
+    {required themeChange, required String title, required String value}) {
   return Row(
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
@@ -205,14 +327,18 @@ Row subscriptionFeatureRow({required themeChange, required String title, require
         title: title.tr,
         fontSize: 14,
         fontFamily: FontFamily.regular,
-        color: themeChange.isDarkTheme() ? AppThemeData.grey500 : AppThemeData.grey600,
+        color: themeChange.isDarkTheme()
+            ? AppThemeData.grey500
+            : AppThemeData.grey600,
       ),
       spaceW(width: 12),
       TextCustom(
         title: value,
         fontSize: 14,
         fontFamily: FontFamily.medium,
-        color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack,
+        color: themeChange.isDarkTheme()
+            ? AppThemeData.primaryWhite
+            : AppThemeData.primaryBlack,
       ),
     ],
   );

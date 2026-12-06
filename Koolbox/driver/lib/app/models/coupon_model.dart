@@ -1,4 +1,3 @@
-
 // ignore_for_file: depend_on_referenced_packages
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -15,7 +14,18 @@ class CouponModel {
   bool? isFix;
   bool? isPrivate;
   bool? isVendorOffer;
-  CouponModel({this.title, this.amount, this.code, this.vendorId, this.active, this.id, this.minAmount, this.expireAt, this.isFix, this.isPrivate, this.isVendorOffer});
+  CouponModel(
+      {this.title,
+      this.amount,
+      this.code,
+      this.vendorId,
+      this.active,
+      this.id,
+      this.minAmount,
+      this.expireAt,
+      this.isFix,
+      this.isPrivate,
+      this.isVendorOffer});
 
   CouponModel.fromJson(Map<String, dynamic> json) {
     title = json['title'];

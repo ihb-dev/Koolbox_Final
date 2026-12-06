@@ -8,8 +8,10 @@ import 'package:restaurant/utils/fire_store_utils.dart';
 /// flow exists; client callbacks must never grant subscriptions.
 class SubscriptionPlansController extends GetxController {
   final RxBool isLoading = true.obs;
-  final RxList<SubscriptionPlanModel> subscriptionPlanList = <SubscriptionPlanModel>[].obs;
-  final Rx<SubscriptionPlanModel> selectedSubscription = SubscriptionPlanModel().obs;
+  final RxList<SubscriptionPlanModel> subscriptionPlanList =
+      <SubscriptionPlanModel>[].obs;
+  final Rx<SubscriptionPlanModel> selectedSubscription =
+      SubscriptionPlanModel().obs;
 
   @override
   void onInit() {
@@ -30,7 +32,8 @@ class SubscriptionPlansController extends GetxController {
 
   Future<void> completeSubscription() async {
     ShowToastDialog.toast(
-      "Subscription activation is disabled until payment is verified by the server.".tr,
+      "Subscription activation is disabled until payment is verified by the server."
+          .tr,
     );
   }
 }

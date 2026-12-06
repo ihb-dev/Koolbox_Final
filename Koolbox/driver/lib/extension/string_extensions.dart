@@ -9,7 +9,6 @@ bool hasMatch(String? s, String p) {
   return (s == null) ? false : RegExp(p).hasMatch(s);
 }
 
-
 extension StringExtension on String? {
   /// Check email validation
   bool validateEmail() => hasMatch(this, Patterns.email);
@@ -24,8 +23,10 @@ extension StringExtension on String? {
   bool validateURL() => hasMatch(this, Patterns.url);
 
   /// Returns true if given String is null or isEmpty
-  bool get isEmptyOrNull => this == null || (this != null && this!.isEmpty) || (this != null && this! == 'null');
-
+  bool get isEmptyOrNull =>
+      this == null ||
+      (this != null && this!.isEmpty) ||
+      (this != null && this! == 'null');
 
   String validate({String value = ''}) {
     if (isEmptyOrNull) {
@@ -36,7 +37,9 @@ extension StringExtension on String? {
   }
 
   /// Capitalize given String
-  String capitalizeFirstLetter() => (validate().isNotEmpty) ? (this!.substring(0, 1).toUpperCase() + this!.substring(1).toLowerCase()) : validate();
+  String capitalizeFirstLetter() => (validate().isNotEmpty)
+      ? (this!.substring(0, 1).toUpperCase() + this!.substring(1).toLowerCase())
+      : validate();
 
   /// Image regex
   bool get isImage => hasMatch(this, Patterns.image);
@@ -93,7 +96,7 @@ extension StringExtension on String? {
   bool isJson() {
     try {
       json.decode(validate());
-    } catch (e,stack) {
+    } catch (e, stack) {
       developer.log("Error in exit payment", error: e, stackTrace: stack);
       return false;
     }
@@ -176,8 +179,9 @@ extension StringExtension on String? {
 
     try {
       return double.parse(this!);
-    } catch (e,stack) {
-      developer.log("Error parsing double from string", error: e, stackTrace: stack);
+    } catch (e, stack) {
+      developer.log("Error parsing double from string",
+          error: e, stackTrace: stack);
       return defaultValue;
     }
   }
@@ -189,8 +193,10 @@ extension StringExtension on String? {
     if (trimWhitespaces) url = url.trim();
 
     for (var exp in [
-      RegExp(r"^https:\/\/(?:www\.|m\.)?youtube\.com\/watch\?v=([_\-a-zA-Z0-9]{11}).*$"),
-      RegExp(r"^https:\/\/(?:www\.|m\.)?youtube(?:-nocookie)?\.com\/embed\/([_\-a-zA-Z0-9]{11}).*$"),
+      RegExp(
+          r"^https:\/\/(?:www\.|m\.)?youtube\.com\/watch\?v=([_\-a-zA-Z0-9]{11}).*$"),
+      RegExp(
+          r"^https:\/\/(?:www\.|m\.)?youtube(?:-nocookie)?\.com\/embed\/([_\-a-zA-Z0-9]{11}).*$"),
       RegExp(r"^https:\/\/youtu\.be\/([_\-a-zA-Z0-9]{11}).*$")
     ]) {
       Match? match = exp.firstMatch(url);
@@ -212,7 +218,8 @@ extension StringExtension on String? {
   }
 
   /// Removes white space from given String
-  String removeAllWhiteSpace() => validate().replaceAll(RegExp(r"\s+\b|\b\s"), "");
+  String removeAllWhiteSpace() =>
+      validate().replaceAll(RegExp(r"\s+\b|\b\s"), "");
 
   /// Returns only numbers from a string trim Whitespaces
   String getNumericOnly({bool aFirstWordOnly = false}) {
@@ -335,9 +342,11 @@ class Patterns {
 
   static String phone = r'(^(?:[+0]9)?[0-9]{10,12}$)';
 
-  static String email = r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+";
+  static String email =
+      r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+";
 
-  static String emailEnhanced = r"(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'"
+  static String emailEnhanced =
+      r"(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'"
       r'*+/=?^_`{|}~-]+)*|"(?:[\x01-\x08\x0b\x0c\x0e-\x1f\x21\x23-\x5b\x5d-'
       r'\x7f]|\\[\x01-\x09\x0b\x0c\x0e-\x7f])*")@(?:(?:[a-z0-9](?:[a-z0-9-]*'
       r'[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?|\[(?:(?:(2(5[0-5]|[0-4]'

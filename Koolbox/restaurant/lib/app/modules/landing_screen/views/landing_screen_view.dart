@@ -32,7 +32,10 @@ class LandingScreenView extends StatelessWidget {
           return Container(
             height: ScreenSize.height(100, context),
             width: ScreenSize.width(100, context),
-            decoration: const BoxDecoration(image: DecorationImage(image: AssetImage("assets/images/landing_page.png"), fit: BoxFit.fill)),
+            decoration: const BoxDecoration(
+                image: DecorationImage(
+                    image: AssetImage("assets/images/landing_page.png"),
+                    fit: BoxFit.fill)),
             child: Padding(
               padding: paddingEdgeInsets(),
               child: Column(
@@ -41,13 +44,16 @@ class LandingScreenView extends StatelessWidget {
                 children: [
                   Spacer(),
                   TextCustom(
-                    title: 'join_app'.trParams({'appName': Constant.appName.value}),
+                    title: 'join_app'
+                        .trParams({'appName': Constant.appName.value}),
                     color: AppThemeData.grey50,
                     fontSize: 28,
                     fontFamily: FontFamily.bold,
                   ),
                   TextCustom(
-                    title: "Create an account to start managing your restaurant.".tr,
+                    title:
+                        "Create an account to start managing your restaurant."
+                            .tr,
                     maxLine: 2,
                     color: AppThemeData.grey50,
                     fontSize: 16,
@@ -74,13 +80,19 @@ class LandingScreenView extends StatelessWidget {
                         TextCustom(
                             title: "Continue with Google".tr,
                             fontFamily: FontFamily.medium,
-                            color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey100
+                                : AppThemeData.grey1000,
                             fontSize: 16),
                         const Spacer(),
                       ],
                     ),
-                    buttonColor: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50,
-                    buttonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100,
+                    buttonColor: themeChange.isDarkTheme()
+                        ? AppThemeData.grey900
+                        : AppThemeData.grey50,
+                    buttonTextColor: themeChange.isDarkTheme()
+                        ? AppThemeData.grey1000
+                        : AppThemeData.grey100,
                     onTap: () {
                       controller.loginWithGoogle();
                     },
@@ -95,19 +107,27 @@ class LandingScreenView extends StatelessWidget {
                         children: [
                           SvgPicture.asset(
                             "assets/icons/ic_apple.svg",
-                            color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey100
+                                : AppThemeData.grey1000,
                           ),
                           const Spacer(),
                           TextCustom(
                               title: "Continue with Apple".tr,
                               fontFamily: FontFamily.medium,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey100
+                                  : AppThemeData.grey1000,
                               fontSize: 16),
                           const Spacer(),
                         ],
                       ),
-                      buttonColor: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50,
-                      buttonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100,
+                      buttonColor: themeChange.isDarkTheme()
+                          ? AppThemeData.grey900
+                          : AppThemeData.grey50,
+                      buttonTextColor: themeChange.isDarkTheme()
+                          ? AppThemeData.grey1000
+                          : AppThemeData.grey100,
                       onTap: () {
                         controller.loginWithApple();
                       },
@@ -121,14 +141,28 @@ class LandingScreenView extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         RichText(
-                          text:
-                              TextSpan(text: "Create an account? ".tr, style: const TextStyle(fontSize: 14, color: AppThemeData.grey50, fontFamily: FontFamily.regular), children: [
-                            TextSpan(
-                              text: "Sign up".tr,
-                              style: TextStyle(fontSize: 14, color: AppThemeData.primary300, fontFamily: FontFamily.medium, decoration: TextDecoration.underline),
-                              recognizer: TapGestureRecognizer()..onTap = () => Get.to(() => SignupScreenView(), arguments: {"type": Constant.emailLoginType}),
-                            )
-                          ]),
+                          text: TextSpan(
+                              text: "Create an account? ".tr,
+                              style: const TextStyle(
+                                  fontSize: 14,
+                                  color: AppThemeData.grey50,
+                                  fontFamily: FontFamily.regular),
+                              children: [
+                                TextSpan(
+                                  text: "Sign up".tr,
+                                  style: TextStyle(
+                                      fontSize: 14,
+                                      color: AppThemeData.primary300,
+                                      fontFamily: FontFamily.medium,
+                                      decoration: TextDecoration.underline),
+                                  recognizer: TapGestureRecognizer()
+                                    ..onTap = () => Get.to(
+                                            () => SignupScreenView(),
+                                            arguments: {
+                                              "type": Constant.emailLoginType
+                                            }),
+                                )
+                              ]),
                         ),
                       ],
                     ),

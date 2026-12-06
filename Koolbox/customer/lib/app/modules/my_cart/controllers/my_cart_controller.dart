@@ -693,7 +693,7 @@ class MyCartController extends GetxController {
         ShowToastDialog.showToast("Order placed successfully!".tr);
         ShowToastDialog.closeLoader();
         await Future.delayed(const Duration(milliseconds: 100));
-        Get.offAll(() => const OrderPlacedView(),
+        Get.offAll(() => OrderPlacedView(),
             arguments: {"bookingModel": orderModel.value});
         cartDatabaseHelper.clearCart();
       }
@@ -770,7 +770,7 @@ class MyCartController extends GetxController {
       orderModel.value.cookingInstruction = cookingInstruction.value.text;
       await cartDatabaseHelper.clearCart();
       ShowToastDialog.closeLoader();
-      Get.offAll(() => const OrderPlacedView(),
+      Get.offAll(() => OrderPlacedView(),
           arguments: {"bookingModel": orderModel.value});
     } on FirebaseException catch (error) {
       ShowToastDialog.closeLoader();

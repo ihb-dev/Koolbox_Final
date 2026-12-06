@@ -29,7 +29,9 @@ class ProfileScreenController extends GetxController {
     try {
       if (uid == null) return;
       final snapshot = await FireStoreUtils.fireStore
-          .collection(CollectionName.customers).doc(uid).get()
+          .collection(CollectionName.customers)
+          .doc(uid)
+          .get()
           .timeout(const Duration(seconds: 15));
       if (FireStoreUtils.getCurrentUid() != uid) return;
       final data = snapshot.data();
@@ -44,7 +46,9 @@ class ProfileScreenController extends GetxController {
     } catch (e, stack) {
       developer.log("Error getting user data", error: e, stackTrace: stack);
       final cached = Constant.userModel;
-      if (uid != null && FireStoreUtils.getCurrentUid() == uid && cached?.id == uid) {
+      if (uid != null &&
+          FireStoreUtils.getCurrentUid() == uid &&
+          cached?.id == uid) {
         userModel.value = cached!;
         hasProfile.value = true;
       }

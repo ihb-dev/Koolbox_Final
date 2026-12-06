@@ -38,12 +38,19 @@ class HelpView extends GetView<HelpController> {
             decoration: BoxDecoration(
                 gradient: LinearGradient(
                     stops: const [0.1, 0.3],
-                    colors: themeChange.isDarkTheme() ? [const Color(0xff1C1C22), const Color(0xff1C1C22)] : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
+                    colors: themeChange.isDarkTheme()
+                        ? [const Color(0xff1C1C22), const Color(0xff1C1C22)]
+                        : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter)),
             child: Scaffold(
                 backgroundColor: Colors.transparent,
-                appBar: UiInterface.customAppBar(backgroundColor: Colors.transparent, context, themeChange, "".tr, actions: []),
+                appBar: UiInterface.customAppBar(
+                    backgroundColor: Colors.transparent,
+                    context,
+                    themeChange,
+                    "".tr,
+                    actions: []),
                 body: controller.isLoading.value
                     ? Constant.loader()
                     : Column(
@@ -61,7 +68,9 @@ class HelpView extends GetView<HelpController> {
                                 ),
                                 spaceH(height: 4),
                                 TextCustom(
-                                  title: "Get assistance with your orders, payments, deliveries, and account-related queries.".tr,
+                                  title:
+                                      "Get assistance with your orders, payments, deliveries, and account-related queries."
+                                          .tr,
                                   fontSize: 16,
                                   maxLine: 2,
                                   textAlign: TextAlign.start,
@@ -74,65 +83,115 @@ class HelpView extends GetView<HelpController> {
                             child: controller.isLoading.value
                                 ? Constant.loader()
                                 : (order.id == null || order.id!.isEmpty)
-                                    ? NoDataView(themeChange: themeChange, title: "No Recent Orders Available".tr)
+                                    ? NoDataView(
+                                        themeChange: themeChange,
+                                        title: "No Recent Orders Available".tr)
                                     : SingleChildScrollView(
                                         physics: const BouncingScrollPhysics(),
                                         child: Column(
                                           children: [
                                             Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 16),
                                               child: Row(
-                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
                                                 children: [
                                                   TextCustom(
                                                     title: "RECENT ORDER".tr,
                                                     fontSize: 16,
                                                     fontFamily: FontFamily.bold,
-                                                    color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                    color: themeChange
+                                                            .isDarkTheme()
+                                                        ? AppThemeData.grey50
+                                                        : AppThemeData.grey1000,
                                                   ),
                                                 ],
                                               ),
                                             ),
                                             Padding(
-                                              padding: const EdgeInsets.all(8.0),
+                                              padding:
+                                                  const EdgeInsets.all(8.0),
                                               child: Container(
                                                 padding: EdgeInsets.all(16),
                                                 // margin: EdgeInsets.only(left: 16, right: 16, bottom: 16),
                                                 decoration: BoxDecoration(
-                                                    borderRadius: BorderRadius.circular(12), color: themeChange.isDarkTheme() ? AppThemeData.surface1000 : AppThemeData.grey100),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            12),
+                                                    color: themeChange
+                                                            .isDarkTheme()
+                                                        ? AppThemeData
+                                                            .surface1000
+                                                        : AppThemeData.grey100),
                                                 child: Column(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
                                                   children: [
                                                     Row(
                                                       children: [
                                                         Flexible(
-                                                          child: FutureBuilder<UserModel?>(
-                                                            future: FireStoreUtils.getCustomerUserProfile(controller.orderModel.value.customerId.toString()),
-                                                            builder: (context, AsyncSnapshot<UserModel?> snapshot) {
-                                                              if (!snapshot.hasData) {
+                                                          child: FutureBuilder<
+                                                              UserModel?>(
+                                                            future: FireStoreUtils
+                                                                .getCustomerUserProfile(controller
+                                                                    .orderModel
+                                                                    .value
+                                                                    .customerId
+                                                                    .toString()),
+                                                            builder: (context,
+                                                                AsyncSnapshot<
+                                                                        UserModel?>
+                                                                    snapshot) {
+                                                              if (!snapshot
+                                                                  .hasData) {
                                                                 return const SizedBox();
                                                               }
-                                                              UserModel customerUserModel = snapshot.data ?? UserModel();
+                                                              UserModel
+                                                                  customerUserModel =
+                                                                  snapshot.data ??
+                                                                      UserModel();
                                                               return Row(
                                                                 children: [
                                                                   SizedBox(
                                                                     height: 46,
                                                                     width: 46,
-                                                                    child: NetworkImageWidget(
-                                                                      borderRadius: 2000,
-                                                                      imageUrl: customerUserModel.profilePic!,
-                                                                      isProfile: true,
+                                                                    child:
+                                                                        NetworkImageWidget(
+                                                                      borderRadius:
+                                                                          2000,
+                                                                      imageUrl:
+                                                                          customerUserModel
+                                                                              .profilePic!,
+                                                                      isProfile:
+                                                                          true,
                                                                     ),
                                                                   ),
-                                                                  spaceW(width: 12),
+                                                                  spaceW(
+                                                                      width:
+                                                                          12),
                                                                   Expanded(
-                                                                    child: TextCustom(
-                                                                      title: customerUserModel.fullNameString(),
-                                                                      fontSize: 16,
-                                                                      maxLine: 2,
-                                                                      textAlign: TextAlign.start,
-                                                                      fontFamily: FontFamily.medium,
-                                                                      color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                                                    child:
+                                                                        TextCustom(
+                                                                      title: customerUserModel
+                                                                          .fullNameString(),
+                                                                      fontSize:
+                                                                          16,
+                                                                      maxLine:
+                                                                          2,
+                                                                      textAlign:
+                                                                          TextAlign
+                                                                              .start,
+                                                                      fontFamily:
+                                                                          FontFamily
+                                                                              .medium,
+                                                                      color: themeChange.isDarkTheme()
+                                                                          ? AppThemeData
+                                                                              .grey100
+                                                                          : AppThemeData
+                                                                              .grey900,
                                                                     ),
                                                                   ),
                                                                 ],
@@ -143,17 +202,35 @@ class HelpView extends GetView<HelpController> {
                                                         spaceW(width: 8),
                                                         Container(
                                                           height: 32,
-                                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                                          decoration: BoxDecoration(
-                                                            borderRadius: BorderRadius.circular(4),
-                                                            color: themeChange.isDarkTheme() ? AppThemeData.success600 : AppThemeData.success50,
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .symmetric(
+                                                                  horizontal:
+                                                                      10,
+                                                                  vertical: 6),
+                                                          decoration:
+                                                              BoxDecoration(
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .circular(
+                                                                        4),
+                                                            color: themeChange
+                                                                    .isDarkTheme()
+                                                                ? AppThemeData
+                                                                    .success600
+                                                                : AppThemeData
+                                                                    .success50,
                                                           ),
-                                                          alignment: Alignment.center,
+                                                          alignment:
+                                                              Alignment.center,
                                                           child: TextCustom(
-                                                            title: "Completed".tr,
+                                                            title:
+                                                                "Completed".tr,
                                                             fontSize: 12,
-                                                            fontFamily: FontFamily.bold,
-                                                            color: AppThemeData.success300,
+                                                            fontFamily:
+                                                                FontFamily.bold,
+                                                            color: AppThemeData
+                                                                .success300,
                                                           ),
                                                         )
                                                       ],
@@ -163,138 +240,292 @@ class HelpView extends GetView<HelpController> {
                                                       children: [
                                                         Expanded(
                                                           child: TextCustom(
-                                                            title: controller.orderModel.value.customerAddress?.address ?? "",
+                                                            title: controller
+                                                                    .orderModel
+                                                                    .value
+                                                                    .customerAddress
+                                                                    ?.address ??
+                                                                "",
                                                             fontSize: 13,
-                                                            color: AppThemeData.grey600,
+                                                            color: AppThemeData
+                                                                .grey600,
                                                             maxLine: 3,
-                                                            textAlign: TextAlign.start,
+                                                            textAlign:
+                                                                TextAlign.start,
                                                           ),
                                                         ),
                                                       ],
                                                     ),
                                                     Padding(
-                                                      padding: const EdgeInsets.symmetric(vertical: 6),
+                                                      padding: const EdgeInsets
+                                                          .symmetric(
+                                                          vertical: 6),
                                                       child: Divider(
-                                                        color: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey300,
+                                                        color: themeChange
+                                                                .isDarkTheme()
+                                                            ? AppThemeData
+                                                                .grey700
+                                                            : AppThemeData
+                                                                .grey300,
                                                       ),
                                                     ),
                                                     ListView.builder(
                                                       shrinkWrap: true,
-                                                      physics: const NeverScrollableScrollPhysics(),
+                                                      physics:
+                                                          const NeverScrollableScrollPhysics(),
                                                       itemCount: items.length,
-                                                      itemBuilder: (context, index) {
-                                                        final cartModel = items[index];
+                                                      itemBuilder:
+                                                          (context, index) {
+                                                        final cartModel =
+                                                            items[index];
 
                                                         return Column(
-                                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                                          mainAxisSize: MainAxisSize.min,
+                                                          crossAxisAlignment:
+                                                              CrossAxisAlignment
+                                                                  .start,
+                                                          mainAxisSize:
+                                                              MainAxisSize.min,
                                                           children: [
                                                             Padding(
-                                                              padding: const EdgeInsets.symmetric(vertical: 4),
+                                                              padding:
+                                                                  const EdgeInsets
+                                                                      .symmetric(
+                                                                      vertical:
+                                                                          4),
                                                               child: Row(
-                                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                                crossAxisAlignment:
+                                                                    CrossAxisAlignment
+                                                                        .start,
                                                                 children: [
-                                                                  SvgPicture.asset(
+                                                                  SvgPicture
+                                                                      .asset(
                                                                     "assets/icons/ic_veg.svg",
-                                                                    colorFilter: ColorFilter.mode(AppThemeData.success300,  BlendMode.srcIn,),
+                                                                    colorFilter:
+                                                                        ColorFilter
+                                                                            .mode(
+                                                                      AppThemeData
+                                                                          .success300,
+                                                                      BlendMode
+                                                                          .srcIn,
+                                                                    ),
                                                                   ),
-                                                                  spaceW(width: 5),
+                                                                  spaceW(
+                                                                      width: 5),
                                                                   TextCustom(
-                                                                    title: '${cartModel.quantity}x ',
-                                                                    color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
-                                                                    fontFamily: FontFamily.bold,
-                                                                    fontSize: 16,
+                                                                    title:
+                                                                        '${cartModel.quantity}x ',
+                                                                    color: themeChange.isDarkTheme()
+                                                                        ? AppThemeData
+                                                                            .grey50
+                                                                        : AppThemeData
+                                                                            .grey1000,
+                                                                    fontFamily:
+                                                                        FontFamily
+                                                                            .bold,
+                                                                    fontSize:
+                                                                        16,
                                                                   ),
                                                                   Expanded(
-                                                                    child: TextCustom(
-                                                                      title: cartModel.productName ?? '',
-                                                                      color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
-                                                                      fontFamily: FontFamily.bold,
-                                                                      textAlign: TextAlign.start,
-                                                                      fontSize: 16,
-                                                                      maxLine: 3,
+                                                                    child:
+                                                                        TextCustom(
+                                                                      title:
+                                                                          cartModel.productName ??
+                                                                              '',
+                                                                      color: themeChange.isDarkTheme()
+                                                                          ? AppThemeData
+                                                                              .grey50
+                                                                          : AppThemeData
+                                                                              .grey1000,
+                                                                      fontFamily:
+                                                                          FontFamily
+                                                                              .bold,
+                                                                      textAlign:
+                                                                          TextAlign
+                                                                              .start,
+                                                                      fontSize:
+                                                                          16,
+                                                                      maxLine:
+                                                                          3,
                                                                     ),
                                                                   ),
-                                                                  spaceW(width: 10),
+                                                                  spaceW(
+                                                                      width:
+                                                                          10),
                                                                   TextCustom(
-                                                                    title: Constant.amountShow(
-                                                                      amount: cartModel.totalAmount.toString(),
+                                                                    title: Constant
+                                                                        .amountShow(
+                                                                      amount: cartModel
+                                                                          .totalAmount
+                                                                          .toString(),
                                                                     ),
-                                                                    color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
-                                                                    fontFamily: FontFamily.medium,
-                                                                    fontSize: 16,
+                                                                    color: themeChange.isDarkTheme()
+                                                                        ? AppThemeData
+                                                                            .grey50
+                                                                        : AppThemeData
+                                                                            .grey1000,
+                                                                    fontFamily:
+                                                                        FontFamily
+                                                                            .medium,
+                                                                    fontSize:
+                                                                        16,
                                                                   ),
                                                                 ],
                                                               ),
                                                             ),
-                                                            if (cartModel.variation != null &&
-                                                                cartModel.variation!.name?.trim().isNotEmpty == true &&
-                                                                (cartModel.variation!.optionList?.isNotEmpty ?? false))
+                                                            if (cartModel
+                                                                        .variation !=
+                                                                    null &&
+                                                                cartModel
+                                                                        .variation!
+                                                                        .name
+                                                                        ?.trim()
+                                                                        .isNotEmpty ==
+                                                                    true &&
+                                                                (cartModel
+                                                                        .variation!
+                                                                        .optionList
+                                                                        ?.isNotEmpty ??
+                                                                    false))
                                                               Padding(
-                                                                padding: const EdgeInsets.only(left: 28, top: 3),
+                                                                padding:
+                                                                    const EdgeInsets
+                                                                        .only(
+                                                                        left:
+                                                                            28,
+                                                                        top: 3),
                                                                 child: Row(
-                                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                                  crossAxisAlignment:
+                                                                      CrossAxisAlignment
+                                                                          .start,
                                                                   children: [
                                                                     TextCustom(
-                                                                        title: "${cartModel.variation!.name} : ",
-                                                                        fontSize: 14,
-                                                                        fontFamily: FontFamily.light,
-                                                                        textAlign: TextAlign.start,
-                                                                        maxLine: 1,
-                                                                        color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600),
+                                                                        title:
+                                                                            "${cartModel.variation!.name} : ",
+                                                                        fontSize:
+                                                                            14,
+                                                                        fontFamily:
+                                                                            FontFamily
+                                                                                .light,
+                                                                        textAlign:
+                                                                            TextAlign
+                                                                                .start,
+                                                                        maxLine:
+                                                                            1,
+                                                                        color: themeChange.isDarkTheme()
+                                                                            ? AppThemeData.grey400
+                                                                            : AppThemeData.grey600),
                                                                     Expanded(
-                                                                      child: TextCustom(
-                                                                        title: cartModel.variation!.optionList!.first.name ?? '',
-                                                                        fontSize: 14,
-                                                                        maxLine: 2,
-                                                                        fontFamily: FontFamily.regular,
-                                                                        textAlign: TextAlign.start,
-                                                                        color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                                      child:
+                                                                          TextCustom(
+                                                                        title: cartModel.variation!.optionList!.first.name ??
+                                                                            '',
+                                                                        fontSize:
+                                                                            14,
+                                                                        maxLine:
+                                                                            2,
+                                                                        fontFamily:
+                                                                            FontFamily.regular,
+                                                                        textAlign:
+                                                                            TextAlign.start,
+                                                                        color: themeChange.isDarkTheme()
+                                                                            ? AppThemeData.grey50
+                                                                            : AppThemeData.grey1000,
                                                                       ),
                                                                     ),
                                                                   ],
                                                                 ),
                                                               ),
-                                                            if (cartModel.addOns != null && cartModel.addOns!.isNotEmpty)
+                                                            if (cartModel
+                                                                        .addOns !=
+                                                                    null &&
+                                                                cartModel
+                                                                    .addOns!
+                                                                    .isNotEmpty)
                                                               Padding(
-                                                                padding: const EdgeInsets.only(left: 28, top: 3),
+                                                                padding:
+                                                                    const EdgeInsets
+                                                                        .only(
+                                                                        left:
+                                                                            28,
+                                                                        top: 3),
                                                                 child: Row(
-                                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                                  crossAxisAlignment:
+                                                                      CrossAxisAlignment
+                                                                          .start,
                                                                   children: [
                                                                     TextCustom(
-                                                                        title: "Addons : ".tr,
-                                                                        fontSize: 14,
-                                                                        fontFamily: FontFamily.light,
-                                                                        textAlign: TextAlign.start,
-                                                                        maxLine: 1,
-                                                                        color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600),
+                                                                        title: "Addons : "
+                                                                            .tr,
+                                                                        fontSize:
+                                                                            14,
+                                                                        fontFamily:
+                                                                            FontFamily
+                                                                                .light,
+                                                                        textAlign:
+                                                                            TextAlign
+                                                                                .start,
+                                                                        maxLine:
+                                                                            1,
+                                                                        color: themeChange.isDarkTheme()
+                                                                            ? AppThemeData.grey400
+                                                                            : AppThemeData.grey600),
                                                                     Expanded(
-                                                                      child: TextCustom(
-                                                                        title: cartModel.addOns!.map((addon) => addon['name']).join(", "),
-                                                                        fontSize: 14,
-                                                                        maxLine: 4,
-                                                                        fontFamily: FontFamily.regular,
-                                                                        textAlign: TextAlign.start,
-                                                                        color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                                      child:
+                                                                          TextCustom(
+                                                                        title: cartModel
+                                                                            .addOns!
+                                                                            .map((addon) =>
+                                                                                addon['name'])
+                                                                            .join(", "),
+                                                                        fontSize:
+                                                                            14,
+                                                                        maxLine:
+                                                                            4,
+                                                                        fontFamily:
+                                                                            FontFamily.regular,
+                                                                        textAlign:
+                                                                            TextAlign.start,
+                                                                        color: themeChange.isDarkTheme()
+                                                                            ? AppThemeData.grey50
+                                                                            : AppThemeData.grey1000,
                                                                       ),
                                                                     ),
                                                                   ],
                                                                 ),
                                                               ),
-                                                            if (index != items.length - 1)
+                                                            if (index !=
+                                                                items.length -
+                                                                    1)
                                                               Padding(
-                                                                padding: paddingEdgeInsets(vertical: 12, horizontal: 12),
-                                                                child: LayoutBuilder(
-                                                                  builder: (context, constraints) {
+                                                                padding:
+                                                                    paddingEdgeInsets(
+                                                                        vertical:
+                                                                            12,
+                                                                        horizontal:
+                                                                            12),
+                                                                child:
+                                                                    LayoutBuilder(
+                                                                  builder: (context,
+                                                                      constraints) {
                                                                     return Row(
-                                                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                                      children: List.generate(
-                                                                        (constraints.constrainWidth() / 6).floor(),
-                                                                        (index) => SizedBox(
-                                                                          width: 3,
-                                                                          height: 1,
-                                                                          child: DecoratedBox(
-                                                                            decoration: BoxDecoration(
+                                                                      mainAxisAlignment:
+                                                                          MainAxisAlignment
+                                                                              .spaceBetween,
+                                                                      children:
+                                                                          List.generate(
+                                                                        (constraints.constrainWidth() /
+                                                                                6)
+                                                                            .floor(),
+                                                                        (index) =>
+                                                                            SizedBox(
+                                                                          width:
+                                                                              3,
+                                                                          height:
+                                                                              1,
+                                                                          child:
+                                                                              DecoratedBox(
+                                                                            decoration:
+                                                                                BoxDecoration(
                                                                               color: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey300,
                                                                             ),
                                                                           ),
@@ -313,23 +544,42 @@ class HelpView extends GetView<HelpController> {
                                                       children: [
                                                         Expanded(
                                                           child: TextCustom(
-                                                            title: Constant.timestampToDateWithTime(controller.orderModel.value.createdAt!),
+                                                            title: Constant
+                                                                .timestampToDateWithTime(
+                                                                    controller
+                                                                        .orderModel
+                                                                        .value
+                                                                        .createdAt!),
                                                             fontSize: 12,
-                                                            color: AppThemeData.grey500,
-                                                            textAlign: TextAlign.start,
+                                                            color: AppThemeData
+                                                                .grey500,
+                                                            textAlign:
+                                                                TextAlign.start,
                                                           ),
                                                         ),
-                                                        const SizedBox(width: 6),
+                                                        const SizedBox(
+                                                            width: 6),
                                                         GestureDetector(
                                                           onTap: () {
-                                                            Get.to(const HelpSupportView(), arguments: {"orderId": controller.orderModel.value.id});
+                                                            Get.to(
+                                                                const HelpSupportView(),
+                                                                arguments: {
+                                                                  "orderId":
+                                                                      controller
+                                                                          .orderModel
+                                                                          .value
+                                                                          .id
+                                                                });
                                                           },
                                                           child: TextCustom(
                                                             title: "Help".tr,
                                                             fontSize: 14,
-                                                            fontFamily: FontFamily.bold,
-                                                            color: AppThemeData.secondary300,
-                                                            textAlign: TextAlign.center,
+                                                            fontFamily:
+                                                                FontFamily.bold,
+                                                            color: AppThemeData
+                                                                .secondary300,
+                                                            textAlign: TextAlign
+                                                                .center,
                                                             isUnderLine: true,
                                                           ),
                                                         ),
@@ -340,29 +590,47 @@ class HelpView extends GetView<HelpController> {
                                               ),
                                             ),
                                             Padding(
-                                              padding: const EdgeInsets.all(8.0),
+                                              padding:
+                                                  const EdgeInsets.all(8.0),
                                               child: InkWell(
                                                 onTap: () {
-                                                  Get.to(() => const AllOrdersView());
+                                                  Get.to(() =>
+                                                      const AllOrdersView());
                                                 },
-                                                borderRadius: BorderRadius.circular(12),
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
                                                 child: Container(
                                                   decoration: BoxDecoration(
-                                                      borderRadius: BorderRadius.circular(12), color: themeChange.isDarkTheme() ? AppThemeData.surface1000 : AppThemeData.grey100),
-                                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              12),
+                                                      color: themeChange
+                                                              .isDarkTheme()
+                                                          ? AppThemeData
+                                                              .surface1000
+                                                          : AppThemeData
+                                                              .grey100),
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                      horizontal: 16,
+                                                      vertical: 14),
                                                   child: Row(
                                                     children: [
                                                       Expanded(
                                                         child: TextCustom(
-                                                          title: "Issues with Previous Orders".tr,
+                                                          title:
+                                                              "Issues with Previous Orders"
+                                                                  .tr,
                                                           fontSize: 16,
-                                                          textAlign: TextAlign.start,
+                                                          textAlign:
+                                                              TextAlign.start,
                                                         ),
                                                       ),
                                                       Icon(
                                                         Icons.arrow_forward_ios,
                                                         size: 16,
-                                                        color: AppThemeData.grey500,
+                                                        color: AppThemeData
+                                                            .grey500,
                                                       )
                                                     ],
                                                   ),
@@ -371,44 +639,73 @@ class HelpView extends GetView<HelpController> {
                                             ),
                                             spaceH(height: 16),
                                             Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 16),
                                               child: Row(
-                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
                                                 children: [
                                                   TextCustom(
-                                                    title: "CONVERSATION ARCHIVE".tr,
+                                                    title:
+                                                        "CONVERSATION ARCHIVE"
+                                                            .tr,
                                                     fontSize: 16,
                                                     fontFamily: FontFamily.bold,
-                                                    color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                    color: themeChange
+                                                            .isDarkTheme()
+                                                        ? AppThemeData.grey50
+                                                        : AppThemeData.grey1000,
                                                   ),
                                                 ],
                                               ),
                                             ),
                                             spaceH(height: 10),
                                             Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 8,
+                                                      vertical: 0),
                                               child: InkWell(
                                                 onTap: () {
-                                                  Get.to(() => const AllSupportTicketView());
+                                                  Get.to(() =>
+                                                      const AllSupportTicketView());
                                                 },
-                                                borderRadius: BorderRadius.circular(12),
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
                                                 child: Container(
                                                   decoration: BoxDecoration(
-                                                      borderRadius: BorderRadius.circular(12), color: themeChange.isDarkTheme() ? AppThemeData.surface1000 : AppThemeData.grey100),
-                                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              12),
+                                                      color: themeChange
+                                                              .isDarkTheme()
+                                                          ? AppThemeData
+                                                              .surface1000
+                                                          : AppThemeData
+                                                              .grey100),
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                      horizontal: 16,
+                                                      vertical: 14),
                                                   child: Row(
                                                     children: [
                                                       Expanded(
                                                         child: TextCustom(
-                                                          title: "All Support Tickets".tr,
+                                                          title:
+                                                              "All Support Tickets"
+                                                                  .tr,
                                                           fontSize: 16,
-                                                          textAlign: TextAlign.start,
+                                                          textAlign:
+                                                              TextAlign.start,
                                                         ),
                                                       ),
                                                       Icon(
                                                         Icons.arrow_forward_ios,
                                                         size: 16,
-                                                        color: AppThemeData.grey500,
+                                                        color: AppThemeData
+                                                            .grey500,
                                                       )
                                                     ],
                                                   ),

@@ -775,7 +775,8 @@ class FavouritesScreenView extends GetView<FavouritesScreenController> {
                                                                           BorderRadius.circular(
                                                                               12),
                                                                       border: Border.all(
-                                                                          color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()))),
+                                                                          color:
+                                                                              AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()))),
                                                                   child: Row(
                                                                     children: [
                                                                       InkWell(
@@ -1591,7 +1592,10 @@ class AddonsBottomSheet extends StatelessWidget {
                                                 themeChange.isDarkTheme()
                                                     ? AppThemeData.primaryBlack
                                                     : AppThemeData.primaryWhite,
-                                            activeColor: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
+                                            activeColor: AppThemeData
+                                                .accessibleBrandAccent(
+                                                    isDarkTheme: themeChange
+                                                        .isDarkTheme()),
                                             side: BorderSide(
                                                 color: themeChange.isDarkTheme()
                                                     ? AppThemeData.grey400
@@ -1685,8 +1689,9 @@ class AddonsBottomSheet extends StatelessWidget {
                           width: 28,
                           decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              border:
-                                  Border.all(color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()))),
+                              border: Border.all(
+                                  color: AppThemeData.accessibleBrandAccent(
+                                      isDarkTheme: themeChange.isDarkTheme()))),
                           child: Center(
                               child: SvgPicture.asset(
                                   "assets/icons/ic_minus.svg"))),
@@ -1697,7 +1702,8 @@ class AddonsBottomSheet extends StatelessWidget {
                         title: "${favouritesScreenController.quantity.value}",
                         fontSize: 16,
                         fontFamily: FontFamily.medium,
-                        color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
+                        color: AppThemeData.accessibleBrandAccent(
+                            isDarkTheme: themeChange.isDarkTheme()),
                       ),
                     ),
                     InkWell(
@@ -1715,7 +1721,9 @@ class AddonsBottomSheet extends StatelessWidget {
                         width: 28,
                         decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            border: Border.all(color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()))),
+                            border: Border.all(
+                                color: AppThemeData.accessibleBrandAccent(
+                                    isDarkTheme: themeChange.isDarkTheme()))),
                         child: Center(
                             child: SvgPicture.asset("assets/icons/ic_add.svg")),
                       ),

@@ -3,7 +3,8 @@ import 'package:customer/constant/constant.dart';
 import 'package:customer/utils/polyline_decoder.dart';
 
 class RouteOptimizer {
-  static final double minDistanceMeters = double.parse(Constant.driverLocationUpdate);
+  static final double minDistanceMeters =
+      double.parse(Constant.driverLocationUpdate);
   static const Duration minInterval = Duration(seconds: 20);
 
   PointLatLng? _lastOrigin;
@@ -28,13 +29,15 @@ class RouteOptimizer {
     }
 
     // 📍 Destination changed
-    if (_lastDestination == null || _distance(_lastDestination!, destination) > 30) {
+    if (_lastDestination == null ||
+        _distance(_lastDestination!, destination) > 30) {
       _save(origin, destination, status);
       return true;
     }
 
     // 🚗 Driver moved ≥ 100m
-    if (_lastOrigin == null || _distance(_lastOrigin!, origin) >= minDistanceMeters) {
+    if (_lastOrigin == null ||
+        _distance(_lastOrigin!, origin) >= minDistanceMeters) {
       _save(origin, destination, status);
       return true;
     }
@@ -53,7 +56,11 @@ class RouteOptimizer {
     const R = 6371000;
     final dLat = _deg(b.latitude - a.latitude);
     final dLon = _deg(b.longitude - a.longitude);
-    final x = sin(dLat / 2) * sin(dLat / 2) + sin(dLon / 2) * sin(dLon / 2) * cos(_deg(a.latitude)) * cos(_deg(b.latitude));
+    final x = sin(dLat / 2) * sin(dLat / 2) +
+        sin(dLon / 2) *
+            sin(dLon / 2) *
+            cos(_deg(a.latitude)) *
+            cos(_deg(b.latitude));
     return R * 2 * atan2(sqrt(x), sqrt(1 - x));
   }
 

@@ -10,7 +10,13 @@ class ReviewModel {
   String? comment;
   String? serviceId;
 
-  ReviewModel({this.id, this.date, this.rating, this.customerId, this.comment, this.serviceId});
+  ReviewModel(
+      {this.id,
+      this.date,
+      this.rating,
+      this.customerId,
+      this.comment,
+      this.serviceId});
 
   ReviewModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];

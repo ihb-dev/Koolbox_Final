@@ -19,7 +19,8 @@ class OSMLocationPickerScreen extends StatelessWidget {
       init: OsmLocationPickerController(),
       builder: (controller) {
         if (controller.isLoading.value) {
-          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+          return const Scaffold(
+              body: Center(child: CircularProgressIndicator()));
         }
 
         return Scaffold(
@@ -28,7 +29,8 @@ class OSMLocationPickerScreen extends StatelessWidget {
               FlutterMap(
                 mapController: controller.mapController,
                 options: MapOptions(
-                  initialCenter: controller.currentLocation.value ?? const LatLng(20.59, 78.96),
+                  initialCenter: controller.currentLocation.value ??
+                      const LatLng(20.59, 78.96),
                   initialZoom: 15,
                   minZoom: 2,
                   maxZoom: 100,
@@ -42,17 +44,21 @@ class OSMLocationPickerScreen extends StatelessWidget {
                 ),
                 children: [
                   TileLayer(
-                    urlTemplate: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    urlTemplate:
+                        'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
                     subdomains: const ['a', 'b', 'c'],
                     userAgentPackageName: controller.packageName.value,
                   ),
                   MarkerLayer(
                     markers: [
                       Marker(
-                        point: controller.selectedLocation.value ?? controller.currentLocation.value ?? const LatLng(20.59, 78.96),
+                        point: controller.selectedLocation.value ??
+                            controller.currentLocation.value ??
+                            const LatLng(20.59, 78.96),
                         width: 50,
                         height: 50,
-                        child: const Icon(Icons.location_pin, color: Colors.red, size: 40),
+                        child: const Icon(Icons.location_pin,
+                            color: Colors.red, size: 40),
                       ),
                     ],
                   ),
@@ -72,22 +78,29 @@ class OSMLocationPickerScreen extends StatelessWidget {
                                   fillColor: Colors.black,
                                   filled: true,
                                   hintText: 'Search location',
-                                  hintStyle: const TextStyle(color: Colors.white70),
+                                  hintStyle:
+                                      const TextStyle(color: Colors.white70),
                                   isDense: true,
-                                  contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
-                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide.none),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                      vertical: 10, horizontal: 20),
+                                  border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(30),
+                                      borderSide: BorderSide.none),
                                   prefixIcon: IconButton(
-                                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                                    icon: const Icon(Icons.arrow_back,
+                                        color: Colors.white),
                                     onPressed: () {
                                       Get.back();
                                     },
                                   ),
                                   suffixIcon: IconButton(
-                                    icon: const Icon(Icons.close, color: Colors.white),
+                                    icon: const Icon(Icons.close,
+                                        color: Colors.white),
                                     onPressed: controller.resetMap,
                                   ),
                                 ),
-                                onChanged: (value) => controller.onSearchChanged(value),
+                                onChanged: (value) =>
+                                    controller.onSearchChanged(value),
                               ),
                             ),
                           ],
@@ -106,7 +119,9 @@ class OSMLocationPickerScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: Colors.black.withOpacity(0.8),
                     borderRadius: BorderRadius.circular(10),
-                    boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 5)],
+                    boxShadow: const [
+                      BoxShadow(color: Colors.black26, blurRadius: 5)
+                    ],
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -138,11 +153,14 @@ class OSMLocationPickerScreen extends StatelessWidget {
                 left: 10,
                 right: 10,
                 child: Obx(() {
-                  if (controller.suggestions.isEmpty || controller.locationController.text.isEmpty) {
+                  if (controller.suggestions.isEmpty ||
+                      controller.locationController.text.isEmpty) {
                     return const SizedBox();
                   }
                   return Container(
-                    decoration: BoxDecoration(color: Colors.black.withOpacity(0.9), borderRadius: BorderRadius.circular(10)),
+                    decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.9),
+                        borderRadius: BorderRadius.circular(10)),
                     constraints: BoxConstraints(maxHeight: Get.height * 0.5),
                     child: ListView.builder(
                       shrinkWrap: true,
@@ -152,7 +170,10 @@ class OSMLocationPickerScreen extends StatelessWidget {
                         final suggestion = controller.suggestions[index];
                         return ListTile(
                           dense: true,
-                          title: TextCustom(title: suggestion.displayName, color: Colors.white, fontSize: 14),
+                          title: TextCustom(
+                              title: suggestion.displayName,
+                              color: Colors.white,
+                              fontSize: 14),
                           onTap: () {
                             controller.selectSuggestion(suggestion);
                           },

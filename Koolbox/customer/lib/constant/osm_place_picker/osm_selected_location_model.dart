@@ -45,24 +45,24 @@ class OsmSelectedLocationModel {
     data['address'] = address == null
         ? null
         : {
-      'name': address!.name,
-      'street': address!.street,
-      'isoCountryCode': address!.isoCountryCode,
-      'country': address!.country,
-      'postalCode': address!.postalCode,
-      'administrativeArea': address!.administrativeArea,
-      'subAdministrativeArea': address!.subAdministrativeArea,
-      'locality': address!.locality,
-      'subLocality': address!.subLocality,
-      'thoroughfare': address!.thoroughfare,
-      'subThoroughfare': address!.subThoroughfare,
-    };
+            'name': address!.name,
+            'street': address!.street,
+            'isoCountryCode': address!.isoCountryCode,
+            'country': address!.country,
+            'postalCode': address!.postalCode,
+            'administrativeArea': address!.administrativeArea,
+            'subAdministrativeArea': address!.subAdministrativeArea,
+            'locality': address!.locality,
+            'subLocality': address!.subLocality,
+            'thoroughfare': address!.thoroughfare,
+            'subThoroughfare': address!.subThoroughfare,
+          };
     data['latLng'] = latLng == null
         ? null
         : {
-      'latitude': latLng!.latitude,
-      'longitude': latLng!.longitude,
-    };
+            'latitude': latLng!.latitude,
+            'longitude': latLng!.longitude,
+          };
     return data;
   }
 }

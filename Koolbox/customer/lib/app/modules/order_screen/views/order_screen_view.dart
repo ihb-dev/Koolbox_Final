@@ -75,7 +75,8 @@ class OrderScreenView extends GetView<OrderScreenController> {
                     TextCustom(
                       title: Constant.displayName.tr,
                       fontSize: 20,
-                      color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
+                      color: AppThemeData.accessibleBrandAccent(
+                          isDarkTheme: themeChange.isDarkTheme()),
                       fontFamily: FontFamily.bold,
                     ),
                   ],
@@ -224,12 +225,21 @@ class OrderScreenView extends GetView<OrderScreenController> {
                                                   : controller
                                                           .cancelledOrderList[
                                                       index];
-                                          bool showOtp =
-                                              (bookingModel.orderStatus == OrderStatus.driverAssigned ||
-                                                  bookingModel.orderStatus == OrderStatus.driverAccepted ||
-                                                  bookingModel.orderStatus == OrderStatus.driverPickup ||
-                                                  bookingModel.orderStatus == OrderStatus.orderOnReady) &&
-                                              bookingModel.deliveryType != "take_away";
+                                          bool showOtp = (bookingModel
+                                                          .orderStatus ==
+                                                      OrderStatus
+                                                          .driverAssigned ||
+                                                  bookingModel.orderStatus ==
+                                                      OrderStatus
+                                                          .driverAccepted ||
+                                                  bookingModel.orderStatus ==
+                                                      OrderStatus
+                                                          .driverPickup ||
+                                                  bookingModel.orderStatus ==
+                                                      OrderStatus
+                                                          .orderOnReady) &&
+                                              bookingModel.deliveryType !=
+                                                  "take_away";
 
                                           return Padding(
                                             padding: const EdgeInsets.only(
@@ -475,20 +485,41 @@ class OrderScreenView extends GetView<OrderScreenController> {
                                                         child: Column(
                                                           children: [
                                                             Row(
-                                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                              mainAxisAlignment:
+                                                                  MainAxisAlignment
+                                                                      .spaceBetween,
                                                               children: [
-                                                                DeliveryOtpWidget(orderId: bookingModel.id?.toString() ?? ''),
+                                                                DeliveryOtpWidget(
+                                                                    orderId: bookingModel
+                                                                            .id
+                                                                            ?.toString() ??
+                                                                        ''),
                                                                 GestureDetector(
                                                                   onTap: () {
-                                                                    Get.to(const HelpSupportView(), arguments: {"orderId": bookingModel.id});
+                                                                    Get.to(
+                                                                        const HelpSupportView(),
+                                                                        arguments: {
+                                                                          "orderId":
+                                                                              bookingModel.id
+                                                                        });
                                                                   },
-                                                                  child: TextCustom(
-                                                                    title: "Help".tr,
-                                                                    fontSize: 14,
-                                                                    fontFamily: FontFamily.bold,
-                                                                    color: AppThemeData.secondary300,
-                                                                    textAlign: TextAlign.center,
-                                                                    isUnderLine: true,
+                                                                  child:
+                                                                      TextCustom(
+                                                                    title:
+                                                                        "Help"
+                                                                            .tr,
+                                                                    fontSize:
+                                                                        14,
+                                                                    fontFamily:
+                                                                        FontFamily
+                                                                            .bold,
+                                                                    color: AppThemeData
+                                                                        .secondary300,
+                                                                    textAlign:
+                                                                        TextAlign
+                                                                            .center,
+                                                                    isUnderLine:
+                                                                        true,
                                                                   ),
                                                                 ),
                                                               ],
@@ -1002,7 +1033,7 @@ class OrderScreenView extends GetView<OrderScreenController> {
                                                                                   }
                                                                                   ShowToastDialog.closeLoader();
                                                                                   ShowToastDialog.showToast("Order cancelled successfully.".tr);
-                                                                                  Get.offAll(const OrderCancelledView());
+                                                                                  Get.offAll(() => OrderCancelledView());
                                                                                 },
                                                                               );
                                                                             });

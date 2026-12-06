@@ -31,14 +31,18 @@ class UiInterface {
           child: Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.grey900
+                  : AppThemeData.grey100,
             ),
             child: Padding(
               padding: const EdgeInsets.only(right: 3),
               child: Icon(
                 Icons.arrow_back_ios_new,
                 size: 20,
-                color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                color: themeChange.isDarkTheme()
+                    ? AppThemeData.grey100
+                    : AppThemeData.grey900,
               ),
             ),
           ),
@@ -46,10 +50,13 @@ class UiInterface {
       ),
       title: title == null
           ? null
-          : TextCustom(title:
-              title,
-          fontSize: 18, fontWeight: FontWeight.w600, color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900
-            ),
+          : TextCustom(
+              title: title,
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.grey100
+                  : AppThemeData.grey900),
       actions: actions,
     );
   }

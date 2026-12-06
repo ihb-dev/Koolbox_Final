@@ -21,7 +21,8 @@ import 'package:geocoding/geocoding.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../constant/osm_place_picker/osm_location_picker_screen.dart' show OSMLocationPickerScreen;
+import '../../../../constant/osm_place_picker/osm_location_picker_screen.dart'
+    show OSMLocationPickerScreen;
 
 class EnterLocationView extends GetView<EnterLocationController> {
   final bool? isRedirectDashboard;
@@ -34,20 +35,26 @@ class EnterLocationView extends GetView<EnterLocationController> {
         init: EnterLocationController(),
         builder: (controller) {
           return Scaffold(
-            backgroundColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+            backgroundColor: themeChange.isDarkTheme()
+                ? AppThemeData.grey1000
+                : AppThemeData.grey50,
             body: Container(
               height: ScreenSize.height(100, context),
               width: ScreenSize.width(100, context),
               decoration: BoxDecoration(
-                  image:
-                      DecorationImage(image: AssetImage(themeChange.isDarkTheme() ? "assets/images/map-container-dark.png" : "assets/images/map-container.png"), fit: BoxFit.fill)),
+                  image: DecorationImage(
+                      image: AssetImage(themeChange.isDarkTheme()
+                          ? "assets/images/map-container-dark.png"
+                          : "assets/images/map-container.png"),
+                      fit: BoxFit.fill)),
               child: Padding(
                 padding: paddingEdgeInsets(),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
+                      padding: EdgeInsets.only(
+                          top: MediaQuery.of(context).padding.top),
                       child: GestureDetector(
                         onTap: () {
                           Get.back();
@@ -55,13 +62,17 @@ class EnterLocationView extends GetView<EnterLocationController> {
                         child: Container(
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey900
+                                : AppThemeData.grey100,
                           ),
                           height: 42,
                           width: 42,
                           child: Icon(
                             Icons.arrow_back_ios_new,
-                            color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey100
+                                : AppThemeData.grey900,
                           ),
                         ),
                       ),
@@ -100,37 +111,50 @@ class EnterLocationView extends GetView<EnterLocationController> {
                             if (value == null) return;
 
                             final latLng = value.latLng;
-                            final placeMark = await placemarkFromCoordinates(latLng.latitude, latLng.longitude);
+                            final placeMark = await placemarkFromCoordinates(
+                                latLng.latitude, latLng.longitude);
                             if (placeMark.isEmpty) return;
 
                             final result = placeMark.first;
 
-                            final address = "${result.name}, ${result.locality}, ${result.administrativeArea}, ${result.postalCode}, ${result.country}";
+                            final address =
+                                "${result.name}, ${result.locality}, ${result.administrativeArea}, ${result.postalCode}, ${result.country}";
 
                             // Update controller data
                             controller.addressController.value.text = address;
-                            controller.addAddressModel.value.locality = result.locality;
-                            controller.addAddressModel.value.landmark = result.subLocality;
-                            controller.addAddressModel.value.location = LocationLatLng(latitude: latLng!.latitude, longitude: latLng!.longitude);
-                            controller.addAddressModel.value.address = controller.addressController.value.text;
-                            controller.addAddressModel.value.id = Constant.getUuid();
+                            controller.addAddressModel.value.locality =
+                                result.locality;
+                            controller.addAddressModel.value.landmark =
+                                result.subLocality;
+                            controller.addAddressModel.value.location =
+                                LocationLatLng(
+                                    latitude: latLng!.latitude,
+                                    longitude: latLng!.longitude);
+                            controller.addAddressModel.value.address =
+                                controller.addressController.value.text;
+                            controller.addAddressModel.value.id =
+                                Constant.getUuid();
                             controller.addAddressModel.value.isDefault = true;
                             controller.addAddressModel.value.addressAs = "Home";
-                            controller.addAddressModel.value.name = Constant.userModel?.fullNameString();
+                            controller.addAddressModel.value.name =
+                                Constant.userModel?.fullNameString();
 
-                            Constant.currentLocation.value = controller.addAddressModel.value;
+                            Constant.currentLocation.value =
+                                controller.addAddressModel.value;
 
                             // Save if logged in
                             if (FireStoreUtils.getCurrentUid() != null) {
                               await controller.saveAddress();
                             } else {
-                              await Preferences.setString(Preferences.selectedAddressKey,
-                                  jsonEncode(controller.addAddressModel.value.toJson()));
+                              await Preferences.setString(
+                                  Preferences.selectedAddressKey,
+                                  jsonEncode(controller.addAddressModel.value
+                                      .toJson()));
                             }
 
                             // Navigation
                             if (isRedirectDashboard == true) {
-                              Get.offAll(const DashboardScreenView());
+                              Get.offAll(() => DashboardScreenView());
                             } else {
                               Get.back(result: true);
                             }
@@ -138,7 +162,8 @@ class EnterLocationView extends GetView<EnterLocationController> {
                         );
                       },
                       child: Padding(
-                        padding: paddingEdgeInsets(horizontal: 16, vertical: 16),
+                        padding:
+                            paddingEdgeInsets(horizontal: 16, vertical: 16),
                         child: Align(
                             alignment: Alignment.center,
                             child: TextCustom(
@@ -146,7 +171,9 @@ class EnterLocationView extends GetView<EnterLocationController> {
                               title: "Enter Manually".tr,
                               isUnderLine: true,
                               fontSize: 16,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey100
+                                  : AppThemeData.grey900,
                             )),
                       ),
                     )
@@ -168,13 +195,19 @@ class EnterLocationView extends GetView<EnterLocationController> {
             title: "Enter Your Location".tr,
             fontFamily: FontFamily.bold,
             fontSize: 28,
-            color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+            color: themeChange.isDarkTheme()
+                ? AppThemeData.grey50
+                : AppThemeData.grey1000,
           ),
           TextCustom(
-              title: "Please provide your current location to find nearby restaurant.".tr,
+              title:
+                  "Please provide your current location to find nearby restaurant."
+                      .tr,
               fontSize: 16,
               fontFamily: FontFamily.regular,
-              color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.grey400
+                  : AppThemeData.grey600,
               textAlign: TextAlign.start),
         ],
       ),

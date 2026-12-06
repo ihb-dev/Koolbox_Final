@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 class AllRestaurantScreenBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<AllRestaurantScreenController>(() => AllRestaurantScreenController());
+    Get.lazyPut<AllRestaurantScreenController>(
+        () => AllRestaurantScreenController());
   }
 }

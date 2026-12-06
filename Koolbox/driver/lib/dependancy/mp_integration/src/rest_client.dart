@@ -36,7 +36,8 @@ class MPRestClient {
     String uri, [
     Map<String, String>? params,
   ]) async {
-    final response = await http.get(_makeURL(uri, params), headers: _makeHeaders());
+    final response =
+        await http.get(_makeURL(uri, params), headers: _makeHeaders());
 
     return {
       'status': response.statusCode,
@@ -50,7 +51,10 @@ class MPRestClient {
     Map<String, String>? params,
     String? contentType,
   }) async {
-    final response = await http.post(_makeURL(uri, params), headers: _makeHeaders(extraHeaders: {'Content-type': contentType ?? mineJson}), body: json.encode(data));
+    final response = await http.post(_makeURL(uri, params),
+        headers: _makeHeaders(
+            extraHeaders: {'Content-type': contentType ?? mineJson}),
+        body: json.encode(data));
 
     return {
       'status': response.statusCode,
@@ -64,7 +68,10 @@ class MPRestClient {
     Map<String, String>? params,
     String? contentType,
   }) async {
-    final response = await http.put(_makeURL(uri, params), headers: _makeHeaders(extraHeaders: {'Content-type': contentType ?? mineJson}), body: json.encode(data));
+    final response = await http.put(_makeURL(uri, params),
+        headers: _makeHeaders(
+            extraHeaders: {'Content-type': contentType ?? mineJson}),
+        body: json.encode(data));
 
     return {
       'status': response.statusCode,
@@ -76,7 +83,8 @@ class MPRestClient {
     String uri, {
     Map<String, String> params = const {},
   }) async {
-    final response = await http.delete(_makeURL(uri, params), headers: _makeHeaders());
+    final response =
+        await http.delete(_makeURL(uri, params), headers: _makeHeaders());
 
     return {
       'status': response.statusCode,

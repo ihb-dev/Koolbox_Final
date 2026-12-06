@@ -5,7 +5,12 @@ class ReferralModel {
   String? role;
   String? referralRole;
 
-  ReferralModel({this.userId, this.referralCode, this.referralBy, this.role, this.referralRole});
+  ReferralModel(
+      {this.userId,
+      this.referralCode,
+      this.referralBy,
+      this.role,
+      this.referralRole});
 
   ReferralModel.fromJson(Map<String, dynamic> json) {
     userId = json['userId'];

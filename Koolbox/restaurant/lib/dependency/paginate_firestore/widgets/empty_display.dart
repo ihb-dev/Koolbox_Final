@@ -6,6 +6,6 @@ class EmptyDisplay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return  Center(child: TextCustom(title:'No documents found'));
+    return Center(child: TextCustom(title: 'No documents found'));
   }
 }

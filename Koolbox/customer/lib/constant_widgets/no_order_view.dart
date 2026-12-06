@@ -40,14 +40,18 @@ class NoOrderView extends StatelessWidget {
               title: "No Order Found".tr,
               fontSize: 18,
               fontFamily: FontFamily.bold,
-              color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.grey200
+                  : AppThemeData.grey800,
             ),
             spaceH(height: 4),
             TextCustom(
               title: "currently waiting for new orders.".tr,
               fontSize: 14,
               fontFamily: FontFamily.regular,
-              color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.grey400
+                  : AppThemeData.grey600,
             ),
           ],
         ),

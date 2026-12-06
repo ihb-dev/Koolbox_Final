@@ -10,7 +10,8 @@ import 'package:get/get.dart';
 
 class EnterMobileNumberController extends GetxController {
   GlobalKey<FormState> mobileNumberFormKey = GlobalKey<FormState>();
-  Rx<TextEditingController> mobileNumberController = TextEditingController().obs;
+  Rx<TextEditingController> mobileNumberController =
+      TextEditingController().obs;
   RxBool isMobileNumberButtonEnabled = false.obs;
   Rx<String?> countryCode = Constant.countryCode.obs;
   Rx<String> verificationId = "".obs;
@@ -21,7 +22,8 @@ class EnterMobileNumberController extends GetxController {
 
   void checkFieldsFilled() {
     try {
-      isMobileNumberButtonEnabled.value = mobileNumberController.value.text.isNotEmpty;
+      isMobileNumberButtonEnabled.value =
+          mobileNumberController.value.text.isNotEmpty;
     } catch (e, stackTrace) {
       developer.log("Error in checkFieldsFilled: $e", stackTrace: stackTrace);
     }
@@ -40,7 +42,8 @@ class EnterMobileNumberController extends GetxController {
           if (e.code == 'invalid-phone-number') {
             ShowToastDialog.showToast("Invalid phone number entered.".tr);
           } else if (e.code == 'too-many-requests') {
-            ShowToastDialog.showToast("Too many requests. Please try again later.".tr);
+            ShowToastDialog.showToast(
+                "Too many requests. Please try again later.".tr);
           } else {
             ShowToastDialog.showToast("Verification failed: ${e.message}".tr);
           }
@@ -48,7 +51,11 @@ class EnterMobileNumberController extends GetxController {
         codeSent: (String verificationId, int? resendToken) {
           ShowToastDialog.closeLoader();
           this.verificationId.value = verificationId;
-          Get.to(() => VerifyOtpView(), arguments: {"verificationId": verificationId, "countryCode": countryCode.value, "phoneNumber": mobileNumberController.value.text});
+          Get.to(() => VerifyOtpView(), arguments: {
+            "verificationId": verificationId,
+            "countryCode": countryCode.value,
+            "phoneNumber": mobileNumberController.value.text
+          });
           startTimer();
         },
         codeAutoRetrievalTimeout: (String verificationId) {},

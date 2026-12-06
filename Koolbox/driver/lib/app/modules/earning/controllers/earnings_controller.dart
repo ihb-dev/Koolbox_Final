@@ -120,7 +120,15 @@ class EarningController extends GetxController {
       Map<String, double> monthlyReve = monthlyRevenue;
 
       if (selectedTimeRevenue.value == 'Weekly') {
-        List<String> daysOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        List<String> daysOfWeek = [
+          'Mon',
+          'Tue',
+          'Wed',
+          'Thu',
+          'Fri',
+          'Sat',
+          'Sun'
+        ];
 
         return daysOfWeek.asMap().entries.map((entry) {
           String day = entry.value;
@@ -131,7 +139,20 @@ class EarningController extends GetxController {
           );
         }).toList();
       } else if (selectedTimeRevenue.value == 'Monthly') {
-        List<String> months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        List<String> months = [
+          'Jan',
+          'Feb',
+          'Mar',
+          'Apr',
+          'May',
+          'Jun',
+          'Jul',
+          'Aug',
+          'Sep',
+          'Oct',
+          'Nov',
+          'Dec'
+        ];
 
         return months.asMap().entries.map((entry) {
           String month = entry.value;
@@ -185,17 +206,22 @@ class EarningController extends GetxController {
           DateTime orderDate = order.createdAt!.toDate();
 
           if (orderDate.year == currentYear) {
-            if (orderDate.isAfter(weekStartDate) && orderDate.isBefore(todayDate.add(Duration(days: 1)))) {
+            if (orderDate.isAfter(weekStartDate) &&
+                orderDate.isBefore(todayDate.add(Duration(days: 1)))) {
               String dayOfWeek = getDayOfWeek(orderDate);
-              double orderSubtotal = double.tryParse(order.subTotal ?? '0') ?? 0.0;
+              double orderSubtotal =
+                  double.tryParse(order.subTotal ?? '0') ?? 0.0;
               weeklyEarning.value += orderSubtotal;
-              tempDailyRevenue[dayOfWeek] = tempDailyRevenue[dayOfWeek]! + orderSubtotal;
+              tempDailyRevenue[dayOfWeek] =
+                  tempDailyRevenue[dayOfWeek]! + orderSubtotal;
             }
 
             String month = getMonthName(orderDate);
-            double orderSubtotal = double.tryParse(order.subTotal ?? '0') ?? 0.0;
+            double orderSubtotal =
+                double.tryParse(order.subTotal ?? '0') ?? 0.0;
             totalEarning.value += orderSubtotal;
-            tempMonthlyRevenue[month] = tempMonthlyRevenue[month]! + orderSubtotal;
+            tempMonthlyRevenue[month] =
+                tempMonthlyRevenue[month]! + orderSubtotal;
           }
         }
       }
@@ -210,16 +236,21 @@ class EarningController extends GetxController {
         if (kDebugMode) {}
       }
     } catch (e, stack) {
-      developer.log("Error in calculationOfRevenue", error: e, stackTrace: stack);
+      developer.log("Error in calculationOfRevenue",
+          error: e, stackTrace: stack);
     }
   }
 
-  void updateChartData(int rejectedCount, int completedCount, int cancelledCount) {
+  void updateChartData(
+      int rejectedCount, int completedCount, int cancelledCount) {
     try {
       pieData.value = [
-        PieData('Rejected', rejectedCount, '$rejectedCount', AppThemeData.danger300),
-        PieData('Completed', completedCount, '$completedCount', AppThemeData.secondary300),
-        PieData('Cancelled', cancelledCount, '$cancelledCount', AppThemeData.info300),
+        PieData('Rejected', rejectedCount, '$rejectedCount',
+            AppThemeData.danger300),
+        PieData('Completed', completedCount, '$completedCount',
+            AppThemeData.secondary300),
+        PieData('Cancelled', cancelledCount, '$cancelledCount',
+            AppThemeData.info300),
       ];
     } catch (e, stack) {
       developer.log("Error in updateChartData", error: e, stackTrace: stack);
@@ -237,23 +268,29 @@ class EarningController extends GetxController {
 
       if (selectedTimeTotalOrders.value == 'Monthly') {
         DateTime startOfYear = DateTime(today.toDate().year, 1, 1);
-        DateTime endOfYear = DateTime(today.toDate().year + 1, 1, 0, 23, 59, 59);
+        DateTime endOfYear =
+            DateTime(today.toDate().year + 1, 1, 0, 23, 59, 59);
         Timestamp startOfYearTimestamp = Timestamp.fromDate(startOfYear);
         Timestamp endOfYearTimestamp = Timestamp.fromDate(endOfYear);
 
         rejectedOrdersCount = rejectOrderList.where((order) {
           Timestamp orderTimestamp = order.createdAt!;
-          return orderTimestamp.compareTo(startOfYearTimestamp) >= 0 && orderTimestamp.compareTo(endOfYearTimestamp) <= 0;
+          return orderTimestamp.compareTo(startOfYearTimestamp) >= 0 &&
+              orderTimestamp.compareTo(endOfYearTimestamp) <= 0;
         }).length;
 
         completedOrdersCount = orderCompletedList.where((order) {
           Timestamp orderTimestamp = order.createdAt!;
-          return order.orderStatus == 'order_complete' && orderTimestamp.compareTo(startOfYearTimestamp) >= 0 && orderTimestamp.compareTo(endOfYearTimestamp) <= 0;
+          return order.orderStatus == 'order_complete' &&
+              orderTimestamp.compareTo(startOfYearTimestamp) >= 0 &&
+              orderTimestamp.compareTo(endOfYearTimestamp) <= 0;
         }).length;
 
         cancelledOrdersCount = rejectOrderList.where((order) {
           Timestamp orderTimestamp = order.createdAt!;
-          return order.orderStatus == 'order_cancel' && orderTimestamp.compareTo(startOfYearTimestamp) >= 0 && orderTimestamp.compareTo(endOfYearTimestamp) <= 0;
+          return order.orderStatus == 'order_cancel' &&
+              orderTimestamp.compareTo(startOfYearTimestamp) >= 0 &&
+              orderTimestamp.compareTo(endOfYearTimestamp) <= 0;
         }).length;
       } else if (selectedTimeTotalOrders.value == 'Weekly') {
         DateTime weekStartDate = today.toDate().subtract(Duration(days: 7));
@@ -263,17 +300,22 @@ class EarningController extends GetxController {
 
         rejectedOrdersCount = rejectOrderList.where((order) {
           Timestamp orderTimestamp = order.createdAt!;
-          return orderTimestamp.compareTo(weekStartTimestamp) >= 0 && orderTimestamp.compareTo(weekEndTimestamp) <= 0;
+          return orderTimestamp.compareTo(weekStartTimestamp) >= 0 &&
+              orderTimestamp.compareTo(weekEndTimestamp) <= 0;
         }).length;
 
         completedOrdersCount = orderCompletedList.where((order) {
           Timestamp orderTimestamp = order.createdAt!;
-          return order.orderStatus == 'order_complete' && orderTimestamp.compareTo(weekStartTimestamp) >= 0 && orderTimestamp.compareTo(weekEndTimestamp) <= 0;
+          return order.orderStatus == 'order_complete' &&
+              orderTimestamp.compareTo(weekStartTimestamp) >= 0 &&
+              orderTimestamp.compareTo(weekEndTimestamp) <= 0;
         }).length;
 
         cancelledOrdersCount = rejectOrderList.where((order) {
           Timestamp orderTimestamp = order.createdAt!;
-          return order.orderStatus == 'order_cancel' && orderTimestamp.compareTo(weekStartTimestamp) >= 0 && orderTimestamp.compareTo(weekEndTimestamp) <= 0;
+          return order.orderStatus == 'order_cancel' &&
+              orderTimestamp.compareTo(weekStartTimestamp) >= 0 &&
+              orderTimestamp.compareTo(weekEndTimestamp) <= 0;
         }).length;
       }
 
@@ -281,7 +323,8 @@ class EarningController extends GetxController {
       completedOrderListCount.value = completedOrdersCount;
       cancelledOrderListCount.value = cancelledOrdersCount;
 
-      updateChartData(rejectedOrdersCount, completedOrdersCount, cancelledOrdersCount);
+      updateChartData(
+          rejectedOrdersCount, completedOrdersCount, cancelledOrdersCount);
     } catch (e, stack) {
       developer.log("Error in fetchOrderStats", error: e, stackTrace: stack);
     } finally {
@@ -292,7 +335,20 @@ class EarningController extends GetxController {
 
 String getMonthName(DateTime date) {
   try {
-    List<String> months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    List<String> months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
+    ];
     return months[date.month - 1];
   } catch (e, stack) {
     developer.log("Error in getMonthName", error: e, stackTrace: stack);

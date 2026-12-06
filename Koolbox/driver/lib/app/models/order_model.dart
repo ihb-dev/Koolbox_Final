@@ -119,19 +119,29 @@ class OrderModel {
     cookingInstruction = json['cookingInstruction'];
     if (json['cartItems'] != null) {
       if (json['cartItems'] is List) {
-        items = List<CartModel>.from(json['cartItems'].map((x) => CartModel.fromJson(x)));
+        items = List<CartModel>.from(
+            json['cartItems'].map((x) => CartModel.fromJson(x)));
       } else {
         items = [];
       }
     } else {
       items = [];
     }
-    customerAddress = json['customerAddress'] != null ? AddAddressModel.fromJson(json['customerAddress']) : AddAddressModel();
-    vendorAddress = json['vendorAddress'] != null ? AddAddressModel.fromJson(json['vendorAddress']) : AddAddressModel();
-    adminCommissionDriver = json['admin_commission_driver'] != null ? AdminCommission.fromJson(json['admin_commission_driver']) : null;
+    customerAddress = json['customerAddress'] != null
+        ? AddAddressModel.fromJson(json['customerAddress'])
+        : AddAddressModel();
+    vendorAddress = json['vendorAddress'] != null
+        ? AddAddressModel.fromJson(json['vendorAddress'])
+        : AddAddressModel();
+    adminCommissionDriver = json['admin_commission_driver'] != null
+        ? AdminCommission.fromJson(json['admin_commission_driver'])
+        : null;
 
-    adminCommissionVendor = json['admin_commission_vendor'] != null ? AdminCommission.fromJson(json['admin_commission_vendor']) : null;
-    coupon = json['coupon'] != null ? CouponModel.fromJson(json['coupon']) : null;
+    adminCommissionVendor = json['admin_commission_vendor'] != null
+        ? AdminCommission.fromJson(json['admin_commission_vendor'])
+        : null;
+    coupon =
+        json['coupon'] != null ? CouponModel.fromJson(json['coupon']) : null;
     if (json['taxList'] != null) {
       taxList = <TaxModel>[];
       json['taxList'].forEach((v) {
@@ -169,9 +179,13 @@ class OrderModel {
     deliveryTip = json['deliveryTip'];
     pointsAwarded = json['pointsAwarded'] ?? false;
     batchId = json['batchId'];
-    batchSequence = json['batchSequence'] is int ? json['batchSequence'] : int.tryParse(json['batchSequence']?.toString() ?? '');
+    batchSequence = json['batchSequence'] is int
+        ? json['batchSequence']
+        : int.tryParse(json['batchSequence']?.toString() ?? '');
     pickupCompletedAt = json['pickupCompletedAt'];
-    estimatedDeliveryTime = json['estimatedDeliveryTime'] != null ? ETAModel.fromJson(json['estimatedDeliveryTime']) : null;
+    estimatedDeliveryTime = json['estimatedDeliveryTime'] != null
+        ? ETAModel.fromJson(json['estimatedDeliveryTime'])
+        : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -206,7 +220,8 @@ class OrderModel {
       data['admin_commission_vendor'] = adminCommissionVendor!.toJson();
     }
     if (rejectedDriverReason != null) {
-      data['rejectedDriverReason'] = rejectedDriverReason!.map((v) => v.toJson()).toList();
+      data['rejectedDriverReason'] =
+          rejectedDriverReason!.map((v) => v.toJson()).toList();
     }
     if (coupon != null) {
       data['coupon'] = coupon!.toJson();
@@ -215,10 +230,12 @@ class OrderModel {
       data['taxList'] = taxList!.map((v) => v.toJson()).toList();
     }
     if (packagingTaxList != null) {
-      data['packagingTaxList'] = packagingTaxList!.map((v) => v.toJson()).toList();
+      data['packagingTaxList'] =
+          packagingTaxList!.map((v) => v.toJson()).toList();
     }
     if (deliveryTaxList != null) {
-      data['deliveryTaxList'] = deliveryTaxList!.map((v) => v.toJson()).toList();
+      data['deliveryTaxList'] =
+          deliveryTaxList!.map((v) => v.toJson()).toList();
     }
     if (taxMode != null) {
       data['taxMode'] = taxMode;
@@ -280,7 +297,13 @@ class ETAModel {
   Timestamp? estimatedDeliveryAt;
   Timestamp? lastUpdated;
 
-  ETAModel({this.prepMinutes, this.driverToVendorMinutes, this.vendorToCustomerMinutes, this.totalMinutes, this.estimatedDeliveryAt, this.lastUpdated});
+  ETAModel(
+      {this.prepMinutes,
+      this.driverToVendorMinutes,
+      this.vendorToCustomerMinutes,
+      this.totalMinutes,
+      this.estimatedDeliveryAt,
+      this.lastUpdated});
 
   ETAModel.fromJson(Map<String, dynamic> json) {
     prepMinutes = json['prepMinutes'];

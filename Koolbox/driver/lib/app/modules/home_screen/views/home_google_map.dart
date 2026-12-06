@@ -21,17 +21,23 @@ class HomeGoogleMap extends GetView<HomeScreenController> {
 
         return GoogleMap(
           zoomControlsEnabled: true,
-          myLocationEnabled: controller.orderModel.value.id != null && controller.orderModel.value.id!.isNotEmpty ? false : true,
+          myLocationEnabled: controller.orderModel.value.id != null &&
+                  controller.orderModel.value.id!.isNotEmpty
+              ? false
+              : true,
           // Changed to true always
           myLocationButtonEnabled: true,
           zoomGesturesEnabled: true,
           mapType: MapType.normal,
           polylines: controller.polyLines.values.toSet(),
           gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
-            Factory<OneSequenceGestureRecognizer>(() => EagerGestureRecognizer()),
+            Factory<OneSequenceGestureRecognizer>(
+                () => EagerGestureRecognizer()),
           },
           initialCameraPosition: CameraPosition(
-            target: LatLng(controller.locationDataConstant.value.latitude ?? 0.0, controller.locationDataConstant.value.longitude ?? 0.0),
+            target: LatLng(
+                controller.locationDataConstant.value.latitude ?? 0.0,
+                controller.locationDataConstant.value.longitude ?? 0.0),
             zoom: 16, // Default zoom
           ),
           padding: EdgeInsets.only(
@@ -51,7 +57,8 @@ class HomeGoogleMap extends GetView<HomeScreenController> {
     );
   }
 
-  void _moveToCurrentLocation(HomeScreenController controller, GoogleMapController mapController) {
+  void _moveToCurrentLocation(
+      HomeScreenController controller, GoogleMapController mapController) {
     if (controller.locationDataConstant.value.latitude != null) {
       mapController.animateCamera(
         CameraUpdate.newCameraPosition(

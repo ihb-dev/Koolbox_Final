@@ -29,18 +29,22 @@ Future<void> firebaseMessageBackgroundHandle(RemoteMessage message) async {
 }
 
 class NotificationService {
-  static final NotificationService _notificationService = NotificationService._internal();
+  static final NotificationService _notificationService =
+      NotificationService._internal();
 
   factory NotificationService() => _notificationService;
 
   NotificationService._internal();
 
-  FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+  FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+      FlutterLocalNotificationsPlugin();
 
   Future<void> initInfo() async {
     try {
-      developer.log("initInfo ▶ A: setForegroundNotificationPresentationOptions");
-      await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
+      developer
+          .log("initInfo ▶ A: setForegroundNotificationPresentationOptions");
+      await FirebaseMessaging.instance
+          .setForegroundNotificationPresentationOptions(
         alert: true,
         badge: true,
         sound: true,
@@ -58,10 +62,13 @@ class NotificationService {
       );
       developer.log("initInfo ▶ C: permission=${request.authorizationStatus}");
 
-      if (request.authorizationStatus == AuthorizationStatus.authorized || request.authorizationStatus == AuthorizationStatus.provisional) {
-        const AndroidInitializationSettings initializationSettingsAndroid = AndroidInitializationSettings('@mipmap/ic_launcher');
+      if (request.authorizationStatus == AuthorizationStatus.authorized ||
+          request.authorizationStatus == AuthorizationStatus.provisional) {
+        const AndroidInitializationSettings initializationSettingsAndroid =
+            AndroidInitializationSettings('@mipmap/ic_launcher');
         var iosInitializationSettings = const DarwinInitializationSettings();
-        final InitializationSettings initializationSettings = InitializationSettings(
+        final InitializationSettings initializationSettings =
+            InitializationSettings(
           android: initializationSettingsAndroid,
           iOS: iosInitializationSettings,
         );
@@ -77,7 +84,8 @@ class NotificationService {
           },
         );
 
-        const AndroidNotificationChannel orderChannel = AndroidNotificationChannel(
+        const AndroidNotificationChannel orderChannel =
+            AndroidNotificationChannel(
           'orders_channel',
           'Orders',
           description: 'Channel for new order notifications',
@@ -86,7 +94,8 @@ class NotificationService {
           sound: RawResourceAndroidNotificationSound('order_sound'),
         );
 
-        const AndroidNotificationChannel defaultChannel = AndroidNotificationChannel(
+        const AndroidNotificationChannel defaultChannel =
+            AndroidNotificationChannel(
           'default_channel',
           'General',
           description: 'General notifications',
@@ -94,7 +103,9 @@ class NotificationService {
           playSound: true,
         );
 
-        final androidPlugin = flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+        final androidPlugin = flutterLocalNotificationsPlugin
+            .resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin>();
 
         developer.log("initInfo ▶ E: createNotificationChannel(orders)");
         await androidPlugin?.createNotificationChannel(orderChannel);
@@ -110,7 +121,8 @@ class NotificationService {
       }
     } catch (e, stack) {
       if (kDebugMode) {
-        developer.log('Error initializing notification service: $e', error: e, stackTrace: stack);
+        developer.log('Error initializing notification service: $e',
+            error: e, stackTrace: stack);
       }
     }
     // Fire-and-forget so a slow/stuck subscribeToTopic (common on iOS
@@ -118,16 +130,18 @@ class NotificationService {
     developer.log("initInfo ▶ I: subscribeToTopic (fire-and-forget)");
     unawaited(
       FirebaseMessaging.instance.subscribeToTopic("koolbox-restaurant").then(
-        (_) => developer.log("initInfo ✅ subscribeToTopic OK"),
-        onError: (e) => developer.log("initInfo ⚠ subscribeToTopic failed: $e"),
-      ),
+            (_) => developer.log("initInfo ✅ subscribeToTopic OK"),
+            onError: (e) =>
+                developer.log("initInfo ⚠ subscribeToTopic failed: $e"),
+          ),
     );
     developer.log("initInfo ▶ DONE");
   }
 
   Future<void> setupInteractedMessage() async {
     // TERMINATED
-    RemoteMessage? initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+    RemoteMessage? initialMessage =
+        await FirebaseMessaging.instance.getInitialMessage();
 
     if (initialMessage != null) {
       developer.log("TERMINATED DATA: ${initialMessage.data}");
@@ -160,9 +174,12 @@ class NotificationService {
 
       switch (type) {
         case "order":
-          OrderModel? bookingModel = await FireStoreUtils.getOrderByOrderId(data['orderId']);
+          OrderModel? bookingModel =
+              await FireStoreUtils.getOrderByOrderId(data['orderId']);
           if (bookingModel != null) {
-            Get.to(() => const OrderDetailScreenView(), arguments: {"BookingModel": bookingModel}, preventDuplicates: true);
+            Get.to(() => OrderDetailScreenView(),
+                arguments: {"BookingModel": bookingModel},
+                preventDuplicates: true);
           }
           break;
 
@@ -194,9 +211,11 @@ class NotificationService {
 
         case "support_message":
           String? orderId = data['orderId'];
-          developer.log("Redirecting to ChatScreenSupportView, orderId: $orderId");
+          developer
+              .log("Redirecting to ChatScreenSupportView, orderId: $orderId");
           if (orderId != null && orderId.isNotEmpty) {
-            HelpSupportModel? model = await FireStoreUtils.getHelpSupportById(orderId);
+            HelpSupportModel? model =
+                await FireStoreUtils.getHelpSupportById(orderId);
             if (model != null) {
               Get.to(
                 () => ChatScreenSupportView(),
@@ -230,7 +249,9 @@ class NotificationService {
         importance: Importance.max,
         priority: Priority.high,
         playSound: true,
-        sound: isBooking ? const RawResourceAndroidNotificationSound('order_sound') : null,
+        sound: isBooking
+            ? const RawResourceAndroidNotificationSound('order_sound')
+            : null,
       );
 
       DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
@@ -238,7 +259,8 @@ class NotificationService {
         sound: isBooking ? 'order_sound.wav' : null,
       );
 
-      NotificationDetails details = NotificationDetails(android: androidDetails, iOS: iosDetails);
+      NotificationDetails details =
+          NotificationDetails(android: androidDetails, iOS: iosDetails);
 
       await flutterLocalNotificationsPlugin.show(
         id: DateTime.now().millisecondsSinceEpoch ~/ 1000,

@@ -29,12 +29,19 @@ class AllSupportTicketView extends GetView<AllSupportTicketController> {
             decoration: BoxDecoration(
                 gradient: LinearGradient(
                     stops: const [0.1, 0.3],
-                    colors: themeChange.isDarkTheme() ? [const Color(0xff1C1C22), const Color(0xff1C1C22)] : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
+                    colors: themeChange.isDarkTheme()
+                        ? [const Color(0xff1C1C22), const Color(0xff1C1C22)]
+                        : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter)),
             child: Scaffold(
                 backgroundColor: Colors.transparent,
-                appBar: UiInterface.customAppBar(backgroundColor: Colors.transparent, context, themeChange, "".tr, actions: []),
+                appBar: UiInterface.customAppBar(
+                    backgroundColor: Colors.transparent,
+                    context,
+                    themeChange,
+                    "".tr,
+                    actions: []),
                 body: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -50,7 +57,9 @@ class AllSupportTicketView extends GetView<AllSupportTicketController> {
                           ),
                           spaceH(height: 4),
                           TextCustom(
-                            title: "View and manage all your support conversations in one place.".tr,
+                            title:
+                                "View and manage all your support conversations in one place."
+                                    .tr,
                             fontSize: 16,
                             maxLine: 2,
                             textAlign: TextAlign.start,
@@ -62,11 +71,14 @@ class AllSupportTicketView extends GetView<AllSupportTicketController> {
                     Expanded(
                       child: Obx(() {
                         if (controller.isLoading.value) {
-                          return const Center(child: CircularProgressIndicator());
+                          return const Center(
+                              child: CircularProgressIndicator());
                         }
 
                         if (controller.ticketCompletedList.isEmpty) {
-                          return NoDataView(themeChange: themeChange, title: "No support tickets found".tr);
+                          return NoDataView(
+                              themeChange: themeChange,
+                              title: "No support tickets found".tr);
                         }
 
                         return ListView.builder(
@@ -84,10 +96,13 @@ class AllSupportTicketView extends GetView<AllSupportTicketController> {
                                 );
                               },
                               child: Container(
-                                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                                margin: const EdgeInsets.symmetric(
+                                    horizontal: 16, vertical: 6),
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.grey900
+                                      : AppThemeData.grey100,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Row(
@@ -95,7 +110,8 @@ class AllSupportTicketView extends GetView<AllSupportTicketController> {
                                     Container(
                                       padding: const EdgeInsets.all(10),
                                       decoration: BoxDecoration(
-                                        color: AppThemeData.primary300.withValues(alpha: 0.1),
+                                        color: AppThemeData.primary300
+                                            .withValues(alpha: 0.1),
                                         shape: BoxShape.circle,
                                       ),
                                       child: Icon(
@@ -106,11 +122,14 @@ class AllSupportTicketView extends GetView<AllSupportTicketController> {
                                     const SizedBox(width: 10),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Row(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            mainAxisAlignment: MainAxisAlignment.start,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.start,
                                             children: [
                                               TextCustom(
                                                 title: "Order ID: ".tr,
@@ -118,7 +137,8 @@ class AllSupportTicketView extends GetView<AllSupportTicketController> {
                                               ),
                                               Expanded(
                                                 child: TextCustom(
-                                                  title: chat.orderId.toString(),
+                                                  title:
+                                                      chat.orderId.toString(),
                                                   fontSize: 10,
                                                   maxLine: 1,
                                                   textAlign: TextAlign.start,
@@ -128,7 +148,8 @@ class AllSupportTicketView extends GetView<AllSupportTicketController> {
                                           ),
                                           const SizedBox(height: 4),
                                           Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
                                             children: [
                                               Expanded(
                                                 child: TextCustom(
@@ -140,33 +161,56 @@ class AllSupportTicketView extends GetView<AllSupportTicketController> {
                                                 ),
                                               ),
                                               Container(
-                                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 10,
+                                                        vertical: 4),
                                                 decoration: BoxDecoration(
-                                                  color: Constant().getStatusContainerColor(chat.status, themeChange.isDarkTheme()),
-                                                  borderRadius: BorderRadius.circular(20),
+                                                  color: Constant()
+                                                      .getStatusContainerColor(
+                                                          chat.status,
+                                                          themeChange
+                                                              .isDarkTheme()),
+                                                  borderRadius:
+                                                      BorderRadius.circular(20),
                                                 ),
                                                 child: TextCustom(
-                                                  title: Constant().getStatusText(chat.status),
+                                                  title: Constant()
+                                                      .getStatusText(
+                                                          chat.status),
                                                   fontSize: 12,
-                                                  color: Constant().getStatusColor(chat.status),
+                                                  color: Constant()
+                                                      .getStatusColor(
+                                                          chat.status),
                                                 ),
                                               ),
                                             ],
                                           ),
                                           Padding(
-                                            padding: paddingEdgeInsets(vertical: 12, horizontal: 12),
+                                            padding: paddingEdgeInsets(
+                                                vertical: 12, horizontal: 12),
                                             child: LayoutBuilder(
                                               builder: (context, constraints) {
                                                 return Row(
-                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
                                                   children: List.generate(
-                                                    (constraints.constrainWidth() / 6).floor(),
+                                                    (constraints.constrainWidth() /
+                                                            6)
+                                                        .floor(),
                                                     (index) => SizedBox(
                                                       width: 3,
                                                       height: 1,
                                                       child: DecoratedBox(
-                                                        decoration: BoxDecoration(
-                                                          color: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey300,
+                                                        decoration:
+                                                            BoxDecoration(
+                                                          color: themeChange
+                                                                  .isDarkTheme()
+                                                              ? AppThemeData
+                                                                  .grey700
+                                                              : AppThemeData
+                                                                  .grey300,
                                                         ),
                                                       ),
                                                     ),
@@ -175,7 +219,10 @@ class AllSupportTicketView extends GetView<AllSupportTicketController> {
                                               },
                                             ),
                                           ),
-                                          if (chat.openAt != null && chat.openAt.toString().isNotEmpty) ...[
+                                          if (chat.openAt != null &&
+                                              chat.openAt
+                                                  .toString()
+                                                  .isNotEmpty) ...[
                                             Row(
                                               children: [
                                                 TextCustom(
@@ -183,7 +230,9 @@ class AllSupportTicketView extends GetView<AllSupportTicketController> {
                                                   fontSize: 12,
                                                 ),
                                                 TextCustom(
-                                                  title: Constant.timestampToDateWithTime(chat.openAt!),
+                                                  title: Constant
+                                                      .timestampToDateWithTime(
+                                                          chat.openAt!),
                                                   fontSize: 12,
                                                   color: AppThemeData.grey500,
                                                   textAlign: TextAlign.start,
@@ -191,7 +240,10 @@ class AllSupportTicketView extends GetView<AllSupportTicketController> {
                                               ],
                                             ),
                                           ],
-                                          if (chat.closeAt != null && chat.closeAt.toString().isNotEmpty) ...[
+                                          if (chat.closeAt != null &&
+                                              chat.closeAt
+                                                  .toString()
+                                                  .isNotEmpty) ...[
                                             spaceH(height: 4),
                                             Row(
                                               children: [
@@ -200,7 +252,9 @@ class AllSupportTicketView extends GetView<AllSupportTicketController> {
                                                   fontSize: 12,
                                                 ),
                                                 TextCustom(
-                                                  title: Constant.timestampToDateWithTime(chat.closeAt!),
+                                                  title: Constant
+                                                      .timestampToDateWithTime(
+                                                          chat.closeAt!),
                                                   fontSize: 12,
                                                   color: AppThemeData.grey500,
                                                   textAlign: TextAlign.start,

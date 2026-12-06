@@ -61,7 +61,8 @@ class MenuScreenController extends GetxController {
 
       final categories = await FireStoreUtils.getCategoryList();
       if (categories != null) {
-        categoryList.add(CategoryModel(id: 'all', categoryName: 'All', active: true));
+        categoryList
+            .add(CategoryModel(id: 'all', categoryName: 'All', active: true));
         categoryList.addAll(categories);
       }
 
@@ -83,18 +84,21 @@ class MenuScreenController extends GetxController {
       categoryProductCount.clear();
 
       for (var product in allProductList) {
-        if (product.categoryModel != null && product.categoryModel!.id != null) {
+        if (product.categoryModel != null &&
+            product.categoryModel!.id != null) {
           String categoryId = product.categoryModel!.id.toString();
 
           if (categoryProductCount.containsKey(categoryId)) {
-            categoryProductCount[categoryId] = categoryProductCount[categoryId]! + 1;
+            categoryProductCount[categoryId] =
+                categoryProductCount[categoryId]! + 1;
           } else {
             categoryProductCount[categoryId] = 1;
           }
         } else {}
       }
     } catch (e, stack) {
-      developer.log("Error counting products by category:", error: e, stackTrace: stack);
+      developer.log("Error counting products by category:",
+          error: e, stackTrace: stack);
     } finally {
       isLoading.value = false;
     }
@@ -108,11 +112,16 @@ class MenuScreenController extends GetxController {
         searchFoodList.assignAll(allProductList);
       } else {
         searchFoodList.assignAll(
-          allProductList.where((product) => product.productName != null && product.productName!.toLowerCase().contains(query)).toList(),
+          allProductList
+              .where((product) =>
+                  product.productName != null &&
+                  product.productName!.toLowerCase().contains(query))
+              .toList(),
         );
       }
     } catch (e, stack) {
-      developer.log("Error filtering search results:", error: e, stackTrace: stack);
+      developer.log("Error filtering search results:",
+          error: e, stackTrace: stack);
     }
   }
 
@@ -122,15 +131,19 @@ class MenuScreenController extends GetxController {
 
       final value = await FireStoreUtils.getSubCategoryList(categoryId);
       if (value != null) {
-        List<SubCategoryModel> filteredSubCategories = value.where((subCategory) {
-          return allProductList.any((product) => product.subCategoryId == subCategory.id);
+        List<SubCategoryModel> filteredSubCategories =
+            value.where((subCategory) {
+          return allProductList
+              .any((product) => product.subCategoryId == subCategory.id);
         }).toList();
 
-        isOpen.value = List.generate(filteredSubCategories.length, (index) => true);
+        isOpen.value =
+            List.generate(filteredSubCategories.length, (index) => true);
         subCategoryList.addAll(filteredSubCategories);
       }
     } catch (e, stack) {
-      developer.log("Error fetching subcategories:", error: e, stackTrace: stack);
+      developer.log("Error fetching subcategories:",
+          error: e, stackTrace: stack);
     } finally {
       isSubCategoryLoading.value = false;
     }
@@ -140,13 +153,16 @@ class MenuScreenController extends GetxController {
     try {
       filteredProductList.clear();
       filteredProductList.addAll(productList.where((product) {
-        final matchesCategory = selectedCategory.value.id == null || product.categoryId == selectedCategory.value.id;
-        final matchesSubCategory = selectedSubCategory.value.id == null || product.subCategoryId == selectedSubCategory.value.id;
+        final matchesCategory = selectedCategory.value.id == null ||
+            product.categoryId == selectedCategory.value.id;
+        final matchesSubCategory = selectedSubCategory.value.id == null ||
+            product.subCategoryId == selectedSubCategory.value.id;
         return matchesCategory && matchesSubCategory;
       }).toList());
       filteredProductList.refresh();
     } catch (e, stack) {
-      developer.log("Error filtering product list:", error: e, stackTrace: stack);
+      developer.log("Error filtering product list:",
+          error: e, stackTrace: stack);
     }
   }
 
@@ -172,7 +188,10 @@ class MenuScreenController extends GetxController {
     try {
       ShowToastDialog.showLoader("Please Wait..".tr);
 
-      await FirebaseFirestore.instance.collection(CollectionName.product).doc(itemId).delete();
+      await FirebaseFirestore.instance
+          .collection(CollectionName.product)
+          .doc(itemId)
+          .delete();
 
       await getData();
       filterProductList();

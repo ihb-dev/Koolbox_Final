@@ -5,7 +5,8 @@ import 'package:flutter/services.dart';
 class Styles {
   static ThemeData themeData(bool isDarkTheme, BuildContext context) {
     return ThemeData(
-        scaffoldBackgroundColor: isDarkTheme ? AppThemeData.gallery950 : AppThemeData.gallery50,
+        scaffoldBackgroundColor:
+            isDarkTheme ? AppThemeData.gallery950 : AppThemeData.gallery50,
         primaryColor: isDarkTheme ? AppThemeData.primary : AppThemeData.primary,
         brightness: isDarkTheme ? Brightness.dark : Brightness.light,
         appBarTheme: AppBarTheme(

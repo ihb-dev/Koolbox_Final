@@ -22,7 +22,7 @@ class CompleteWithdrawView extends StatelessWidget {
     final themeChange = Provider.of<DarkThemeProvider>(context);
     return WillPopScope(
       onWillPop: () async {
-        Get.offAll(const DashboardScreenView());
+        Get.offAll(() => DashboardScreenView());
         return false;
       },
       child: GetBuilder(
@@ -33,14 +33,20 @@ class CompleteWithdrawView extends StatelessWidget {
               width: ScreenSize.width(100, context),
               decoration: BoxDecoration(
                   gradient: themeChange.isDarkTheme()
-                      ? LinearGradient(colors: [
-                          AppThemeData.primary300,
-                          AppThemeData.primary100,
-                        ], begin: Alignment.topCenter, end: Alignment.bottomCenter)
-                      : LinearGradient(colors: [
-                          AppThemeData.primary300,
-                          AppThemeData.primary500,
-                        ], begin: Alignment.topCenter, end: Alignment.bottomCenter)),
+                      ? LinearGradient(
+                          colors: [
+                              AppThemeData.primary300,
+                              AppThemeData.primary100,
+                            ],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter)
+                      : LinearGradient(
+                          colors: [
+                              AppThemeData.primary300,
+                              AppThemeData.primary500,
+                            ],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter)),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -58,7 +64,9 @@ class CompleteWithdrawView extends StatelessWidget {
                     child: TextCustom(
                       title: "Withdrawal Successful!".tr,
                       maxLine: 2,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey1000
+                          : AppThemeData.grey100,
                       fontSize: 24,
                       fontFamily: FontFamily.bold,
                     ),
@@ -66,9 +74,13 @@ class CompleteWithdrawView extends StatelessWidget {
                   Padding(
                     padding: paddingEdgeInsets(horizontal: 27, vertical: 0),
                     child: TextCustom(
-                      title: "Your withdrawal request has been processed successfully. The amount will be credited to your bank account shortly.".tr,
+                      title:
+                          "Your withdrawal request has been processed successfully. The amount will be credited to your bank account shortly."
+                              .tr,
                       maxLine: 4,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey1000
+                          : AppThemeData.grey100,
                       fontSize: 16,
                       fontFamily: FontFamily.regular,
                     ),
@@ -82,10 +94,15 @@ class CompleteWithdrawView extends StatelessWidget {
                           child: RoundShapeButton(
                               size: Size(0, ScreenSize.height(6, context)),
                               title: "Continue".tr,
-                              buttonColor: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack,
-                              buttonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100,
+                              buttonColor: themeChange.isDarkTheme()
+                                  ? AppThemeData.primaryWhite
+                                  : AppThemeData.primaryBlack,
+                              buttonTextColor: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey1000
+                                  : AppThemeData.grey100,
                               onTap: () {
-                                Get.offAll(() => const DashboardScreenView(), arguments: 4);
+                                Get.offAll(() => DashboardScreenView(),
+                                    arguments: 4);
                               }),
                         ),
                       ),

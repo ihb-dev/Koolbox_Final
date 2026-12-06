@@ -3,11 +3,9 @@ import 'package:flutter/material.dart';
 class AppThemeData {
   // static const Color primary600 = Color(0xff7B7FDE);
 
-
   static const Color warning03 = Color(0xFFFEF0C7);
   static const Color warning06 = Color(0xFFFDB022);
   static const Color warning08 = Color(0xFFDC6803);
-
 
   static const Color primaryBlack = Color(0xff09090B);
   static const Color primaryWhite = Color(0xffFFFFFF);
@@ -65,7 +63,6 @@ class AppThemeData {
 
   static const Color red = Colors.red;
 
-
   static const Color grey1000 = Color(0xff09090B);
   static const Color grey900 = Color(0xff18181B);
   static const Color grey800 = Color(0xff3F3F46);
@@ -94,14 +91,13 @@ class AppThemeData {
   static const Color success100 = Color(0xffAAEFCF);
   static const Color success50 = Color(0xffEAFBF3);
 
-
   static const Color primary600 = Color(0xff01190B);
   static const Color primary500 = Color(0xff025024);
   static const Color primary400 = Color(0xff03873D);
   static Color primary300 = const Color(0xff04BF55);
   static const Color primary200 = Color(0xff4FD489);
   static const Color primary100 = Color(0xff9AE9BD);
-  static const Color primary50 =  Color(0xffE6FEF1);
+  static const Color primary50 = Color(0xffE6FEF1);
 
   static const Color danger600 = Color(0xff1A0300);
   static const Color danger500 = Color(0xff590900);
@@ -135,5 +131,4 @@ class AppThemeData {
   static const Color pending100 = Color(0xffFFEEA4);
   static const Color pending50 = Color(0xffFFFAE5);
   static const Color black01 = Color(0xff1F1F1F);
-
 }

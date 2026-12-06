@@ -15,7 +15,8 @@ import 'package:restaurant/utils/fire_store_utils.dart';
 
 class DocumentVerifyController extends GetxController {
   RxList<DocumentModel> documentsList = <DocumentModel>[].obs;
-  RxList<OwnerVerifyDocumentModel> verifyDocumentList = <OwnerVerifyDocumentModel>[].obs;
+  RxList<OwnerVerifyDocumentModel> verifyDocumentList =
+      <OwnerVerifyDocumentModel>[].obs;
   Rx<OwnerModel> ownerModel = OwnerModel().obs;
   RxBool isLoading = true.obs;
 
@@ -28,7 +29,9 @@ class DocumentVerifyController extends GetxController {
 
   Future<void> getData() async {
     try {
-      ownerModel.value = await FireStoreUtils.getOwnerProfile(FireStoreUtils.getCurrentUid().toString()) ?? OwnerModel();
+      ownerModel.value = await FireStoreUtils.getOwnerProfile(
+              FireStoreUtils.getCurrentUid().toString()) ??
+          OwnerModel();
       documentsList.value = await FireStoreUtils.getDocumentsList() ?? [];
 
       verifyDocumentList.clear();
@@ -54,7 +57,8 @@ class DocumentVerifyController extends GetxController {
 
       isLoading.value = false;
     } catch (e, stack) {
-      developer.log("Error fetching documents list:", error: e, stackTrace: stack);
+      developer.log("Error fetching documents list:",
+          error: e, stackTrace: stack);
     }
   }
 
@@ -88,13 +92,15 @@ class DocumentVerifyController extends GetxController {
       );
 
       if (compressedBytes != null) {
-        final tempPath = "${Directory.systemTemp.path}/${DateTime.now().millisecondsSinceEpoch}.jpg";
+        final tempPath =
+            "${Directory.systemTemp.path}/${DateTime.now().millisecondsSinceEpoch}.jpg";
         File compressedFile = File(tempPath);
         await compressedFile.writeAsBytes(compressedBytes);
 
         verifyDocumentList[index].documentImage ??= [];
         if (verifyDocumentList[index].documentImage!.length > imageIndex) {
-          verifyDocumentList[index].documentImage![imageIndex] = compressedFile.path;
+          verifyDocumentList[index].documentImage![imageIndex] =
+              compressedFile.path;
         } else {
           verifyDocumentList[index].documentImage!.add(compressedFile.path);
         }
@@ -104,9 +110,11 @@ class DocumentVerifyController extends GetxController {
         throw Exception("Image compression failed");
       }
     } on PlatformException catch (e, stack) {
-      developer.log("Error picking document image:", error: e, stackTrace: stack);
+      developer.log("Error picking document image:",
+          error: e, stackTrace: stack);
     } catch (e, stack) {
-      developer.log("Error picking document image:", error: e, stackTrace: stack);
+      developer.log("Error picking document image:",
+          error: e, stackTrace: stack);
     }
   }
 
@@ -115,7 +123,8 @@ class DocumentVerifyController extends GetxController {
       ShowToastDialog.showLoader("Please Wait..".tr);
       for (int i = 0; i < verifyDocumentList.length; i++) {
         OwnerVerifyDocumentModel verifyDocumentModel = verifyDocumentList[i];
-        if (verifyDocumentModel.documentImage == null || verifyDocumentModel.documentImage!.isEmpty) {
+        if (verifyDocumentModel.documentImage == null ||
+            verifyDocumentModel.documentImage!.isEmpty) {
           continue;
         }
         for (int j = 0; j < verifyDocumentModel.documentImage!.length; j++) {
@@ -143,7 +152,8 @@ class DocumentVerifyController extends GetxController {
             isSaveNotification: true,
             token: employeeModel.fcmToken.toString(),
             title: 'Owner Verification Required'.tr,
-            body: '${ownerModel.value.fullNameString()} has submitted documents for verification.',
+            body:
+                '${ownerModel.value.fullNameString()} has submitted documents for verification.',
             payload: {
               "orderId": verifyDocumentList.first.documentId,
               "employeeId": employeeModel.id,
@@ -160,7 +170,8 @@ class DocumentVerifyController extends GetxController {
       if (isAdded) {
         ShowToastDialog.closeLoader();
         getData();
-        ShowToastDialog.toast("your documents is send to admin. please contact administrator".tr);
+        ShowToastDialog.toast(
+            "your documents is send to admin. please contact administrator".tr);
       }
     } catch (e, stack) {
       developer.log("Error uploading documents:", error: e, stackTrace: stack);

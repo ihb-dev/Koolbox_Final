@@ -29,7 +29,9 @@ class AddChatWithUsView extends GetView<AddChatWithUsController> {
               decoration: BoxDecoration(
                   gradient: LinearGradient(
                       stops: const [0.1, 0.3],
-                      colors: themeChange.isDarkTheme() ? [const Color(0xff01190B), const Color(0xff1C1C22)] : [const Color(0xffE6FEF1), const Color(0xffFFFFFF)],
+                      colors: themeChange.isDarkTheme()
+                          ? [const Color(0xff01190B), const Color(0xff1C1C22)]
+                          : [const Color(0xffE6FEF1), const Color(0xffFFFFFF)],
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter)),
               child: Scaffold(
@@ -51,16 +53,22 @@ class AddChatWithUsView extends GetView<AddChatWithUsController> {
                           title: "Chat with Us".tr,
                           fontSize: 28,
                           maxLine: 2,
-                          color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey100
+                              : AppThemeData.grey1000,
                           fontFamily: FontFamily.bold,
                           textAlign: TextAlign.start,
                         ),
                         spaceH(height: 2),
                         TextCustom(
-                          title: "Tell us about your issue and upload a related image. Our support team will get back to you soon.".tr,
+                          title:
+                              "Tell us about your issue and upload a related image. Our support team will get back to you soon."
+                                  .tr,
                           fontSize: 16,
                           maxLine: 3,
-                          color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey400
+                              : AppThemeData.grey600,
                           fontFamily: FontFamily.regular,
                           textAlign: TextAlign.start,
                         ),
@@ -69,7 +77,9 @@ class AddChatWithUsView extends GetView<AddChatWithUsController> {
                           title: "Share Product Images".tr,
                           fontSize: 14,
                           maxLine: 1,
-                          color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey100
+                              : AppThemeData.grey900,
                           textAlign: TextAlign.start,
                         ),
                         spaceH(height: 8),
@@ -81,21 +91,26 @@ class AddChatWithUsView extends GetView<AddChatWithUsController> {
                                 child: DottedBorder(
                                   options: RoundedRectDottedBorderOptions(
                                     dashPattern: const [6, 6],
-                                    color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack,
+                                    color: themeChange.isDarkTheme()
+                                        ? AppThemeData.primaryWhite
+                                        : AppThemeData.primaryBlack,
                                     radius: Radius.circular(12),
                                   ),
                                   child: Container(
                                     height: Responsive.height(30, context),
                                     width: double.infinity,
                                     decoration: BoxDecoration(
-                                      color: themeChange.isDarkTheme() ? AppThemeData.primaryBlack : AppThemeData.primaryWhite,
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.primaryBlack
+                                          : AppThemeData.primaryWhite,
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: Obx(
                                       () => GridView.builder(
                                         padding: const EdgeInsets.all(8),
                                         itemCount: controller.chatImages.length,
-                                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                        gridDelegate:
+                                            const SliverGridDelegateWithFixedCrossAxisCount(
                                           crossAxisCount: 3,
                                           mainAxisSpacing: 5,
                                           crossAxisSpacing: 5,
@@ -104,9 +119,11 @@ class AddChatWithUsView extends GetView<AddChatWithUsController> {
                                           return Stack(
                                             children: [
                                               ClipRRect(
-                                                borderRadius: BorderRadius.circular(6),
+                                                borderRadius:
+                                                    BorderRadius.circular(6),
                                                 child: Image.file(
-                                                  File(controller.chatImages[index]),
+                                                  File(controller
+                                                      .chatImages[index]),
                                                   fit: BoxFit.cover,
                                                   width: double.infinity,
                                                   height: double.infinity,
@@ -117,11 +134,14 @@ class AddChatWithUsView extends GetView<AddChatWithUsController> {
                                                 top: 4,
                                                 child: InkWell(
                                                   onTap: () {
-                                                    controller.chatImages.removeAt(index);
+                                                    controller.chatImages
+                                                        .removeAt(index);
                                                   },
                                                   child: CircleAvatar(
                                                     radius: 10,
-                                                    backgroundColor: Colors.black.withOpacity(0.6),
+                                                    backgroundColor: Colors
+                                                        .black
+                                                        .withOpacity(0.6),
                                                     child: const Icon(
                                                       Icons.close,
                                                       size: 14,
@@ -145,24 +165,34 @@ class AddChatWithUsView extends GetView<AddChatWithUsController> {
                                 child: DottedBorder(
                                   options: RoundedRectDottedBorderOptions(
                                     dashPattern: const [6, 6, 6, 6],
-                                    color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack,
+                                    color: themeChange.isDarkTheme()
+                                        ? AppThemeData.primaryWhite
+                                        : AppThemeData.primaryBlack,
                                     radius: Radius.circular(12),
                                   ),
                                   child: Container(
                                     height: Responsive.height(25, context),
                                     width: MediaQuery.of(context).size.width,
                                     decoration: BoxDecoration(
-                                        color: themeChange.isDarkTheme() ? AppThemeData.primaryBlack : AppThemeData.primaryWhite,
-                                        borderRadius: const BorderRadius.all(Radius.circular(12))),
+                                        color: themeChange.isDarkTheme()
+                                            ? AppThemeData.primaryBlack
+                                            : AppThemeData.primaryWhite,
+                                        borderRadius: const BorderRadius.all(
+                                            Radius.circular(12))),
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.center,
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
-                                        SvgPicture.asset("assets/icons/ic_image.svg"),
+                                        SvgPicture.asset(
+                                            "assets/icons/ic_image.svg"),
                                         TextCustom(
                                           title: "choose Image".tr,
                                           fontSize: 14,
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey300 : AppThemeData.grey600,
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey300
+                                              : AppThemeData.grey600,
                                         ),
                                       ],
                                     ),

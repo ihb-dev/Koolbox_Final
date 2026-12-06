@@ -20,16 +20,19 @@ Future<void> firebaseMessageBackgroundHandle(RemoteMessage message) async {
 }
 
 class NotificationService {
-  static final NotificationService _notificationService = NotificationService._internal();
+  static final NotificationService _notificationService =
+      NotificationService._internal();
 
   factory NotificationService() => _notificationService;
 
   NotificationService._internal();
 
-  FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+  FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+      FlutterLocalNotificationsPlugin();
 
   Future<void> initInfo() async {
-    await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
+    await FirebaseMessaging.instance
+        .setForegroundNotificationPresentationOptions(
       alert: true,
       badge: true,
       sound: true,
@@ -44,10 +47,15 @@ class NotificationService {
       sound: true,
     );
 
-    if (request.authorizationStatus == AuthorizationStatus.authorized || request.authorizationStatus == AuthorizationStatus.provisional) {
-      AndroidInitializationSettings initializationSettingsAndroid = const AndroidInitializationSettings('@mipmap/ic_launcher');
+    if (request.authorizationStatus == AuthorizationStatus.authorized ||
+        request.authorizationStatus == AuthorizationStatus.provisional) {
+      AndroidInitializationSettings initializationSettingsAndroid =
+          const AndroidInitializationSettings('@mipmap/ic_launcher');
       var iosInitializationSettings = const DarwinInitializationSettings();
-      final InitializationSettings initializationSettings = InitializationSettings(android: initializationSettingsAndroid, iOS: iosInitializationSettings);
+      final InitializationSettings initializationSettings =
+          InitializationSettings(
+              android: initializationSettingsAndroid,
+              iOS: iosInitializationSettings);
       await flutterLocalNotificationsPlugin.initialize(
         settings: initializationSettings,
         onDidReceiveNotificationResponse: (NotificationResponse response) {
@@ -57,7 +65,8 @@ class NotificationService {
           }
         },
       );
-      const AndroidNotificationChannel orderChannel = AndroidNotificationChannel(
+      const AndroidNotificationChannel orderChannel =
+          AndroidNotificationChannel(
         'orders_channel',
         'Orders',
         description: 'Channel for new order notifications',
@@ -66,7 +75,8 @@ class NotificationService {
         sound: RawResourceAndroidNotificationSound('order_sound'),
       );
 
-      const AndroidNotificationChannel defaultChannel = AndroidNotificationChannel(
+      const AndroidNotificationChannel defaultChannel =
+          AndroidNotificationChannel(
         'default_channel',
         'General',
         description: 'General notifications',
@@ -74,7 +84,9 @@ class NotificationService {
         playSound: true,
       );
 
-      final androidPlugin = flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      final androidPlugin =
+          flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>();
 
       await androidPlugin?.createNotificationChannel(orderChannel);
       await androidPlugin?.createNotificationChannel(defaultChannel);
@@ -88,7 +100,8 @@ class NotificationService {
   }
 
   Future<void> setupInteractedMessage() async {
-    RemoteMessage? initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+    RemoteMessage? initialMessage =
+        await FirebaseMessaging.instance.getInitialMessage();
 
     if (initialMessage != null) {
       developer.log("TERMINATED DATA: ${initialMessage.data}");
@@ -121,10 +134,11 @@ class NotificationService {
 
       switch (type) {
         case "order":
-          OrderModel? booking = await FireStoreUtils.getOrderByOrderId(data['orderId']);
+          OrderModel? booking =
+              await FireStoreUtils.getOrderByOrderId(data['orderId']);
           if (booking != null) {
             Get.to(
-              () => const OrderDetailScreenView(),
+              () => OrderDetailScreenView(),
               arguments: {"bookingModel": booking},
             );
           }
@@ -132,7 +146,8 @@ class NotificationService {
 
         case "wallet":
         case "wallet-topup":
-          Get.offAllNamed(Routes.DASHBOARD_SCREEN, arguments: {"initialIndex": 2});
+          Get.offAllNamed(Routes.DASHBOARD_SCREEN,
+              arguments: {"initialIndex": 2});
           break;
 
         case "support":
@@ -146,9 +161,11 @@ class NotificationService {
 
         case "support_message":
           String? orderId = data['orderId'];
-          developer.log("Redirecting to ChatScreenSupportView, orderId: $orderId");
+          developer
+              .log("Redirecting to ChatScreenSupportView, orderId: $orderId");
           if (orderId != null && orderId.isNotEmpty) {
-            HelpSupportModel? model = await FireStoreUtils.getHelpSupportById(orderId);
+            HelpSupportModel? model =
+                await FireStoreUtils.getHelpSupportById(orderId);
             if (model != null) {
               Get.to(
                 () => ChatScreenSupportView(),
@@ -187,7 +204,9 @@ class NotificationService {
         importance: Importance.max,
         priority: Priority.high,
         playSound: true,
-        sound: isBooking ? const RawResourceAndroidNotificationSound('order_sound') : null,
+        sound: isBooking
+            ? const RawResourceAndroidNotificationSound('order_sound')
+            : null,
       );
 
       DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
@@ -195,7 +214,8 @@ class NotificationService {
         sound: isBooking ? 'order_sound.wav' : null,
       );
 
-      NotificationDetails details = NotificationDetails(android: androidDetails, iOS: iosDetails);
+      NotificationDetails details =
+          NotificationDetails(android: androidDetails, iOS: iosDetails);
 
       await flutterLocalNotificationsPlugin.show(
         id: DateTime.now().millisecondsSinceEpoch ~/ 1000,

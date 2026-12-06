@@ -26,9 +26,13 @@ class OrderScreenController extends GetxController {
 
   @override
   void onInit() {
-    getData(isPendingOrderFetch: true, isCompletedOrderFetch: true, isCancelledOrderFetch: true);
+    getData(
+        isPendingOrderFetch: true,
+        isCompletedOrderFetch: true,
+        isCancelledOrderFetch: true);
     scrollController.addListener(() {
-      if (scrollController.position.pixels == scrollController.position.maxScrollExtent) {
+      if (scrollController.position.pixels ==
+          scrollController.position.maxScrollExtent) {
         getOrders();
       }
     });
@@ -58,11 +62,13 @@ class OrderScreenController extends GetxController {
           cancelledOrderList.value = ordersMap['cancelledOrders'] ?? [];
           isLoading.value = false;
         } catch (e, stack) {
-          developer.log("Error processing orders: $e", error: e, stackTrace: stack);
+          developer.log("Error processing orders: $e",
+              error: e, stackTrace: stack);
           isLoading.value = false;
         }
       }, onError: (error, stack) {
-        developer.log("Error fetching orders: $error", error: error, stackTrace: stack);
+        developer.log("Error fetching orders: $error",
+            error: error, stackTrace: stack);
         isLoading.value = false;
       });
     } catch (e, stack) {

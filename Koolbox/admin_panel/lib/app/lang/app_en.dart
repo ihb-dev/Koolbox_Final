@@ -484,7 +484,7 @@ const Map<String, String> enUS = {
   "Cuisine Saved...!": "Cuisine Saved...!",
   "Item Saved...!": "Item Saved...!",
   "Documents": "Documents",
-  "Go 4 Food": "Go 4 Food",
+  "Koolbox": "Koolbox",
   "Finance Settings": "Finance Settings",
   "Policy Settings": "Policy Settings",
   "Phone Number": "Phone Number",

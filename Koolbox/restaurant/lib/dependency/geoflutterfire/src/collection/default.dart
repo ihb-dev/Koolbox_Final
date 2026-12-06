@@ -7,7 +7,8 @@ import 'package:restaurant/dependency/geoflutterfire/src/models/point.dart';
 import '../models/distance_doc_snapshot.dart' show DistanceDocSnapshot;
 import 'base.dart';
 
-class GeoFireCollectionRef extends BaseGeoFireCollectionRef<Map<String, dynamic>> {
+class GeoFireCollectionRef
+    extends BaseGeoFireCollectionRef<Map<String, dynamic>> {
   GeoFireCollectionRef(super.collectionReference);
 
   Stream<List<DocumentSnapshot<Map<String, dynamic>>>> within({

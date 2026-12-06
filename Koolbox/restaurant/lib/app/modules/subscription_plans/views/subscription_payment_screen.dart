@@ -19,7 +19,8 @@ class SubscriptionPaymentScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(Icons.lock_outline, size: 42, color: theme.colorScheme.primary),
+            Icon(Icons.lock_outline,
+                size: 42, color: theme.colorScheme.primary),
             const SizedBox(height: 16),
             Text(
               "Subscription payments are unavailable".tr,
@@ -28,7 +29,8 @@ class SubscriptionPaymentScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              "Koolbox has not approved a payment provider. No payment will be attempted, and this screen cannot activate a subscription. Choose a plan after server-side payment verification is available.".tr,
+              "Koolbox has not approved a payment provider. No payment will be attempted, and this screen cannot activate a subscription. Choose a plan after server-side payment verification is available."
+                  .tr,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium,
             ),

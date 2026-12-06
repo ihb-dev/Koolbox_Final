@@ -6,8 +6,11 @@ void main() {
   test('new Google profile has compatible identity and safe role defaults', () {
     final created = Timestamp.fromMillisecondsSinceEpoch(1000);
     final profile = newGoogleCustomerProfile(
-      uid: 'user-1', email: 'test@example.invalid', displayName: 'Test User',
-      photoURL: 'https://example.invalid/photo', createdAt: created,
+      uid: 'user-1',
+      email: 'test@example.invalid',
+      displayName: 'Test User',
+      photoURL: 'https://example.invalid/photo',
+      createdAt: created,
     );
     expect(profile['id'], 'user-1');
     expect(profile['uid'], 'user-1');
@@ -23,9 +26,14 @@ void main() {
     expect(profile['createdAt'], created);
   });
 
-  test('missing optional Google details do not become literal null strings', () {
-    final profile = newGoogleCustomerProfile(uid: 'u', email: null,
-        displayName: null, photoURL: null, createdAt: Timestamp(0, 0));
+  test('missing optional Google details do not become literal null strings',
+      () {
+    final profile = newGoogleCustomerProfile(
+        uid: 'u',
+        email: null,
+        displayName: null,
+        photoURL: null,
+        createdAt: Timestamp(0, 0));
     expect(profile['email'], '');
     expect(profile['displayName'], '');
     expect(profile['photoURL'], '');

@@ -32,7 +32,8 @@ class UploadRestaurantImage extends GetView<AddRestaurantScreenController> {
     return GetX(
       init: AddRestaurantScreenController(),
       builder: (controller) {
-        bool areImagesUploaded = controller.coverImage.value.isNotEmpty && controller.logoImage.value.isNotEmpty;
+        bool areImagesUploaded = controller.coverImage.value.isNotEmpty &&
+            controller.logoImage.value.isNotEmpty;
         return Scaffold(
           backgroundColor: Colors.transparent,
           body: SingleChildScrollView(
@@ -45,23 +46,31 @@ class UploadRestaurantImage extends GetView<AddRestaurantScreenController> {
                     title: "Upload Restaurant Cover and Logo".tr,
                     fontSize: 28,
                     maxLine: 2,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey100
+                        : AppThemeData.grey1000,
                     fontFamily: FontFamily.bold,
                     textAlign: TextAlign.start,
                   ),
                   spaceH(height: 2),
                   TextCustom(
-                    title: "Customize your restaurant's profile with a cover image and logo for better visibility.".tr,
+                    title:
+                        "Customize your restaurant's profile with a cover image and logo for better visibility."
+                            .tr,
                     fontSize: 16,
                     maxLine: 2,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey400
+                        : AppThemeData.grey600,
                     fontFamily: FontFamily.regular,
                     textAlign: TextAlign.start,
                   ),
                   spaceH(height: 32),
                   TextCustom(
                     title: "Cover Image".tr,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey100
+                        : AppThemeData.grey900,
                     fontFamily: FontFamily.medium,
                   ),
                   spaceH(height: 8),
@@ -70,7 +79,8 @@ class UploadRestaurantImage extends GetView<AddRestaurantScreenController> {
                       if (controller.coverImage.value.isNotEmpty) {
                         // Cover banner uses 16:9 to match the customer-app
                         // restaurant header slot.
-                        final file = await controller.pickFile(aspect: ImageCropHelper.cover16x9);
+                        final file = await controller.pickFile(
+                            aspect: ImageCropHelper.cover16x9);
 
                         if (file != null) {
                           controller.coverImage.value = file;
@@ -82,15 +92,20 @@ class UploadRestaurantImage extends GetView<AddRestaurantScreenController> {
                         dashPattern: const [6, 6, 6, 6],
                         strokeWidth: 2,
                         padding: EdgeInsets.all(16),
-                        color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey600
+                            : AppThemeData.grey400,
                       ),
                       child: controller.coverImage.value.isEmpty
                           ? Container(
                               height: 174,
                               width: 358,
                               decoration: BoxDecoration(
-                                borderRadius: const BorderRadius.all(Radius.circular(12)),
-                                color: themeChange.isDarkTheme() ? AppThemeData.surface1000 : AppThemeData.surface50,
+                                borderRadius:
+                                    const BorderRadius.all(Radius.circular(12)),
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.surface1000
+                                    : AppThemeData.surface50,
                               ),
                               child: Padding(
                                 padding: paddingEdgeInsets(),
@@ -99,8 +114,10 @@ class UploadRestaurantImage extends GetView<AddRestaurantScreenController> {
                                     physics: NeverScrollableScrollPhysics(),
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment: CrossAxisAlignment.center,
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
                                         SizedBox(
                                           height: 18,
@@ -112,13 +129,18 @@ class UploadRestaurantImage extends GetView<AddRestaurantScreenController> {
                                         ),
                                         spaceH(height: 16),
                                         TextCustom(
-                                          title: "Upload the restaurant cover image".tr,
+                                          title:
+                                              "Upload the restaurant cover image"
+                                                  .tr,
                                           maxLine: 2,
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey100
+                                              : AppThemeData.grey900,
                                           fontFamily: FontFamily.regular,
                                         ),
                                         TextCustom(
-                                          title: "image must be a .jpg, .jpeg".tr,
+                                          title:
+                                              "image must be a .jpg, .jpeg".tr,
                                           maxLine: 1,
                                           fontSize: 12,
                                           color: AppThemeData.secondary300,
@@ -129,18 +151,26 @@ class UploadRestaurantImage extends GetView<AddRestaurantScreenController> {
                                           titleWidget: TextCustom(
                                             title: "Browse Image".tr,
                                             fontSize: 14,
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey1000
+                                                : AppThemeData.grey50,
                                           ),
                                           title: "",
                                           buttonColor: AppThemeData.primary300,
-                                          buttonTextColor: AppThemeData.primaryWhite,
+                                          buttonTextColor:
+                                              AppThemeData.primaryWhite,
                                           onTap: () async {
-                                            if (controller.coverImage.value.isEmpty) {
+                                            if (controller
+                                                .coverImage.value.isEmpty) {
                                               // Cover banner: 16:9.
-                                              final file = await controller.pickFile(aspect: ImageCropHelper.cover16x9);
+                                              final file =
+                                                  await controller.pickFile(
+                                                      aspect: ImageCropHelper
+                                                          .cover16x9);
 
                                               if (file != null) {
-                                                controller.coverImage.value = file;
+                                                controller.coverImage.value =
+                                                    file;
                                               }
                                             }
                                           },
@@ -154,7 +184,8 @@ class UploadRestaurantImage extends GetView<AddRestaurantScreenController> {
                             )
                           : ClipRRect(
                               borderRadius: BorderRadius.circular(5),
-                              child: Constant.hasValidUrl(controller.coverImage.value.toString())
+                              child: Constant.hasValidUrl(
+                                      controller.coverImage.value.toString())
                                   ? Image.network(
                                       controller.coverImage.value.toString(),
                                       height: 174,
@@ -162,7 +193,8 @@ class UploadRestaurantImage extends GetView<AddRestaurantScreenController> {
                                       fit: BoxFit.fill,
                                     )
                                   : Image.file(
-                                      File(controller.coverImage.value.toString()),
+                                      File(controller.coverImage.value
+                                          .toString()),
                                       height: 174,
                                       width: 358,
                                       fit: BoxFit.fill,
@@ -173,7 +205,9 @@ class UploadRestaurantImage extends GetView<AddRestaurantScreenController> {
                   spaceH(height: 16),
                   TextCustom(
                     title: "Restaurant Logo".tr,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey100
+                        : AppThemeData.grey900,
                     fontFamily: FontFamily.medium,
                   ),
                   spaceH(height: 8),
@@ -184,15 +218,20 @@ class UploadRestaurantImage extends GetView<AddRestaurantScreenController> {
                           dashPattern: const [6, 6, 6, 6],
                           strokeWidth: 2,
                           padding: EdgeInsets.all(16),
-                          color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey600
+                              : AppThemeData.grey400,
                         ),
                         child: controller.logoImage.value.isEmpty
                             ? Container(
                                 height: 120,
                                 width: 120,
                                 decoration: BoxDecoration(
-                                  borderRadius: const BorderRadius.all(Radius.circular(12)),
-                                  color: themeChange.isDarkTheme() ? AppThemeData.surface1000 : AppThemeData.surface50,
+                                  borderRadius: const BorderRadius.all(
+                                      Radius.circular(12)),
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.surface1000
+                                      : AppThemeData.surface50,
                                 ),
                                 child: Padding(
                                   padding: paddingEdgeInsets(),
@@ -210,7 +249,8 @@ class UploadRestaurantImage extends GetView<AddRestaurantScreenController> {
                               )
                             : ClipRRect(
                                 borderRadius: BorderRadius.circular(5),
-                                child: Constant.hasValidUrl(controller.logoImage.value.toString())
+                                child: Constant.hasValidUrl(
+                                        controller.logoImage.value.toString())
                                     ? Image.network(
                                         controller.logoImage.value.toString(),
                                         height: 120,
@@ -218,7 +258,8 @@ class UploadRestaurantImage extends GetView<AddRestaurantScreenController> {
                                         fit: BoxFit.fill,
                                       )
                                     : Image.file(
-                                        File(controller.logoImage.value.toString()),
+                                        File(controller.logoImage.value
+                                            .toString()),
                                         height: 120,
                                         width: 120,
                                         fit: BoxFit.fill,
@@ -233,7 +274,9 @@ class UploadRestaurantImage extends GetView<AddRestaurantScreenController> {
                           TextCustom(
                             title: "Upload the restaurant logo".tr,
                             maxLine: 2,
-                            color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey100
+                                : AppThemeData.grey900,
                             fontFamily: FontFamily.regular,
                           ),
                           TextCustom(
@@ -247,7 +290,9 @@ class UploadRestaurantImage extends GetView<AddRestaurantScreenController> {
                             title: "Logo size will be 120*120px".tr,
                             maxLine: 1,
                             fontSize: 12,
-                            color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey400
+                                : AppThemeData.grey600,
                             fontFamily: FontFamily.light,
                           ),
                           spaceH(),
@@ -255,14 +300,17 @@ class UploadRestaurantImage extends GetView<AddRestaurantScreenController> {
                             titleWidget: TextCustom(
                               title: "Browse Image".tr,
                               fontSize: 14,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey1000
+                                  : AppThemeData.grey50,
                             ),
                             title: "",
                             buttonColor: AppThemeData.primary300,
                             buttonTextColor: AppThemeData.primaryWhite,
                             onTap: () async {
                               // Restaurant logo: square (1:1).
-                              final value = await controller.pickFile(aspect: ImageCropHelper.square);
+                              final value = await controller.pickFile(
+                                  aspect: ImageCropHelper.square);
                               if (value != null) {
                                 controller.logoImage.value = value;
                               }
@@ -287,9 +335,14 @@ class UploadRestaurantImage extends GetView<AddRestaurantScreenController> {
                   : themeChange.isDarkTheme()
                       ? AppThemeData.grey800
                       : AppThemeData.grey200,
-              buttonTextColor: areImagesUploaded ? AppThemeData.grey50 : AppThemeData.grey500,
+              buttonTextColor: areImagesUploaded
+                  ? AppThemeData.grey50
+                  : AppThemeData.grey500,
               onTap: () {
-                areImagesUploaded ? controller.nextStep() : ShowToastDialog.toast("Please upload restaurant images.".tr);
+                areImagesUploaded
+                    ? controller.nextStep()
+                    : ShowToastDialog.toast(
+                        "Please upload restaurant images.".tr);
               },
               size: Size(358, ScreenSize.height(6, context)),
             ),

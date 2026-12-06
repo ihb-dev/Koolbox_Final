@@ -182,12 +182,24 @@ class OrderDetailScreenView extends GetView<OrderDetailScreenController> {
                                         : AppThemeData.grey900,
                                   ),
                                 ),
-                              if (controller.bookingModel.value.deliveryType != "take_away" &&
-                                  (controller.bookingModel.value.orderStatus == OrderStatus.driverAssigned ||
-                                      controller.bookingModel.value.orderStatus == OrderStatus.driverAccepted ||
-                                      controller.bookingModel.value.orderStatus == OrderStatus.driverPickup ||
-                                      controller.bookingModel.value.orderStatus == OrderStatus.orderOnReady))
-                                DeliveryOtpWidget(orderId: controller.bookingModel.value.id?.toString() ?? '')
+                              if (controller.bookingModel.value.deliveryType !=
+                                      "take_away" &&
+                                  (controller.bookingModel.value.orderStatus ==
+                                          OrderStatus.driverAssigned ||
+                                      controller
+                                              .bookingModel.value.orderStatus ==
+                                          OrderStatus.driverAccepted ||
+                                      controller
+                                              .bookingModel.value.orderStatus ==
+                                          OrderStatus.driverPickup ||
+                                      controller
+                                              .bookingModel.value.orderStatus ==
+                                          OrderStatus.orderOnReady))
+                                DeliveryOtpWidget(
+                                        orderId: controller
+                                                .bookingModel.value.id
+                                                ?.toString() ??
+                                            '')
                                     .paddingOnly(bottom: 12),
                               TextCustom(
                                 title: "Item Details".tr,

@@ -7,19 +7,28 @@ class AnimatedBorderContainer extends StatefulWidget {
   final EdgeInsets? padding;
   final Color? color;
 
-  const AnimatedBorderContainer({super.key, required this.child, required this.isLoading, this.padding, this.color});
+  const AnimatedBorderContainer(
+      {super.key,
+      required this.child,
+      required this.isLoading,
+      this.padding,
+      this.color});
 
   @override
-  State<AnimatedBorderContainer> createState() => _AnimatedBorderContainerState();
+  State<AnimatedBorderContainer> createState() =>
+      _AnimatedBorderContainerState();
 }
 
-class _AnimatedBorderContainerState extends State<AnimatedBorderContainer> with SingleTickerProviderStateMixin {
+class _AnimatedBorderContainerState extends State<AnimatedBorderContainer>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(seconds: 1))..repeat();
+    _controller =
+        AnimationController(vsync: this, duration: const Duration(seconds: 1))
+          ..repeat();
   }
 
   @override
@@ -36,7 +45,8 @@ class _AnimatedBorderContainerState extends State<AnimatedBorderContainer> with 
         return Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(width: widget.isLoading ? 2 : 0, color: Colors.transparent),
+            border: Border.all(
+                width: widget.isLoading ? 2 : 0, color: Colors.transparent),
             gradient: widget.isLoading
                 ? SweepGradient(
                     startAngle: 0.0,

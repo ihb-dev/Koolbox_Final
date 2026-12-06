@@ -36,7 +36,8 @@ Future<void> getCurrentCurrency() async {
       developer.log("No active currency is configured in Firestore.");
     }
   } catch (e, stack) {
-    developer.log("Error fetching active currency", error: e, stackTrace: stack);
+    developer.log("Error fetching active currency",
+        error: e, stackTrace: stack);
   }
 
   try {

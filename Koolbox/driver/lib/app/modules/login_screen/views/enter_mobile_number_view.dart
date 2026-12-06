@@ -25,7 +25,8 @@ class EnterMobileNumberView extends GetView<LoginScreenController> {
     return GetBuilder(
       init: LoginScreenController(),
       builder: (controller) {
-        controller.mobileNumberController.value.addListener(() => controller.checkFieldsFilled());
+        controller.mobileNumberController.value
+            .addListener(() => controller.checkFieldsFilled());
 
         return Scaffold(
           appBar: AppBar(
@@ -38,19 +39,25 @@ class EnterMobileNumberView extends GetView<LoginScreenController> {
                 margin: EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                  color: themeChange.isDarkTheme()
+                      ? AppThemeData.grey900
+                      : AppThemeData.grey100,
                 ),
                 // height: 34,
                 // width: 34,
                 child: Icon(
                   Icons.arrow_back_ios_new,
                   size: 18,
-                  color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                  color: themeChange.isDarkTheme()
+                      ? AppThemeData.grey100
+                      : AppThemeData.grey900,
                 ),
               ),
             ),
           ),
-          backgroundColor: themeChange.isDarkTheme() ? AppThemeData.darkBackGroundColor : AppThemeData.grey50,
+          backgroundColor: themeChange.isDarkTheme()
+              ? AppThemeData.darkBackGroundColor
+              : AppThemeData.grey50,
           body: Form(
             key: controller.mobileNumberFormKey,
             child: SingleChildScrollView(
@@ -68,21 +75,25 @@ class EnterMobileNumberView extends GetView<LoginScreenController> {
                         Expanded(
                           child: RoundShapeButton(
                             title: "Get OTP".tr,
-                            buttonColor: controller.isMobileNumberButtonEnabled.value
-                                ? AppThemeData.primary300
-                                : themeChange.isDarkTheme()
-                                    ? AppThemeData.grey800
-                                    : AppThemeData.grey200,
-                            buttonTextColor: controller.isMobileNumberButtonEnabled.value
-                                ? themeChange.isDarkTheme()
-                                    ? AppThemeData.grey1000
-                                    : AppThemeData.grey50
-                                : AppThemeData.grey500,
+                            buttonColor:
+                                controller.isMobileNumberButtonEnabled.value
+                                    ? AppThemeData.primary300
+                                    : themeChange.isDarkTheme()
+                                        ? AppThemeData.grey800
+                                        : AppThemeData.grey200,
+                            buttonTextColor:
+                                controller.isMobileNumberButtonEnabled.value
+                                    ? themeChange.isDarkTheme()
+                                        ? AppThemeData.grey1000
+                                        : AppThemeData.grey50
+                                    : AppThemeData.grey500,
                             onTap: () {
-                              if (controller.mobileNumberController.value.text.isNotEmpty) {
+                              if (controller.mobileNumberController.value.text
+                                  .isNotEmpty) {
                                 controller.sendCode();
                               } else {
-                                ShowToastDialog.showToast("Please enter a valid number".tr);
+                                ShowToastDialog.showToast(
+                                    "Please enter a valid number".tr);
                               }
                             },
                             size: Size(358, ScreenSize.height(6, context)),
@@ -110,13 +121,17 @@ class EnterMobileNumberView extends GetView<LoginScreenController> {
             title: "Enter Your Mobile Number".tr,
             fontFamily: FontFamily.bold,
             fontSize: 28,
-            color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+            color: themeChange.isDarkTheme()
+                ? AppThemeData.grey50
+                : AppThemeData.grey1000,
           ),
           TextCustom(
               title: "Provide your mobile number for order updates.".tr,
               fontSize: 16,
               fontFamily: FontFamily.regular,
-              color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.grey400
+                  : AppThemeData.grey600,
               textAlign: TextAlign.start),
         ],
       ),

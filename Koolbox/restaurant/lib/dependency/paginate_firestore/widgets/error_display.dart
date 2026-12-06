@@ -8,6 +8,6 @@ class ErrorDisplay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(child: TextCustom(title:'Error occured: $exception'));
+    return Center(child: TextCustom(title: 'Error occured: $exception'));
   }
 }

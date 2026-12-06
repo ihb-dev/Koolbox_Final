@@ -26,7 +26,8 @@ class ButtonThem {
       ),
       child: MaterialButton(
         color: bgColor,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(borderRadius)),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(borderRadius)),
         onPressed: onPress,
         elevation: 0,
         child: Row(
@@ -37,11 +38,11 @@ class ButtonThem {
                 padding: const EdgeInsets.only(right: 8.0),
                 child: SvgPicture.asset(imageAsset),
               ),
-            TextCustom(title:
-              title,
-              textAlign: TextAlign.center,
-                fontSize: txtSize, color: txtColor
-            ),
+            TextCustom(
+                title: title,
+                textAlign: TextAlign.center,
+                fontSize: txtSize,
+                color: txtColor),
           ],
         ),
       ),

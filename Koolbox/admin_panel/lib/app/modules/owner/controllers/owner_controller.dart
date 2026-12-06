@@ -8,6 +8,7 @@ import 'package:admin_panel/app/utils/app_colors.dart';
 import 'package:admin_panel/app/utils/fire_store_utils.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' hide Constant;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -65,12 +66,21 @@ class OwnerController extends GetxController {
   RxString selectedDateOption = "All".obs;
   DateTime? startDate;
   DateTime? endDate;
-  List<String> dateOption = ["All", "Last Month", "Last 6 Months", "Last Year", "Custom"];
+  List<String> dateOption = [
+    "All",
+    "Last Month",
+    "Last 6 Months",
+    "Last Year",
+    "Custom"
+  ];
   RxBool isSearchEnable = true.obs;
   Rx<TextEditingController> dateRangeController = TextEditingController().obs;
   RxString selectedDateOptionForPdf = "All".obs;
-  Rx<DateTimeRange> selectedDateRangeForPdf =
-      (DateTimeRange(start: DateTime(DateTime.now().year, DateTime.january, 1), end: DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day, 23, 59, 0, 0))).obs;
+  Rx<DateTimeRange> selectedDateRangeForPdf = (DateTimeRange(
+          start: DateTime(DateTime.now().year, DateTime.january, 1),
+          end: DateTime(DateTime.now().year, DateTime.now().month,
+              DateTime.now().day, 23, 59, 0, 0)))
+      .obs;
   RxBool isCustomVisible = false.obs;
   DateTime? startDateForPdf;
   DateTime? endDateForPdf;
@@ -120,7 +130,8 @@ class OwnerController extends GetxController {
     emailController.value.text = ownerModel.value.email!;
     countryCode.value = ownerModel.value.countryCode!;
     phoneNumberController.value.text = ownerModel.value.phoneNumber!;
-    if (ownerModel.value.profileImage != null && ownerModel.value.profileImage!.isNotEmpty) {
+    if (ownerModel.value.profileImage != null &&
+        ownerModel.value.profileImage!.isNotEmpty) {
       imageController.value.text = ownerModel.value.profileImage!;
       imageURL.value = ownerModel.value.profileImage!;
     }
@@ -140,7 +151,9 @@ class OwnerController extends GetxController {
     int itemPerPage = pageValue(page);
     totalPage.value = (Constant.ownerLength! / itemPerPage).ceil();
     startIndex.value = (currentPage.value - 1) * itemPerPage;
-    endIndex.value = (currentPage.value * itemPerPage) > Constant.ownerLength! ? Constant.ownerLength! : (currentPage.value * itemPerPage);
+    endIndex.value = (currentPage.value * itemPerPage) > Constant.ownerLength!
+        ? Constant.ownerLength!
+        : (currentPage.value * itemPerPage);
     if (endIndex.value < startIndex.value) {
       currentPage.value = 1;
       setPagination(page);
@@ -198,7 +211,8 @@ class OwnerController extends GetxController {
 
   Future<void> downloadOrdersPdf(BuildContext context) async {
     isHistoryDownload(true);
-    ownerList = await FireStoreUtils.dataForOwnerPdf(selectedDateRangeForPdf.value);
+    ownerList =
+        await FireStoreUtils.dataForOwnerPdf(selectedDateRangeForPdf.value);
     await generateOwnerExcelWeb(ownerList, selectedDateRangeForPdf.value);
     if (context.mounted) {
       Navigator.pop(context);
@@ -221,21 +235,28 @@ class OwnerController extends GetxController {
     // the client. Keep it disabled until financial and order-history cleanup
     // can be handled in one trusted server-side workflow.
     ShowToastDialog.errorToast(
-      "Owner deletion is temporarily unavailable. Please contact support so restaurant data, active orders, and balances can be resolved safely.".tr,
+      "Owner deletion is temporarily unavailable. Please contact support so restaurant data, active orders, and balances can be resolved safely."
+          .tr,
     );
   }
 
   Future<void> updateOwner() async {
     Constant.waitingLoader();
     if (imagePath.value.path.isNotEmpty) {
-      String? downloadUrl = await FireStoreUtils.uploadPic(PickedFile(imagePath.value.path), "profileImage".tr, editingId.value, mimeType.value);
+      String? downloadUrl = await FireStoreUtils.uploadPic(
+          PickedFile(imagePath.value.path),
+          "profileImage".tr,
+          editingId.value,
+          mimeType.value);
       ownerModel.value.profileImage = downloadUrl;
     }
     ownerModel.value.id = editingId.value;
     ownerModel.value.firstName = firstNameController.value.text;
     ownerModel.value.lastName = lastNameController.value.text;
-    ownerModel.value.slug = ownerModel.value.fullNameString().toSlug(delimiter: '-');
-    ownerModel.value.searchNameKeywords = Constant.generateKeywords(ownerModel.value.fullNameString());
+    ownerModel.value.slug =
+        ownerModel.value.fullNameString().toSlug(delimiter: '-');
+    ownerModel.value.searchNameKeywords =
+        Constant.generateKeywords(ownerModel.value.fullNameString());
 
     bool isSaved = await FireStoreUtils.updateOwner(ownerModel.value);
     if (isSaved) {
@@ -254,7 +275,8 @@ class OwnerController extends GetxController {
         name: "SecondaryApp",
         options: Firebase.app().options,
       );
-      return await FirebaseAuth.instanceFor(app: secondaryApp).createUserWithEmailAndPassword(
+      return await FirebaseAuth.instanceFor(app: secondaryApp)
+          .createUserWithEmailAndPassword(
         email: emailController.value.text.toString(),
         password: passwordController.value.text,
       );
@@ -277,7 +299,11 @@ class OwnerController extends GetxController {
         ownerModel.value.firstName = firstNameController.value.text;
         ownerModel.value.lastName = lastNameController.value.text;
         if (imagePath.value.path.isNotEmpty && imagePath.value.path != "") {
-          String? downloadUrl = await FireStoreUtils.uploadPic(PickedFile(imagePath.value.path), "profileImage/${ownerModel.value.id}", "${ownerModel.value.id}", mimeType.value);
+          String? downloadUrl = await FireStoreUtils.uploadPic(
+              PickedFile(imagePath.value.path),
+              "profileImage/${ownerModel.value.id}",
+              "${ownerModel.value.id}",
+              mimeType.value);
           ownerModel.value.profileImage = downloadUrl;
         }
         ownerModel.value.countryCode = countryCode.value;
@@ -285,14 +311,17 @@ class OwnerController extends GetxController {
         ownerModel.value.email = emailController.value.text;
         ownerModel.value.password = passwordController.value.text;
         ownerModel.value.loginType = Constant.emailLoginType;
-        ownerModel.value.slug = ownerModel.value.fullNameString().toSlug(delimiter: '-');
+        ownerModel.value.slug =
+            ownerModel.value.fullNameString().toSlug(delimiter: '-');
         ownerModel.value.walletAmount = '0.0';
         ownerModel.value.isVerified = true;
         ownerModel.value.active = true;
         ownerModel.value.userType = Constant.owner;
         ownerModel.value.createdAt = Timestamp.now();
-        ownerModel.value.searchEmailKeywords = Constant.generateKeywords(emailController.value.text);
-        ownerModel.value.searchNameKeywords = Constant.generateKeywords(ownerModel.value.fullNameString());
+        ownerModel.value.searchEmailKeywords =
+            Constant.generateKeywords(emailController.value.text);
+        ownerModel.value.searchNameKeywords =
+            Constant.generateKeywords(ownerModel.value.fullNameString());
 
         await FireStoreUtils.addOwner(ownerModel.value);
         Get.back();

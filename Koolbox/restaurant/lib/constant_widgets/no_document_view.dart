@@ -41,7 +41,9 @@ class NoDocumentView extends StatelessWidget {
       decoration: BoxDecoration(
           gradient: LinearGradient(
               stops: const [0.1, 0.3],
-              colors: themeChange.isDarkTheme() ? [const Color(0xff180202), const Color(0xff1C1C22)] : [const Color(0xffFDE7E7), const Color(0xffFAFAFA)],
+              colors: themeChange.isDarkTheme()
+                  ? [const Color(0xff180202), const Color(0xff1C1C22)]
+                  : [const Color(0xffFDE7E7), const Color(0xffFAFAFA)],
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter)),
       child: Scaffold(
@@ -76,12 +78,18 @@ class NoDocumentView extends StatelessWidget {
             Container(
               height: 36,
               width: 36,
-              decoration: BoxDecoration(color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100, shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                  color: themeChange.isDarkTheme()
+                      ? AppThemeData.grey900
+                      : AppThemeData.grey100,
+                  shape: BoxShape.circle),
               child: Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: SvgPicture.asset(
                   "assets/icons/ic_wallet.svg",
-                  color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                  color: themeChange.isDarkTheme()
+                      ? AppThemeData.grey200
+                      : AppThemeData.grey800,
                 ),
               ),
             ),
@@ -89,12 +97,18 @@ class NoDocumentView extends StatelessWidget {
             Container(
               height: 36,
               width: 36,
-              decoration: BoxDecoration(color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100, shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                  color: themeChange.isDarkTheme()
+                      ? AppThemeData.grey900
+                      : AppThemeData.grey100,
+                  shape: BoxShape.circle),
               child: Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: SvgPicture.asset(
                   "assets/icons/ic_bell.svg",
-                  color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                  color: themeChange.isDarkTheme()
+                      ? AppThemeData.grey200
+                      : AppThemeData.grey800,
                 ),
               ),
             ),
@@ -119,17 +133,23 @@ class NoDocumentView extends StatelessWidget {
                 title: "No Documents Uploaded".tr,
                 fontSize: 18,
                 fontFamily: FontFamily.bold,
-                color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                color: themeChange.isDarkTheme()
+                    ? AppThemeData.grey200
+                    : AppThemeData.grey800,
               ),
               spaceH(height: 4),
               Padding(
                 padding: paddingEdgeInsets(horizontal: 53, vertical: 0),
                 child: TextCustom(
-                  title: "It looks like you haven’t uploaded any documents yet. Please upload the required documents to continue.".tr,
+                  title:
+                      "It looks like you haven’t uploaded any documents yet. Please upload the required documents to continue."
+                          .tr,
                   maxLine: 3,
                   fontSize: 14,
                   fontFamily: FontFamily.regular,
-                  color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                  color: themeChange.isDarkTheme()
+                      ? AppThemeData.grey400
+                      : AppThemeData.grey600,
                 ),
               ),
               spaceH(height: 24),
@@ -142,10 +162,12 @@ class NoDocumentView extends StatelessWidget {
                         buttonColor: AppThemeData.primary300,
                         buttonTextColor: AppThemeData.primaryWhite,
                         onTap: () async {
-                          bool? value = await Get.to(() => UploadDocumentView());
+                          bool? value =
+                              await Get.to(() => UploadDocumentView());
                           if (value == true) {
                             if (Constant.ownerModel != null) {
-                              controller.ownerModel.value = Constant.ownerModel!;
+                              controller.ownerModel.value =
+                                  Constant.ownerModel!;
                             }
                           }
                         }),

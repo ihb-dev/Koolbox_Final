@@ -34,7 +34,8 @@ class GlobalSettingController extends GetxController {
         developer.log("No active currency is configured in Firestore.");
       }
     } catch (e, stack) {
-      developer.log("Error fetching active currency:", error: e, stackTrace: stack);
+      developer.log("Error fetching active currency:",
+          error: e, stackTrace: stack);
     }
   }
 
@@ -79,7 +80,8 @@ class GlobalSettingController extends GetxController {
       await notificationService.initInfo().timeout(
         const Duration(seconds: 8),
         onTimeout: () {
-          developer.log("notificationInit ⏱ initInfo() TIMED OUT after 8s — skipping.");
+          developer.log(
+              "notificationInit ⏱ initInfo() TIMED OUT after 8s — skipping.");
         },
       );
       developer.log("notificationInit ▶ after initInfo");
@@ -97,13 +99,16 @@ class GlobalSettingController extends GetxController {
       } catch (e) {
         developer.log("notificationInit ✗ getToken threw: $e");
       }
-      developer.log("notificationInit ▶ after getToken (token=${token == null ? 'null' : 'present'})");
+      developer.log(
+          "notificationInit ▶ after getToken (token=${token == null ? 'null' : 'present'})");
 
       final currentUser = FirebaseAuth.instance.currentUser;
-      developer.log("notificationInit ▶ currentUser=${currentUser?.uid ?? 'null'}");
+      developer
+          .log("notificationInit ▶ currentUser=${currentUser?.uid ?? 'null'}");
 
       if (currentUser != null) {
-        final owner = await FireStoreUtils.getOwnerProfile(FireStoreUtils.getCurrentUid()!);
+        final owner = await FireStoreUtils.getOwnerProfile(
+            FireStoreUtils.getCurrentUid()!);
         developer.log("notificationInit ▶ owner=${owner?.id ?? 'null'}");
         if (owner != null && token != null) {
           owner.fcmToken = token;

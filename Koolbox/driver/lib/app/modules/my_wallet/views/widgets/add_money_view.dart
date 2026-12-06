@@ -22,7 +22,8 @@ class AddMoneyView extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.lock_outline, size: 42, color: theme.colorScheme.primary),
+                    Icon(Icons.lock_outline,
+                        size: 42, color: theme.colorScheme.primary),
                     const SizedBox(height: 16),
                     Text(
                       "Online wallet deposits are unavailable".tr,
@@ -31,7 +32,8 @@ class AddMoneyView extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      "No payment provider is approved for Koolbox yet. No payment will be attempted. Existing DZD wallet balances and cash-on-delivery workflows are unaffected.".tr,
+                      "No payment provider is approved for Koolbox yet. No payment will be attempted. Existing DZD wallet balances and cash-on-delivery workflows are unaffected."
+                          .tr,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium,
                     ),

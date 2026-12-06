@@ -3,7 +3,8 @@ class DriverDeliveryChargeModel {
   String? minimumChargeWithinKm;
   String? fareMinimumCharge;
 
-  DriverDeliveryChargeModel({this.farPerKm, this.minimumChargeWithinKm, this.fareMinimumCharge});
+  DriverDeliveryChargeModel(
+      {this.farPerKm, this.minimumChargeWithinKm, this.fareMinimumCharge});
 
   DriverDeliveryChargeModel.fromJson(Map<String, dynamic> json) {
     farPerKm = json['farPerKm'];

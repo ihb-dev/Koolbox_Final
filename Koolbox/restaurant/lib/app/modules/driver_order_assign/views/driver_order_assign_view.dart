@@ -40,7 +40,9 @@ class DriverOrderAssignView extends GetView<DriverOrderAssignController> {
           decoration: BoxDecoration(
               gradient: LinearGradient(
                   stops: const [0.1, 0.3],
-                  colors: themeChange.isDarkTheme() ? [const Color(0xff1C1C22), const Color(0xff1C1C22)] : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
+                  colors: themeChange.isDarkTheme()
+                      ? [const Color(0xff1C1C22), const Color(0xff1C1C22)]
+                      : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter)),
           child: Scaffold(
@@ -61,16 +63,22 @@ class DriverOrderAssignView extends GetView<DriverOrderAssignController> {
                       title: "Assign Driver".tr,
                       fontSize: 28,
                       maxLine: 2,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey100
+                          : AppThemeData.grey1000,
                       fontFamily: FontFamily.bold,
                       textAlign: TextAlign.start,
                     ),
                     spaceH(height: 2),
                     TextCustom(
-                      title: "You can assign orders to drivers created by your restaurant. Select the driver of your choice to continue.".tr,
+                      title:
+                          "You can assign orders to drivers created by your restaurant. Select the driver of your choice to continue."
+                              .tr,
                       fontSize: 16,
                       maxLine: 3,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey400
+                          : AppThemeData.grey600,
                       fontFamily: FontFamily.regular,
                       textAlign: TextAlign.start,
                     ),
@@ -86,10 +94,13 @@ class DriverOrderAssignView extends GetView<DriverOrderAssignController> {
                     Obx(
                       () {
                         if (controller.isLoading.value) {
-                          return const Center(child: CircularProgressIndicator());
+                          return const Center(
+                              child: CircularProgressIndicator());
                         }
                         if (controller.driverList.isEmpty) {
-                          return NoDataView(themeChange: themeChange, title: "No drivers found".tr);
+                          return NoDataView(
+                              themeChange: themeChange,
+                              title: "No drivers found".tr);
                         }
                         return ListView.builder(
                           shrinkWrap: true,
@@ -101,14 +112,17 @@ class DriverOrderAssignView extends GetView<DriverOrderAssignController> {
                                 groupValue: controller.driver.value,
                                 onChanged: (value) {
                                   if (driver.status == 'busy') {
-                                    ShowToastDialog.toast("Driver is Busy, Please Select Another Driver.".tr);
+                                    ShowToastDialog.toast(
+                                        "Driver is Busy, Please Select Another Driver."
+                                            .tr);
                                   } else {
                                     controller.driver.value = value!;
                                   }
                                 },
                                 child: RadioListTile<DriverUserModel>(
                                   value: driver,
-                                  controlAffinity: ListTileControlAffinity.trailing,
+                                  controlAffinity:
+                                      ListTileControlAffinity.trailing,
                                   contentPadding: EdgeInsets.zero,
                                   activeColor: AppThemeData.primary300,
                                   title: Row(
@@ -116,7 +130,9 @@ class DriverOrderAssignView extends GetView<DriverOrderAssignController> {
                                       Container(
                                         decoration: BoxDecoration(
                                           shape: BoxShape.circle,
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50,
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey900
+                                              : AppThemeData.grey50,
                                         ),
                                         height: 46,
                                         width: 46,
@@ -138,29 +154,44 @@ class DriverOrderAssignView extends GetView<DriverOrderAssignController> {
                                             Expanded(
                                               child: TextCustom(
                                                 title: driver.fullNameString(),
-                                                color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack,
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.primaryWhite
+                                                    : AppThemeData.primaryBlack,
                                                 fontSize: 14,
                                                 maxLine: 2,
                                                 textAlign: TextAlign.start,
                                                 fontFamily: FontFamily.bold,
-                                                textOverflow: TextOverflow.ellipsis,
+                                                textOverflow:
+                                                    TextOverflow.ellipsis,
                                               ),
                                             ),
                                             spaceW(width: 12),
                                             Container(
-                                              padding: paddingEdgeInsets(horizontal: 8, vertical: 4),
+                                              padding: paddingEdgeInsets(
+                                                  horizontal: 8, vertical: 4),
                                               decoration: BoxDecoration(
                                                   color: driver.status == 'free'
-                                                      ? themeChange.isDarkTheme()
-                                                          ? AppThemeData.success600
-                                                          : AppThemeData.success50
-                                                      : themeChange.isDarkTheme()
-                                                          ? AppThemeData.danger600
-                                                          : AppThemeData.danger50,
-                                                  borderRadius: BorderRadius.circular(4)),
+                                                      ? themeChange
+                                                              .isDarkTheme()
+                                                          ? AppThemeData
+                                                              .success600
+                                                          : AppThemeData
+                                                              .success50
+                                                      : themeChange
+                                                              .isDarkTheme()
+                                                          ? AppThemeData
+                                                              .danger600
+                                                          : AppThemeData
+                                                              .danger50,
+                                                  borderRadius:
+                                                      BorderRadius.circular(4)),
                                               child: TextCustom(
-                                                title: driver.status == 'free' ? "Available".tr : "On Order".tr,
-                                                color: driver.status == 'free' ? AppThemeData.success300 : AppThemeData.orange300,
+                                                title: driver.status == 'free'
+                                                    ? "Available".tr
+                                                    : "On Order".tr,
+                                                color: driver.status == 'free'
+                                                    ? AppThemeData.success300
+                                                    : AppThemeData.orange300,
                                                 fontSize: 12,
                                                 fontFamily: FontFamily.bold,
                                               ),
@@ -188,8 +219,12 @@ class DriverOrderAssignView extends GetView<DriverOrderAssignController> {
                   Expanded(
                       child: RoundShapeButton(
                     title: "Cancel".tr,
-                    buttonColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100,
-                    buttonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                    buttonColor: themeChange.isDarkTheme()
+                        ? AppThemeData.grey1000
+                        : AppThemeData.grey100,
+                    buttonTextColor: themeChange.isDarkTheme()
+                        ? AppThemeData.grey100
+                        : AppThemeData.grey900,
                     onTap: () {
                       showDialog(
                           context: context,
@@ -198,7 +233,9 @@ class DriverOrderAssignView extends GetView<DriverOrderAssignController> {
                               img: Container(
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50,
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.grey900
+                                      : AppThemeData.grey50,
                                 ),
                                 height: 56,
                                 width: 56,
@@ -211,7 +248,9 @@ class DriverOrderAssignView extends GetView<DriverOrderAssignController> {
                               ),
                               themeChange: themeChange,
                               title: "No Drivers Available".tr,
-                              descriptions: "All drivers are currently busy or no drivers are available. You can wait or cancel the order.".tr,
+                              descriptions:
+                                  "All drivers are currently busy or no drivers are available. You can wait or cancel the order."
+                                      .tr,
                               positiveString: "Yes, Cancel".tr,
                               negativeString: "No".tr,
                               positiveClick: () async {
@@ -222,10 +261,19 @@ class DriverOrderAssignView extends GetView<DriverOrderAssignController> {
                                 Navigator.pop(context);
                               },
                               positiveButtonColor: AppThemeData.danger300,
-                              negativeButtonColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
-                              positiveButtonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
-                              negativeButtonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
-                              negativeButtonBorderColor: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
+                              negativeButtonColor: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey1000
+                                  : AppThemeData.grey50,
+                              positiveButtonTextColor: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey1000
+                                  : AppThemeData.grey50,
+                              negativeButtonTextColor: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey100
+                                  : AppThemeData.grey900,
+                              negativeButtonBorderColor:
+                                  themeChange.isDarkTheme()
+                                      ? AppThemeData.grey600
+                                      : AppThemeData.grey400,
                             );
                           });
                     },
@@ -238,12 +286,16 @@ class DriverOrderAssignView extends GetView<DriverOrderAssignController> {
                       buttonColor: AppThemeData.primary300,
                       buttonTextColor: AppThemeData.primaryWhite,
                       onTap: () {
-                        if (controller.driver.value.driverId != null && controller.driver.value.driverId!.isNotEmpty) {
+                        if (controller.driver.value.driverId != null &&
+                            controller.driver.value.driverId!.isNotEmpty) {
                           log("Driver ID: ${controller.driver.value.driverId}");
                           log("Order ID: ${controller.orderModel.value.id}");
-                          controller.selectedDriverOrderAssign(controller.orderModel.value.id.toString(), controller.driver.value.driverId.toString());
+                          controller.selectedDriverOrderAssign(
+                              controller.orderModel.value.id.toString(),
+                              controller.driver.value.driverId.toString());
                         } else {
-                          ShowToastDialog.toast("Please First Select the Driver..".tr);
+                          ShowToastDialog.toast(
+                              "Please First Select the Driver..".tr);
                         }
                       },
                       size: Size(358, ScreenSize.height(6, context)),

@@ -39,10 +39,13 @@ class RestaurantByCuisineController extends GetxController {
     if (arguments != null) {
       cuisineModel.value = arguments['cuisineModel'];
       log("====> ${cuisineModel.value.id}");
-      List<VendorModel> allRestaurants = await FireStoreUtils.getRestaurantByCuisine(
+      List<VendorModel> allRestaurants =
+          await FireStoreUtils.getRestaurantByCuisine(
         cuisineModel.value.id.toString(),
-        latitude: Constant.currentLocation.value!.location!.latitude!.toDouble(),
-        longitude: Constant.currentLocation.value!.location!.longitude!.toDouble(),
+        latitude:
+            Constant.currentLocation.value!.location!.latitude!.toDouble(),
+        longitude:
+            Constant.currentLocation.value!.location!.longitude!.toDouble(),
         radiusKm: Constant.restaurantRadius.toDouble(),
       );
       log("📦 Total Restaurants in Radius: ${allRestaurants.length}");
@@ -55,10 +58,13 @@ class RestaurantByCuisineController extends GetxController {
             continue;
           }
           bool insideZone = Constant.isPointInPolygon(
-            LatLng(restaurant.address!.location!.latitude!, restaurant.address!.location!.longitude!),
+            LatLng(restaurant.address!.location!.latitude!,
+                restaurant.address!.location!.longitude!),
             Constant.selectedZone!.area!,
           );
-          log(insideZone ? "✅ ${restaurant.vendorName} inside zone" : "❌ ${restaurant.vendorName} outside zone");
+          log(insideZone
+              ? "✅ ${restaurant.vendorName} inside zone"
+              : "❌ ${restaurant.vendorName} outside zone");
           if (insideZone) {
             zoneRestaurants.add(restaurant);
           }
@@ -76,15 +82,24 @@ class RestaurantByCuisineController extends GetxController {
 
   Future<void> getData() async {
     if (FireStoreUtils.getCurrentUid() != null) {
-      cartItemsList.value = await cartDatabaseHelper.getAllCartItems(FireStoreUtils.getCurrentUid().toString());
+      cartItemsList.value = await cartDatabaseHelper
+          .getAllCartItems(FireStoreUtils.getCurrentUid().toString());
     }
   }
 
   void filterRestaurants() {
     isLoading.value = true;
-    vegRestaurantList.value = restaurantList.where((restaurant) => restaurant.vendorType?.toLowerCase() == "veg" || restaurant.vendorType?.toLowerCase() == "both").toList();
+    vegRestaurantList.value = restaurantList
+        .where((restaurant) =>
+            restaurant.vendorType?.toLowerCase() == "veg" ||
+            restaurant.vendorType?.toLowerCase() == "both")
+        .toList();
 
-    nonVegRestaurantList.value = restaurantList.where((restaurant) => restaurant.vendorType?.toLowerCase() == "non veg" || restaurant.vendorType?.toLowerCase() == "both").toList();
+    nonVegRestaurantList.value = restaurantList
+        .where((restaurant) =>
+            restaurant.vendorType?.toLowerCase() == "non veg" ||
+            restaurant.vendorType?.toLowerCase() == "both")
+        .toList();
 
     sortRestaurantList(restaurantList);
     sortRestaurantList(vegRestaurantList);
@@ -127,7 +142,8 @@ class RestaurantByCuisineController extends GetxController {
     filteredVegRestaurantList.value = vegRestaurantList.where((restaurant) {
       return (restaurant.vendorName ?? '').toLowerCase().contains(query);
     }).toList();
-    filteredNonVegRestaurantList.value = nonVegRestaurantList.where((restaurant) {
+    filteredNonVegRestaurantList.value =
+        nonVegRestaurantList.where((restaurant) {
       return (restaurant.vendorName ?? '').toLowerCase().contains(query);
     }).toList();
   }

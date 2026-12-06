@@ -32,7 +32,9 @@ class MyBankView extends GetView<MyBankController> {
           decoration: BoxDecoration(
               gradient: LinearGradient(
                   stops: const [0.1, 0.3],
-                  colors: themeChange.isDarkTheme() ? [const Color(0xff1C1C22), const Color(0xff1C1C22)] : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
+                  colors: themeChange.isDarkTheme()
+                      ? [const Color(0xff1C1C22), const Color(0xff1C1C22)]
+                      : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter)),
           child: Scaffold(
@@ -52,16 +54,22 @@ class MyBankView extends GetView<MyBankController> {
                       title: "My Banks".tr,
                       fontSize: 28,
                       maxLine: 2,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey100
+                          : AppThemeData.grey1000,
                       fontFamily: FontFamily.bold,
                       textAlign: TextAlign.start,
                     ),
                     spaceH(height: 2),
                     TextCustom(
-                      title: "View and manage your linked bank accounts for withdrawals and transactions.".tr,
+                      title:
+                          "View and manage your linked bank accounts for withdrawals and transactions."
+                              .tr,
                       fontSize: 16,
                       maxLine: 2,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey400
+                          : AppThemeData.grey600,
                       fontFamily: FontFamily.regular,
                       textAlign: TextAlign.start,
                     ),
@@ -102,36 +110,50 @@ class MyBankView extends GetView<MyBankController> {
                               shrinkWrap: true,
                               itemCount: controller.bankDetailsList.length,
                               itemBuilder: (context, index) {
-                                BankDetailsModel bankDetailsModel = controller.bankDetailsList[index];
+                                BankDetailsModel bankDetailsModel =
+                                    controller.bankDetailsList[index];
                                 return Padding(
-                                  padding: paddingEdgeInsets(horizontal: 0, vertical: 5),
+                                  padding: paddingEdgeInsets(
+                                      horizontal: 0, vertical: 5),
                                   child: Row(
                                     children: [
                                       Container(
-                                        decoration: BoxDecoration(shape: BoxShape.circle, color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50),
+                                        decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey900
+                                                : AppThemeData.grey50),
                                         height: 46,
                                         width: 46,
                                         child: Center(
                                           child: SizedBox(
                                             height: 18,
                                             width: 18,
-                                            child: SvgPicture.asset("assets/icons/ic_bank.svg"),
+                                            child: SvgPicture.asset(
+                                                "assets/icons/ic_bank.svg"),
                                           ),
                                         ),
                                       ),
                                       spaceW(),
                                       Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           TextCustom(
-                                            title: bankDetailsModel.bankName.toString(),
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                            title: bankDetailsModel.bankName
+                                                .toString(),
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey100
+                                                : AppThemeData.grey900,
                                             fontSize: 16,
                                             fontFamily: FontFamily.medium,
                                           ),
                                           TextCustom(
-                                            title: "${bankDetailsModel.holderName.toString()} | ${bankDetailsModel.accountNumber.toString()}",
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey600,
+                                            title:
+                                                "${bankDetailsModel.holderName.toString()} | ${bankDetailsModel.accountNumber.toString()}",
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey100
+                                                : AppThemeData.grey600,
                                           ),
                                         ],
                                       ),
@@ -145,13 +167,21 @@ class MyBankView extends GetView<MyBankController> {
                                                 height: 30,
                                                 value: "Edit".tr,
                                                 child: Row(
-                                                  mainAxisAlignment: MainAxisAlignment.start,
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.start,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
                                                   children: [
-                                                    TextCustom(title:
-                                                      "Edit".tr,
-                                                      fontFamily: FontFamily.regular,
-                                                      color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack,
+                                                    TextCustom(
+                                                      title: "Edit".tr,
+                                                      fontFamily:
+                                                          FontFamily.regular,
+                                                      color: themeChange
+                                                              .isDarkTheme()
+                                                          ? AppThemeData
+                                                              .primaryWhite
+                                                          : AppThemeData
+                                                              .primaryBlack,
                                                       fontSize: 14,
                                                     ),
                                                   ],
@@ -161,13 +191,21 @@ class MyBankView extends GetView<MyBankController> {
                                                 height: 30,
                                                 value: "Delete".tr,
                                                 child: Row(
-                                                  mainAxisAlignment: MainAxisAlignment.start,
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.start,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
                                                   children: [
-                                                    TextCustom(title:
-                                                      "Delete".tr,
-                                                      fontFamily: FontFamily.regular,
-                                                      color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack,
+                                                    TextCustom(
+                                                      title: "Delete".tr,
+                                                      fontFamily:
+                                                          FontFamily.regular,
+                                                      color: themeChange
+                                                              .isDarkTheme()
+                                                          ? AppThemeData
+                                                              .primaryWhite
+                                                          : AppThemeData
+                                                              .primaryBlack,
                                                       fontSize: 14,
                                                     ),
                                                   ],
@@ -177,22 +215,53 @@ class MyBankView extends GetView<MyBankController> {
                                           },
                                           onSelected: (value) {
                                             if (value == "Edit") {
-                                              controller.editingId.value = bankDetailsModel.id.toString();
-                                              controller.bankHolderNameController.text = bankDetailsModel.holderName.toString();
-                                              controller.bankAccountNumberController.text = bankDetailsModel.accountNumber.toString();
-                                              controller.swiftCodeController.text = bankDetailsModel.swiftCode.toString();
-                                              controller.ifscCodeController.text = bankDetailsModel.ifscCode.toString();
-                                              controller.bankNameController.text = bankDetailsModel.bankName.toString();
-                                              controller.bankBranchCityController.text = bankDetailsModel.branchCity.toString();
-                                              controller.bankBranchCountryController.text = bankDetailsModel.branchCountry.toString();
+                                              controller.editingId.value =
+                                                  bankDetailsModel.id
+                                                      .toString();
+                                              controller
+                                                      .bankHolderNameController
+                                                      .text =
+                                                  bankDetailsModel.holderName
+                                                      .toString();
+                                              controller
+                                                      .bankAccountNumberController
+                                                      .text =
+                                                  bankDetailsModel.accountNumber
+                                                      .toString();
+                                              controller.swiftCodeController
+                                                      .text =
+                                                  bankDetailsModel.swiftCode
+                                                      .toString();
+                                              controller
+                                                      .ifscCodeController.text =
+                                                  bankDetailsModel.ifscCode
+                                                      .toString();
+                                              controller
+                                                      .bankNameController.text =
+                                                  bankDetailsModel.bankName
+                                                      .toString();
+                                              controller
+                                                      .bankBranchCityController
+                                                      .text =
+                                                  bankDetailsModel.branchCity
+                                                      .toString();
+                                              controller
+                                                      .bankBranchCountryController
+                                                      .text =
+                                                  bankDetailsModel.branchCountry
+                                                      .toString();
                                               Get.to(() => AddBankView());
                                             } else {
-                                              controller.deleteBankDetails(controller.bankDetailsList[index]);
+                                              controller.deleteBankDetails(
+                                                  controller
+                                                      .bankDetailsList[index]);
                                             }
                                           },
                                           child: SvgPicture.asset(
                                             "assets/icons/ic_three_dot.svg",
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey100
+                                                : AppThemeData.grey900,
                                           ),
                                         ),
                                       ),

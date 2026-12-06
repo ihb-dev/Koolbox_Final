@@ -99,7 +99,8 @@ class OrderModel {
     driverId = json['driverId'];
     final rawStatus = json['orderStatus']?.toString();
     final internalStatus = json['internalStatus']?.toString();
-    final rawReady = json['foodIsReadyToPickup'] == true || json['foodReady'] == true;
+    final rawReady =
+        json['foodIsReadyToPickup'] == true || json['foodReady'] == true;
     orderStatus = _legacyStatusFromServer(
       rawStatus,
       internalStatus,
@@ -117,18 +118,28 @@ class OrderModel {
     cookingInstruction = json['cookingInstruction'];
     if (json['cartItems'] != null) {
       if (json['cartItems'] is List) {
-        items = List<CartModel>.from(json['cartItems'].map((x) => CartModel.fromJson(x)));
+        items = List<CartModel>.from(
+            json['cartItems'].map((x) => CartModel.fromJson(x)));
       } else {
         items = [];
       }
     } else {
       items = [];
     }
-    customerAddress = json['customerAddress'] != null ? AddAddressModel.fromJson(json['customerAddress']) : AddAddressModel();
-    vendorAddress = json['vendorAddress'] != null ? AddAddressModel.fromJson(json['vendorAddress']) : AddAddressModel();
-    adminCommissionDriver = json['admin_commission_driver'] != null ? AdminCommission.fromJson(json['admin_commission_driver']) : null;
-    adminCommissionVendor = json['admin_commission_vendor'] != null ? AdminCommission.fromJson(json['admin_commission_vendor']) : null;
-    coupon = json['coupon'] != null ? CouponModel.fromJson(json['coupon']) : null;
+    customerAddress = json['customerAddress'] != null
+        ? AddAddressModel.fromJson(json['customerAddress'])
+        : AddAddressModel();
+    vendorAddress = json['vendorAddress'] != null
+        ? AddAddressModel.fromJson(json['vendorAddress'])
+        : AddAddressModel();
+    adminCommissionDriver = json['admin_commission_driver'] != null
+        ? AdminCommission.fromJson(json['admin_commission_driver'])
+        : null;
+    adminCommissionVendor = json['admin_commission_vendor'] != null
+        ? AdminCommission.fromJson(json['admin_commission_vendor'])
+        : null;
+    coupon =
+        json['coupon'] != null ? CouponModel.fromJson(json['coupon']) : null;
     if (json['taxList'] != null) {
       taxList = <TaxModel>[];
       json['taxList'].forEach((v) {
@@ -159,9 +170,13 @@ class OrderModel {
     packagingFee = json['packagingFee'];
     deliveryTip = json['deliveryTip'];
     batchId = json['batchId'];
-    batchSequence = json['batchSequence'] is int ? json['batchSequence'] : int.tryParse(json['batchSequence']?.toString() ?? '');
+    batchSequence = json['batchSequence'] is int
+        ? json['batchSequence']
+        : int.tryParse(json['batchSequence']?.toString() ?? '');
     pickupCompletedAt = json['pickupCompletedAt'];
-    estimatedDeliveryTime = json['estimatedDeliveryTime'] != null ? ETAModel.fromJson(json['estimatedDeliveryTime']) : null;
+    estimatedDeliveryTime = json['estimatedDeliveryTime'] != null
+        ? ETAModel.fromJson(json['estimatedDeliveryTime'])
+        : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -202,10 +217,12 @@ class OrderModel {
       data['taxList'] = taxList!.map((v) => v.toJson()).toList();
     }
     if (packagingTaxList != null) {
-      data['packagingTaxList'] = packagingTaxList!.map((v) => v.toJson()).toList();
+      data['packagingTaxList'] =
+          packagingTaxList!.map((v) => v.toJson()).toList();
     }
     if (deliveryTaxList != null) {
-      data['deliveryTaxList'] = deliveryTaxList!.map((v) => v.toJson()).toList();
+      data['deliveryTaxList'] =
+          deliveryTaxList!.map((v) => v.toJson()).toList();
     }
     if (taxMode != null) {
       data['taxMode'] = taxMode;
@@ -240,7 +257,8 @@ String _legacyStatusFromServer(
     case 'pending':
       return 'order_pending';
     case 'preparing':
-      if (foodReady && (deliveryType == 'take_away' || deliveryType == 'takeaway')) {
+      if (foodReady &&
+          (deliveryType == 'take_away' || deliveryType == 'takeaway')) {
         return 'order_on_ready';
       }
       switch (internalStatus) {
@@ -258,7 +276,9 @@ String _legacyStatusFromServer(
     case 'completed':
       return 'order_complete';
     case 'cancelled':
-      return internalStatus == 'restaurant_rejected' ? 'order_rejected' : 'order_cancel';
+      return internalStatus == 'restaurant_rejected'
+          ? 'order_rejected'
+          : 'order_cancel';
     default:
       return status ?? '';
   }
@@ -272,7 +292,13 @@ class ETAModel {
   Timestamp? estimatedDeliveryAt;
   Timestamp? lastUpdated;
 
-  ETAModel({this.prepMinutes, this.driverToVendorMinutes, this.vendorToCustomerMinutes, this.totalMinutes, this.estimatedDeliveryAt, this.lastUpdated});
+  ETAModel(
+      {this.prepMinutes,
+      this.driverToVendorMinutes,
+      this.vendorToCustomerMinutes,
+      this.totalMinutes,
+      this.estimatedDeliveryAt,
+      this.lastUpdated});
 
   ETAModel.fromJson(Map<String, dynamic> json) {
     prepMinutes = json['prepMinutes'];

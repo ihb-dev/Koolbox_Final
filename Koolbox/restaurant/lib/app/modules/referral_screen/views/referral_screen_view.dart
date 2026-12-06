@@ -30,32 +30,40 @@ class ReferralScreenView extends GetView<ReferralScreenController> {
           decoration: BoxDecoration(
               gradient: LinearGradient(
                   stops: const [0.1, 0.3],
-                  colors: themeChange.isDarkTheme() ? [const Color(0xff1C1C22), const Color(0xff1C1C22)] : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
+                  colors: themeChange.isDarkTheme()
+                      ? [const Color(0xff1C1C22), const Color(0xff1C1C22)]
+                      : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter)),
           child: Scaffold(
               backgroundColor: Colors.transparent,
-              appBar: UiInterface.customAppBar(context, themeChange, "", backgroundColor: Colors.transparent),
+              appBar: UiInterface.customAppBar(context, themeChange, "",
+                  backgroundColor: Colors.transparent),
               //backgroundColor: themeChange.isDarkTheme() ? AppThemeData.black : AppThemeData.white,
               body: controller.isLoading.value
                   ? Constant.loader()
                   : Padding(
-                      padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(context).padding.bottom + 14),
+                      padding: EdgeInsets.fromLTRB(16, 16, 16,
+                          MediaQuery.of(context).padding.bottom + 14),
                       child: Column(
                         children: [
                           controller.referralModel.value.referralCode == null
                               ? Expanded(
                                   child: Column(
                                   children: [
-                                    buildTopWidget(context, "Create Your Referral Code".tr,
-                                        "You haven't created a referral code yet. Generate your code now and start inviting friends to earn rewards!".tr),
+                                    buildTopWidget(
+                                        context,
+                                        "Create Your Referral Code".tr,
+                                        "You haven't created a referral code yet. Generate your code now and start inviting friends to earn rewards!"
+                                            .tr),
                                     SizedBox(
                                       height: 16,
                                     ),
                                     RoundShapeButton(
                                         title: "Create Refer Code".tr,
                                         buttonColor: AppThemeData.primary300,
-                                        buttonTextColor: AppThemeData.primaryWhite,
+                                        buttonTextColor:
+                                            AppThemeData.primaryWhite,
                                         onTap: () async {
                                           controller.createReferEarnCode();
                                         },
@@ -65,10 +73,14 @@ class ReferralScreenView extends GetView<ReferralScreenController> {
                               : Expanded(
                                   child: SingleChildScrollView(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        buildTopWidget(context, "Refer others & earn credits".tr,
-                                            "Invite friends to use our app and earn exclusive rewards for every successful referral. Share the benefits today!".tr),
+                                        buildTopWidget(
+                                            context,
+                                            "Refer others & earn credits".tr,
+                                            "Invite friends to use our app and earn exclusive rewards for every successful referral. Share the benefits today!"
+                                                .tr),
                                         SizedBox(
                                           height: 16,
                                         ),
@@ -85,9 +97,12 @@ class ReferralScreenView extends GetView<ReferralScreenController> {
                                           children: [
                                             Expanded(
                                                 child: RoundShapeButton(
-                                              title: "${controller.referralModel.value.referralCode}",
-                                              buttonColor: AppThemeData.primary300,
-                                              buttonTextColor: AppThemeData.primaryWhite,
+                                              title:
+                                                  "${controller.referralModel.value.referralCode}",
+                                              buttonColor:
+                                                  AppThemeData.primary300,
+                                              buttonTextColor:
+                                                  AppThemeData.primaryWhite,
                                               onTap: () {},
                                               size: Size(0, 45),
                                             )),
@@ -97,11 +112,19 @@ class ReferralScreenView extends GetView<ReferralScreenController> {
                                             Expanded(
                                               child: RoundShapeButton(
                                                   title: "Tap To Copy".tr,
-                                                  buttonColor: AppThemeData.warning03,
-                                                  buttonTextColor: AppThemeData.primaryBlack,
+                                                  buttonColor:
+                                                      AppThemeData.warning03,
+                                                  buttonTextColor:
+                                                      AppThemeData.primaryBlack,
                                                   onTap: () async {
-                                                    await Clipboard.setData(ClipboardData(text: "${controller.referralModel.value.referralCode}")).then(
-                                                      (value) => ShowToastDialog.toast("Copied".tr),
+                                                    await Clipboard.setData(
+                                                            ClipboardData(
+                                                                text:
+                                                                    "${controller.referralModel.value.referralCode}"))
+                                                        .then(
+                                                      (value) =>
+                                                          ShowToastDialog.toast(
+                                                              "Copied".tr),
                                                     );
                                                   },
                                                   size: Size(0, 45)),
@@ -114,20 +137,30 @@ class ReferralScreenView extends GetView<ReferralScreenController> {
                                         const SizedBox(
                                           height: 24,
                                         ),
-                                        TextCustom(title: "How it Works".tr, fontFamily: FontFamily.regular, color: AppThemeData.grey500, fontSize: 16),
+                                        TextCustom(
+                                            title: "How it Works".tr,
+                                            fontFamily: FontFamily.regular,
+                                            color: AppThemeData.grey500,
+                                            fontSize: 16),
                                         const SizedBox(
                                           height: 24,
                                         ),
                                         commanWidget(
                                             themeChange: themeChange,
                                             title: "Refer Friends".tr,
-                                            description: "Invite friends and family to join the app and experience our services.".tr,
-                                            imageAsset: "assets/icons/ic_mail_send.png"),
+                                            description:
+                                                "Invite friends and family to join the app and experience our services."
+                                                    .tr,
+                                            imageAsset:
+                                                "assets/icons/ic_mail_send.png"),
                                         commanWidget(
                                             themeChange: themeChange,
                                             title: "Earn Credits".tr,
-                                            description: "Get app credits for every friend who signs up with your code.".tr,
-                                            imageAsset: "assets/icons/ic_gift.png"),
+                                            description:
+                                                "Get app credits for every friend who signs up with your code."
+                                                    .tr,
+                                            imageAsset:
+                                                "assets/icons/ic_gift.png"),
                                         const SizedBox(
                                           height: 10,
                                         ),
@@ -137,11 +170,13 @@ class ReferralScreenView extends GetView<ReferralScreenController> {
                                 ),
                           controller.referralModel.value.referralCode != null
                               ? Padding(
-                                  padding: EdgeInsets.fromLTRB(24, 10, 24, MediaQuery.of(context).padding.bottom),
+                                  padding: EdgeInsets.fromLTRB(24, 10, 24,
+                                      MediaQuery.of(context).padding.bottom),
                                   child: RoundShapeButton(
                                       title: "Refer Now".tr,
                                       buttonColor: AppThemeData.primary300,
-                                      buttonTextColor: AppThemeData.primaryWhite,
+                                      buttonTextColor:
+                                          AppThemeData.primaryWhite,
                                       onTap: () async {
                                         await SharePlus.instance.share(
                                           ShareParams(
@@ -160,7 +195,11 @@ class ReferralScreenView extends GetView<ReferralScreenController> {
     );
   }
 
-  Padding commanWidget({required String imageAsset, required String title, required String description, themeChange}) {
+  Padding commanWidget(
+      {required String imageAsset,
+      required String title,
+      required String description,
+      themeChange}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
       child: Row(
@@ -186,13 +225,17 @@ class ReferralScreenView extends GetView<ReferralScreenController> {
                   title: title.tr,
                   fontFamily: FontFamily.bold,
                   fontSize: 16,
-                  color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                  color: themeChange.isDarkTheme()
+                      ? AppThemeData.grey50
+                      : AppThemeData.grey1000,
                 ),
                 TextCustom(
                   title: description.tr,
                   fontFamily: FontFamily.regular,
                   fontSize: 12,
-                  color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                  color: themeChange.isDarkTheme()
+                      ? AppThemeData.grey400
+                      : AppThemeData.grey600,
                 ),
               ],
             ),

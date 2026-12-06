@@ -54,16 +54,22 @@ class ItemDetailWidget extends GetView<AddMenuItemsScreenController> {
                       title: "Add Menu Item".tr,
                       fontSize: 28,
                       maxLine: 2,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey100
+                          : AppThemeData.grey1000,
                       fontFamily: FontFamily.bold,
                       textAlign: TextAlign.start,
                     ),
                     spaceH(height: 2),
                     TextCustom(
-                      title: "Provide the details of the new menu item you want to add.".tr,
+                      title:
+                          "Provide the details of the new menu item you want to add."
+                              .tr,
                       fontSize: 16,
                       maxLine: 2,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey400
+                          : AppThemeData.grey600,
                       fontFamily: FontFamily.regular,
                       textAlign: TextAlign.start,
                     ),
@@ -74,14 +80,19 @@ class ItemDetailWidget extends GetView<AddMenuItemsScreenController> {
                             width: double.infinity,
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
-                              borderRadius: const BorderRadius.all(Radius.circular(12)),
-                              color: themeChange.isDarkTheme() ? AppThemeData.pending600 : AppThemeData.pending50,
+                              borderRadius:
+                                  const BorderRadius.all(Radius.circular(12)),
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.pending600
+                                  : AppThemeData.pending50,
                             ),
                             child: Center(
                               child: TextCustom(
                                 title: Constant.vendorModel!.vendorType == "Veg"
-                                    ? "Your Restaurant is Veg, so only Veg items can be added.".tr
-                                    : "Your Restaurant is Non-Veg, so only Non-Veg items can be added.".tr,
+                                    ? "Your Restaurant is Veg, so only Veg items can be added."
+                                        .tr
+                                    : "Your Restaurant is Non-Veg, so only Non-Veg items can be added."
+                                        .tr,
                                 fontSize: 16,
                                 maxLine: 2,
                                 color: AppThemeData.pending300,
@@ -92,7 +103,9 @@ class ItemDetailWidget extends GetView<AddMenuItemsScreenController> {
                     spaceH(height: 8),
                     TextCustom(
                       title: "Item Image".tr,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey100
+                          : AppThemeData.grey900,
                       fontFamily: FontFamily.medium,
                     ),
                     spaceH(height: 8),
@@ -103,15 +116,20 @@ class ItemDetailWidget extends GetView<AddMenuItemsScreenController> {
                             dashPattern: const [6, 6, 6, 6],
                             strokeWidth: 2,
                             padding: EdgeInsets.all(16),
-                            color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey600
+                                : AppThemeData.grey400,
                           ),
                           child: controller.itemImage.value.isEmpty
                               ? Container(
                                   height: 120,
                                   width: 120,
                                   decoration: BoxDecoration(
-                                    borderRadius: const BorderRadius.all(Radius.circular(12)),
-                                    color: themeChange.isDarkTheme() ? AppThemeData.surface1000 : AppThemeData.surface50,
+                                    borderRadius: const BorderRadius.all(
+                                        Radius.circular(12)),
+                                    color: themeChange.isDarkTheme()
+                                        ? AppThemeData.surface1000
+                                        : AppThemeData.surface50,
                                   ),
                                   child: Padding(
                                     padding: paddingEdgeInsets(),
@@ -129,7 +147,8 @@ class ItemDetailWidget extends GetView<AddMenuItemsScreenController> {
                                 )
                               : ClipRRect(
                                   borderRadius: BorderRadius.circular(5),
-                                  child: Constant.hasValidUrl(controller.itemImage.value.toString())
+                                  child: Constant.hasValidUrl(
+                                          controller.itemImage.value.toString())
                                       ? Image.network(
                                           controller.itemImage.value.toString(),
                                           height: 120,
@@ -137,7 +156,8 @@ class ItemDetailWidget extends GetView<AddMenuItemsScreenController> {
                                           fit: BoxFit.cover,
                                         )
                                       : Image.file(
-                                          File(controller.itemImage.value.toString()),
+                                          File(controller.itemImage.value
+                                              .toString()),
                                           height: 120,
                                           width: 120,
                                           fit: BoxFit.cover,
@@ -155,7 +175,9 @@ class ItemDetailWidget extends GetView<AddMenuItemsScreenController> {
                               TextCustom(
                                 title: "Upload the item images".tr,
                                 maxLine: 2,
-                                color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey100
+                                    : AppThemeData.grey900,
                                 fontFamily: FontFamily.regular,
                               ),
                               TextCustom(
@@ -169,7 +191,9 @@ class ItemDetailWidget extends GetView<AddMenuItemsScreenController> {
                                 title: "Image size will be 120*120px".tr,
                                 maxLine: 1,
                                 fontSize: 12,
-                                color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey400
+                                    : AppThemeData.grey600,
                                 fontFamily: FontFamily.light,
                               ),
                               spaceH(),
@@ -177,7 +201,9 @@ class ItemDetailWidget extends GetView<AddMenuItemsScreenController> {
                                 titleWidget: TextCustom(
                                   title: "Browse Image".tr,
                                   fontSize: 14,
-                                  color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.grey1000
+                                      : AppThemeData.grey50,
                                 ),
                                 title: "",
                                 buttonColor: AppThemeData.primary300,
@@ -206,14 +232,17 @@ class ItemDetailWidget extends GetView<AddMenuItemsScreenController> {
                                       value: FoodType.veg.obs,
                                       groupValue: controller.foodType.value,
                                       onChanged: (value) {
-                                        controller.foodType.value = FoodType.veg;
+                                        controller.foodType.value =
+                                            FoodType.veg;
                                       },
                                       activeColor: AppThemeData.primary300,
                                     ),
                                     TextCustom(
                                       title: "Veg".tr,
                                       fontSize: 16,
-                                      color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey400
+                                          : AppThemeData.grey600,
                                     )
                                   ],
                                 ),
@@ -225,14 +254,17 @@ class ItemDetailWidget extends GetView<AddMenuItemsScreenController> {
                                       value: FoodType.nonVeg.obs,
                                       groupValue: controller.foodType.value,
                                       onChanged: (value) {
-                                        controller.foodType.value = FoodType.nonVeg;
+                                        controller.foodType.value =
+                                            FoodType.nonVeg;
                                       },
                                       activeColor: AppThemeData.primary300,
                                     ),
                                     TextCustom(
                                       title: "Non Veg".tr,
                                       fontSize: 16,
-                                      color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey400
+                                          : AppThemeData.grey600,
                                     )
                                   ],
                                 ),
@@ -248,7 +280,9 @@ class ItemDetailWidget extends GetView<AddMenuItemsScreenController> {
                         Expanded(
                           child: TextCustom(
                             title: "In Stock".tr,
-                            color: themeChange.isDarkTheme() ? AppThemeData.grey300 : AppThemeData.grey700,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey300
+                                : AppThemeData.grey700,
                             fontSize: 16,
                             textAlign: TextAlign.start,
                           ),
@@ -261,31 +295,47 @@ class ItemDetailWidget extends GetView<AddMenuItemsScreenController> {
                               value: controller.itemInStock.value,
                               onChanged: (value) {
                                 if (Constant.isSubscriptionEnable == true) {
-                                  if (Constant.ownerModel!.subscriptionPlanId != null && Constant.ownerModel!.subscriptionPlanId!.isNotEmpty) {
-                                    if (controller.productList.length >= Constant.ownerModel!.subscriptionPlan!.totalProducts.toInt()) {
+                                  if (Constant.ownerModel!.subscriptionPlanId !=
+                                          null &&
+                                      Constant.ownerModel!.subscriptionPlanId!
+                                          .isNotEmpty) {
+                                    if (controller.productList.length >=
+                                        Constant.ownerModel!.subscriptionPlan!
+                                            .totalProducts
+                                            .toInt()) {
                                       showDialog(
                                           context: context,
                                           builder: (context) {
                                             return SubscriptionAlertDialog(
-                                              title: "You have reached your product limit. Upgrade your plan to enable more products.".tr,
+                                              title:
+                                                  "You have reached your product limit. Upgrade your plan to enable more products."
+                                                      .tr,
                                               themeChange: themeChange,
                                             );
                                           });
                                       return;
-                                    } else if (Constant.ownerModel!.subscriptionExpiryDate != null &&
-                                        Constant.ownerModel!.subscriptionExpiryDate!.toDate().isBefore(DateTime.now())) {
+                                    } else if (Constant.ownerModel!
+                                                .subscriptionExpiryDate !=
+                                            null &&
+                                        Constant
+                                            .ownerModel!.subscriptionExpiryDate!
+                                            .toDate()
+                                            .isBefore(DateTime.now())) {
                                       showDialog(
                                           context: context,
                                           builder: (context) {
                                             return SubscriptionAlertDialog(
-                                              title: "Your subscription has expired. Renew your plan to enable products.".tr,
+                                              title:
+                                                  "Your subscription has expired. Renew your plan to enable products."
+                                                      .tr,
                                               themeChange: themeChange,
                                             );
                                           });
                                       return;
                                     }
                                   } else {
-                                    Get.to(() => SubscriptionPlansView(isFromProfile: true));
+                                    Get.to(() => SubscriptionPlansView(
+                                        isFromProfile: true));
                                   }
                                 }
 
@@ -302,17 +352,21 @@ class ItemDetailWidget extends GetView<AddMenuItemsScreenController> {
                       children: [
                         TextCustom(
                           title: "Item Details".tr,
-                          color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey100
+                              : AppThemeData.grey900,
                           fontFamily: FontFamily.medium,
                         ),
                         if (Constant.aiSetting!.active == true)
                           InkWell(
-                            onTap: controller.generateVariationDataGenerated.value
-                                ? null
-                                : () {
-                                    FocusManager.instance.primaryFocus?.unfocus();
-                                    controller.generateNameDescription();
-                                  },
+                            onTap:
+                                controller.generateVariationDataGenerated.value
+                                    ? null
+                                    : () {
+                                        FocusManager.instance.primaryFocus
+                                            ?.unfocus();
+                                        controller.generateNameDescription();
+                                      },
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
@@ -324,7 +378,8 @@ class ItemDetailWidget extends GetView<AddMenuItemsScreenController> {
                                       AppThemeData.info300,
                                     ],
                                   ).createShader(bounds),
-                                  child: const Icon(Icons.auto_awesome, color: Colors.white, size: 20),
+                                  child: const Icon(Icons.auto_awesome,
+                                      color: Colors.white, size: 20),
                                 ),
                                 const SizedBox(width: 6),
                                 ShaderMask(
@@ -335,7 +390,8 @@ class ItemDetailWidget extends GetView<AddMenuItemsScreenController> {
                                       AppThemeData.info300,
                                     ],
                                   ).createShader(bounds),
-                                  child: controller.generateVariationDataGenerated.value
+                                  child: controller
+                                          .generateVariationDataGenerated.value
                                       ? TextCustom(title: "Please Wait..".tr)
                                       : TextCustom(
                                           title: "Generate".tr,
@@ -349,24 +405,34 @@ class ItemDetailWidget extends GetView<AddMenuItemsScreenController> {
                       ],
                     ),
                     AnimatedBorderContainer(
-                      isLoading: controller.generateVariationDataGenerated.value,
-                      padding: controller.generateVariationDataGenerated.value ? EdgeInsets.fromLTRB(10, 0, 10, 20) : EdgeInsets.zero,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+                      isLoading:
+                          controller.generateVariationDataGenerated.value,
+                      padding: controller.generateVariationDataGenerated.value
+                          ? EdgeInsets.fromLTRB(10, 0, 10, 20)
+                          : EdgeInsets.zero,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey1000
+                          : AppThemeData.grey50,
                       child: Column(
                         children: [
                           TextFieldWidget(
-                            color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey900
+                                : AppThemeData.grey100,
                             title: "Item Name".tr,
                             hintText: "Enter Item Name".tr,
                             controller: controller.itemNameController.value,
                             onPress: () {},
                           ),
                           TextFieldWidget(
-                            color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey900
+                                : AppThemeData.grey100,
                             title: "Description".tr,
                             line: 3,
                             hintText: "Enter Description".tr,
-                            controller: controller.itemDescriptionController.value,
+                            controller:
+                                controller.itemDescriptionController.value,
                             onPress: () {},
                           ),
                           Padding(
@@ -375,56 +441,98 @@ class ItemDetailWidget extends GetView<AddMenuItemsScreenController> {
                               isExpanded: true,
                               onChanged: (value) {
                                 controller.selectedCategory.value = value!;
-                                controller.getSubCategory(controller.selectedCategory.value.id.toString());
+                                controller.getSubCategory(controller
+                                    .selectedCategory.value.id
+                                    .toString());
                               },
-                              value: controller.selectedCategory.value.id == null ? null : controller.selectedCategory.value,
+                              value:
+                                  controller.selectedCategory.value.id == null
+                                      ? null
+                                      : controller.selectedCategory.value,
                               items: controller.categoryList.map((item) {
                                 return DropdownMenuItem<CategoryModel>(
                                   value: item,
-                                  child: TextCustom(title: item.categoryName.toString()),
+                                  child: TextCustom(
+                                      title: item.categoryName.toString()),
                                 );
                               }).toList(),
-                              validator: (value) => value != null ? null : "This field required".tr,
-                              icon: Icon(Icons.keyboard_arrow_down_outlined, color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400),
+                              validator: (value) => value != null
+                                  ? null
+                                  : "This field required".tr,
+                              icon: Icon(Icons.keyboard_arrow_down_outlined,
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.grey600
+                                      : AppThemeData.grey400),
                               borderRadius: BorderRadius.circular(6),
-                              dropdownColor: themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.grey200,
+                              dropdownColor: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey800
+                                  : AppThemeData.grey200,
                               focusColor: Colors.transparent,
                               elevation: 0,
                               hint: TextCustom(
                                   title: "Select Category".tr,
                                   fontSize: 14,
-                                  color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.grey400
+                                      : AppThemeData.grey600,
                                   fontFamily: FontFamily.regular),
-                              style: TextStyle(color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800, fontFamily: FontFamily.regular, fontSize: 14),
+                              style: TextStyle(
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.grey200
+                                      : AppThemeData.grey800,
+                                  fontFamily: FontFamily.regular,
+                                  fontSize: 14),
                               decoration: InputDecoration(
-                                errorStyle: const TextStyle(fontFamily: FontFamily.regular),
+                                errorStyle: const TextStyle(
+                                    fontFamily: FontFamily.regular),
                                 isDense: true,
                                 filled: true,
-                                fillColor: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50,
-                                contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                                fillColor: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey900
+                                    : AppThemeData.grey50,
+                                contentPadding: const EdgeInsets.symmetric(
+                                    vertical: 16, horizontal: 16),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10),
-                                  borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+                                  borderSide: BorderSide(
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey600
+                                          : AppThemeData.grey400,
+                                      width: 1),
                                 ),
                                 disabledBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10),
-                                  borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+                                  borderSide: BorderSide(
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey600
+                                          : AppThemeData.grey400,
+                                      width: 1),
                                 ),
                                 focusedErrorBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10),
-                                  borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+                                  borderSide: BorderSide(
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey600
+                                          : AppThemeData.grey400,
+                                      width: 1),
                                 ),
                                 errorBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10),
-                                  borderSide: const BorderSide(color: AppThemeData.danger300, width: 1),
+                                  borderSide: const BorderSide(
+                                      color: AppThemeData.danger300, width: 1),
                                 ),
                                 enabledBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10),
-                                  borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+                                  borderSide: BorderSide(
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey600
+                                          : AppThemeData.grey400,
+                                      width: 1),
                                 ),
                                 focusedBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10),
-                                  borderSide: BorderSide(color: AppThemeData.primary300, width: 1),
+                                  borderSide: BorderSide(
+                                      color: AppThemeData.primary300, width: 1),
                                 ),
                               ),
                             ),
@@ -436,69 +544,118 @@ class ItemDetailWidget extends GetView<AddMenuItemsScreenController> {
                               onChanged: (value) {
                                 controller.selectedSubCategory.value = value!;
                               },
-                              value: controller.selectedSubCategory.value.id == null ? null : controller.selectedSubCategory.value,
+                              value: controller.selectedSubCategory.value.id ==
+                                      null
+                                  ? null
+                                  : controller.selectedSubCategory.value,
                               items: controller.subCategoryList.map((item) {
                                 return DropdownMenuItem<SubCategoryModel>(
                                   value: item,
-                                  child: TextCustom(title: item.subCategoryName.toString()),
+                                  child: TextCustom(
+                                      title: item.subCategoryName.toString()),
                                 );
                               }).toList(),
-                              validator: (value) => value != null ? null : "This field required".tr,
-                              icon: Icon(Icons.keyboard_arrow_down_outlined, color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400),
+                              validator: (value) => value != null
+                                  ? null
+                                  : "This field required".tr,
+                              icon: Icon(Icons.keyboard_arrow_down_outlined,
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.grey600
+                                      : AppThemeData.grey400),
                               borderRadius: BorderRadius.circular(6),
-                              dropdownColor: themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.grey200,
+                              dropdownColor: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey800
+                                  : AppThemeData.grey200,
                               focusColor: Colors.transparent,
                               elevation: 0,
                               hint: TextCustom(
                                   title: "Select Sub Category".tr,
                                   fontSize: 14,
-                                  color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.grey400
+                                      : AppThemeData.grey600,
                                   fontFamily: FontFamily.regular),
-                              style: TextStyle(color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800, fontFamily: FontFamily.regular, fontSize: 14),
+                              style: TextStyle(
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.grey200
+                                      : AppThemeData.grey800,
+                                  fontFamily: FontFamily.regular,
+                                  fontSize: 14),
                               decoration: InputDecoration(
-                                errorStyle: const TextStyle(fontFamily: FontFamily.regular),
+                                errorStyle: const TextStyle(
+                                    fontFamily: FontFamily.regular),
                                 isDense: true,
                                 filled: true,
-                                fillColor: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50,
-                                contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                                fillColor: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey900
+                                    : AppThemeData.grey50,
+                                contentPadding: const EdgeInsets.symmetric(
+                                    vertical: 16, horizontal: 16),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10),
-                                  borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+                                  borderSide: BorderSide(
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey600
+                                          : AppThemeData.grey400,
+                                      width: 1),
                                 ),
                                 disabledBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10),
-                                  borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+                                  borderSide: BorderSide(
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey600
+                                          : AppThemeData.grey400,
+                                      width: 1),
                                 ),
                                 focusedErrorBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10),
-                                  borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+                                  borderSide: BorderSide(
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey600
+                                          : AppThemeData.grey400,
+                                      width: 1),
                                 ),
                                 errorBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10),
-                                  borderSide: const BorderSide(color: AppThemeData.danger300, width: 1),
+                                  borderSide: const BorderSide(
+                                      color: AppThemeData.danger300, width: 1),
                                 ),
                                 enabledBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10),
-                                  borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+                                  borderSide: BorderSide(
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey600
+                                          : AppThemeData.grey400,
+                                      width: 1),
                                 ),
                                 focusedBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10),
-                                  borderSide: BorderSide(color: AppThemeData.primary300, width: 1),
+                                  borderSide: BorderSide(
+                                      color: AppThemeData.primary300, width: 1),
                                 ),
                               ),
                             ),
                           ),
                           TextFieldWidget(
-                            color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey900
+                                : AppThemeData.grey100,
                             title: "Food Preparation Time".tr,
-                            hintText: "Enter Food Preparation Time (In Minutes)".tr,
-                            controller: controller.preparationTimeController.value,
-                            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                            hintText:
+                                "Enter Food Preparation Time (In Minutes)".tr,
+                            controller:
+                                controller.preparationTimeController.value,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly
+                            ],
                             onPress: () {},
                           ),
                         ],
                       ),
-                    ).marginOnly(top: controller.generateVariationDataGenerated.value ? 10 : 0)
+                    ).marginOnly(
+                        top: controller.generateVariationDataGenerated.value
+                            ? 10
+                            : 0)
                   ],
                 ),
               ),
@@ -513,10 +670,14 @@ class ItemDetailWidget extends GetView<AddMenuItemsScreenController> {
                   : themeChange.isDarkTheme()
                       ? AppThemeData.grey800
                       : AppThemeData.grey200,
-              buttonTextColor: areImagesUploaded ? AppThemeData.grey50 : AppThemeData.grey500,
+              buttonTextColor: areImagesUploaded
+                  ? AppThemeData.grey50
+                  : AppThemeData.grey500,
               onTap: () {
                 if (controller.itemDetailsFormKey.currentState!.validate()) {
-                  areImagesUploaded ? controller.nextStep() : ShowToastDialog.toast("Please upload item images.".tr);
+                  areImagesUploaded
+                      ? controller.nextStep()
+                      : ShowToastDialog.toast("Please upload item images.".tr);
                 }
               },
               size: Size(358, ScreenSize.height(6, context)),

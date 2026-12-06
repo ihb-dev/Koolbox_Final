@@ -13,12 +13,10 @@ class HtmlViewScreenController extends GetxController {
         title.value = argumentData['title'] ?? '';
         policy.value = argumentData['Policy'] ?? '';
       }
-    } catch (e,stack) {
+    } catch (e, stack) {
       developer.log("Error in getArguments", error: e, stackTrace: stack);
-
     }
   }
-
 
   @override
   void onInit() {

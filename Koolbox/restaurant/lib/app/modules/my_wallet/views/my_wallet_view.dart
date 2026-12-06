@@ -42,7 +42,9 @@ class MyWalletView extends StatelessWidget {
             decoration: BoxDecoration(
                 gradient: LinearGradient(
                     stops: const [0.1, 0.3],
-                    colors: themeChange.isDarkTheme() ? [const Color(0xff1C1C22), const Color(0xff1C1C22)] : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
+                    colors: themeChange.isDarkTheme()
+                        ? [const Color(0xff1C1C22), const Color(0xff1C1C22)]
+                        : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter)),
             child: Scaffold(
@@ -63,23 +65,33 @@ class MyWalletView extends StatelessWidget {
                       title: "My Wallet".tr,
                       fontSize: 28,
                       maxLine: 2,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey100
+                          : AppThemeData.grey1000,
                       fontFamily: FontFamily.bold,
                       textAlign: TextAlign.start,
                     ),
                     spaceH(height: 2),
                     TextCustom(
-                      title: "Manage your earnings and transactions in one place.".tr,
+                      title:
+                          "Manage your earnings and transactions in one place."
+                              .tr,
                       fontSize: 16,
                       maxLine: 2,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey400
+                          : AppThemeData.grey600,
                       fontFamily: FontFamily.regular,
                       textAlign: TextAlign.start,
                     ),
                     spaceH(height: 32),
                     Container(
                       decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10), image: const DecorationImage(image: AssetImage("assets/images/wallet_card.png"), fit: BoxFit.fill)),
+                          borderRadius: BorderRadius.circular(10),
+                          image: const DecorationImage(
+                              image:
+                                  AssetImage("assets/images/wallet_card.png"),
+                              fit: BoxFit.fill)),
                       child: Column(
                         children: [
                           Padding(
@@ -92,31 +104,47 @@ class MyWalletView extends StatelessWidget {
                                 spaceH(height: 8),
                                 TextCustom(
                                   title: "Total Amount".tr,
-                                  color: themeChange.isDarkTheme() ? AppThemeData.primaryBlack : AppThemeData.primaryWhite,
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.primaryBlack
+                                      : AppThemeData.primaryWhite,
                                   fontSize: 12,
                                   fontFamily: FontFamily.light,
                                 ),
                                 TextCustom(
-                                  title: Constant.amountShow(amount: controller.ownerModel.value.walletAmount ?? '0.0'),
-                                  color: themeChange.isDarkTheme() ? AppThemeData.primaryBlack : AppThemeData.primaryWhite,
+                                  title: Constant.amountShow(
+                                      amount: controller
+                                              .ownerModel.value.walletAmount ??
+                                          '0.0'),
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.primaryBlack
+                                      : AppThemeData.primaryWhite,
                                   fontSize: 32,
                                   fontFamily: FontFamily.medium,
                                 ),
                                 spaceH(height: 16),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Expanded(
                                       child: RoundShapeButton(
                                         title: "Withdraw".tr,
-                                        buttonColor: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack,
-                                        buttonTextColor: themeChange.isDarkTheme() ? AppThemeData.primaryBlack : AppThemeData.primaryWhite,
+                                        buttonColor: themeChange.isDarkTheme()
+                                            ? AppThemeData.primaryWhite
+                                            : AppThemeData.primaryBlack,
+                                        buttonTextColor:
+                                            themeChange.isDarkTheme()
+                                                ? AppThemeData.primaryBlack
+                                                : AppThemeData.primaryWhite,
                                         onTap: () async {
                                           await controller.getBankDetails();
-                                          if (controller.bankDetailsList.isNotEmpty) {
+                                          if (controller
+                                              .bankDetailsList.isNotEmpty) {
                                             Get.to(() => WithdrawalView());
                                           } else {
-                                            ShowToastDialog.toast("Your bank details is not available.Please add bank details".tr);
+                                            ShowToastDialog.toast(
+                                                "Your bank details is not available.Please add bank details"
+                                                    .tr);
                                             Get.to(() => AddBankView());
                                             controller.getPayments();
                                           }
@@ -129,7 +157,8 @@ class MyWalletView extends StatelessWidget {
                                       child: RoundShapeButton(
                                         title: "Add Money".tr,
                                         buttonColor: AppThemeData.primary300,
-                                        buttonTextColor: AppThemeData.primaryWhite,
+                                        buttonTextColor:
+                                            AppThemeData.primaryWhite,
                                         onTap: () {
                                           Get.to(() => AddMoneyView());
                                         },
@@ -156,7 +185,11 @@ class MyWalletView extends StatelessWidget {
                           children: [
                             Container(
                               padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50, borderRadius: BorderRadius.circular(60)),
+                              decoration: BoxDecoration(
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.grey900
+                                      : AppThemeData.grey50,
+                                  borderRadius: BorderRadius.circular(60)),
                               child: TabBar(
                                 dividerColor: Colors.transparent,
                                 onTap: (value) {
@@ -173,8 +206,12 @@ class MyWalletView extends StatelessWidget {
                                   fontWeight: FontWeight.w400,
                                 ),
                                 labelColor: AppThemeData.primaryWhite,
-                                unselectedLabelColor: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
-                                indicator: BoxDecoration(borderRadius: BorderRadius.circular(60), color: AppThemeData.secondary300),
+                                unselectedLabelColor: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey400
+                                    : AppThemeData.grey600,
+                                indicator: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(60),
+                                    color: AppThemeData.secondary300),
                                 indicatorSize: TabBarIndicatorSize.tab,
                                 tabs: [
                                   Tab(
@@ -191,220 +228,348 @@ class MyWalletView extends StatelessWidget {
                                   ? Constant.loader()
                                   : TabBarView(children: [
                                       Obx(
-                                        () => controller.walletTransactionList.isEmpty
-                                            ? NoDataView(themeChange: themeChange, title: 'No Data Found')
-                                            : ListView.builder(
-                                                controller: controller.scrollController,
-                                                itemCount: controller.visibleItemCount.value < controller.walletTransactionList.length
-                                                    ? controller.visibleItemCount.value
-                                                    : controller.walletTransactionList.length,
-                                                shrinkWrap: true,
-                                                padding: EdgeInsets.zero,
-                                                itemBuilder: (context, index) {
-                                                  WalletTransactionModel walletTransactionModel = controller.walletTransactionList[index];
-                                                  return Column(
-                                                    children: [
-                                                      Row(
-                                                        mainAxisSize: MainAxisSize.min,
-                                                        mainAxisAlignment: MainAxisAlignment.start,
-                                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        () =>
+                                            controller.walletTransactionList
+                                                    .isEmpty
+                                                ? NoDataView(
+                                                    themeChange: themeChange,
+                                                    title: 'No Data Found')
+                                                : ListView.builder(
+                                                    controller: controller
+                                                        .scrollController,
+                                                    itemCount: controller
+                                                                .visibleItemCount
+                                                                .value <
+                                                            controller
+                                                                .walletTransactionList
+                                                                .length
+                                                        ? controller
+                                                            .visibleItemCount
+                                                            .value
+                                                        : controller
+                                                            .walletTransactionList
+                                                            .length,
+                                                    shrinkWrap: true,
+                                                    padding: EdgeInsets.zero,
+                                                    itemBuilder:
+                                                        (context, index) {
+                                                      WalletTransactionModel
+                                                          walletTransactionModel =
+                                                          controller
+                                                                  .walletTransactionList[
+                                                              index];
+                                                      return Column(
                                                         children: [
-                                                          Container(
-                                                            width: 44,
-                                                            height: 44,
-                                                            margin: const EdgeInsets.only(right: 16),
-                                                            decoration: BoxDecoration(
-                                                                shape: BoxShape.circle,
-                                                                color: (walletTransactionModel.isCredit ?? false)
-                                                                    ? themeChange.isDarkTheme()
-                                                                        ? AppThemeData.success600
-                                                                        : AppThemeData.success50
-                                                                    : themeChange.isDarkTheme()
-                                                                        ? AppThemeData.danger600
-                                                                        : AppThemeData.danger50),
-                                                            child: Center(
-                                                                child: (walletTransactionModel.isCredit ?? false)
-                                                                    ? SvgPicture.asset(
-                                                                        "assets/icons/ic_arrow_down_line.svg",
-                                                                        color: AppThemeData.success300,
-                                                                      )
-                                                                    : SvgPicture.asset(
-                                                                        "assets/icons/ic_arrow_up_line.svg",
-                                                                        color: AppThemeData.danger300,
-                                                                      )),
-                                                          ),
-                                                          Expanded(
-                                                            child: Container(
-                                                              padding: const EdgeInsets.symmetric(vertical: 16),
-                                                              decoration: BoxDecoration(
-                                                                border: Border(
-                                                                  bottom: BorderSide(
-                                                                    width: 1,
-                                                                    color: themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.grey100,
+                                                          Row(
+                                                            mainAxisSize:
+                                                                MainAxisSize
+                                                                    .min,
+                                                            mainAxisAlignment:
+                                                                MainAxisAlignment
+                                                                    .start,
+                                                            crossAxisAlignment:
+                                                                CrossAxisAlignment
+                                                                    .center,
+                                                            children: [
+                                                              Container(
+                                                                width: 44,
+                                                                height: 44,
+                                                                margin:
+                                                                    const EdgeInsets
+                                                                        .only(
+                                                                        right:
+                                                                            16),
+                                                                decoration: BoxDecoration(
+                                                                    shape: BoxShape.circle,
+                                                                    color: (walletTransactionModel.isCredit ?? false)
+                                                                        ? themeChange.isDarkTheme()
+                                                                            ? AppThemeData.success600
+                                                                            : AppThemeData.success50
+                                                                        : themeChange.isDarkTheme()
+                                                                            ? AppThemeData.danger600
+                                                                            : AppThemeData.danger50),
+                                                                child: Center(
+                                                                    child: (walletTransactionModel.isCredit ??
+                                                                            false)
+                                                                        ? SvgPicture
+                                                                            .asset(
+                                                                            "assets/icons/ic_arrow_down_line.svg",
+                                                                            color:
+                                                                                AppThemeData.success300,
+                                                                          )
+                                                                        : SvgPicture
+                                                                            .asset(
+                                                                            "assets/icons/ic_arrow_up_line.svg",
+                                                                            color:
+                                                                                AppThemeData.danger300,
+                                                                          )),
+                                                              ),
+                                                              Expanded(
+                                                                child:
+                                                                    Container(
+                                                                  padding: const EdgeInsets
+                                                                      .symmetric(
+                                                                      vertical:
+                                                                          16),
+                                                                  decoration:
+                                                                      BoxDecoration(
+                                                                    border:
+                                                                        Border(
+                                                                      bottom:
+                                                                          BorderSide(
+                                                                        width:
+                                                                            1,
+                                                                        color: themeChange.isDarkTheme()
+                                                                            ? AppThemeData.grey800
+                                                                            : AppThemeData.grey100,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                  child: Column(
+                                                                    mainAxisSize:
+                                                                        MainAxisSize
+                                                                            .min,
+                                                                    mainAxisAlignment:
+                                                                        MainAxisAlignment
+                                                                            .start,
+                                                                    crossAxisAlignment:
+                                                                        CrossAxisAlignment
+                                                                            .start,
+                                                                    children: [
+                                                                      Row(
+                                                                        mainAxisSize:
+                                                                            MainAxisSize.min,
+                                                                        mainAxisAlignment:
+                                                                            MainAxisAlignment.start,
+                                                                        crossAxisAlignment:
+                                                                            CrossAxisAlignment.start,
+                                                                        children: [
+                                                                          Expanded(
+                                                                            child:
+                                                                                TextCustom(
+                                                                              title: walletTransactionModel.note ?? '',
+                                                                              fontFamily: FontFamily.regular,
+                                                                              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey900,
+                                                                              textAlign: TextAlign.start,
+                                                                              fontSize: 16,
+                                                                            ),
+                                                                          ),
+                                                                          const SizedBox(
+                                                                              width: 12),
+                                                                          TextCustom(
+                                                                            title:
+                                                                                Constant.amountShow(amount: walletTransactionModel.amount ?? ''),
+                                                                            textAlign:
+                                                                                TextAlign.right,
+                                                                            fontFamily:
+                                                                                FontFamily.regular,
+                                                                            color: (walletTransactionModel.isCredit ?? false)
+                                                                                ? AppThemeData.success300
+                                                                                : AppThemeData.danger300,
+                                                                            fontSize:
+                                                                                16,
+                                                                          ),
+                                                                        ],
+                                                                      ),
+                                                                      const SizedBox(
+                                                                          height:
+                                                                              2),
+                                                                      Row(
+                                                                        mainAxisSize:
+                                                                            MainAxisSize.min,
+                                                                        mainAxisAlignment:
+                                                                            MainAxisAlignment.start,
+                                                                        crossAxisAlignment:
+                                                                            CrossAxisAlignment.start,
+                                                                        children: [
+                                                                          Expanded(
+                                                                            child:
+                                                                                Row(
+                                                                              mainAxisSize: MainAxisSize.min,
+                                                                              mainAxisAlignment: MainAxisAlignment.start,
+                                                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                                                              children: [
+                                                                                TextCustom(
+                                                                                  title: (walletTransactionModel.createdDate ?? Timestamp.now()).toDate().dateMonthYear(),
+                                                                                  fontFamily: FontFamily.regular,
+                                                                                  color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey500,
+                                                                                  fontSize: 14,
+                                                                                ),
+                                                                                const SizedBox(width: 8),
+                                                                                Container(
+                                                                                  height: 16,
+                                                                                  decoration: ShapeDecoration(
+                                                                                    shape: RoundedRectangleBorder(
+                                                                                      side: BorderSide(
+                                                                                        width: 1,
+                                                                                        strokeAlign: BorderSide.strokeAlignCenter,
+                                                                                        color: themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.grey100,
+                                                                                      ),
+                                                                                    ),
+                                                                                  ),
+                                                                                ),
+                                                                                const SizedBox(width: 8),
+                                                                                TextCustom(
+                                                                                  title: (walletTransactionModel.createdDate ?? Timestamp.now()).toDate().time(),
+                                                                                  fontFamily: FontFamily.regular,
+                                                                                  color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey500,
+                                                                                  fontSize: 14,
+                                                                                ),
+                                                                              ],
+                                                                            ),
+                                                                          ),
+                                                                        ],
+                                                                      ),
+                                                                    ],
                                                                   ),
                                                                 ),
                                                               ),
-                                                              child: Column(
-                                                                mainAxisSize: MainAxisSize.min,
-                                                                mainAxisAlignment: MainAxisAlignment.start,
-                                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                                children: [
-                                                                  Row(
-                                                                    mainAxisSize: MainAxisSize.min,
-                                                                    mainAxisAlignment: MainAxisAlignment.start,
-                                                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                                                    children: [
-                                                                      Expanded(
-                                                                        child: TextCustom(
-                                                                          title: walletTransactionModel.note ?? '',
-                                                                          fontFamily: FontFamily.regular,
-                                                                          color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey900,
-                                                                           textAlign: TextAlign.start,
-                                                                          fontSize: 16,
-                                                                        ),
-                                                                      ),
-                                                                      const SizedBox(width: 12),
-                                                                      TextCustom(
-                                                                        title: Constant.amountShow(amount: walletTransactionModel.amount ?? ''),
-                                                                        textAlign: TextAlign.right,
-                                                                        fontFamily: FontFamily.regular,
-                                                                        color: (walletTransactionModel.isCredit ?? false) ? AppThemeData.success300 : AppThemeData.danger300,
-                                                                        fontSize: 16,
-                                                                      ),
-                                                                    ],
-                                                                  ),
-                                                                  const SizedBox(height: 2),
-                                                                  Row(
-                                                                    mainAxisSize: MainAxisSize.min,
-                                                                    mainAxisAlignment: MainAxisAlignment.start,
-                                                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                                                    children: [
-                                                                      Expanded(
-                                                                        child: Row(
-                                                                          mainAxisSize: MainAxisSize.min,
-                                                                          mainAxisAlignment: MainAxisAlignment.start,
-                                                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                                                          children: [
-                                                                            TextCustom(
-                                                                              title: (walletTransactionModel.createdDate ?? Timestamp.now()).toDate().dateMonthYear(),
-                                                                              fontFamily: FontFamily.regular,
-                                                                              color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey500,
-                                                                              fontSize: 14,
-                                                                            ),
-                                                                            const SizedBox(width: 8),
-                                                                            Container(
-                                                                              height: 16,
-                                                                              decoration: ShapeDecoration(
-                                                                                shape: RoundedRectangleBorder(
-                                                                                  side: BorderSide(
-                                                                                    width: 1,
-                                                                                    strokeAlign: BorderSide.strokeAlignCenter,
-                                                                                    color: themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.grey100,
-                                                                                  ),
-                                                                                ),
-                                                                              ),
-                                                                            ),
-                                                                            const SizedBox(width: 8),
-                                                                            TextCustom(
-                                                                              title: (walletTransactionModel.createdDate ?? Timestamp.now()).toDate().time(),
-                                                                              fontFamily: FontFamily.regular,
-                                                                              color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey500,
-                                                                              fontSize: 14,
-                                                                            ),
-                                                                          ],
-                                                                        ),
-                                                                      ),
-                                                                    ],
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                            ),
+                                                            ],
                                                           ),
+                                                          if (index ==
+                                                                  controller
+                                                                          .visibleItemCount
+                                                                          .value -
+                                                                      1 &&
+                                                              controller
+                                                                      .visibleItemCount
+                                                                      .value <
+                                                                  controller
+                                                                      .walletTransactionList
+                                                                      .length)
+                                                            Padding(
+                                                              padding:
+                                                                  const EdgeInsets
+                                                                      .all(10),
+                                                              child: Center(
+                                                                  child: Constant
+                                                                      .loader()),
+                                                            ),
                                                         ],
-                                                      ),
-                                                      if (index == controller.visibleItemCount.value - 1 &&
-                                                          controller.visibleItemCount.value < controller.walletTransactionList.length)
-                                                        Padding(
-                                                          padding: const EdgeInsets.all(10),
-                                                          child: Center(child: Constant.loader()),
-                                                        ),
-                                                    ],
-                                                  );
-                                                },
-                                              ),
+                                                      );
+                                                    },
+                                                  ),
                                       ),
                                       FutureBuilder<List<WithdrawModel>?>(
-                                          future: FireStoreUtils.getWithDrawRequest(),
+                                          future: FireStoreUtils
+                                              .getWithDrawRequest(),
                                           builder: (context, snapshot) {
                                             switch (snapshot.connectionState) {
                                               case ConnectionState.waiting:
                                                 return Constant.loader();
                                               case ConnectionState.done:
                                                 if (snapshot.hasError) {
-                                                  return TextCustom(title: snapshot.error.toString());
+                                                  return TextCustom(
+                                                      title: snapshot.error
+                                                          .toString());
                                                 } else {
                                                   return snapshot.data!.isEmpty
-                                                      ? NoDataView(themeChange: themeChange, title: "No Data Found".tr)
+                                                      ? NoDataView(
+                                                          themeChange:
+                                                              themeChange,
+                                                          title: "No Data Found"
+                                                              .tr)
                                                       : ListView.builder(
-                                                          itemCount: snapshot.data!.length,
+                                                          itemCount: snapshot
+                                                              .data!.length,
                                                           shrinkWrap: true,
-                                                          itemBuilder: (context, index) {
-                                                            WithdrawModel walletTransactionModel = snapshot.data![index];
+                                                          itemBuilder:
+                                                              (context, index) {
+                                                            WithdrawModel
+                                                                walletTransactionModel =
+                                                                snapshot.data![
+                                                                    index];
                                                             return Container(
                                                               width: 358,
                                                               height: 80,
-                                                              clipBehavior: Clip.antiAlias,
-                                                              decoration: const BoxDecoration(),
+                                                              clipBehavior: Clip
+                                                                  .antiAlias,
+                                                              decoration:
+                                                                  const BoxDecoration(),
                                                               child: Row(
-                                                                mainAxisSize: MainAxisSize.min,
-                                                                mainAxisAlignment: MainAxisAlignment.start,
-                                                                crossAxisAlignment: CrossAxisAlignment.center,
+                                                                mainAxisSize:
+                                                                    MainAxisSize
+                                                                        .min,
+                                                                mainAxisAlignment:
+                                                                    MainAxisAlignment
+                                                                        .start,
+                                                                crossAxisAlignment:
+                                                                    CrossAxisAlignment
+                                                                        .center,
                                                                 children: [
                                                                   Container(
                                                                     width: 44,
                                                                     height: 44,
-                                                                    margin: const EdgeInsets.only(right: 16),
-                                                                    decoration: ShapeDecoration(
-                                                                      color: (walletTransactionModel.paymentStatus == "Complete")
+                                                                    margin: const EdgeInsets
+                                                                        .only(
+                                                                        right:
+                                                                            16),
+                                                                    decoration:
+                                                                        ShapeDecoration(
+                                                                      color: (walletTransactionModel.paymentStatus ==
+                                                                              "Complete")
                                                                           ? themeChange.isDarkTheme()
                                                                               ? AppThemeData.success600
                                                                               : AppThemeData.success50
                                                                           : themeChange.isDarkTheme()
                                                                               ? AppThemeData.accent500
                                                                               : AppThemeData.accent50,
-                                                                      shape: RoundedRectangleBorder(
-                                                                        borderRadius: BorderRadius.circular(100),
+                                                                      shape:
+                                                                          RoundedRectangleBorder(
+                                                                        borderRadius:
+                                                                            BorderRadius.circular(100),
                                                                       ),
                                                                     ),
-                                                                    child: Center(
-                                                                      child: SvgPicture.asset(
+                                                                    child:
+                                                                        Center(
+                                                                      child: SvgPicture
+                                                                          .asset(
                                                                         "assets/icons/ic_my_wallet.svg",
                                                                         colorFilter: ColorFilter.mode(
-                                                                            (walletTransactionModel.paymentStatus == "Complete") ? AppThemeData.success300 : AppThemeData.danger300,
+                                                                            (walletTransactionModel.paymentStatus == "Complete")
+                                                                                ? AppThemeData.success300
+                                                                                : AppThemeData.danger300,
                                                                             BlendMode.srcIn),
                                                                       ),
                                                                     ),
                                                                   ),
                                                                   Expanded(
-                                                                    child: Container(
-                                                                      padding: const EdgeInsets.symmetric(vertical: 16),
-                                                                      decoration: BoxDecoration(
-                                                                        border: Border(
-                                                                          bottom: BorderSide(
-                                                                            width: 1,
-                                                                            color: themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.grey100,
+                                                                    child:
+                                                                        Container(
+                                                                      padding: const EdgeInsets
+                                                                          .symmetric(
+                                                                          vertical:
+                                                                              16),
+                                                                      decoration:
+                                                                          BoxDecoration(
+                                                                        border:
+                                                                            Border(
+                                                                          bottom:
+                                                                              BorderSide(
+                                                                            width:
+                                                                                1,
+                                                                            color: themeChange.isDarkTheme()
+                                                                                ? AppThemeData.grey800
+                                                                                : AppThemeData.grey100,
                                                                           ),
                                                                         ),
                                                                       ),
-                                                                      child: Column(
-                                                                        mainAxisSize: MainAxisSize.min,
-                                                                        mainAxisAlignment: MainAxisAlignment.center,
-                                                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                                                      child:
+                                                                          Column(
+                                                                        mainAxisSize:
+                                                                            MainAxisSize.min,
+                                                                        mainAxisAlignment:
+                                                                            MainAxisAlignment.center,
+                                                                        crossAxisAlignment:
+                                                                            CrossAxisAlignment.start,
                                                                         children: [
                                                                           Row(
-                                                                            mainAxisSize: MainAxisSize.min,
-                                                                            mainAxisAlignment: MainAxisAlignment.start,
-                                                                            crossAxisAlignment: CrossAxisAlignment.center,
+                                                                            mainAxisSize:
+                                                                                MainAxisSize.min,
+                                                                            mainAxisAlignment:
+                                                                                MainAxisAlignment.start,
+                                                                            crossAxisAlignment:
+                                                                                CrossAxisAlignment.center,
                                                                             children: [
                                                                               Expanded(
                                                                                 child: Text(
@@ -424,18 +589,20 @@ class MyWalletView extends StatelessWidget {
                                                                                 title: Constant.amountShow(amount: walletTransactionModel.amount ?? ''),
                                                                                 textAlign: TextAlign.right,
                                                                                 fontFamily: FontFamily.regular,
-                                                                                color: (walletTransactionModel.paymentStatus == "Complete")
-                                                                                    ? AppThemeData.success300
-                                                                                    : AppThemeData.danger300,
+                                                                                color: (walletTransactionModel.paymentStatus == "Complete") ? AppThemeData.success300 : AppThemeData.danger300,
                                                                                 fontSize: 16,
                                                                               ),
                                                                             ],
                                                                           ),
-                                                                          const SizedBox(height: 2),
+                                                                          const SizedBox(
+                                                                              height: 2),
                                                                           Row(
-                                                                            mainAxisSize: MainAxisSize.min,
-                                                                            mainAxisAlignment: MainAxisAlignment.start,
-                                                                            crossAxisAlignment: CrossAxisAlignment.center,
+                                                                            mainAxisSize:
+                                                                                MainAxisSize.min,
+                                                                            mainAxisAlignment:
+                                                                                MainAxisAlignment.start,
+                                                                            crossAxisAlignment:
+                                                                                CrossAxisAlignment.center,
                                                                             children: [
                                                                               Expanded(
                                                                                 child: Row(
@@ -485,7 +652,8 @@ class MyWalletView extends StatelessWidget {
                                                         );
                                                 }
                                               default:
-                                                return TextCustom(title: 'Error'.tr);
+                                                return TextCustom(
+                                                    title: 'Error'.tr);
                                             }
                                           })
                                     ]),

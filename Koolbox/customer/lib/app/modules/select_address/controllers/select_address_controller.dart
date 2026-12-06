@@ -37,7 +37,8 @@ class SelectAddressController extends GetxController {
     isLoading.value = true;
     try {
       if (FireStoreUtils.getCurrentUid() != null) {
-        final userProfile = await FireStoreUtils.getUserProfile(FireStoreUtils.getCurrentUid()!);
+        final userProfile = await FireStoreUtils.getUserProfile(
+            FireStoreUtils.getCurrentUid()!);
         if (userProfile != null && userProfile.addAddresses != null) {
           addAddressModelList.value = userProfile.addAddresses!;
           log("addressList :::::::::${addAddressModelList.length}");
@@ -89,7 +90,8 @@ class SelectAddressController extends GetxController {
     }
   }
 
-  Future<void> updateAddress(String addressId, AddAddressModel addressModel) async {
+  Future<void> updateAddress(
+      String addressId, AddAddressModel addressModel) async {
     try {
       final user = Constant.userModel;
       if (user == null) return;

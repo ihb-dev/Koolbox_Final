@@ -36,12 +36,18 @@ class AddDriverView extends GetView<AddDriverController> {
           decoration: BoxDecoration(
               gradient: LinearGradient(
                   stops: const [0.1, 0.3],
-                  colors: themeChange.isDarkTheme() ? [const Color(0xff1C1C22), const Color(0xff1C1C22)] : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
+                  colors: themeChange.isDarkTheme()
+                      ? [const Color(0xff1C1C22), const Color(0xff1C1C22)]
+                      : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter)),
           child: Scaffold(
             backgroundColor: Colors.transparent,
-            appBar: UiInterface.customAppBar(backgroundColor: Colors.transparent, context, themeChange, "".tr),
+            appBar: UiInterface.customAppBar(
+                backgroundColor: Colors.transparent,
+                context,
+                themeChange,
+                "".tr),
             body: SingleChildScrollView(
               child: Padding(
                 padding: paddingEdgeInsets(),
@@ -49,23 +55,31 @@ class AddDriverView extends GetView<AddDriverController> {
                   key: controller.addDriverFormKey.value,
                   child: Column(children: [
                     TextCustom(
-                      title: controller.driverModel.value.driverId != null && controller.driverModel.value.driverId!.isNotEmpty
+                      title: controller.driverModel.value.driverId != null &&
+                              controller.driverModel.value.driverId!.isNotEmpty
                           ? "Edit Driver Basic Details".tr
                           : "Enter Driver Basic Details".tr,
                       fontSize: 28,
                       maxLine: 2,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey100
+                          : AppThemeData.grey1000,
                       fontFamily: FontFamily.bold,
                       textAlign: TextAlign.start,
                     ),
                     spaceH(height: 2),
                     TextCustom(
-                      title: controller.driverModel.value.driverId != null && controller.driverModel.value.driverId!.isNotEmpty
-                          ? "Update the driver details below to keep the profile information accurate.".tr
-                          : "Please provide your basic details to complete your driver profile and get started.".tr,
+                      title: controller.driverModel.value.driverId != null &&
+                              controller.driverModel.value.driverId!.isNotEmpty
+                          ? "Update the driver details below to keep the profile information accurate."
+                              .tr
+                          : "Please provide your basic details to complete your driver profile and get started."
+                              .tr,
                       fontSize: 16,
                       maxLine: 2,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey400
+                          : AppThemeData.grey600,
                       fontFamily: FontFamily.regular,
                       textAlign: TextAlign.start,
                     ),
@@ -73,14 +87,18 @@ class AddDriverView extends GetView<AddDriverController> {
                     TextFieldWidget(
                       title: "First Name".tr,
                       hintText: "Enter First Name".tr,
-                      validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+                      validator: (value) => value != null && value.isNotEmpty
+                          ? null
+                          : "This field required".tr,
                       controller: controller.firstNameController.value,
                       onPress: () {},
                     ),
                     TextFieldWidget(
                       title: "Last Name".tr,
                       hintText: "Enter Last Name".tr,
-                      validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+                      validator: (value) => value != null && value.isNotEmpty
+                          ? null
+                          : "This field required".tr,
                       controller: controller.lastNameController.value,
                       onPress: () {},
                     ),
@@ -97,30 +115,40 @@ class AddDriverView extends GetView<AddDriverController> {
                     TextFieldWidget(
                       title: "Email".tr,
                       hintText: "Enter Email".tr,
-                      validator: (value) => value != null && value.isNotEmpty ? null : "This field required".tr,
+                      validator: (value) => value != null && value.isNotEmpty
+                          ? null
+                          : "This field required".tr,
                       controller: controller.emailController.value,
                       onPress: () {},
-                      readOnly: controller.driverModel.value.driverId != null && controller.driverModel.value.driverId!.isNotEmpty,
+                      readOnly: controller.driverModel.value.driverId != null &&
+                          controller.driverModel.value.driverId!.isNotEmpty,
                     ),
-                    (controller.driverModel.value.driverId != null && controller.driverModel.value.driverId!.isNotEmpty)
+                    (controller.driverModel.value.driverId != null &&
+                            controller.driverModel.value.driverId!.isNotEmpty)
                         ? SizedBox()
                         : Column(
                             children: [
                               TextFieldWidget(
                                 title: "Password".tr,
                                 hintText: "Enter Password".tr,
-                                validator: (value) => Constant.validatePassword(value),
+                                validator: (value) =>
+                                    Constant.validatePassword(value),
                                 controller: controller.passwordController.value,
                                 obscureText: controller.isPasswordVisible.value,
                                 suffix: GestureDetector(
                                   onTap: () {
-                                    controller.isPasswordVisible.value = !controller.isPasswordVisible.value;
+                                    controller.isPasswordVisible.value =
+                                        !controller.isPasswordVisible.value;
                                   },
                                   child: Padding(
                                     padding: const EdgeInsets.all(6.0),
                                     child: SvgPicture.asset(
-                                      controller.isPasswordVisible.value ? "assets/icons/ic_hide_password.svg" : "assets/icons/ic_show_password.svg",
-                                      color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                                      controller.isPasswordVisible.value
+                                          ? "assets/icons/ic_hide_password.svg"
+                                          : "assets/icons/ic_show_password.svg",
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey200
+                                          : AppThemeData.grey800,
                                     ),
                                   ),
                                 ),
@@ -133,22 +161,31 @@ class AddDriverView extends GetView<AddDriverController> {
                                   if (value == null || value.isEmpty) {
                                     return "Confirm password is required.".tr;
                                   }
-                                  if (value != controller.passwordController.value.text) {
+                                  if (value !=
+                                      controller
+                                          .passwordController.value.text) {
                                     return "Passwords do not match.".tr;
                                   }
                                   return null;
                                 },
-                                controller: controller.confirmPasswordController.value,
-                                obscureText: controller.isConfPasswordVisible.value,
+                                controller:
+                                    controller.confirmPasswordController.value,
+                                obscureText:
+                                    controller.isConfPasswordVisible.value,
                                 suffix: GestureDetector(
                                   onTap: () {
-                                    controller.isConfPasswordVisible.value = !controller.isConfPasswordVisible.value;
+                                    controller.isConfPasswordVisible.value =
+                                        !controller.isConfPasswordVisible.value;
                                   },
                                   child: Padding(
                                     padding: const EdgeInsets.all(8.0),
                                     child: SvgPicture.asset(
-                                      controller.isConfPasswordVisible.value ? "assets/icons/ic_hide_password.svg" : "assets/icons/ic_show_password.svg",
-                                      color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                                      controller.isConfPasswordVisible.value
+                                          ? "assets/icons/ic_hide_password.svg"
+                                          : "assets/icons/ic_show_password.svg",
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey200
+                                          : AppThemeData.grey800,
                                     ),
                                   ),
                                 ),
@@ -157,14 +194,18 @@ class AddDriverView extends GetView<AddDriverController> {
                             ],
                           ),
                     TextFieldWidget(
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey900
+                          : AppThemeData.grey100,
                       title: "Bike Model Name".tr,
                       hintText: "Enter Bike Model Name".tr,
                       controller: controller.vehicleNameController.value,
                       onPress: () {},
                     ),
                     TextFieldWidget(
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey900
+                          : AppThemeData.grey100,
                       title: "Vehicle Number".tr,
                       hintText: "Enter Vehicle Number".tr,
                       controller: controller.vehicleNumberController.value,
@@ -179,14 +220,17 @@ class AddDriverView extends GetView<AddDriverController> {
                                 value: VehicleType.bike,
                                 groupValue: controller.vehicleType.value,
                                 onChanged: (VehicleType? value) {
-                                  if (value != null) controller.vehicleType.value = value;
+                                  if (value != null)
+                                    controller.vehicleType.value = value;
                                 },
                                 activeColor: AppThemeData.primary300,
                               ),
                               TextCustom(
                                 title: "Bike".tr,
                                 fontSize: 16,
-                                color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey400
+                                    : AppThemeData.grey600,
                               )
                             ],
                           ),
@@ -198,14 +242,17 @@ class AddDriverView extends GetView<AddDriverController> {
                                 value: VehicleType.scooter,
                                 groupValue: controller.vehicleType.value,
                                 onChanged: (VehicleType? value) {
-                                  if (value != null) controller.vehicleType.value = value;
+                                  if (value != null)
+                                    controller.vehicleType.value = value;
                                 },
                                 activeColor: AppThemeData.primary300,
                               ),
                               TextCustom(
                                 title: "Scooter".tr,
                                 fontSize: 16,
-                                color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey400
+                                    : AppThemeData.grey600,
                               )
                             ],
                           ),
@@ -225,10 +272,15 @@ class AddDriverView extends GetView<AddDriverController> {
                     : themeChange.isDarkTheme()
                         ? AppThemeData.grey800
                         : AppThemeData.grey200,
-                buttonTextColor: (controller.isEditing.value || allField) ? AppThemeData.grey50 : AppThemeData.grey500,
+                buttonTextColor: (controller.isEditing.value || allField)
+                    ? AppThemeData.grey50
+                    : AppThemeData.grey500,
                 onTap: () {
-                  if (controller.addDriverFormKey.value.currentState!.validate()) {
-                    allField ? controller.saveData() : ShowToastDialog.toast("Please Enter Details.".tr);
+                  if (controller.addDriverFormKey.value.currentState!
+                      .validate()) {
+                    allField
+                        ? controller.saveData()
+                        : ShowToastDialog.toast("Please Enter Details.".tr);
                   }
                 },
                 size: Size(358, ScreenSize.height(6, context)),

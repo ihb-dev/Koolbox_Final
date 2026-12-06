@@ -41,7 +41,9 @@ class PermissionDialog extends StatelessWidget {
             ),
             spaceH(height: 5),
             TextCustom(
-              title: 'Please allow location permission from your app settings and receive more accurate delivery.'.tr,
+              title:
+                  'Please allow location permission from your app settings and receive more accurate delivery.'
+                      .tr,
               fontSize: 14,
               maxLine: 3,
               fontFamily: FontFamily.regular,
@@ -51,7 +53,9 @@ class PermissionDialog extends StatelessWidget {
               Expanded(
                 child: TextButton(
                   style: TextButton.styleFrom(
-                    backgroundColor: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50,
+                    backgroundColor: themeChange.isDarkTheme()
+                        ? AppThemeData.grey900
+                        : AppThemeData.grey50,
                     minimumSize: const Size(1, 50),
                   ),
                   child: TextCustom(

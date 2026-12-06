@@ -47,7 +47,9 @@ class DrawerView extends StatelessWidget {
         init: HomeScreenController(),
         builder: (controller) {
           return Drawer(
-            backgroundColor: themeChange.isDarkTheme() ? AppThemeData.darkBackGroundColor : AppThemeData.primaryWhite,
+            backgroundColor: themeChange.isDarkTheme()
+                ? AppThemeData.darkBackGroundColor
+                : AppThemeData.primaryWhite,
             child: Stack(
               children: [
                 Padding(
@@ -58,7 +60,11 @@ class DrawerView extends StatelessWidget {
                       children: [
                         Container(
                           color: AppThemeData.primary300,
-                          padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top, bottom: 20, left: 16, right: 16),
+                          padding: EdgeInsets.only(
+                              top: MediaQuery.of(context).padding.top,
+                              bottom: 20,
+                              left: 16,
+                              right: 16),
                           child: InkWell(
                             onTap: () async {
                               Get.back();
@@ -81,7 +87,8 @@ class DrawerView extends StatelessWidget {
                                     Padding(
                                       padding: const EdgeInsets.only(right: 10),
                                       child: NetworkImageWidget(
-                                        imageUrl: "${Constant.driverUserModel!.profileImage}",
+                                        imageUrl:
+                                            "${Constant.driverUserModel!.profileImage}",
                                         height: 62,
                                         width: 62,
                                         borderRadius: 200,
@@ -90,19 +97,24 @@ class DrawerView extends StatelessWidget {
                                     ),
                                     Expanded(
                                       child: Column(
-                                        mainAxisAlignment: MainAxisAlignment.start,
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           TextCustom(
-                                            title: Constant.driverUserModel!.firstName.toString(),
+                                            title: Constant
+                                                .driverUserModel!.firstName
+                                                .toString(),
                                             fontSize: 18,
                                             fontWeight: FontWeight.w700,
                                             color: AppThemeData.grey50,
                                             fontFamily: FontFamily.bold,
                                           ),
                                           TextCustom(
-                                            title: '${Constant.driverUserModel!.countryCode.toString()} ${Constant.driverUserModel!.phoneNumber.toString()}',
+                                            title:
+                                                '${Constant.driverUserModel!.countryCode.toString()} ${Constant.driverUserModel!.phoneNumber.toString()}',
                                             fontSize: 13,
                                             fontWeight: FontWeight.w500,
                                             color: AppThemeData.primaryWhite,
@@ -151,7 +163,9 @@ class DrawerView extends StatelessWidget {
                                       children: [
                                         SvgPicture.asset(
                                           "assets/icons/ic_calender.svg",
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey800,
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey100
+                                              : AppThemeData.grey800,
                                         ),
                                         spaceW(width: 8),
                                         TextCustom(
@@ -159,7 +173,9 @@ class DrawerView extends StatelessWidget {
                                           fontSize: 14,
                                           textAlign: TextAlign.start,
                                           fontWeight: FontWeight.w800,
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey200
+                                              : AppThemeData.grey800,
                                         ),
                                       ],
                                     ),
@@ -177,7 +193,9 @@ class DrawerView extends StatelessWidget {
                                       children: [
                                         SvgPicture.asset(
                                           "assets/icons/ic_wallet.svg",
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey800,
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey100
+                                              : AppThemeData.grey800,
                                         ),
                                         spaceW(width: 8),
                                         Expanded(
@@ -186,7 +204,9 @@ class DrawerView extends StatelessWidget {
                                             fontSize: 14,
                                             textAlign: TextAlign.start,
                                             fontWeight: FontWeight.w800,
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey200
+                                                : AppThemeData.grey800,
                                           ),
                                         ),
                                       ],
@@ -213,7 +233,9 @@ class DrawerView extends StatelessWidget {
                                         children: [
                                           SvgPicture.asset(
                                             "assets/icons/ic_doller.svg",
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey800,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey100
+                                                : AppThemeData.grey800,
                                           ),
                                           spaceW(width: 8),
                                           TextCustom(
@@ -221,7 +243,9 @@ class DrawerView extends StatelessWidget {
                                             fontSize: 16,
                                             textAlign: TextAlign.start,
                                             fontWeight: FontWeight.w800,
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey200
+                                                : AppThemeData.grey800,
                                           ),
                                         ],
                                       ),
@@ -240,7 +264,9 @@ class DrawerView extends StatelessWidget {
                                           SvgPicture.asset(
                                             "assets/icons/ic_star.svg",
                                             height: 22,
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey800,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey100
+                                                : AppThemeData.grey800,
                                           ),
                                           spaceW(width: 8),
                                           TextCustom(
@@ -248,7 +274,9 @@ class DrawerView extends StatelessWidget {
                                             fontSize: 16,
                                             textAlign: TextAlign.start,
                                             fontWeight: FontWeight.w800,
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey200
+                                                : AppThemeData.grey800,
                                           ),
                                         ],
                                       ),
@@ -274,7 +302,9 @@ class DrawerView extends StatelessWidget {
                                       children: [
                                         SvgPicture.asset(
                                           "assets/icons/ic_bank.svg",
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey800,
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey100
+                                              : AppThemeData.grey800,
                                         ),
                                         spaceW(width: 8),
                                         TextCustom(
@@ -282,7 +312,9 @@ class DrawerView extends StatelessWidget {
                                           fontSize: 14,
                                           textAlign: TextAlign.start,
                                           fontWeight: FontWeight.w800,
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey200
+                                              : AppThemeData.grey800,
                                         ),
                                       ],
                                     ),
@@ -300,7 +332,9 @@ class DrawerView extends StatelessWidget {
                                       children: [
                                         SvgPicture.asset(
                                           "assets/icons/ic_notification.svg",
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey800,
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey100
+                                              : AppThemeData.grey800,
                                         ),
                                         spaceW(width: 8),
                                         Expanded(
@@ -309,7 +343,9 @@ class DrawerView extends StatelessWidget {
                                             fontSize: 14,
                                             textAlign: TextAlign.start,
                                             fontWeight: FontWeight.w800,
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey200
+                                                : AppThemeData.grey800,
                                           ),
                                         ),
                                       ],
@@ -335,7 +371,9 @@ class DrawerView extends StatelessWidget {
                                       children: [
                                         SvgPicture.asset(
                                           "assets/icons/ic_refer.svg",
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey800,
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey100
+                                              : AppThemeData.grey800,
                                         ),
                                         spaceW(width: 8),
                                         Expanded(
@@ -345,7 +383,9 @@ class DrawerView extends StatelessWidget {
                                             maxLine: 1,
                                             textAlign: TextAlign.start,
                                             fontWeight: FontWeight.w800,
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey200
+                                                : AppThemeData.grey800,
                                           ),
                                         ),
                                       ],
@@ -357,7 +397,8 @@ class DrawerView extends StatelessWidget {
                               Expanded(
                                 child: GestureDetector(
                                   onTap: () {
-                                    Get.to(() => SelectZoneWidget(editMode: true));
+                                    Get.to(
+                                        () => SelectZoneWidget(editMode: true));
                                   },
                                   child: ContainerCustomSub(
                                     child: Row(
@@ -366,7 +407,9 @@ class DrawerView extends StatelessWidget {
                                           "assets/icons/ic_zone.svg",
                                           height: 24,
                                           width: 24,
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey800,
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey100
+                                              : AppThemeData.grey800,
                                         ),
                                         spaceW(width: 8),
                                         Expanded(
@@ -376,7 +419,9 @@ class DrawerView extends StatelessWidget {
                                             maxLine: 1,
                                             textAlign: TextAlign.start,
                                             fontWeight: FontWeight.w800,
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey200
+                                                : AppThemeData.grey800,
                                           ),
                                         ),
                                       ],
@@ -405,7 +450,9 @@ class DrawerView extends StatelessWidget {
                                             children: [
                                               SvgPicture.asset(
                                                 "assets/icons/ic_document.svg",
-                                                color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey800,
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey100
+                                                    : AppThemeData.grey800,
                                               ),
                                               spaceW(width: 8),
                                               Expanded(
@@ -413,7 +460,10 @@ class DrawerView extends StatelessWidget {
                                                   title: "Documents".tr,
                                                   fontSize: 14,
                                                   fontWeight: FontWeight.w800,
-                                                  color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                                                  color: themeChange
+                                                          .isDarkTheme()
+                                                      ? AppThemeData.grey200
+                                                      : AppThemeData.grey800,
                                                 ),
                                               ),
                                             ],
@@ -443,19 +493,29 @@ class DrawerView extends StatelessWidget {
                               width: 46,
                               alignment: Alignment.center,
                               padding: EdgeInsets.all(12),
-                              decoration: BoxDecoration(shape: BoxShape.circle, color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100),
+                              decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.grey1000
+                                      : AppThemeData.grey100),
                               child: SvgPicture.asset(
                                 "assets/icons/ic_downlod.svg".tr,
                                 height: 17,
                                 width: 17,
-                                color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey800,
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey100
+                                    : AppThemeData.grey800,
                               ),
                             ),
-                            trailing: const Icon(Icons.keyboard_arrow_right_rounded, size: 30),
+                            trailing: const Icon(
+                                Icons.keyboard_arrow_right_rounded,
+                                size: 30),
                             title: TextCustom(
                               textAlign: TextAlign.start,
                               title: "Order Statement".tr,
-                              color: themeChange.isDarkTheme() ? AppThemeData.white : AppThemeData.black,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.white
+                                  : AppThemeData.black,
                               fontSize: 16,
                               fontWeight: FontWeight.w500,
                             ),
@@ -470,25 +530,37 @@ class DrawerView extends StatelessWidget {
                             width: 46,
                             alignment: Alignment.center,
                             padding: EdgeInsets.all(12),
-                            decoration: BoxDecoration(shape: BoxShape.circle, color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100),
+                            decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey1000
+                                    : AppThemeData.grey100),
                             child: SvgPicture.asset(
                               "assets/icons/ic_privacy_policy.svg".tr,
                               height: 17,
                               width: 17,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey800,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey100
+                                  : AppThemeData.grey800,
                             ),
                           ),
-                          trailing: const Icon(Icons.keyboard_arrow_right_rounded, size: 30),
+                          trailing: const Icon(
+                              Icons.keyboard_arrow_right_rounded,
+                              size: 30),
                           title: TextCustom(
                             textAlign: TextAlign.start,
                             title: "Privacy & Policy".tr,
-                            color: themeChange.isDarkTheme() ? AppThemeData.white : AppThemeData.black,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.white
+                                : AppThemeData.black,
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
                           ),
                           onTap: () {
                             // Get.to(AboutScreenView());
-                            Get.to(() => AboutScreenView(title: "Privacy & Policy".tr, htmlData: Constant.privacyPolicy));
+                            Get.to(() => AboutScreenView(
+                                title: "Privacy & Policy".tr,
+                                htmlData: Constant.privacyPolicy));
                           },
                         ),
                         ListTile(
@@ -497,24 +569,36 @@ class DrawerView extends StatelessWidget {
                             width: 46,
                             alignment: Alignment.center,
                             padding: EdgeInsets.all(12),
-                            decoration: BoxDecoration(shape: BoxShape.circle, color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100),
+                            decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey1000
+                                    : AppThemeData.grey100),
                             child: SvgPicture.asset(
                               "assets/icons/ic_support.svg".tr,
                               height: 17,
                               width: 17,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey800,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey100
+                                  : AppThemeData.grey800,
                             ),
                           ),
-                          trailing: const Icon(Icons.keyboard_arrow_right_rounded, size: 30),
+                          trailing: const Icon(
+                              Icons.keyboard_arrow_right_rounded,
+                              size: 30),
                           title: TextCustom(
                             textAlign: TextAlign.start,
                             title: "Terms & Condition".tr,
-                            color: themeChange.isDarkTheme() ? AppThemeData.white : AppThemeData.black,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.white
+                                : AppThemeData.black,
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
                           ),
                           onTap: () {
-                            Get.to(() => AboutScreenView(title: "Terms & Condition".tr, htmlData: Constant.termsAndConditions));
+                            Get.to(() => AboutScreenView(
+                                title: "Terms & Condition".tr,
+                                htmlData: Constant.termsAndConditions));
                           },
                         ),
                         ListTile(
@@ -523,19 +607,29 @@ class DrawerView extends StatelessWidget {
                             width: 46,
                             alignment: Alignment.center,
                             padding: EdgeInsets.all(12),
-                            decoration: BoxDecoration(shape: BoxShape.circle, color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100),
+                            decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey1000
+                                    : AppThemeData.grey100),
                             child: SvgPicture.asset(
                               "assets/icons/ic_help.svg".tr,
                               height: 24,
                               width: 24,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey800,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey100
+                                  : AppThemeData.grey800,
                             ),
                           ),
-                          trailing: const Icon(Icons.keyboard_arrow_right_rounded, size: 30),
+                          trailing: const Icon(
+                              Icons.keyboard_arrow_right_rounded,
+                              size: 30),
                           title: TextCustom(
                             textAlign: TextAlign.start,
                             title: "Help & Support".tr,
-                            color: themeChange.isDarkTheme() ? AppThemeData.white : AppThemeData.black,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.white
+                                : AppThemeData.black,
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
                           ),
@@ -549,24 +643,36 @@ class DrawerView extends StatelessWidget {
                             width: 46,
                             alignment: Alignment.center,
                             padding: EdgeInsets.all(12),
-                            decoration: BoxDecoration(shape: BoxShape.circle, color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100),
+                            decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey1000
+                                    : AppThemeData.grey100),
                             child: SvgPicture.asset(
                               "assets/icons/ic_about_app.svg".tr,
                               height: 17,
                               width: 17,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey800,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey100
+                                  : AppThemeData.grey800,
                             ),
                           ),
-                          trailing: const Icon(Icons.keyboard_arrow_right_rounded, size: 30),
+                          trailing: const Icon(
+                              Icons.keyboard_arrow_right_rounded,
+                              size: 30),
                           title: TextCustom(
                             textAlign: TextAlign.start,
                             title: "AboutApp".tr,
-                            color: themeChange.isDarkTheme() ? AppThemeData.white : AppThemeData.black,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.white
+                                : AppThemeData.black,
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
                           ),
                           onTap: () {
-                            Get.to(() => AboutScreenView(title: "AboutApp".tr, htmlData: Constant.aboutApp));
+                            Get.to(() => AboutScreenView(
+                                title: "AboutApp".tr,
+                                htmlData: Constant.aboutApp));
                           },
                         ),
                         spaceH(height: 20),
@@ -585,19 +691,29 @@ class DrawerView extends StatelessWidget {
                             width: 46,
                             alignment: Alignment.center,
                             padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(shape: BoxShape.circle, color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100),
+                            decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey1000
+                                    : AppThemeData.grey100),
                             child: SvgPicture.asset(
                               "assets/icons/ic_world .svg".tr,
                               height: 20,
                               width: 20,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey800,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey100
+                                  : AppThemeData.grey800,
                             ),
                           ),
-                          trailing: const Icon(Icons.keyboard_arrow_right_rounded, size: 30),
+                          trailing: const Icon(
+                              Icons.keyboard_arrow_right_rounded,
+                              size: 30),
                           title: TextCustom(
                             textAlign: TextAlign.start,
                             title: "Language".tr,
-                            color: themeChange.isDarkTheme() ? AppThemeData.white : AppThemeData.black,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.white
+                                : AppThemeData.black,
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
                           ),
@@ -611,12 +727,18 @@ class DrawerView extends StatelessWidget {
                               width: 46,
                               alignment: Alignment.center,
                               padding: EdgeInsets.all(12),
-                              decoration: BoxDecoration(shape: BoxShape.circle, color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100),
+                              decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.grey1000
+                                      : AppThemeData.grey100),
                               child: SvgPicture.asset(
                                 "assets/icons/ic_dark.svg".tr,
                                 height: 17,
                                 width: 17,
-                                color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey800,
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey100
+                                    : AppThemeData.grey800,
                               ),
                             ),
                             trailing: Switch(
@@ -630,7 +752,9 @@ class DrawerView extends StatelessWidget {
                             title: TextCustom(
                               textAlign: TextAlign.start,
                               title: "Dark Mode".tr,
-                              color: themeChange.isDarkTheme() ? AppThemeData.white : AppThemeData.black,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.white
+                                  : AppThemeData.black,
                               fontSize: 16,
                               fontWeight: FontWeight.w500,
                             )),
@@ -643,26 +767,41 @@ class DrawerView extends StatelessWidget {
                                     return CustomDialogBox(
                                         themeChange: themeChange,
                                         title: "Delete Account".tr,
-                                        descriptions: "Your account will be deleted permanently. Your Data will not be Restored Again.".tr,
+                                        descriptions:
+                                            "Your account will be deleted permanently. Your Data will not be Restored Again."
+                                                .tr,
                                         positiveString: "Delete".tr,
                                         negativeString: "Cancel".tr,
                                         positiveClick: () async {
-                                          final deleted = await controller.deleteUserAccount();
+                                          final deleted = await controller
+                                              .deleteUserAccount();
                                           if (!deleted) {
                                             ShowToastDialog.showToast(
-                                              "Account deletion requires zero wallet balance, no pending withdrawals, and no active orders.".tr,
+                                              "Account deletion requires zero wallet balance, no pending withdrawals, and no active orders."
+                                                  .tr,
                                             );
                                             return;
                                           }
                                           Navigator.pop(context);
                                           await FirebaseAuth.instance.signOut();
-                                          Get.offAllNamed(Routes.LANDING_SCREEN);
-                                          ShowToastDialog.showToast("Account Deleted Successfully..".tr);
+                                          Get.offAllNamed(
+                                              Routes.LANDING_SCREEN);
+                                          ShowToastDialog.showToast(
+                                              "Account Deleted Successfully.."
+                                                  .tr);
                                         },
-                                        positiveButtonTextColor: AppThemeData.primaryWhite,
-                                        negativeButtonBorderColor: AppThemeData.grey400,
-                                        negativeButtonColor: themeChange.isDarkTheme() ? AppThemeData.darkBackGroundColor : AppThemeData.grey50,
-                                        negativeButtonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                        positiveButtonTextColor:
+                                            AppThemeData.primaryWhite,
+                                        negativeButtonBorderColor:
+                                            AppThemeData.grey400,
+                                        negativeButtonColor: themeChange
+                                                .isDarkTheme()
+                                            ? AppThemeData.darkBackGroundColor
+                                            : AppThemeData.grey50,
+                                        negativeButtonTextColor:
+                                            themeChange.isDarkTheme()
+                                                ? AppThemeData.grey50
+                                                : AppThemeData.grey1000,
                                         negativeClick: () {
                                           Navigator.pop(context);
                                         },
@@ -700,22 +839,32 @@ class DrawerView extends StatelessWidget {
                               return CustomDialogBox(
                                   themeChange: themeChange,
                                   title: "Logout".tr,
-                                  descriptions: "Logging out will require you to sign in again to access your account.".tr,
+                                  descriptions:
+                                      "Logging out will require you to sign in again to access your account."
+                                          .tr,
                                   positiveString: "Log out".tr,
                                   negativeString: "Cancel".tr,
                                   positiveClick: () async {
                                     if (Constant.driverUserModel != null) {
-                                      if (Constant.driverUserModel!.activeOrderIds?.isNotEmpty ?? false) {
+                                      if (Constant.driverUserModel!
+                                              .activeOrderIds?.isNotEmpty ??
+                                          false) {
                                         ShowToastDialog.showToast(
-                                          "Finish or reject your active orders before logging out.".tr,
+                                          "Finish or reject your active orders before logging out."
+                                              .tr,
                                         );
                                         return;
                                       }
 
-                                      Constant.driverUserModel!.isOnline = false;
+                                      Constant.driverUserModel!.isOnline =
+                                          false;
                                       Constant.driverUserModel!.fcmToken = "";
-                                      if (!await FireStoreUtils.updateDriverUser(Constant.driverUserModel!)) {
-                                        ShowToastDialog.showToast("Could not update driver availability. Try again.".tr);
+                                      if (!await FireStoreUtils
+                                          .updateDriverUser(
+                                              Constant.driverUserModel!)) {
+                                        ShowToastDialog.showToast(
+                                            "Could not update driver availability. Try again."
+                                                .tr);
                                         return;
                                       }
                                     }
@@ -725,10 +874,17 @@ class DrawerView extends StatelessWidget {
                                     Navigator.pop(context);
                                     Get.offAll(() => LandingScreenView());
                                   },
-                                  positiveButtonTextColor: AppThemeData.primaryWhite,
-                                  negativeButtonBorderColor: AppThemeData.grey400,
-                                  negativeButtonColor: themeChange.isDarkTheme() ? AppThemeData.darkBackGroundColor : AppThemeData.grey50,
-                                  negativeButtonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                  positiveButtonTextColor:
+                                      AppThemeData.primaryWhite,
+                                  negativeButtonBorderColor:
+                                      AppThemeData.grey400,
+                                  negativeButtonColor: themeChange.isDarkTheme()
+                                      ? AppThemeData.darkBackGroundColor
+                                      : AppThemeData.grey50,
+                                  negativeButtonTextColor:
+                                      themeChange.isDarkTheme()
+                                          ? AppThemeData.grey50
+                                          : AppThemeData.grey1000,
                                   negativeClick: () {
                                     Navigator.pop(context);
                                   },

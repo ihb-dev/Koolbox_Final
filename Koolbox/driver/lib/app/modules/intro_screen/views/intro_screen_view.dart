@@ -15,7 +15,7 @@ class IntroScreenView extends StatelessWidget {
         init: IntroScreenController(),
         builder: (controller) {
           return Obx(
-            () =>  Scaffold(
+            () => Scaffold(
               backgroundColor: Colors.transparent,
               body: PageView.builder(
                 controller: controller.pageController,

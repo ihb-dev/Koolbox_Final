@@ -3,8 +3,7 @@ class VariationModel {
   List<OptionModel>? optionList;
   bool? inStock;
 
-  VariationModel({this.name,this.optionList , this.inStock});
-
+  VariationModel({this.name, this.optionList, this.inStock});
 
   @override
   String toString() {
@@ -34,6 +33,7 @@ class VariationModel {
     return data;
   }
 }
+
 class OptionModel {
   String? name;
   String? price;

@@ -37,7 +37,8 @@ class MyBankController extends GetxController {
       isLoading.value = true;
       bankDetailsList.clear();
 
-      final value = await FireStoreUtils.getBankDetailList(FireStoreUtils.getCurrentUid());
+      final value = await FireStoreUtils.getBankDetailList(
+          FireStoreUtils.getCurrentUid());
       if (value != null) {
         bankDetailsList.addAll(value);
       }
@@ -68,12 +69,14 @@ class MyBankController extends GetxController {
       bankDetailsModel.value.id = Constant.getUuid();
       bankDetailsModel.value.driverId = FireStoreUtils.getCurrentUid();
       bankDetailsModel.value.holderName = bankHolderNameController.value.text;
-      bankDetailsModel.value.accountNumber = bankAccountNumberController.value.text;
+      bankDetailsModel.value.accountNumber =
+          bankAccountNumberController.value.text;
       bankDetailsModel.value.swiftCode = swiftCodeController.value.text;
       bankDetailsModel.value.ifscCode = ifscCodeController.value.text;
       bankDetailsModel.value.bankName = bankNameController.value.text;
       bankDetailsModel.value.branchCity = bankBranchCityController.value.text;
-      bankDetailsModel.value.branchCountry = bankBranchCountryController.value.text;
+      bankDetailsModel.value.branchCountry =
+          bankBranchCountryController.value.text;
 
       await FireStoreUtils.addBankDetail(bankDetailsModel.value);
 
@@ -88,12 +91,14 @@ class MyBankController extends GetxController {
       bankDetailsModel.value.id = editingId.value;
       bankDetailsModel.value.driverId = FireStoreUtils.getCurrentUid();
       bankDetailsModel.value.holderName = bankHolderNameController.value.text;
-      bankDetailsModel.value.accountNumber = bankAccountNumberController.value.text;
+      bankDetailsModel.value.accountNumber =
+          bankAccountNumberController.value.text;
       bankDetailsModel.value.swiftCode = swiftCodeController.value.text;
       bankDetailsModel.value.ifscCode = ifscCodeController.value.text;
       bankDetailsModel.value.bankName = bankNameController.value.text;
       bankDetailsModel.value.branchCity = bankBranchCityController.value.text;
-      bankDetailsModel.value.branchCountry = bankBranchCountryController.value.text;
+      bankDetailsModel.value.branchCountry =
+          bankBranchCountryController.value.text;
 
       await FireStoreUtils.updateBankDetail(bankDetailsModel.value);
 
@@ -108,7 +113,10 @@ class MyBankController extends GetxController {
     ShowToastDialog.showLoader("Please Wait..".tr);
 
     try {
-      await FirebaseFirestore.instance.collection(CollectionName.bankDetails).doc(bankDetailsModel.id).delete();
+      await FirebaseFirestore.instance
+          .collection(CollectionName.bankDetails)
+          .doc(bankDetailsModel.id)
+          .delete();
 
       ShowToastDialog.showToast("Bank Detail deleted...!".tr);
     } catch (e, stack) {

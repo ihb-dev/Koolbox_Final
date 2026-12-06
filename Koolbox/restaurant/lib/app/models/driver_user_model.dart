@@ -97,12 +97,20 @@ class DriverUserModel {
     fcmToken = json['fcmToken'];
     createdAt = json['createdAt'];
     walletAmount = json['walletAmount'] ?? "0.0";
-    driverVehicleDetails = json['driverVehicleDetails'] != null ? DriverVehicleDetails.fromJson(json["driverVehicleDetails"]) : null;
-    location = json['location'] != null ? LocationLatLng.fromJson(json['location']) : LocationLatLng();
-    position = json['position'] != null ? Positions.fromJson(json['position']) : Positions();
+    driverVehicleDetails = json['driverVehicleDetails'] != null
+        ? DriverVehicleDetails.fromJson(json["driverVehicleDetails"])
+        : null;
+    location = json['location'] != null
+        ? LocationLatLng.fromJson(json['location'])
+        : LocationLatLng();
+    position = json['position'] != null
+        ? Positions.fromJson(json['position'])
+        : Positions();
     rotation = json['rotation'];
     status = json['status'];
-    activeOrderIds = json['activeOrderIds'] is List ? List<dynamic>.from(json['activeOrderIds']) : [];
+    activeOrderIds = json['activeOrderIds'] is List
+        ? List<dynamic>.from(json['activeOrderIds'])
+        : [];
     reviewSum = json['reviewSum'] ?? "0.0";
     reviewCount = json['reviewCount'] ?? "0.0";
     searchNameKeywords = json['searchNameKeywords'] ?? [];
@@ -110,7 +118,8 @@ class DriverUserModel {
     zoneIds = json['zoneIds'] != null ? List<String>.from(json['zoneIds']) : [];
     if (json['verifyDocument'] != null) {
       verifyDocument = List<DriverVerifyDocumentModel>.from(
-        (json['verifyDocument'] as List).map((x) => DriverVerifyDocumentModel.fromJson(x)),
+        (json['verifyDocument'] as List)
+            .map((x) => DriverVerifyDocumentModel.fromJson(x)),
       );
     } else {
       verifyDocument = [];
@@ -149,7 +158,8 @@ class DriverUserModel {
       data['position'] = position!.toJson();
     }
     if (verifyDocument != null) {
-      data['verifyDocument'] = List<dynamic>.from(verifyDocument!.map((x) => x.toJson()));
+      data['verifyDocument'] =
+          List<dynamic>.from(verifyDocument!.map((x) => x.toJson()));
     }
     data['rotation'] = rotation;
     data['reviewSum'] = reviewSum;
@@ -174,11 +184,13 @@ class DriverVehicleDetails {
     this.isVerified,
   });
 
-  factory DriverVehicleDetails.fromRawJson(String str) => DriverVehicleDetails.fromJson(json.decode(str));
+  factory DriverVehicleDetails.fromRawJson(String str) =>
+      DriverVehicleDetails.fromJson(json.decode(str));
 
   String toRawJson() => json.encode(toJson());
 
-  factory DriverVehicleDetails.fromJson(Map<String, dynamic> json) => DriverVehicleDetails(
+  factory DriverVehicleDetails.fromJson(Map<String, dynamic> json) =>
+      DriverVehicleDetails(
         vehicleTypeName: json["vehicleTypeName"],
         modelName: json["modelName"],
         vehicleNumber: json["vehicleNumber"],

@@ -28,7 +28,8 @@ class UploadDocumentView extends GetView<SignupScreenController> {
     return GetX(
       init: SignupScreenController(),
       builder: (controller) {
-        bool areImagesUploaded = controller.verifyDocumentList.every((doc) => doc.documentImage!.isNotEmpty);
+        bool areImagesUploaded = controller.verifyDocumentList
+            .every((doc) => doc.documentImage!.isNotEmpty);
         return Scaffold(
           backgroundColor: Colors.transparent,
           body: SingleChildScrollView(
@@ -43,16 +44,22 @@ class UploadDocumentView extends GetView<SignupScreenController> {
                     maxLine: 2,
                     textAlign: TextAlign.start,
                     fontFamily: FontFamily.bold,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey100
+                        : AppThemeData.grey1000,
                   ),
                   spaceH(height: 2),
                   TextCustom(
-                    title: "Please upload a clear and legible photo of your Aadhaar card.".tr,
+                    title:
+                        "Please upload a clear and legible photo of your Aadhaar card."
+                            .tr,
                     fontSize: 14,
                     maxLine: 2,
                     fontFamily: FontFamily.regular,
                     textAlign: TextAlign.start,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey400
+                        : AppThemeData.grey600,
                   ),
                   spaceH(height: 32),
                   Obx(
@@ -61,40 +68,56 @@ class UploadDocumentView extends GetView<SignupScreenController> {
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemBuilder: (context, index) {
-                        DriverVerifyDocumentModel documentModel = controller.verifyDocumentList[index];
+                        DriverVerifyDocumentModel documentModel =
+                            controller.verifyDocumentList[index];
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             spaceH(height: 14),
                             TextCustom(
-                              title: "${controller.documentsList[index].title}".tr,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                              title:
+                                  "${controller.documentsList[index].title}".tr,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey100
+                                  : AppThemeData.grey900,
                               fontFamily: FontFamily.medium,
                             ),
                             spaceH(height: 8),
                             InkWell(
                               onTap: () {
-                                controller.documentPickFile(source: ImageSource.gallery, verifyDocumentModel: documentModel, index: index, imageIndex: 0);
+                                controller.documentPickFile(
+                                    source: ImageSource.gallery,
+                                    verifyDocumentModel: documentModel,
+                                    index: index,
+                                    imageIndex: 0);
                               },
                               child: DottedBorder(
                                 options: RectDottedBorderOptions(
                                   dashPattern: const [6, 6, 6, 6],
                                   strokeWidth: 2,
                                   padding: EdgeInsets.all(16),
-                                  color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.grey600
+                                      : AppThemeData.grey400,
                                 ),
-                                child: documentModel.documentImage != null && documentModel.documentImage!.isNotEmpty
+                                child: documentModel.documentImage != null &&
+                                        documentModel.documentImage!.isNotEmpty
                                     ? ClipRRect(
                                         borderRadius: BorderRadius.circular(5),
-                                        child: Constant.hasValidUrl(documentModel.documentImage![0].toString())
+                                        child: Constant.hasValidUrl(
+                                                documentModel.documentImage![0]
+                                                    .toString())
                                             ? Image.network(
-                                                documentModel.documentImage![0].toString(),
+                                                documentModel.documentImage![0]
+                                                    .toString(),
                                                 height: 174,
                                                 width: 358,
                                                 fit: BoxFit.cover,
                                               )
                                             : Image.file(
-                                                File(documentModel.documentImage![0].toString()),
+                                                File(documentModel
+                                                    .documentImage![0]
+                                                    .toString()),
                                                 height: 174,
                                                 width: 358,
                                                 fit: BoxFit.cover,
@@ -104,36 +127,49 @@ class UploadDocumentView extends GetView<SignupScreenController> {
                                         height: 174,
                                         width: 358,
                                         decoration: BoxDecoration(
-                                          borderRadius: const BorderRadius.all(Radius.circular(12)),
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                                          borderRadius: const BorderRadius.all(
+                                              Radius.circular(12)),
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey900
+                                              : AppThemeData.grey100,
                                         ),
                                         child: Padding(
                                           padding: paddingEdgeInsets(),
                                           child: Center(
                                             child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.center,
-                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.center,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
                                               children: [
                                                 SizedBox(
                                                   height: 18,
                                                   width: 18,
                                                   child: SvgPicture.asset(
                                                     "assets/icons/ic_upload.svg",
-                                                    color: AppThemeData.primary300,
+                                                    color:
+                                                        AppThemeData.primary300,
                                                   ),
                                                 ),
                                                 spaceH(height: 16),
                                                 TextCustom(
                                                   title: "Upload Documents".tr,
                                                   maxLine: 2,
-                                                  color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
-                                                  fontFamily: FontFamily.regular,
+                                                  color: themeChange
+                                                          .isDarkTheme()
+                                                      ? AppThemeData.grey100
+                                                      : AppThemeData.grey900,
+                                                  fontFamily:
+                                                      FontFamily.regular,
                                                 ),
                                                 TextCustom(
-                                                  title: "image must be a .jpg, .jpeg".tr,
+                                                  title:
+                                                      "image must be a .jpg, .jpeg"
+                                                          .tr,
                                                   maxLine: 1,
                                                   fontSize: 12,
-                                                  color: AppThemeData.secondary300,
+                                                  color:
+                                                      AppThemeData.secondary300,
                                                   fontFamily: FontFamily.light,
                                                 ),
                                                 spaceH(),
@@ -141,13 +177,24 @@ class UploadDocumentView extends GetView<SignupScreenController> {
                                                   titleWidget: TextCustom(
                                                     title: "Browse Image".tr,
                                                     fontSize: 14,
-                                                    color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+                                                    color: themeChange
+                                                            .isDarkTheme()
+                                                        ? AppThemeData.grey1000
+                                                        : AppThemeData.grey50,
                                                   ),
                                                   title: "",
-                                                  buttonColor: AppThemeData.primary300,
-                                                  buttonTextColor: AppThemeData.primaryWhite,
+                                                  buttonColor:
+                                                      AppThemeData.primary300,
+                                                  buttonTextColor:
+                                                      AppThemeData.primaryWhite,
                                                   onTap: () {
-                                                    controller.documentPickFile(source: ImageSource.gallery, verifyDocumentModel: documentModel, index: index, imageIndex: 0);
+                                                    controller.documentPickFile(
+                                                        source:
+                                                            ImageSource.gallery,
+                                                        verifyDocumentModel:
+                                                            documentModel,
+                                                        index: index,
+                                                        imageIndex: 0);
                                                   },
                                                   size: Size(140, 46),
                                                 ),
@@ -161,7 +208,11 @@ class UploadDocumentView extends GetView<SignupScreenController> {
                             if (documentModel.isTwoSide == true)
                               InkWell(
                                 onTap: () {
-                                  controller.documentPickFile(source: ImageSource.gallery, verifyDocumentModel: documentModel, index: index, imageIndex: 1);
+                                  controller.documentPickFile(
+                                      source: ImageSource.gallery,
+                                      verifyDocumentModel: documentModel,
+                                      index: index,
+                                      imageIndex: 1);
                                 },
                                 child: Container(
                                   margin: EdgeInsets.only(top: 12),
@@ -170,20 +221,34 @@ class UploadDocumentView extends GetView<SignupScreenController> {
                                         dashPattern: const [6, 6, 6, 6],
                                         strokeWidth: 2,
                                         padding: EdgeInsets.all(16),
-                                        color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
+                                        color: themeChange.isDarkTheme()
+                                            ? AppThemeData.grey600
+                                            : AppThemeData.grey400,
                                       ),
-                                      child: documentModel.documentImage != null && documentModel.documentImage!.length > 1
+                                      child: documentModel.documentImage !=
+                                                  null &&
+                                              documentModel
+                                                      .documentImage!.length >
+                                                  1
                                           ? ClipRRect(
-                                              borderRadius: BorderRadius.circular(5),
-                                              child: Constant.hasValidUrl(documentModel.documentImage![1].toString())
+                                              borderRadius:
+                                                  BorderRadius.circular(5),
+                                              child: Constant.hasValidUrl(
+                                                      documentModel
+                                                          .documentImage![1]
+                                                          .toString())
                                                   ? Image.network(
-                                                      documentModel.documentImage![1].toString(),
+                                                      documentModel
+                                                          .documentImage![1]
+                                                          .toString(),
                                                       height: 174,
                                                       width: 358,
                                                       fit: BoxFit.cover,
                                                     )
                                                   : Image.file(
-                                                      File(documentModel.documentImage![1].toString()),
+                                                      File(documentModel
+                                                          .documentImage![1]
+                                                          .toString()),
                                                       height: 174,
                                                       width: 358,
                                                       fit: BoxFit.cover,
@@ -193,50 +258,87 @@ class UploadDocumentView extends GetView<SignupScreenController> {
                                               height: 174,
                                               width: 358,
                                               decoration: BoxDecoration(
-                                                borderRadius: const BorderRadius.all(Radius.circular(12)),
-                                                color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                                                borderRadius:
+                                                    const BorderRadius.all(
+                                                        Radius.circular(12)),
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey900
+                                                    : AppThemeData.grey100,
                                               ),
                                               child: Padding(
                                                 padding: paddingEdgeInsets(),
                                                 child: Center(
                                                   child: Column(
-                                                    crossAxisAlignment: CrossAxisAlignment.center,
-                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .center,
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .center,
                                                     children: [
                                                       SizedBox(
                                                         height: 18,
                                                         width: 18,
                                                         child: SvgPicture.asset(
                                                           "assets/icons/ic_upload.svg",
-                                                          color: AppThemeData.primary300,
+                                                          color: AppThemeData
+                                                              .primary300,
                                                         ),
                                                       ),
                                                       spaceH(height: 16),
                                                       TextCustom(
-                                                        title: "Upload Document",
+                                                        title:
+                                                            "Upload Document",
                                                         maxLine: 2,
-                                                        color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
-                                                        fontFamily: FontFamily.regular,
+                                                        color: themeChange
+                                                                .isDarkTheme()
+                                                            ? AppThemeData
+                                                                .grey100
+                                                            : AppThemeData
+                                                                .grey900,
+                                                        fontFamily:
+                                                            FontFamily.regular,
                                                       ),
                                                       TextCustom(
-                                                        title: "image must be a .jpg, .jpeg".tr,
+                                                        title:
+                                                            "image must be a .jpg, .jpeg"
+                                                                .tr,
                                                         maxLine: 1,
                                                         fontSize: 12,
-                                                        color: AppThemeData.secondary300,
-                                                        fontFamily: FontFamily.light,
+                                                        color: AppThemeData
+                                                            .secondary300,
+                                                        fontFamily:
+                                                            FontFamily.light,
                                                       ),
                                                       spaceH(),
                                                       RoundShapeButton(
                                                         titleWidget: TextCustom(
-                                                          title: "Browse Image".tr,
+                                                          title:
+                                                              "Browse Image".tr,
                                                           fontSize: 14,
-                                                          color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+                                                          color: themeChange
+                                                                  .isDarkTheme()
+                                                              ? AppThemeData
+                                                                  .grey1000
+                                                              : AppThemeData
+                                                                  .grey50,
                                                         ),
                                                         title: "",
-                                                        buttonColor: AppThemeData.primary300,
-                                                        buttonTextColor: AppThemeData.primaryWhite,
+                                                        buttonColor:
+                                                            AppThemeData
+                                                                .primary300,
+                                                        buttonTextColor:
+                                                            AppThemeData
+                                                                .primaryWhite,
                                                         onTap: () {
-                                                          controller.documentPickFile(source: ImageSource.gallery, verifyDocumentModel: documentModel, index: index, imageIndex: 1);
+                                                          controller.documentPickFile(
+                                                              source:
+                                                                  ImageSource
+                                                                      .gallery,
+                                                              verifyDocumentModel:
+                                                                  documentModel,
+                                                              index: index,
+                                                              imageIndex: 1);
                                                         },
                                                         size: Size(140, 46),
                                                       ),
@@ -286,16 +388,20 @@ class UploadDocumentView extends GetView<SignupScreenController> {
                         : themeChange.isDarkTheme()
                             ? AppThemeData.grey800
                             : AppThemeData.grey200,
-                    buttonTextColor: areImagesUploaded ? AppThemeData.grey50 : AppThemeData.grey500,
+                    buttonTextColor: areImagesUploaded
+                        ? AppThemeData.grey50
+                        : AppThemeData.grey500,
                     onTap: () async {
                       if (areImagesUploaded) {
-                        if (controller.loginType.value == Constant.emailLoginType) {
+                        if (controller.loginType.value ==
+                            Constant.emailLoginType) {
                           await controller.signUp();
                         } else {
                           await controller.saveData();
                         }
                       } else {
-                        ShowToastDialog.showToast("Upload required legal document images".tr);
+                        ShowToastDialog.showToast(
+                            "Upload required legal document images".tr);
                       }
                     },
                     size: Size(358, ScreenSize.height(6, context)),

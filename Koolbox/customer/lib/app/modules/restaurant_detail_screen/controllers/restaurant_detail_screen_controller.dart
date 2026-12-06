@@ -63,7 +63,8 @@ class RestaurantDetailScreenController extends GetxController {
       dynamic argumentData = Get.arguments;
       if (argumentData != null) {
         restaurantModel.value = argumentData["restaurantModel"];
-        final restaurantData = await FireStoreUtils.getRestaurant(restaurantModel.value.id.toString());
+        final restaurantData = await FireStoreUtils.getRestaurant(
+            restaurantModel.value.id.toString());
         if (restaurantData != null) {
           restaurantModel.value = restaurantData;
         }
@@ -88,7 +89,8 @@ class RestaurantDetailScreenController extends GetxController {
         getCartItems();
       }
 
-      final products = await FireStoreUtils.getProductRestaurantWise(restaurantModel.value.id.toString());
+      final products = await FireStoreUtils.getProductRestaurantWise(
+          restaurantModel.value.id.toString());
       productList.addAll(products);
 
       final categories = await FireStoreUtils.getCategoryList();
@@ -97,7 +99,8 @@ class RestaurantDetailScreenController extends GetxController {
       }).toList());
 
       restaurantOfferList.clear();
-      final offers = await FireStoreUtils.getRestaurantOffer(restaurantModel.value.id.toString());
+      final offers = await FireStoreUtils.getRestaurantOffer(
+          restaurantModel.value.id.toString());
       restaurantOfferList.addAll(offers);
 
       if (categoryList.isNotEmpty) {
@@ -116,7 +119,8 @@ class RestaurantDetailScreenController extends GetxController {
 
   Future<void> getCartItems() async {
     try {
-      List<CartModel> items = await cartDatabaseHelper.getAllCartItems(FireStoreUtils.getCurrentUid().toString());
+      List<CartModel> items = await cartDatabaseHelper
+          .getAllCartItems(FireStoreUtils.getCurrentUid().toString());
       cartItemsList.assignAll(items);
       cartItemsList.refresh();
       update();
@@ -140,7 +144,9 @@ class RestaurantDetailScreenController extends GetxController {
       subCategoryList.clear();
       final value = await FireStoreUtils.getSubCategoryList(categoryId);
       subCategoryList.addAll(value.where((subCategory) {
-        return productList.any((product) => product.categoryId == categoryId && product.subCategoryId == subCategory.id);
+        return productList.any((product) =>
+            product.categoryId == categoryId &&
+            product.subCategoryId == subCategory.id);
       }).toList());
       isOpen.value = List.generate(subCategoryList.length, (index) => true);
       filterProductList();
@@ -163,13 +169,17 @@ class RestaurantDetailScreenController extends GetxController {
       filteredProductList.clear();
       isOpen.clear();
       filteredProductList.addAll(productList.where((product) {
-        final matchesCategory = selectedCategory.value.id == null || product.categoryId == selectedCategory.value.id;
-        final matchesSubCategory = selectedSubCategory.value.id == null || product.subCategoryId == selectedSubCategory.value.id;
+        final matchesCategory = selectedCategory.value.id == null ||
+            product.categoryId == selectedCategory.value.id;
+        final matchesSubCategory = selectedSubCategory.value.id == null ||
+            product.subCategoryId == selectedSubCategory.value.id;
 
         // Veg/NonVeg filter logic
         bool matchesVeg = true;
-        if (selectedFoodTypes.isNotEmpty && !selectedFoodTypes.contains("All")) {
-          if (selectedFoodTypes.contains("Veg") && selectedFoodTypes.contains("NonVeg")) {
+        if (selectedFoodTypes.isNotEmpty &&
+            !selectedFoodTypes.contains("All")) {
+          if (selectedFoodTypes.contains("Veg") &&
+              selectedFoodTypes.contains("NonVeg")) {
             matchesVeg = true;
           } else if (selectedFoodTypes.contains("Veg")) {
             matchesVeg = product.foodType == "Veg";
@@ -182,9 +192,13 @@ class RestaurantDetailScreenController extends GetxController {
 
         // Search filter
         final productName = (product.productName ?? "").toLowerCase();
-        final matchesSearch = searchQuery.isEmpty || productName.contains(searchQuery.toLowerCase());
+        final matchesSearch = searchQuery.isEmpty ||
+            productName.contains(searchQuery.toLowerCase());
 
-        return matchesCategory && matchesSubCategory && matchesVeg && matchesSearch;
+        return matchesCategory &&
+            matchesSubCategory &&
+            matchesVeg &&
+            matchesSearch;
       }).toList());
       filteredProductList.refresh();
       update();
@@ -213,7 +227,8 @@ class RestaurantDetailScreenController extends GetxController {
       double price = 0;
       double addOnsTotal = 0;
 
-      if (selectedOption.value.name == null || selectedOption.value.name!.isEmpty) {
+      if (selectedOption.value.name == null ||
+          selectedOption.value.name!.isEmpty) {
         price += Constant.getDiscountedPrice(productModel!);
       } else {
         price += double.tryParse(selectedOption.value.price.toString()) ?? 0.0;
@@ -244,14 +259,21 @@ class RestaurantDetailScreenController extends GetxController {
 
   void updateQuantity(CartModel cartModel, int newQuantity) async {
     try {
-      String addOnsJson = cartModel.addOns != null ? jsonEncode(cartModel.addOns) : '[]';
-      String variationJson = cartModel.variation != null ? jsonEncode(cartModel.variation) : 'null';
+      String addOnsJson =
+          cartModel.addOns != null ? jsonEncode(cartModel.addOns) : '[]';
+      String variationJson = cartModel.variation != null
+          ? jsonEncode(cartModel.variation)
+          : 'null';
 
       int index = cartItemsList.indexWhere((item) {
-        String itemAddOns = item.addOns != null ? jsonEncode(item.addOns) : '[]';
-        String itemVariation = item.variation != null ? jsonEncode(item.variation) : 'null';
+        String itemAddOns =
+            item.addOns != null ? jsonEncode(item.addOns) : '[]';
+        String itemVariation =
+            item.variation != null ? jsonEncode(item.variation) : 'null';
 
-        return item.productId == cartModel.productId && itemAddOns == addOnsJson && itemVariation == variationJson;
+        return item.productId == cartModel.productId &&
+            itemAddOns == addOnsJson &&
+            itemVariation == variationJson;
       });
 
       if (index != -1) {
@@ -274,7 +296,8 @@ class RestaurantDetailScreenController extends GetxController {
         cartItemsList[index] = newCart;
         cartItemsList.refresh();
 
-        await cartDatabaseHelper.updateCartItem(oldCart: oldCart, newCart: newCart);
+        await cartDatabaseHelper.updateCartItem(
+            oldCart: oldCart, newCart: newCart);
       }
     } catch (e, stackTrace) {
       developer.log("Error updating quantity: $e", stackTrace: stackTrace);
@@ -283,16 +306,24 @@ class RestaurantDetailScreenController extends GetxController {
 
   void removeItem(CartModel cartModel) async {
     try {
-      String addOnsJson = cartModel.addOns != null ? jsonEncode(cartModel.addOns) : '[]';
-      String variationJson = cartModel.variation != null ? jsonEncode(cartModel.variation) : 'null';
+      String addOnsJson =
+          cartModel.addOns != null ? jsonEncode(cartModel.addOns) : '[]';
+      String variationJson = cartModel.variation != null
+          ? jsonEncode(cartModel.variation)
+          : 'null';
 
-      await cartDatabaseHelper.deleteCartItemByProductId(cartModel.productId ?? "", variationJson, addOnsJson);
+      await cartDatabaseHelper.deleteCartItemByProductId(
+          cartModel.productId ?? "", variationJson, addOnsJson);
 
       cartItemsList.removeWhere((item) {
-        String itemAddOns = item.addOns != null ? jsonEncode(item.addOns) : '[]';
-        String itemVariation = item.variation != null ? jsonEncode(item.variation) : 'null';
+        String itemAddOns =
+            item.addOns != null ? jsonEncode(item.addOns) : '[]';
+        String itemVariation =
+            item.variation != null ? jsonEncode(item.variation) : 'null';
 
-        return item.productId == cartModel.productId && itemAddOns == addOnsJson && itemVariation == variationJson;
+        return item.productId == cartModel.productId &&
+            itemAddOns == addOnsJson &&
+            itemVariation == variationJson;
       });
 
       cartItemsList.refresh();

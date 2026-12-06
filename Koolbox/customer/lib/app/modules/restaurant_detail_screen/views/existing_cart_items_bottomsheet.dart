@@ -20,7 +20,9 @@ import 'package:provider/provider.dart';
 String getVariationText(VariationModel? variation) {
   if (variation == null) return '';
 
-  final optionNames = variation.optionList?.map((e) => e.name).whereType<String>().toList() ?? [];
+  final optionNames =
+      variation.optionList?.map((e) => e.name).whereType<String>().toList() ??
+          [];
 
   if (optionNames.isEmpty) return variation.name ?? '';
 
@@ -91,7 +93,9 @@ class ExistingCartItemsBottomSheet extends StatelessWidget {
                               title: product.productName ?? "",
                               fontSize: 18,
                               fontFamily: FontFamily.bold,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey50
+                                  : AppThemeData.grey1000,
                             ),
                           ],
                         );
@@ -99,7 +103,9 @@ class ExistingCartItemsBottomSheet extends StatelessWidget {
                     ),
                     spaceH(height: 16),
                     Obx(() {
-                      final items = cartItemsList.where((e) => e.productId == productId).toList();
+                      final items = cartItemsList
+                          .where((e) => e.productId == productId)
+                          .toList();
                       return ListView.builder(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
@@ -111,14 +117,17 @@ class ExistingCartItemsBottomSheet extends StatelessWidget {
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(12),
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.grey100,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey800
+                                  : AppThemeData.grey100,
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       TextCustom(
                                         title: getVariationText(item.variation),
@@ -131,8 +140,12 @@ class ExistingCartItemsBottomSheet extends StatelessWidget {
                                               .map((addon) {
                                                 if (addon is AddonsModel) {
                                                   return addon.name ?? "";
-                                                } else if (addon is Map<String, dynamic>) {
-                                                  return AddonsModel.fromJson(addon).name ?? "";
+                                                } else if (addon
+                                                    is Map<String, dynamic>) {
+                                                  return AddonsModel.fromJson(
+                                                              addon)
+                                                          .name ??
+                                                      "";
                                                 }
                                                 return "";
                                               })
@@ -142,22 +155,35 @@ class ExistingCartItemsBottomSheet extends StatelessWidget {
                                           maxLine: 3,
                                           fontFamily: FontFamily.light,
                                           textAlign: TextAlign.start,
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey50
+                                              : AppThemeData.grey1000,
                                         ),
-                                      TextCustom(title: Constant.amountShow(amount: getItemTotalPrice(item).toString())),
+                                      TextCustom(
+                                          title: Constant.amountShow(
+                                              amount: getItemTotalPrice(item)
+                                                  .toString())),
                                     ],
                                   ),
                                 ),
                                 SizedBox(width: 8),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()))),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 16, vertical: 6),
+                                  decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                          color: AppThemeData
+                                              .accessibleBrandAccent(
+                                                  isDarkTheme: themeChange
+                                                      .isDarkTheme()))),
                                   child: Row(
                                     children: [
                                       InkWell(
                                         onTap: () {
                                           if ((item.quantity ?? 1) > 1) {
-                                            onUpdateQty(item, item.quantity! - 1);
+                                            onUpdateQty(
+                                                item, item.quantity! - 1);
                                           } else {
                                             onRemove(item);
                                           }
@@ -165,16 +191,25 @@ class ExistingCartItemsBottomSheet extends StatelessWidget {
                                         child: SvgPicture.asset(
                                           "assets/icons/ic_minus.svg",
                                           height: 20,
-                                          colorFilter: ColorFilter.mode(AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()), BlendMode.srcIn),
+                                          colorFilter: ColorFilter.mode(
+                                              AppThemeData
+                                                  .accessibleBrandAccent(
+                                                      isDarkTheme: themeChange
+                                                          .isDarkTheme()),
+                                              BlendMode.srcIn),
                                         ),
                                       ),
                                       Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 12),
                                         child: TextCustom(
                                           title: item.quantity.toString(),
                                           fontSize: 16,
                                           fontFamily: FontFamily.medium,
-                                          color: AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
+                                          color: AppThemeData
+                                              .accessibleBrandAccent(
+                                                  isDarkTheme: themeChange
+                                                      .isDarkTheme()),
                                         ),
                                       ),
                                       InkWell(
@@ -184,7 +219,9 @@ class ExistingCartItemsBottomSheet extends StatelessWidget {
                                         child: SvgPicture.asset(
                                           "assets/icons/ic_add.svg",
                                           colorFilter: ColorFilter.mode(
-                                            AppThemeData.accessibleBrandAccent(isDarkTheme: themeChange.isDarkTheme()),
+                                            AppThemeData.accessibleBrandAccent(
+                                                isDarkTheme:
+                                                    themeChange.isDarkTheme()),
                                             BlendMode.srcIn,
                                           ),
                                           height: 20,

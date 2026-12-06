@@ -70,7 +70,8 @@ const Map<String, String> lnAr = {
   "App Language": "لغة التطبيق",
   "Delete Account": "حذف الحساب",
   "Delete": "حذف",
-  "Your account will be deleted permanently. Your Data will not be Restored Again": "سيتم حذف حسابك نهائيًا. لن تُستعاد بياناتك مجددًا",
+  "Your account will be deleted permanently. Your Data will not be Restored Again":
+      "سيتم حذف حسابك نهائيًا. لن تُستعاد بياناتك مجددًا",
   "Cancel": "إلغاء",
   "Logout": "تسجيل الخروج",
   "yes": "نعم",
@@ -107,19 +108,23 @@ const Map<String, String> lnAr = {
   "Description": "الوصف",
   "Set as Feature": "تعيين كميزة",
   "Enable Pre-Payment": "تفعيل الدفع المسبق",
-  "This enables the service to be paid for in advance": "هذا يُمكّنك من دفع ثمن الخدمة مُسبقًا",
+  "This enables the service to be paid for in advance":
+      "هذا يُمكّنك من دفع ثمن الخدمة مُسبقًا",
   "Please Add Images": "يرجى إضافة صور",
   "Fist Name": "الاسم الأول",
   "Enter Email": "إدخال البريد الإلكتروني",
   "Password": "كلمة المرور",
   "Enter Password": "إدخال كلمة المرور",
-  "Please provide correct and complete information": "يرجى تقديم معلومات صحيحة وكاملة.",
-  "Monitor your wallet activity effortlessly. View transactions, add funds.": "راقب نشاط محفظتك بكل سهولة. اعرض المعاملات، وأضف الأموال.",
+  "Please provide correct and complete information":
+      "يرجى تقديم معلومات صحيحة وكاملة.",
+  "Monitor your wallet activity effortlessly. View transactions, add funds.":
+      "راقب نشاط محفظتك بكل سهولة. اعرض المعاملات، وأضف الأموال.",
   "Total Amount": "المبلغ الإجمالي",
   "Minimum Withdrawal will be a": "سيكون الحد الأدنى للسحب",
   "Withdrawal": "انسحاب",
   " Insufficient wallet balance.": "رصيد المحفظة غير كافٍ.",
-  "Your bank details is not available.Please add bank details": "بياناتك المصرفية غير متوفرة. يُرجى إضافة بياناتك المصرفية.",
+  "Your bank details is not available.Please add bank details":
+      "بياناتك المصرفية غير متوفرة. يُرجى إضافة بياناتك المصرفية.",
   "Transaction History": "سجل المعاملات",
   "Withdrawal History": "سجل السحب",
   "Transaction not found": "لم يتم العثور على المعاملة.",
@@ -135,7 +140,8 @@ const Map<String, String> lnAr = {
   "A/c Number": "رقم الحساب",
   "IFSC Code": "رمز IFSC",
   "Enter an amount to continue.": "أدخل مبلغًا للمتابعة.",
-  "Withdrawal amount must meet the minimum limit": "يجب أن يصل مبلغ السحب إلى الحد الأدنى.",
+  "Withdrawal amount must meet the minimum limit":
+      "يجب أن يصل مبلغ السحب إلى الحد الأدنى.",
   "Request submitted to admin.": "تم تقديم الطلب إلى الإدارة.",
   "Select Document": "اختيار مستند",
   "Please Select Image": "الرجاء اختيار صورة",
@@ -143,7 +149,8 @@ const Map<String, String> lnAr = {
   "Tax Name": "اسم الضريبة",
   "Value": "القيمة",
   "Country": "البلد",
-  "Your new password must be different from previous used password": "يجب أن تكون كلمة المرور الجديدة مختلفة عن كلمة المرور السابقة.",
+  "Your new password must be different from previous used password":
+      "يجب أن تكون كلمة المرور الجديدة مختلفة عن كلمة المرور السابقة.",
   "Old Password": "كلمة المرور القديمة",
   "Enter Old Password": "أدخل كلمة المرور القديمة",
   "New Password": "كلمة المرور الجديدة",
@@ -206,7 +213,8 @@ const Map<String, String> lnAr = {
   "Forgot password": "نسيت كلمة المرور",
   "Send": "إرسال",
   "Reset Password?": "إعادة تعيين كلمة المرور؟",
-  "A Reset Password Link will be Sent to the Above Entered E-mail Address": "سيتم إرسال رابط إعادة تعيين كلمة المرور إلى عنوان البريد الإلكتروني المُدخل أعلاه",
+  "A Reset Password Link will be Sent to the Above Entered E-mail Address":
+      "سيتم إرسال رابط إعادة تعيين كلمة المرور إلى عنوان البريد الإلكتروني المُدخل أعلاه",
   "Change Language": "تغيير اللغة",
   "Notification": "إشعار",
   "Weekly Revenue": "الإيرادات الأسبوعية",
@@ -222,7 +230,8 @@ const Map<String, String> lnAr = {
   "About Screen": "حول الشاشة",
   "Add Bank": "إضافة بنك",
   "Add Bank Account": "إضافة حساب بنكي",
-  "Provide your bank details to enable withdrawals and payments.": "أدخل بياناتك البنكية لتمكين عمليات السحب والدفع.",
+  "Provide your bank details to enable withdrawals and payments.":
+      "أدخل بياناتك البنكية لتمكين عمليات السحب والدفع.",
   "Enter Bank Holder Name": "أدخل اسم صاحب الحساب البنكي",
   "Bank Holder Name": "اسم صاحب الحساب البنكي",
   "This field required": "هذا الحقل مطلوب",
@@ -237,16 +246,20 @@ const Map<String, String> lnAr = {
   "Continue": "متابعة",
   "Next": "التالي",
   "Enter Basic Details": "أدخل البيانات الأساسية",
-  "Please enter your basic details to set up your profile.": "الرجاء إدخال تفاصيلك الأساسية لإعداد ملفك الشخصي.",
+  "Please enter your basic details to set up your profile.":
+      "الرجاء إدخال تفاصيلك الأساسية لإعداد ملفك الشخصي.",
   "Upload Bank Details": "تحميل تفاصيل البنك",
-  "Please provide your bank account information to enable secure payments for your deliveries.": "يرجى تقديم معلومات حسابك المصرفي لتمكين الدفع الآمن لتوصيلاتك.",
+  "Please provide your bank account information to enable secure payments for your deliveries.":
+      "يرجى تقديم معلومات حسابك المصرفي لتمكين الدفع الآمن لتوصيلاتك.",
   "Upload Documents": "تحميل المستندات",
-  "Please upload a clear and legible photo of your Aadhaar card.": "يرجى تحميل صورة واضحة وقابلة للقراءة لبطاقة Aadhaar الخاصة بك.",
+  "Please upload a clear and legible photo of your Aadhaar card.":
+      "يرجى تحميل صورة واضحة وقابلة للقراءة لبطاقة Aadhaar الخاصة بك.",
   "image must be a .jpg, .jpeg": "يجب أن تكون الصورة بصيغة .jpg، .jpeg",
   "Browse Image": "تصفح الصورة",
   "Sent to verification": "تم الإرسال للتحقق",
   "Upload Vehicle Details": "تحميل تفاصيل المركبة",
-  "Provide essential details such as Vehicle type, Model, Vehicle Number amd driving license.": "أدخل التفاصيل الأساسية مثل نوع المركبة، وطرازها، ورقمها، ورخصة القيادة.",
+  "Provide essential details such as Vehicle type, Model, Vehicle Number amd driving license.":
+      "أدخل التفاصيل الأساسية مثل نوع المركبة، وطرازها، ورقمها، ورخصة القيادة.",
   "Bike": "دراجة",
   "Scooter": "سكوتر",
   "Bike Model Name": "اسم طراز الدراجة",
@@ -258,13 +271,16 @@ const Map<String, String> lnAr = {
   "Brows Image": "صورة الحواجب",
   "Monthly": "شهريا",
   "Earnings": "الأرباح",
-  "Track your daily, weekly, and monthly earnings with detailed.": "تتبع أرباحك اليومية والأسبوعية والشهرية بالتفصيل.",
+  "Track your daily, weekly, and monthly earnings with detailed.":
+      "تتبع أرباحك اليومية والأسبوعية والشهرية بالتفصيل.",
   "Total Earning": "إجمالي الأرباح",
   "Total Orders": "إجمالي الطلبات",
   "No data available": "لا توجد بيانات متوفرة",
-  "No data available for the selected timeframe.": "لا توجد بيانات متوفرة للفترة الزمنية المحددة.",
+  "No data available for the selected timeframe.":
+      "لا توجد بيانات متوفرة للفترة الزمنية المحددة.",
   "Save Successfully": "تم الحفظ بنجاح",
-  "Update your personal details and preferences here.": "حدّث بياناتك الشخصية وتفضيلاتك هنا.",
+  "Update your personal details and preferences here.":
+      "حدّث بياناتك الشخصية وتفضيلاتك هنا.",
   "Reject Order": "رفض الطلب",
   "Choose a reason for Reject your order.": "اختر سببًا لرفض طلبك.",
   "Other Reason": "سبب آخر",
@@ -281,7 +297,8 @@ const Map<String, String> lnAr = {
   "Searching for Orders": "البحث عن طلبات",
   "We are finding new orders for you...": "نبحث عن طلبات جديدة لك...",
   "You’re Offline": "أنت غير متصل",
-  "Go online to begin accepting new orders.": "اتصل بالإنترنت لبدء قبول الطلبات الجديدة.",
+  "Go online to begin accepting new orders.":
+      "اتصل بالإنترنت لبدء قبول الطلبات الجديدة.",
   "Food is not ready yet.": "الطعام غير جاهز بعد.",
   "Please wait at the restaurant or nearby. You will be notified when the order is ready for pickup.":
       "يرجى الانتظار في المطعم أو بالقرب منه. سيتم إعلامك عندما يصبح الطلب جاهزًا للاستلام.",
@@ -298,27 +315,34 @@ const Map<String, String> lnAr = {
   "Payment is Not completed": "لم يتم الدفع",
   "Delivery Complete": "اكتمل التسليم",
   "Join Our -Delivery Heros": "انضم إلى فريقنا من أبطال التوصيل",
-  "Deliver food and make customers happy while maximizing your earnings.": "وصّل طعامك وأسعد زبائنك مع زيادة أرباحك إلى أقصى حد.",
+  "Deliver food and make customers happy while maximizing your earnings.":
+      "وصّل طعامك وأسعد زبائنك مع زيادة أرباحك إلى أقصى حد.",
   "Easy -Navigation": "سهولة التصفح",
-  "Effortlessly find the best routes with our easy-to-use navigation system.": "ابحث بسهولة عن أفضل الطرق باستخدام نظام الملاحة سهل الاستخدام لدينا.",
+  "Effortlessly find the best routes with our easy-to-use navigation system.":
+      "ابحث بسهولة عن أفضل الطرق باستخدام نظام الملاحة سهل الاستخدام لدينا.",
   "Easy -Documents Upload": "سهل - تحميل المستندات",
-  "Submit your documents effortlessly with our easy upload feature.": "أرسل مستنداتك بسهولة مع ميزة التحميل السهلة لدينا.",
+  "Submit your documents effortlessly with our easy upload feature.":
+      "أرسل مستنداتك بسهولة مع ميزة التحميل السهلة لدينا.",
   "Deliver Faster, Smarter, and Easier.": "قدّم طلبك بشكل أسرع وأذكى وأسهل.",
   "Continue with Google": "تابع مع جوجل",
   "Continue with Apple": "تابع مع آبل",
   "Select Language": "اختر اللغة",
-  "Choose your preferred language for the app interface.": "اختر لغتك المفضلة لواجهة التطبيق.",
+  "Choose your preferred language for the app interface.":
+      "اختر لغتك المفضلة لواجهة التطبيق.",
   "Invalid Phone Number": "رقم الهاتف غير صالح",
   "Multiple Time Request": "طلب متعدد المرات",
   "something went wrong!": "حدث خطأ ما!",
   "Something Went Wrong": "حدث خطأ ما",
   "Please Wait..": "يرجى الانتظار.",
-  "Unable to Log In?  Please Contact the Admin for Assistance": "تعذر تسجيل الدخول؟ يُرجى التواصل مع الإدارة للمساعدة.",
-  "This Account doesn't match with this app": "هذا الحساب لا يتطابق مع هذا التطبيق",
+  "Unable to Log In?  Please Contact the Admin for Assistance":
+      "تعذر تسجيل الدخول؟ يُرجى التواصل مع الإدارة للمساعدة.",
+  "This Account doesn't match with this app":
+      "هذا الحساب لا يتطابق مع هذا التطبيق",
   "Get OTP": "احصل على كلمة مرور لمرة واحدة",
   "Please enter a valid number": "يرجى إدخال رقم صحيح",
   "Enter Your Mobile Number": "أدخل رقم هاتفك الجوال",
-  "Provide your mobile number for order updates.": "أدخل رقم هاتفك الجوال لتحديثات الطلب.",
+  "Provide your mobile number for order updates.":
+      "أدخل رقم هاتفك الجوال لتحديثات الطلب.",
   "Resend OTP": "إعادة إرسال رمز المرور لمرة واحدة",
   "Didn’t received it? Retry in ": "لم تستلمه؟ أعد المحاولة",
   "Verify OTP": "التحقق من رمز المرور لمرة واحدة",
@@ -329,34 +353,42 @@ const Map<String, String> lnAr = {
   "Change Number": "تغيير الرقم",
   "Bank Detail deleted...!": "تم حذف بيانات البنك...!",
   "My Banks": "بنوك",
-  "View and manage your linked bank accounts for withdrawals and transactions.": "عرض وإدارة حساباتك المصرفية المرتبطة لإجراء عمليات السحب والمعاملات.",
+  "View and manage your linked bank accounts for withdrawals and transactions.":
+      "عرض وإدارة حساباتك المصرفية المرتبطة لإجراء عمليات السحب والمعاملات.",
   "Add New Bank": "إضافة بنك جديد",
   "Edit": "تعديل",
   "My Documents": "مستنداتي",
   "Documents": "المستندات",
   "Delete Document": "حذف مستند",
-  "Are you sure you want to delete this document?": "هل أنت متأكد أنك تريد حذف هذا المستند؟",
+  "Are you sure you want to delete this document?":
+      "هل أنت متأكد أنك تريد حذف هذا المستند؟",
   "Yes": "نعم",
   "No": "لا",
   "Amount added to your wallet.": "تمت إضافة المبلغ إلى محفظتك.",
-  "Something went wrong. Please contact support.": "حدث خطأ ما. يُرجى التواصل مع الدعم.",
+  "Something went wrong. Please contact support.":
+      "حدث خطأ ما. يُرجى التواصل مع الدعم.",
   "Payment completed successfully.": "تم الدفع بنجاح.",
   " Payment processed successfully.": "تمت معالجة الدفع بنجاح.",
   "Payment failed or was canceled.": "فشل الدفع أو تم إلغاؤه.",
-  "Transaction failed. Please try again.": "فشلت المعاملة. يُرجى المحاولة مرة أخرى.",
+  "Transaction failed. Please try again.":
+      "فشلت المعاملة. يُرجى المحاولة مرة أخرى.",
   "Payment processed successfully.": "تمت معالجة الدفع بنجاح.",
   "Payment failed!": "فشلت عملية الدفع!",
   "Transaction error occurred.": "حدث خطأ في المعاملة.",
-  " Unable to process the request. Please try again.": "تعذرت معالجة الطلب. يُرجى المحاولة مرة أخرى.",
+  " Unable to process the request. Please try again.":
+      "تعذرت معالجة الطلب. يُرجى المحاولة مرة أخرى.",
   "My Wallet": "محفظتي",
-  "Manage your earnings and transactions in one place.": "أدر أرباحك ومعاملاتك في مكان واحد.",
+  "Manage your earnings and transactions in one place.":
+      "أدر أرباحك ومعاملاتك في مكان واحد.",
   "Withdraw": "ينسحب",
   "Add Money": "أضف المال",
   "No Data View": "لا يوجد عرض للبيانات",
   "No Data": "لا توجد بيانات",
-  "View the full details of the customer’s order below.": "شاهد التفاصيل الكاملة لطلب العميل أدناه.",
+  "View the full details of the customer’s order below.":
+      "شاهد التفاصيل الكاملة لطلب العميل أدناه.",
   "Order ID": "معرف الطلب",
-  "Stay updated with the latest offers, order updates, and important notifications.": "احصل على آخر العروض وتحديثات الطلبات والإشعارات المهمة.",
+  "Stay updated with the latest offers, order updates, and important notifications.":
+      "احصل على آخر العروض وتحديثات الطلبات والإشعارات المهمة.",
   "No Available Notification": "لا يوجد إشعار متاح",
   "Date": "تاريخ",
   "Customer Details": "تفاصيل العميل",
@@ -365,7 +397,8 @@ const Map<String, String> lnAr = {
   "Customer Not add review": "لم يُضف العميل مراجعة",
   "New Order": "طلب جديد",
   "Orders": "الطلبات",
-  "Track your order history and stay updated on your current deliveries.": "تابع سجل طلباتك وابقَ على اطلاع دائم بعمليات التوصيل الحالية.",
+  "Track your order history and stay updated on your current deliveries.":
+      "تابع سجل طلباتك وابقَ على اطلاع دائم بعمليات التوصيل الحالية.",
   "Koolbox": "Koolbox",
   "Quick Bites, Big Delights": "وجبات سريعة، متع كبيرة",
   "Notifications": "الإشعارات",
@@ -374,10 +407,12 @@ const Map<String, String> lnAr = {
   "App Settings": "إعدادات التطبيق",
   "Language": "اللغة",
   "Dark Mode": "الوضع الداكن",
-  "Logging out will require you to sign in again to access your account.": "سيتطلب تسجيل الخروج تسجيل الدخول مرة أخرى للوصول إلى حسابك.",
+  "Logging out will require you to sign in again to access your account.":
+      "سيتطلب تسجيل الخروج تسجيل الدخول مرة أخرى للوصول إلى حسابك.",
   "Log out": "تسجيل الخروج",
   "Order Rejected": "تم رفض الطلب",
-  "Your order has been Rejected. The request has been removed from your list.": "تم رفض طلبك. تمت إزالة الطلب من قائمتك.",
+  "Your order has been Rejected. The request has been removed from your list.":
+      "تم رفض طلبك. تمت إزالة الطلب من قائمتك.",
   "Back to home": "العودة إلى الصفحة الرئيسية",
   "My Bank": "حسابي المصرفي",
   "Order Statement": "كشف حساب الطلب",
@@ -386,7 +421,8 @@ const Map<String, String> lnAr = {
   "Select Ride Booking Date": "اختيار تاريخ حجز الرحلة",
   "Statement Download": "تنزيل كشف الحساب",
   "Download Order Statement": "تنزيل كشف الطلب",
-  "Select your preferred order type, choose a date range and download your order statement": "اختر نوع الطلب المفضل لديك، ثم اختر نطاقًا زمنيًا، ثم نزّل كشف طلبك.",
+  "Select your preferred order type, choose a date range and download your order statement":
+      "اختر نوع الطلب المفضل لديك، ثم اختر نطاقًا زمنيًا، ثم نزّل كشف طلبك.",
   "Select Time": "اختر الوقت.",
   "Select Star date to End Date": "اختر تاريخ انتهاء الصلاحية.",
   "Download": "تنزيل",
@@ -397,13 +433,16 @@ const Map<String, String> lnAr = {
   "Continue with mobile number": "تابع باستخدام رقم الجوال",
   "Create account": "أنشئ حسابًا",
   "Forgot Your Password?": "نسيت كلمة المرور؟",
-  "Enter the email to recover the password": "أدخل البريد الإلكتروني لاستعادة كلمة المرور",
+  "Enter the email to recover the password":
+      "أدخل البريد الإلكتروني لاستعادة كلمة المرور",
   "Back to Sign In": "العودة إلى تسجيل الدخول",
   "Didn’t have an account? ": "لم يكن لديك حساب؟",
-  "Forgot password link send successfully": "تم إرسال رابط نسيت كلمة المرور بنجاح",
+  "Forgot password link send successfully":
+      "تم إرسال رابط نسيت كلمة المرور بنجاح",
   "Please enter a valid email": "يرجى إدخال بريد إلكتروني صحيح",
   "Please enter mobile number": "يرجى إدخال رقم الجوال",
-  "Minimum password length should be 6": "يجب ألا يقل طول كلمة المرور عن 6 أحرف",
+  "Minimum password length should be 6":
+      "يجب ألا يقل طول كلمة المرور عن 6 أحرف",
   "Confirm password is required.": "تأكيد كلمة المرور مطلوب.",
   "Login to manage your Account.": "سجّل الدخول لإدارة حسابك.",
   "Login Successful!": "تم تسجيل الدخول بنجاح!",
@@ -411,11 +450,15 @@ const Map<String, String> lnAr = {
   "Invalid Email & Password": "البريد الإلكتروني وكلمة المرور غير صالحين",
   "This email is already in use.": "هذا البريد الإلكتروني مستخدم بالفعل.",
   "Please enter a valid email address.": "يرجى إدخال بريد إلكتروني صحيح.",
-  "The password is too weak. Try using a stronger password.": "كلمة المرور ضعيفة جدًا. حاول استخدام كلمة مرور أقوى.",
+  "The password is too weak. Try using a stronger password.":
+      "كلمة المرور ضعيفة جدًا. حاول استخدام كلمة مرور أقوى.",
   "Unexpected error during registration.": "حدث خطأ غير متوقع أثناء التسجيل.",
-  "Registration failed. Please try again.": "فشل التسجيل. يُرجى المحاولة مرة أخرى.",
-  "Something went wrong. Please try again later.": "حدث خطأ ما. يُرجى المحاولة لاحقًا.",
-  "Please enter the Verification code, we sent to": "الرجاء إدخال رمز التحقق الذي أرسلناه إليك",
+  "Registration failed. Please try again.":
+      "فشل التسجيل. يُرجى المحاولة مرة أخرى.",
+  "Something went wrong. Please try again later.":
+      "حدث خطأ ما. يُرجى المحاولة لاحقًا.",
+  "Please enter the Verification code, we sent to":
+      "الرجاء إدخال رمز التحقق الذي أرسلناه إليك",
   "No Reviews Found": "لم يتم العثور على تعليقات",
   "Refer & Earn": "أحل واكسب",
   "Create Your Referral Code": "إنشاء رمز الإحالة الخاص بك",
@@ -429,31 +472,41 @@ const Map<String, String> lnAr = {
   "Copied": "تم النسخ",
   "How it Works": "كيفية العمل",
   "Refer Friends": "أحل أصدقاءك",
-  "Invite friends and family to join the app and experience our services.": "ادعُ أصدقاءك وعائلتك للانضمام إلى التطبيق وتجربة خدماتنا.",
+  "Invite friends and family to join the app and experience our services.":
+      "ادعُ أصدقاءك وعائلتك للانضمام إلى التطبيق وتجربة خدماتنا.",
   "Earn Credits": "كسب الاعتمادات",
-  "Get app credits for every friend who signs up with your code.": "احصل على رصيد داخل التطبيق مقابل كل صديق يقوم بالتسجيل باستخدام رمزك الخاص.",
+  "Get app credits for every friend who signs up with your code.":
+      "احصل على رصيد داخل التطبيق مقابل كل صديق يقوم بالتسجيل باستخدام رمزك الخاص.",
   "Refer Now": "راجع الآن",
   "Pickup Point": "نقطة الاستلام",
   "Weekly": "أسبوعيًا",
   "From Last": "منذ آخر",
-  "Something went wrong while picking the image.": "حدث خطأ أثناء التقاط الصورة.",
-  "Something went wrong. Please try again.": "حدث خطأ ما. يُرجى المحاولة مرة أخرى.",
-  "Failed to load restaurant or customer data.": "تعذر تحميل بيانات المطعم أو العميل.",
+  "Something went wrong while picking the image.":
+      "حدث خطأ أثناء التقاط الصورة.",
+  "Something went wrong. Please try again.":
+      "حدث خطأ ما. يُرجى المحاولة مرة أخرى.",
+  "Failed to load restaurant or customer data.":
+      "تعذر تحميل بيانات المطعم أو العميل.",
   "Failed to add marker:": "تعذر إضافة العلامة:",
   "Failed to load marker icons:": "تعذر تحميل أيقونات العلامات:",
-  "Background location permission denied.": "تم رفض إذن تحديد الموقع في الخلفية.",
+  "Background location permission denied.":
+      "تم رفض إذن تحديد الموقع في الخلفية.",
   "Location permission denied.": "تم رفض إذن تحديد الموقع.",
   "Please enable location services.": "يرجى تفعيل خدمات الموقع.",
-  "Something went wrong while processing wallet transaction.": "حدث خطأ أثناء معالجة معاملة المحفظة.",
+  "Something went wrong while processing wallet transaction.":
+      "حدث خطأ أثناء معالجة معاملة المحفظة.",
   "Get Next Order": "احصل على طلبك التالي",
-  "Thank you! The order has been successfully delivered to the customer.": "شكرًا لك! تم تسليم الطلب بنجاح إلى العميل.",
+  "Thank you! The order has been successfully delivered to the customer.":
+      "شكرًا لك! تم تسليم الطلب بنجاح إلى العميل.",
   "Order Delivered": "تم تسليم الطلب",
   "Account Deleted Successfully..": "تم حذف الحساب بنجاح.",
-  "Your account will be deleted permanently. Your Data will not be Restored Again.": "سيتم حذف حسابك نهائيًا. لن تتم استعادة بياناتك مرة أخرى.",
+  "Your account will be deleted permanently. Your Data will not be Restored Again.":
+      "سيتم حذف حسابك نهائيًا. لن تتم استعادة بياناتك مرة أخرى.",
   "Accept in": "قبول في",
   "Reject": "يرفض",
   "Payment Type": "نوع الدفع",
-  "Not enough balance in your wallet. Minimum amount required is not met.": "لا يوجد رصيد كافٍ في محفظتك. لم يتم استيفاء الحد الأدنى للمبلغ المطلوب.",
+  "Not enough balance in your wallet. Minimum amount required is not met.":
+      "لا يوجد رصيد كافٍ في محفظتك. لم يتم استيفاء الحد الأدنى للمبلغ المطلوب.",
   "Note: ": "ملحوظة:",
   "Insufficient Wallet Balance": "رصيد محفظتك غير كافٍ",
   "Your Location To Drop Point: ": "مكان نقطة التسليم:",
@@ -461,14 +514,18 @@ const Map<String, String> lnAr = {
       "بالنسبة لطلبات الدفع عند الاستلام (COD)، يجب أن يكون رصيد محفظتك مساويًا أو أكبر من إجمالي مبلغ الطلب، وإلا فلن تتمكن من قبول الطلب.",
   "ID": "معرف",
   "Apple Sign-in Failed": "فشل تسجيل الدخول إلى Apple",
-  "Apple sign-in failed. Try again.": "فشل تسجيل الدخول إلى Apple. حاول مرة أخرى.",
+  "Apple sign-in failed. Try again.":
+      "فشل تسجيل الدخول إلى Apple. حاول مرة أخرى.",
   "Skip": "تخطي",
-  "Invalid credentials. Please try again.": "بيانات الاعتماد غير صالحة. يُرجى المحاولة مرة أخرى.",
+  "Invalid credentials. Please try again.":
+      "بيانات الاعتماد غير صالحة. يُرجى المحاولة مرة أخرى.",
   "The email address is not valid.": "عنوان البريد الإلكتروني غير صالح.",
   "This user account has been disabled.": "تم تعطيل حساب المستخدم هذا.",
   "No account found for this email.": "لا يوجد حساب لهذا البريد الإلكتروني.",
-  "Incorrect password. Please try again.": "كلمة المرور غير صحيحة. يُرجى المحاولة مرة أخرى.",
-  "Too many login attempts. Please try again later.": "محاولات تسجيل الدخول كثيرة جدًا. يُرجى المحاولة لاحقًا.",
+  "Incorrect password. Please try again.":
+      "كلمة المرور غير صحيحة. يُرجى المحاولة مرة أخرى.",
+  "Too many login attempts. Please try again later.":
+      "محاولات تسجيل الدخول كثيرة جدًا. يُرجى المحاولة لاحقًا.",
   "Login Failed": "فشل تسجيل الدخول",
   "Or": "أو",
   "Image compression failed.": "فشل ضغط الصورة.",
@@ -476,24 +533,31 @@ const Map<String, String> lnAr = {
   "Failed to upload image:": "فشل تحميل الصورة:",
   "Something went wrong:": "حدث خطأ ما:",
   "An error occurred. Please try again.": "حدث خطأ. يُرجى المحاولة مرة أخرى.",
-  "Failed to initiate payment. Please try again.": "فشل بدء الدفع. يُرجى المحاولة مرة أخرى.",
+  "Failed to initiate payment. Please try again.":
+      "فشل بدء الدفع. يُرجى المحاولة مرة أخرى.",
   "Payment unsuccessful!": "لم تنجح عملية الدفع!",
   "Failed to add amount to wallet.": "فشلت إضافة المبلغ إلى المحفظة.",
   "Recommended": "موصى به",
   "Min. Add money amount will be a": "الحد الأدنى لمبلغ الإضافة هو",
-  "Top up your wallet by adding funds from your bank account or card.": "اشحن محفظتك بإضافة رصيد من حسابك المصرفي أو بطاقتك.",
-  "Unable to process the request. Please try again.": "تعذرت معالجة الطلب. يُرجى المحاولة مرة أخرى.",
-  "Your wallet has been successfully topped up with the added funds.": "تم شحن محفظتك بنجاح بالرصيد المضاف.",
+  "Top up your wallet by adding funds from your bank account or card.":
+      "اشحن محفظتك بإضافة رصيد من حسابك المصرفي أو بطاقتك.",
+  "Unable to process the request. Please try again.":
+      "تعذرت معالجة الطلب. يُرجى المحاولة مرة أخرى.",
+  "Your wallet has been successfully topped up with the added funds.":
+      "تم شحن محفظتك بنجاح بالرصيد المضاف.",
   "Select a payment method.": "اختر طريقة الدفع.",
-  "Please enter at least the minimum amount.": "يرجى إدخال الحد الأدنى للمبلغ على الأقل.",
-  "Minimum amount required is not met.": "لم يتم استيفاء الحد الأدنى للمبلغ المطلوب.",
+  "Please enter at least the minimum amount.":
+      "يرجى إدخال الحد الأدنى للمبلغ على الأقل.",
+  "Minimum amount required is not met.":
+      "لم يتم استيفاء الحد الأدنى للمبلغ المطلوب.",
   "Payment Method": "طريقة الدفع",
   "Money Added Successfully!": "تمت إضافة المبلغ بنجاح!",
   "Your withdrawal request has been processed successfully. The amount will be credited to your bank account shortly.":
       "تم معالجة طلب السحب بنجاح. سيتم إضافة المبلغ إلى حسابك البنكي قريبًا.",
   "Withdrawal Successful!": "تم السحب بنجاح!",
   "Enter Withdraw Amount": "أدخل مبلغ السحب",
-  "Enter the amount you wish to withdraw from your wallet.": "أدخل المبلغ الذي ترغب بسحبه من محفظتك.",
+  "Enter the amount you wish to withdraw from your wallet.":
+      "أدخل المبلغ الذي ترغب بسحبه من محفظتك.",
   "Withdraw Amount": "سحب المبلغ",
   "Min. Withdrawal amount will be a": "الحد الأدنى لمبلغ السحب سيكون",
   "Select Bank": "اختر البنك",
@@ -501,7 +565,8 @@ const Map<String, String> lnAr = {
   "Minimum withdrawal amount not met.": "لم يتم استيفاء الحد الأدنى للسحب.",
   "Restaurant Details": "تفاصيل المطعم",
   "Please enter a note.": "يرجى إدخال ملاحظة.",
-  "Not enough balance in your wallet. Minimum amount is": "لا يوجد رصيد كافٍ في محفظتك. الحد الأدنى هو",
+  "Not enough balance in your wallet. Minimum amount is":
+      "لا يوجد رصيد كافٍ في محفظتك. الحد الأدنى هو",
   "No New Order Found": "لم يتم العثور على طلب جديد",
   "Passwords do not match": "كلمات المرور غير متطابقة",
   "Please confirm your password": "يرجى تأكيد كلمة المرور الخاصة بك",
@@ -512,13 +577,17 @@ const Map<String, String> lnAr = {
   "Please enter your first name": "الرجاء إدخال اسمك الأول",
   "Enter Refer Code": "الرجاء إدخال رمز الإحالة",
   "Refer Code": "رمز الإحالة",
-  "Upload required legal document images": "حمّل صور المستندات القانونية المطلوبة.",
-  "Access to your account has been disabled. please contact to the admin.": "تم تعطيل الوصول إلى حسابك. يُرجى التواصل مع الإدارة.",
+  "Upload required legal document images":
+      "حمّل صور المستندات القانونية المطلوبة.",
+  "Access to your account has been disabled. please contact to the admin.":
+      "تم تعطيل الوصول إلى حسابك. يُرجى التواصل مع الإدارة.",
   "Your Account Has Been Disabled": "",
   "Select Date": "تم تعطيل حسابك.",
   "Failed to generate report. Please try again.": "اختر التاريخ.",
-  "No data found for the selected date range.": "تعذّر إنشاء التقرير. يُرجى المحاولة مرة أخرى.",
-  "wallet_balance_message": "رصيد محفظتك الحالي هو @amount. يجب أن يكون لديك رصيد إيجابي لقبول طلبات جديدة.",
+  "No data found for the selected date range.":
+      "تعذّر إنشاء التقرير. يُرجى المحاولة مرة أخرى.",
+  "wallet_balance_message":
+      "رصيد محفظتك الحالي هو @amount. يجب أن يكون لديك رصيد إيجابي لقبول طلبات جديدة.",
   "Order Amount Credited": "مبلغ الطلب المضاف",
   "Admin Commission Debited": "عمولة الإدارة المخصومة",
   "Delivery Charge": "رسوم التوصيل",
@@ -536,7 +605,8 @@ const Map<String, String> lnAr = {
   "Product Issue": "مشكلة المنتج",
   "choose Image": "اختر صورة",
   "No support tickets found": "لم يتم العثور على تذاكر الدعم",
-  "View and manage all your support conversations in one place.": "يمكنك عرض وإدارة جميع محادثات الدعم الخاصة بك في مكان واحد.",
+  "View and manage all your support conversations in one place.":
+      "يمكنك عرض وإدارة جميع محادثات الدعم الخاصة بك في مكان واحد.",
   "All Support Tickets": "جميع تذاكر الدعم",
   "CHAT WITH US": "تواصل معنا عبر الدردشة",
   "No conversation found": "لم يتم العثور على محادثة",
@@ -552,9 +622,11 @@ const Map<String, String> lnAr = {
   "Help": "يساعد",
   "Issues with Previous Orders": "مشاكل في الطلبات السابقة",
   "CONVERSATION ARCHIVE": "أرشيف المحادثات",
-  "We're here to help you with any issues or questions you may have.": "نحن هنا لمساعدتك في أي مشاكل أو أسئلة قد تكون لديك.",
+  "We're here to help you with any issues or questions you may have.":
+      "نحن هنا لمساعدتك في أي مشاكل أو أسئلة قد تكون لديك.",
   "PAST CONVERSATIONS": "المحادثات السابقة",
-  "To provide food delivery services smoothly, we need access to the following on your device.": "لتقديم خدمات توصيل الطعام بسلاسة، نحتاج إلى الوصول إلى ما يلي على جهازك.",
+  "To provide food delivery services smoothly, we need access to the following on your device.":
+      "لتقديم خدمات توصيل الطعام بسلاسة، نحتاج إلى الوصول إلى ما يلي على جهازك.",
   "Permissions Required": "الأذونات المطلوبة",
   "• Location Access – “To receive orders and navigate to restaurants and customers.\n\n"
           "• The app needs your current location to assign orders nearby.\n\n"
@@ -565,20 +637,25 @@ const Map<String, String> lnAr = {
           "• بدون ذلك، لا يستطيع النظام معرفة الطلبات التي يمكنك قبولها بكفاءة.\n\n"
           "• يساعد الموقع النظام على إعطاء الأولوية للسائقين الأقرب إلى المطعم أو العميل، مما يحسن سرعة التوصيل.",
   "Allow Permission": "منح الإذن",
-  "All permissions granted and background mode enabled.": "تم منح جميع الأذونات وتفعيل وضع الخلفية.",
-  "Background mode is not enabled. Please enable it in settings.": "وضع التشغيل في الخلفية غير مُفعّل. يُرجى تفعيله من الإعدادات.",
+  "All permissions granted and background mode enabled.":
+      "تم منح جميع الأذونات وتفعيل وضع الخلفية.",
+  "Background mode is not enabled. Please enable it in settings.":
+      "وضع التشغيل في الخلفية غير مُفعّل. يُرجى تفعيله من الإعدادات.",
   "All permissions granted.": "جميع الصلاحيات ممنوحة.",
   "Background location permission is denied. Please allow 'Always' access for full functionality.":
       "تم رفض إذن الوصول إلى الموقع في الخلفية. يُرجى السماح بالوصول الدائم للاستفادة من جميع الميزات.",
-  "Location services are disabled. Please turn on GPS to continue.": "خدمات الموقع معطلة. يرجى تشغيل نظام تحديد المواقع العالمي (GPS) للمتابعة.",
-  "Location permission denied. Please allow access to continue.": "تم رفض منح الإذن بالوصول إلى الموقع. يرجى السماح بالوصول للمتابعة.",
+  "Location services are disabled. Please turn on GPS to continue.":
+      "خدمات الموقع معطلة. يرجى تشغيل نظام تحديد المواقع العالمي (GPS) للمتابعة.",
+  "Location permission denied. Please allow access to continue.":
+      "تم رفض منح الإذن بالوصول إلى الموقع. يرجى السماح بالوصول للمتابعة.",
   "Close At: ": "إغلاق عند:",
   "Open At: ": "مفتوح في:",
   "Order ID: ": "معرف الطلب:",
   "Opened on : ": "تم الفتح بتاريخ :",
   "Closed on : ": "مغلق في:",
   "Language Changed Successfully.": "تم تغيير اللغة بنجاح.",
-  "See what customers say about your delivery service, timing, and professionalism.": "تعرف على آراء العملاء حول خدمة التوصيل، والتوقيت، والاحترافية.",
+  "See what customers say about your delivery service, timing, and professionalism.":
+      "تعرف على آراء العملاء حول خدمة التوصيل، والتوقيت، والاحترافية.",
   "Tax & Other": "الضرائب والرسوم الأخرى",
   "Delivery Fee": "رسوم التوصيل",
   "Item Total": "إجمالي قيمة الأصناف",
@@ -591,10 +668,13 @@ const Map<String, String> lnAr = {
   "Tax & Other Details": "الضرائب وتفاصيل أخرى",
   "Platform Fee": "رسوم المنصة",
   "Restaurant Packaging Fee": "رسوم تغليف المطعم",
-  "(Packaging may vary depending on the restaurant.)": "(قد تختلف رسوم التغليف حسب المطعم).",
+  "(Packaging may vary depending on the restaurant.)":
+      "(قد تختلف رسوم التغليف حسب المطعم).",
   "Delivery Zones": "مناطق التوصيل",
-  "Zone removed. Please select another zone to continue receiving orders.": "تمت إزالة المنطقة. يرجى اختيار منطقة أخرى لمواصلة استلام الطلبات.",
-  "Manage your wallet balance and view your transaction history easily.": "قم بإدارة رصيد محفظتك وعرض سجل معاملاتك بسهولة.",
+  "Zone removed. Please select another zone to continue receiving orders.":
+      "تمت إزالة المنطقة. يرجى اختيار منطقة أخرى لمواصلة استلام الطلبات.",
+  "Manage your wallet balance and view your transaction history easily.":
+      "قم بإدارة رصيد محفظتك وعرض سجل معاملاتك بسهولة.",
   "Account Created Successfully": "تم إنشاء الحساب بنجاح",
   "Your account has been created successfully. You can now continue and start using all the features of the app.":
       "تم إنشاء حسابك بنجاح. يمكنك الآن المتابعة والبدء في استخدام جميع ميزات التطبيق.",

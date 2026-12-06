@@ -25,7 +25,8 @@ class MyAddressController extends GetxController {
       isLoading.value = true;
       addressList.clear();
 
-      final user = await FireStoreUtils.getUserProfile(FireStoreUtils.getCurrentUid()!);
+      final user =
+          await FireStoreUtils.getUserProfile(FireStoreUtils.getCurrentUid()!);
 
       if (user != null && user.addAddresses != null) {
         addressList.addAll(user.addAddresses!);
@@ -42,7 +43,9 @@ class MyAddressController extends GetxController {
   Future<void> deleteAddress(int index) async {
     try {
       final user = Constant.userModel;
-      if (user == null || user.addAddresses == null || index >= user.addAddresses!.length) {
+      if (user == null ||
+          user.addAddresses == null ||
+          index >= user.addAddresses!.length) {
         return;
       }
       final address = user.addAddresses![index];
@@ -62,7 +65,8 @@ class MyAddressController extends GetxController {
         ShowToastDialog.showToast("Failed to delete address.".tr);
       }
     } catch (e, stackTrace) {
-      developer.log("Error in deleteAddress: $e", error: e, stackTrace: stackTrace);
+      developer.log("Error in deleteAddress: $e",
+          error: e, stackTrace: stackTrace);
     }
   }
 }

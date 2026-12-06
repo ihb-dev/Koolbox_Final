@@ -64,8 +64,10 @@ class AllRestaurantScreenController extends GetxController {
       }
       developer.log("📍 Selected Zone: ${Constant.selectedZone!.name}");
       List<VendorModel> allRestaurants = await FireStoreUtils.getAllRestaurant(
-        latitude: Constant.currentLocation.value!.location!.latitude!.toDouble(),
-        longitude: Constant.currentLocation.value!.location!.longitude!.toDouble(),
+        latitude:
+            Constant.currentLocation.value!.location!.latitude!.toDouble(),
+        longitude:
+            Constant.currentLocation.value!.location!.longitude!.toDouble(),
         radiusKm: Constant.restaurantRadius.toDouble(),
       );
 
@@ -78,10 +80,16 @@ class AllRestaurantScreenController extends GetxController {
         }
 
         GeoPoint point = restaurant.position!.geoPoint!;
-        developer.log("📍 Checking Restaurant: ${restaurant.vendorName} | lat:${point.latitude} lng:${point.longitude}");
+        developer.log(
+            "📍 Checking Restaurant: ${restaurant.vendorName} | lat:${point.latitude} lng:${point.longitude}");
 
-        bool insideZone = Constant.isPointInPolygon(LatLng(restaurant.address!.location!.latitude!, restaurant.address!.location!.longitude!), Constant.selectedZone!.area!);
-        developer.log(insideZone ? "✅ ${restaurant.vendorName} inside zone" : "❌ ${restaurant.vendorName} outside zone");
+        bool insideZone = Constant.isPointInPolygon(
+            LatLng(restaurant.address!.location!.latitude!,
+                restaurant.address!.location!.longitude!),
+            Constant.selectedZone!.area!);
+        developer.log(insideZone
+            ? "✅ ${restaurant.vendorName} inside zone"
+            : "❌ ${restaurant.vendorName} outside zone");
         if (insideZone) {
           zoneRestaurants.add(restaurant);
         }
@@ -89,8 +97,10 @@ class AllRestaurantScreenController extends GetxController {
       developer.log("🎯 Final Restaurants in Zone: ${zoneRestaurants.length}");
       allRestaurantList.value = zoneRestaurants;
       sortRestaurantsByPriority();
-      vegRestaurantList.value = allRestaurantList.where((e) => e.vendorType == "Veg").toList();
-      nonVegRestaurantList.value = allRestaurantList.where((e) => e.vendorType == "Non veg").toList();
+      vegRestaurantList.value =
+          allRestaurantList.where((e) => e.vendorType == "Veg").toList();
+      nonVegRestaurantList.value =
+          allRestaurantList.where((e) => e.vendorType == "Non veg").toList();
       topRatedRestaurants();
       allRestaurantList.refresh();
     } catch (e) {
@@ -124,7 +134,8 @@ class AllRestaurantScreenController extends GetxController {
 
   Future<void> topRatedRestaurants() async {
     List<VendorModel> validRestaurants = allRestaurantList.where((restaurant) {
-      final reviewCount = double.tryParse(restaurant.reviewCount?.toString() ?? '0') ?? 0;
+      final reviewCount =
+          double.tryParse(restaurant.reviewCount?.toString() ?? '0') ?? 0;
       return reviewCount > 0;
     }).toList();
 
@@ -169,10 +180,12 @@ class AllRestaurantScreenController extends GetxController {
     filteredVegRestaurantList.value = vegRestaurantList.where((restaurant) {
       return (restaurant.vendorName ?? '').toLowerCase().contains(query);
     }).toList();
-    filteredNonVegRestaurantList.value = nonVegRestaurantList.where((restaurant) {
+    filteredNonVegRestaurantList.value =
+        nonVegRestaurantList.where((restaurant) {
       return (restaurant.vendorName ?? '').toLowerCase().contains(query);
     }).toList();
-    filteredTopRatedRestaurantList.value = topRatedRestaurantList.where((restaurant) {
+    filteredTopRatedRestaurantList.value =
+        topRatedRestaurantList.where((restaurant) {
       return (restaurant.vendorName ?? '').toLowerCase().contains(query);
     }).toList();
   }

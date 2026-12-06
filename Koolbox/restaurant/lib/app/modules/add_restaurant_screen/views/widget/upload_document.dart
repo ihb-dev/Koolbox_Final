@@ -2,7 +2,6 @@
 
 import 'dart:io';
 
-
 import 'package:flutter/material.dart';
 
 import 'package:flutter_svg/flutter_svg.dart';
@@ -46,16 +45,22 @@ class UploadDocumentView extends GetView<DocumentVerifyController> {
                     title: "Upload Documents".tr,
                     fontSize: 28,
                     maxLine: 2,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey100
+                        : AppThemeData.grey1000,
                     fontFamily: FontFamily.bold,
                     textAlign: TextAlign.start,
                   ),
                   spaceH(height: 2),
                   TextCustom(
-                    title: "Upload legal documents required for operating your restaurant.".tr,
+                    title:
+                        "Upload legal documents required for operating your restaurant."
+                            .tr,
                     fontSize: 16,
                     maxLine: 2,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey400
+                        : AppThemeData.grey600,
                     fontFamily: FontFamily.regular,
                     textAlign: TextAlign.start,
                   ),
@@ -66,8 +71,10 @@ class UploadDocumentView extends GetView<DocumentVerifyController> {
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           itemBuilder: (context, index) {
-                            OwnerVerifyDocumentModel verifyDocumentModel = controller.verifyDocumentList[index];
-                            DocumentModel documentModel = controller.documentsList[index];
+                            OwnerVerifyDocumentModel verifyDocumentModel =
+                                controller.verifyDocumentList[index];
+                            DocumentModel documentModel =
+                                controller.documentsList[index];
                             return Padding(
                               padding: const EdgeInsets.only(top: 20),
                               child: Column(
@@ -75,27 +82,36 @@ class UploadDocumentView extends GetView<DocumentVerifyController> {
                                 children: [
                                   spaceH(height: 6),
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       TextCustom(
                                         title: "${documentModel.title}".tr,
-                                        color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                        color: themeChange.isDarkTheme()
+                                            ? AppThemeData.grey100
+                                            : AppThemeData.grey900,
                                         fontFamily: FontFamily.medium,
                                       ),
                                       spaceW(width: 12),
                                       TextCustom(
-                                        title: verifyDocumentModel.status == "pending"
+                                        title: verifyDocumentModel.status ==
+                                                "pending"
                                             ? ""
-                                            : verifyDocumentModel.status == "uploaded"
+                                            : verifyDocumentModel.status ==
+                                                    "uploaded"
                                                 ? "Uploaded".tr
-                                                : verifyDocumentModel.status == "approved"
+                                                : verifyDocumentModel.status ==
+                                                        "approved"
                                                     ? "Approved".tr
                                                     : "Rejected".tr,
-                                        color: verifyDocumentModel.status == "pending"
+                                        color: verifyDocumentModel.status ==
+                                                "pending"
                                             ? AppThemeData.info300
-                                            : verifyDocumentModel.status == "uploaded"
+                                            : verifyDocumentModel.status ==
+                                                    "uploaded"
                                                 ? AppThemeData.pending300
-                                                : verifyDocumentModel.status == "approved"
+                                                : verifyDocumentModel.status ==
+                                                        "approved"
                                                     ? AppThemeData.success300
                                                     : AppThemeData.danger300,
                                         fontSize: 16,
@@ -137,15 +153,19 @@ class UploadDocumentView extends GetView<DocumentVerifyController> {
               padding: paddingEdgeInsets(vertical: 8),
               child: Row(
                 children: [
-                  controller.verifyDocumentList.any((doc) => doc.status == "pending" || doc.status == "rejected")
+                  controller.verifyDocumentList.any((doc) =>
+                          doc.status == "pending" || doc.status == "rejected")
                       ? Expanded(
                           child: RoundShapeButton(
                             title: "Save".tr,
                             buttonColor: AppThemeData.primary300,
                             buttonTextColor: AppThemeData.primaryWhite,
                             onTap: () {
-                              if (controller.verifyDocumentList.every((doc) => doc.documentImage!.isEmpty)) {
-                                ShowToastDialog.toast("Please upload the required legal document images.".tr);
+                              if (controller.verifyDocumentList
+                                  .every((doc) => doc.documentImage!.isEmpty)) {
+                                ShowToastDialog.toast(
+                                    "Please upload the required legal document images."
+                                        .tr);
                               } else {
                                 controller.uploadDocument();
                               }
@@ -154,7 +174,8 @@ class UploadDocumentView extends GetView<DocumentVerifyController> {
                           ),
                         )
                       : SizedBox(),
-                  controller.verifyDocumentList.every((doc) => doc.status == "approved")
+                  controller.verifyDocumentList
+                          .every((doc) => doc.status == "approved")
                       ? Expanded(
                           child: RoundShapeButton(
                             title: "Your Document is Approved".tr,
@@ -165,7 +186,8 @@ class UploadDocumentView extends GetView<DocumentVerifyController> {
                           ),
                         )
                       : SizedBox(),
-                  controller.verifyDocumentList.any((doc) => doc.status == "uploaded")
+                  controller.verifyDocumentList
+                          .any((doc) => doc.status == "uploaded")
                       ? Expanded(
                           child: RoundShapeButton(
                               size: Size(0, ScreenSize.height(6, context)),
@@ -173,13 +195,18 @@ class UploadDocumentView extends GetView<DocumentVerifyController> {
                               buttonColor: AppThemeData.primary300,
                               buttonTextColor: AppThemeData.primaryWhite,
                               onTap: () async {
-                                ShowToastDialog.showLoader("Checking verification status...".tr);
+                                ShowToastDialog.showLoader(
+                                    "Checking verification status...".tr);
 
                                 await controller.getData();
 
-                                bool isUserVerified = controller.ownerModel.value.isVerified ?? false;
+                                bool isUserVerified =
+                                    controller.ownerModel.value.isVerified ??
+                                        false;
 
-                                bool allDocsApproved = controller.ownerModel.value.verifyDocument?.every(
+                                bool allDocsApproved = controller
+                                        .ownerModel.value.verifyDocument
+                                        ?.every(
                                       (doc) => doc.status == "approved",
                                     ) ??
                                     false;
@@ -187,20 +214,25 @@ class UploadDocumentView extends GetView<DocumentVerifyController> {
                                 ShowToastDialog.closeLoader();
 
                                 if (isUserVerified && allDocsApproved) {
-                                  ShowToastDialog.toast("Your account has been successfully verified.".tr);
+                                  ShowToastDialog.toast(
+                                      "Your account has been successfully verified."
+                                          .tr);
 
                                   Get.back(result: true);
                                 } else if (!allDocsApproved) {
                                   ShowToastDialog.toast(
-                                    "Your documents are under review. Please wait for admin approval.".tr,
+                                    "Your documents are under review. Please wait for admin approval."
+                                        .tr,
                                   );
                                 } else if (!isUserVerified) {
                                   ShowToastDialog.toast(
-                                    "Your documents are approved but account verification is pending. Please contact the administrator.".tr,
+                                    "Your documents are approved but account verification is pending. Please contact the administrator."
+                                        .tr,
                                   );
                                 } else {
                                   ShowToastDialog.toast(
-                                    "Verification is still in progress. Please check again later.".tr,
+                                    "Verification is still in progress. Please check again later."
+                                        .tr,
                                   );
                                 }
                               }).paddingOnly(left: 12),
@@ -221,10 +253,13 @@ class UploadDocumentView extends GetView<DocumentVerifyController> {
     required DarkThemeProvider themeChange,
     required String documentName,
   }) {
-    bool hasImage = documentModel.documentImage != null && documentModel.documentImage!.length > imageIndex && documentModel.documentImage![imageIndex].toString().isNotEmpty;
+    bool hasImage = documentModel.documentImage != null &&
+        documentModel.documentImage!.length > imageIndex &&
+        documentModel.documentImage![imageIndex].toString().isNotEmpty;
     return InkWell(
       onTap: () {
-        if (documentModel.status == "pending" || documentModel.status == "rejected") {
+        if (documentModel.status == "pending" ||
+            documentModel.status == "rejected") {
           controller.documentPickFile(
             source: ImageSource.gallery,
             verifyDocumentModel: documentModel,
@@ -238,7 +273,9 @@ class UploadDocumentView extends GetView<DocumentVerifyController> {
           dashPattern: const [6, 6, 6, 6],
           strokeWidth: 2,
           padding: EdgeInsets.all(16),
-          color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
+          color: themeChange.isDarkTheme()
+              ? AppThemeData.grey600
+              : AppThemeData.grey400,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -250,7 +287,9 @@ class UploadDocumentView extends GetView<DocumentVerifyController> {
                     title: "Reason : ".tr,
                     fontSize: 16,
                     fontFamily: FontFamily.regular,
-                    color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.primaryBlack,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.primaryWhite
+                        : AppThemeData.primaryBlack,
                   ),
                   TextCustom(
                     title: documentModel.rejectedReason.toString(),
@@ -263,7 +302,8 @@ class UploadDocumentView extends GetView<DocumentVerifyController> {
             hasImage
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(5),
-                    child: Constant.hasValidUrl(documentModel.documentImage![imageIndex])
+                    child: Constant.hasValidUrl(
+                            documentModel.documentImage![imageIndex])
                         ? Image.network(
                             documentModel.documentImage![imageIndex],
                             height: 174,
@@ -281,7 +321,9 @@ class UploadDocumentView extends GetView<DocumentVerifyController> {
                     width: 358,
                     decoration: BoxDecoration(
                       borderRadius: const BorderRadius.all(Radius.circular(12)),
-                      color: themeChange.isDarkTheme() ? AppThemeData.surface1000 : AppThemeData.surface50,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.surface1000
+                          : AppThemeData.surface50,
                     ),
                     child: Padding(
                       padding: paddingEdgeInsets(),
@@ -303,7 +345,9 @@ class UploadDocumentView extends GetView<DocumentVerifyController> {
                               TextCustom(
                                 title: "Upload".tr + " $documentName",
                                 maxLine: 2,
-                                color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey100
+                                    : AppThemeData.grey900,
                                 fontFamily: FontFamily.regular,
                               ),
                               TextCustom(
@@ -318,7 +362,9 @@ class UploadDocumentView extends GetView<DocumentVerifyController> {
                                 titleWidget: TextCustom(
                                   title: "Browse Image".tr,
                                   fontSize: 14,
-                                  color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.grey1000
+                                      : AppThemeData.grey50,
                                 ),
                                 title: "",
                                 buttonColor: AppThemeData.primary300,

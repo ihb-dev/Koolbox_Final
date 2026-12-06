@@ -27,15 +27,13 @@ class ContainerCustom extends StatelessWidget {
         alignment: alignment,
         padding: padding ?? paddingEdgeInsets(),
         decoration: BoxDecoration(
-          color: themeChange.isDarkTheme() ? AppThemeData.surface1000 : AppThemeData.surface50,
-          borderRadius: BorderRadius.circular(12)
-        ),
-        
+            color: themeChange.isDarkTheme()
+                ? AppThemeData.surface1000
+                : AppThemeData.surface50,
+            borderRadius: BorderRadius.circular(12)),
         child: child);
   }
 }
-
-
 
 class ContainerCustomSub extends StatelessWidget {
   final AlignmentGeometry alignment;
@@ -68,9 +66,10 @@ class ContainerCustomSub extends StatelessWidget {
         padding: padding ?? paddingEdgeInsets(),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
-          color: themeChange.isDarkTheme() ? AppThemeData.primaryBlack : AppThemeData.grey100,
+          color: themeChange.isDarkTheme()
+              ? AppThemeData.primaryBlack
+              : AppThemeData.grey100,
         ),
         child: child);
   }
 }
-

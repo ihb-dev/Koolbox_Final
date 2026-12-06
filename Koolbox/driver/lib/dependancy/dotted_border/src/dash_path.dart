@@ -77,14 +77,14 @@ class DashOffset {
   ///
   /// `percentage` will be clamped between 0.0 and 1.0.
   DashOffset.percentage(double percentage)
-    : _rawVal = percentage.clamp(0.0, 1.0),
-      _dashOffsetType = _DashOffsetType.Percentage;
+      : _rawVal = percentage.clamp(0.0, 1.0),
+        _dashOffsetType = _DashOffsetType.Percentage;
 
   /// Create a DashOffset that will be measured in terms of absolute pixels
   /// along the length of a [Path] segment.
   const DashOffset.absolute(double start)
-    : _rawVal = start,
-      _dashOffsetType = _DashOffsetType.Absolute;
+      : _rawVal = start,
+        _dashOffsetType = _DashOffsetType.Absolute;
 
   final double _rawVal;
   final _DashOffsetType _dashOffsetType;
@@ -122,7 +122,7 @@ class DashOffset {
 class CircularIntervalList<T extends num> {
   // if the interval is not symmetric, we make it so
   CircularIntervalList(List<T> vals)
-    : _vals = vals.length.isEven ? vals : [...vals, ...vals];
+      : _vals = vals.length.isEven ? vals : [...vals, ...vals];
 
   final List<T> _vals;
   int _idx = 0;

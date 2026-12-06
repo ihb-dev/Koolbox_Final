@@ -29,12 +29,16 @@ class LoginScreenView extends GetView<LoginScreenController> {
     return GetBuilder<LoginScreenController>(
       init: LoginScreenController(),
       builder: (controller) {
-        controller.emailController.value.addListener(() => controller.checkFieldsFilled());
-        controller.passwordController.value.addListener(() => controller.checkFieldsFilled());
+        controller.emailController.value
+            .addListener(() => controller.checkFieldsFilled());
+        controller.passwordController.value
+            .addListener(() => controller.checkFieldsFilled());
         // controller.mobileNumberController.value.addListener(() => controller.checkFieldsFilled());
 
         return Scaffold(
-            backgroundColor: themeChange.isDarkTheme() ? AppThemeData.darkBackGroundColor : AppThemeData.grey50,
+            backgroundColor: themeChange.isDarkTheme()
+                ? AppThemeData.darkBackGroundColor
+                : AppThemeData.grey50,
             appBar: AppBar(
               backgroundColor: Colors.transparent,
               leading: GestureDetector(
@@ -45,14 +49,18 @@ class LoginScreenView extends GetView<LoginScreenController> {
                   margin: EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey900
+                        : AppThemeData.grey100,
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: Icon(
                       Icons.arrow_back_ios_new,
                       size: 18,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey100
+                          : AppThemeData.grey900,
                     ),
                   ),
                 ),
@@ -73,7 +81,9 @@ class LoginScreenView extends GetView<LoginScreenController> {
                       children: [
                         Flexible(
                           child: TextButton(
-                            style: const ButtonStyle(padding: WidgetStatePropertyAll(EdgeInsets.zero)),
+                            style: const ButtonStyle(
+                                padding:
+                                    WidgetStatePropertyAll(EdgeInsets.zero)),
                             onPressed: () {
                               Get.to(() => ForgotPassword());
                             },
@@ -99,16 +109,20 @@ class LoginScreenView extends GetView<LoginScreenController> {
                                   : themeChange.isDarkTheme()
                                       ? AppThemeData.grey800
                                       : AppThemeData.grey200,
-                              buttonTextColor: controller.isLoginButtonEnabled.value
-                                  ? themeChange.isDarkTheme()
-                                      ? AppThemeData.grey1000
-                                      : AppThemeData.grey50
-                                  : AppThemeData.grey500,
+                              buttonTextColor:
+                                  controller.isLoginButtonEnabled.value
+                                      ? themeChange.isDarkTheme()
+                                          ? AppThemeData.grey1000
+                                          : AppThemeData.grey50
+                                      : AppThemeData.grey500,
                               onTap: () {
-                                if (controller.loginFormKey.currentState!.validate()) {
+                                if (controller.loginFormKey.currentState!
+                                    .validate()) {
                                   controller.emailSignIn();
                                 } else {
-                                  ShowToastDialog.showToast("Please provide correct and complete information".tr);
+                                  ShowToastDialog.showToast(
+                                      "Please provide correct and complete information"
+                                          .tr);
                                 }
                               },
                               size: Size(358, ScreenSize.height(6, context)),
@@ -121,16 +135,26 @@ class LoginScreenView extends GetView<LoginScreenController> {
                     Row(
                       children: [
                         const Expanded(child: SizedBox()),
-                        Expanded(child: Divider(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400)),
+                        Expanded(
+                            child: Divider(
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey600
+                                    : AppThemeData.grey400)),
                         spaceW(),
                         TextCustom(
                           title: "Or".tr,
                           fontFamily: FontFamily.regular,
-                          color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey600
+                              : AppThemeData.grey400,
                           textAlign: TextAlign.right,
                         ),
                         spaceW(),
-                        Expanded(child: Divider(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400)),
+                        Expanded(
+                            child: Divider(
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey600
+                                    : AppThemeData.grey400)),
                         const Expanded(child: SizedBox()),
                       ],
                     ),
@@ -142,10 +166,16 @@ class LoginScreenView extends GetView<LoginScreenController> {
                             titleWidget: TextCustom(
                                 title: "Continue with mobile number".tr,
                                 fontFamily: FontFamily.medium,
-                                color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey1000
+                                    : AppThemeData.grey50,
                                 fontSize: 18),
-                            buttonColor: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
-                            buttonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+                            buttonColor: themeChange.isDarkTheme()
+                                ? AppThemeData.grey50
+                                : AppThemeData.grey1000,
+                            buttonTextColor: themeChange.isDarkTheme()
+                                ? AppThemeData.grey1000
+                                : AppThemeData.grey50,
                             onTap: () {
                               Get.to(() => EnterMobileNumberView());
                             },
@@ -166,13 +196,25 @@ class LoginScreenView extends GetView<LoginScreenController> {
                 children: [
                   RichText(
                     text: TextSpan(
-                        text: 'new_in'.trParams({'appName': Constant.appName.value}),
-                        style: TextStyle(fontSize: 14, color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900, fontFamily: FontFamily.regular),
+                        text: 'new_in'
+                            .trParams({'appName': Constant.appName.value}),
+                        style: TextStyle(
+                            fontSize: 14,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey100
+                                : AppThemeData.grey900,
+                            fontFamily: FontFamily.regular),
                         children: [
                           TextSpan(
                             text: "Create account".tr,
-                            style: TextStyle(fontSize: 14, color: AppThemeData.primary300, fontFamily: FontFamily.medium, decoration: TextDecoration.underline),
-                            recognizer: TapGestureRecognizer()..onTap = () => Get.to(() => SignupScreenView(), arguments: {"type": Constant.emailLoginType}),
+                            style: TextStyle(
+                                fontSize: 14,
+                                color: AppThemeData.primary300,
+                                fontFamily: FontFamily.medium,
+                                decoration: TextDecoration.underline),
+                            recognizer: TapGestureRecognizer()
+                              ..onTap = () => Get.to(() => SignupScreenView(),
+                                  arguments: {"type": Constant.emailLoginType}),
                           )
                         ]),
                   ),
@@ -193,13 +235,17 @@ class LoginScreenView extends GetView<LoginScreenController> {
             title: 'welcome_back'.trParams({'appName': Constant.appName.value}),
             fontFamily: FontFamily.bold,
             fontSize: 28,
-            color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+            color: themeChange.isDarkTheme()
+                ? AppThemeData.grey50
+                : AppThemeData.grey1000,
           ),
           TextCustom(
               title: "Login to manage your Account.".tr,
               fontSize: 16,
               fontFamily: FontFamily.regular,
-              color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.grey400
+                  : AppThemeData.grey600,
               textAlign: TextAlign.start),
         ],
       ),
@@ -218,7 +264,8 @@ class LoginScreenView extends GetView<LoginScreenController> {
         title: "Mobile Number".tr);
   }
 
-  Column buildEmailPasswordWidget(BuildContext context, LoginScreenController controller) {
+  Column buildEmailPasswordWidget(
+      BuildContext context, LoginScreenController controller) {
     final themeChange = Provider.of<DarkThemeProvider>(context);
 
     return Column(
@@ -238,11 +285,16 @@ class LoginScreenView extends GetView<LoginScreenController> {
               obscureText: controller.isPasswordVisible.value,
               suffix: GestureDetector(
                 onTap: () {
-                  controller.isPasswordVisible.value = !controller.isPasswordVisible.value;
+                  controller.isPasswordVisible.value =
+                      !controller.isPasswordVisible.value;
                 },
                 child: SvgPicture.asset(
-                  controller.isPasswordVisible.value ? "assets/icons/ic_hide_password.svg" : "assets/icons/ic_show_password.svg",
-                  color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                  controller.isPasswordVisible.value
+                      ? "assets/icons/ic_hide_password.svg"
+                      : "assets/icons/ic_show_password.svg",
+                  color: themeChange.isDarkTheme()
+                      ? AppThemeData.grey200
+                      : AppThemeData.grey800,
                 ),
               ),
               onPress: () {},

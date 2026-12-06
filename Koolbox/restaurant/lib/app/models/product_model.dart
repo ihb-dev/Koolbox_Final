@@ -35,33 +35,33 @@ class ProductModel {
   // Product-wise tax list (see customer ProductModel).
   List<TaxModel>? taxes;
 
-  ProductModel(
-      {this.id,
-        this.vendorId,
-        this.productName,
-        this.categoryId,
-        this.categoryModel,
-        this.subCategoryId,
-        this.subCategoryModel,
-        this.foodType,
-        this.discountType,
-        this.maxQuantity,
-        this.inStock,
-        this.price,
-        this.discount,
-        this.description,
-        this.createAt,
-        this.reviewSum,
-        this.reviewCount,
-        this.likedUser,
-        this.itemTag,
-        this.productImage,
-        this.addonsList,
-        this.variationList,
-        this.searchKeywords,
-        this.preparationTime,
-        this.taxes,
-      });
+  ProductModel({
+    this.id,
+    this.vendorId,
+    this.productName,
+    this.categoryId,
+    this.categoryModel,
+    this.subCategoryId,
+    this.subCategoryModel,
+    this.foodType,
+    this.discountType,
+    this.maxQuantity,
+    this.inStock,
+    this.price,
+    this.discount,
+    this.description,
+    this.createAt,
+    this.reviewSum,
+    this.reviewCount,
+    this.likedUser,
+    this.itemTag,
+    this.productImage,
+    this.addonsList,
+    this.variationList,
+    this.searchKeywords,
+    this.preparationTime,
+    this.taxes,
+  });
 
   @override
   String toString() {
@@ -104,8 +104,12 @@ class ProductModel {
     likedUser = json['likedUser'] ?? [];
     searchKeywords = json['searchKeywords'] ?? [];
     itemTag = json['itemTag'];
-    subCategoryModel = json['subCategoryModel'] != null ? SubCategoryModel.fromJson(json['subCategoryModel']) : SubCategoryModel();
-    categoryModel = json['categoryModel'] != null ? CategoryModel.fromJson(json['categoryModel']) : CategoryModel();
+    subCategoryModel = json['subCategoryModel'] != null
+        ? SubCategoryModel.fromJson(json['subCategoryModel'])
+        : SubCategoryModel();
+    categoryModel = json['categoryModel'] != null
+        ? CategoryModel.fromJson(json['categoryModel'])
+        : CategoryModel();
     preparationTime = json['preparationTime'] ?? "";
     if (json['taxes'] != null) {
       taxes = <TaxModel>[];

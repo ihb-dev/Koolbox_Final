@@ -17,7 +17,12 @@ import 'package:get/get.dart';
 
 class DashboardScreenController extends GetxController {
   RxInt selectedIndex = 0.obs;
-  RxList pageList = [const HomeView(), const OrderScreenView(), const MyWalletView(), const ProfileScreenView()].obs;
+  RxList pageList = [
+    const HomeView(),
+    const OrderScreenView(),
+    const MyWalletView(),
+    const ProfileScreenView()
+  ].obs;
   Rx<OrderModel> bookingOrder = OrderModel().obs;
   Rx<VendorModel> vendorModel = VendorModel().obs;
   Timer? estimateDeliveryTimer;
@@ -80,7 +85,8 @@ class DashboardScreenController extends GetxController {
         .listen((event) async {
           if (event.docs.isNotEmpty) {
             bookingOrder.value = OrderModel.fromJson(event.docs.first.data());
-            if (bookingOrder.value.vendorId != null && bookingOrder.value.vendorId!.isNotEmpty) {
+            if (bookingOrder.value.vendorId != null &&
+                bookingOrder.value.vendorId!.isNotEmpty) {
               getVendorProfile();
             }
             onOrderUpdated();
@@ -92,7 +98,8 @@ class DashboardScreenController extends GetxController {
   }
 
   Future<void> getVendorProfile() async {
-    final value = await FireStoreUtils.getRestaurant(bookingOrder.value.vendorId.toString());
+    final value = await FireStoreUtils.getRestaurant(
+        bookingOrder.value.vendorId.toString());
     if (value != null) {
       vendorModel.value = value;
     }
@@ -101,7 +108,8 @@ class DashboardScreenController extends GetxController {
   void onOrderUpdated() {
     updateEstimateDeliveryValues(); // update text immediately
 
-    final estimatedDelivery = bookingOrder.value.estimatedDeliveryTime?.estimatedDeliveryAt;
+    final estimatedDelivery =
+        bookingOrder.value.estimatedDeliveryTime?.estimatedDeliveryAt;
     if (estimatedDelivery != null) {
       startEstimateDeliveryTimer();
     } else {
@@ -110,7 +118,8 @@ class DashboardScreenController extends GetxController {
   }
 
   void startEstimateDeliveryTimer() {
-    if (estimateDeliveryTimer != null && estimateDeliveryTimer!.isActive) return;
+    if (estimateDeliveryTimer != null && estimateDeliveryTimer!.isActive)
+      return;
 
     estimateDeliveryTimer = Timer.periodic(
       Duration(seconds: 1),
@@ -179,18 +188,24 @@ class DashboardScreenController extends GetxController {
         if (lateMinutes < 1) {
           estimatedDeliveryTiming.value = "Arriving now".tr;
         } else {
-          estimatedDeliveryTiming.value = 'late_minutes'.trParams({'minutes': lateMinutes.toString()});
+          estimatedDeliveryTiming.value =
+              'late_minutes'.trParams({'minutes': lateMinutes.toString()});
         }
       } else if (diff.inMinutes < 1) {
-        final arrivesAt = Constant.timestampToTime12Hour(Timestamp.fromDate(estimatedAt));
-        estimatedDeliveryTiming.value = "arrives_at".trParams({'difference': diff.inSeconds.toString(), 'arrives_at': arrivesAt});
+        final arrivesAt =
+            Constant.timestampToTime12Hour(Timestamp.fromDate(estimatedAt));
+        estimatedDeliveryTiming.value = "arrives_at".trParams(
+            {'difference': diff.inSeconds.toString(), 'arrives_at': arrivesAt});
       } else {
         final mins = diff.inMinutes;
-        final arrivesAt = Constant.timestampToTime12Hour(Timestamp.fromDate(estimatedAt));
-        estimatedDeliveryTiming.value = "arrives_min".trParams({'minutes': mins.toString(), 'arrives_at': arrivesAt});
+        final arrivesAt =
+            Constant.timestampToTime12Hour(Timestamp.fromDate(estimatedAt));
+        estimatedDeliveryTiming.value = "arrives_min"
+            .trParams({'minutes': mins.toString(), 'arrives_at': arrivesAt});
       }
     } else if (totalMin > 0) {
-      estimatedDeliveryTiming.value = "total_min".trParams({'minute': totalMin.toString()});
+      estimatedDeliveryTiming.value =
+          "total_min".trParams({'minute': totalMin.toString()});
     } else {
       estimatedDeliveryTiming.value = "";
     }

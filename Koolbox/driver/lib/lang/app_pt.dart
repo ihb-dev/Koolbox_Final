@@ -70,7 +70,8 @@ const Map<String, String> ptBR = {
   "App Language": "Idioma do App",
   "Delete Account": "Excluir Conta",
   "Delete": "Excluir",
-  "Your account will be deleted permanently. Your Data will not be Restored Again": "Sua conta será excluída permanentemente. Seus dados não serão restaurados.",
+  "Your account will be deleted permanently. Your Data will not be Restored Again":
+      "Sua conta será excluída permanentemente. Seus dados não serão restaurados.",
   "Cancel": "Cancelar",
   "Logout": "Sair",
   "yes": "sim",
@@ -107,19 +108,23 @@ const Map<String, String> ptBR = {
   "Description": "Descrição",
   "Set as Feature": "Definir como Destaque",
   "Enable Pre-Payment": "Habilitar Pré-pagamento",
-  "This enables the service to be paid for in advance": "Isso permite que o serviço seja pago antecipadamente",
+  "This enables the service to be paid for in advance":
+      "Isso permite que o serviço seja pago antecipadamente",
   "Please Add Images": "Por favor, adicione imagens",
   "Fist Name": "Nome",
   "Enter Email": "Digite o Email",
   "Password": "Senha",
   "Enter Password": "Digite a Senha",
-  "Please provide correct and complete information": "Por favor, forneça informações corretas e completas",
-  "Monitor your wallet activity effortlessly. View transactions, add funds.": "Monitore a atividade da sua carteira facilmente. Veja transações, adicione fundos.",
+  "Please provide correct and complete information":
+      "Por favor, forneça informações corretas e completas",
+  "Monitor your wallet activity effortlessly. View transactions, add funds.":
+      "Monitore a atividade da sua carteira facilmente. Veja transações, adicione fundos.",
   "Total Amount": "Valor Total",
   "Minimum Withdrawal will be a": "Retirada mínima será de",
   "Withdrawal": "Retirada",
   " Insufficient wallet balance.": " Saldo insuficiente na carteira.",
-  "Your bank details is not available.Please add bank details": "Seus dados bancários não estão disponíveis. Por favor, adicione os detalhes bancários",
+  "Your bank details is not available.Please add bank details":
+      "Seus dados bancários não estão disponíveis. Por favor, adicione os detalhes bancários",
   "Transaction History": "Histórico de Transações",
   "Withdrawal History": "Histórico de Saques",
   "Transaction not found": "Transação não encontrada",
@@ -135,7 +140,8 @@ const Map<String, String> ptBR = {
   "A/c Number": "Número da Conta",
   "IFSC Code": "Código IFSC",
   "Enter an amount to continue.": "Digite um valor para continuar.",
-  "Withdrawal amount must meet the minimum limit": "O valor de retirada deve atender ao limite mínimo",
+  "Withdrawal amount must meet the minimum limit":
+      "O valor de retirada deve atender ao limite mínimo",
   "Request submitted to admin.": "Solicitação enviada ao administrador.",
   "Select Document": "Selecionar Documento",
   "Please Select Image": "Por favor, selecione uma imagem",
@@ -143,7 +149,8 @@ const Map<String, String> ptBR = {
   "Tax Name": "Nome do Imposto",
   "Value": "Valor",
   "Country": "País",
-  "Your new password must be different from previous used password": "Sua nova senha deve ser diferente da senha anterior",
+  "Your new password must be different from previous used password":
+      "Sua nova senha deve ser diferente da senha anterior",
   "Old Password": "Senha Antiga",
   "Enter Old Password": "Digite a Senha Antiga",
   "New Password": "Nova Senha",
@@ -197,7 +204,8 @@ const Map<String, String> ptBR = {
   "Welcome Back!": "Bem-vindo de volta!",
   "You Have Been Missed For A Long Time": "Sentimos sua falta!",
   "Hello User !": "Olá, Usuário!",
-  "Create Your Account For Better Experience": "Crie sua conta para uma melhor experiência",
+  "Create Your Account For Better Experience":
+      "Crie sua conta para uma melhor experiência",
   "I agree to the ": "Eu concordo com ",
   "Terms of Service ": "Termos de Serviço ",
   "Already have an account? ": "Já tem uma conta? ",
@@ -206,7 +214,8 @@ const Map<String, String> ptBR = {
   "Forgot password": "Esqueceu a senha",
   "Send": "Enviar",
   "Reset Password?": "Redefinir Senha?",
-  "A Reset Password Link will be Sent to the Above Entered E-mail Address": "Um link para redefinir a senha será enviado para o e-mail informado acima",
+  "A Reset Password Link will be Sent to the Above Entered E-mail Address":
+      "Um link para redefinir a senha será enviado para o e-mail informado acima",
   "Change Language": "Mudar Idioma",
   "Notification": "Notificação",
   "Weekly Revenue": "Receita Semanal",
@@ -222,7 +231,8 @@ const Map<String, String> ptBR = {
   "About Screen": "Tela Sobre",
   "Add Bank": "Adicionar Banco",
   "Add Bank Account": "Adicionar Conta Bancária",
-  "Provide your bank details to enable withdrawals and payments.": "Forneça seus dados bancários para habilitar saques e pagamentos.",
+  "Provide your bank details to enable withdrawals and payments.":
+      "Forneça seus dados bancários para habilitar saques e pagamentos.",
   "Enter Bank Holder Name": "Digite o Nome do Titular do Banco",
   "Bank Holder Name": "Nome do Titular",
   "This field required": "Este campo é obrigatório",
@@ -237,12 +247,14 @@ const Map<String, String> ptBR = {
   "Continue": "Continuar",
   "Next": "Avançar",
   "Enter Basic Details": "Digite os Dados Básicos",
-  "Please enter your basic details to set up your profile.": "Por favor, insira seus dados básicos para configurar seu perfil.",
+  "Please enter your basic details to set up your profile.":
+      "Por favor, insira seus dados básicos para configurar seu perfil.",
   "Upload Bank Details": "Enviar Detalhes Bancários",
   "Please provide your bank account information to enable secure payments for your deliveries.":
       "Por favor, forneça as informações da sua conta bancária para permitir pagamentos seguros pelas suas entregas.",
   "Upload Documents": "Enviar Documentos",
-  "Please upload a clear and legible photo of your Aadhaar card.": "Por favor, carregue uma foto clara e legível do seu cartão Aadhaar.",
+  "Please upload a clear and legible photo of your Aadhaar card.":
+      "Por favor, carregue uma foto clara e legível do seu cartão Aadhaar.",
   "image must be a .jpg, .jpeg": "a imagem deve ser .jpg ou .jpeg",
   "Browse Image": "Procurar Imagem",
   "Sent to verification": "Enviado para verificação",
@@ -260,15 +272,19 @@ const Map<String, String> ptBR = {
   "Brows Image": "Procurar Imagem",
   "Monthly": "Mensal",
   "Earnings": "Ganhos",
-  "Track your daily, weekly, and monthly earnings with detailed.": "Acompanhe seus ganhos diários, semanais e mensais com detalhes.",
+  "Track your daily, weekly, and monthly earnings with detailed.":
+      "Acompanhe seus ganhos diários, semanais e mensais com detalhes.",
   "Total Earning": "Ganho Total",
   "Total Orders": "Total de Pedidos",
   "No data available": "Nenhum dado disponível",
-  "No data available for the selected timeframe.": "Nenhum dado disponível para o período selecionado.",
+  "No data available for the selected timeframe.":
+      "Nenhum dado disponível para o período selecionado.",
   "Save Successfully": "Salvo com sucesso",
-  "Update your personal details and preferences here.": "Atualize seus dados pessoais e preferências aqui.",
+  "Update your personal details and preferences here.":
+      "Atualize seus dados pessoais e preferências aqui.",
   "Reject Order": "Rejeitar Pedido",
-  "Choose a reason for Reject your order.": "Escolha um motivo para rejeitar seu pedido.",
+  "Choose a reason for Reject your order.":
+      "Escolha um motivo para rejeitar seu pedido.",
   "Other Reason": "Outro Motivo",
   "Enter other reason": "Digite outro motivo",
   "Keep order": "Manter pedido",
@@ -277,13 +293,16 @@ const Map<String, String> ptBR = {
   "Enter Reject order reason": "Digite o motivo da rejeição do pedido",
   "Your Account is not verify": "Sua conta não está verificada",
   "Go to Map": "Ir para o Mapa",
-  "Your Location To Pickup Point: ": "Sua localização até o ponto de retirada: ",
+  "Your Location To Pickup Point: ":
+      "Sua localização até o ponto de retirada: ",
   "Arrive to Pickup location": "Chegar ao local de retirada",
   "Arrive to Drop location": "Chegar ao local de entrega",
   "Searching for Orders": "Procurando Pedidos",
-  "We are finding new orders for you...": "Estamos encontrando novos pedidos para você...",
+  "We are finding new orders for you...":
+      "Estamos encontrando novos pedidos para você...",
   "You’re Offline": "Você está Offline",
-  "Go online to begin accepting new orders.": "Fique online para começar a aceitar novos pedidos.",
+  "Go online to begin accepting new orders.":
+      "Fique online para começar a aceitar novos pedidos.",
   "Food is not ready yet.": "A comida ainda não está pronta.",
   "Please wait at the restaurant or nearby. You will be notified when the order is ready for pickup.":
       "Por favor, aguarde no restaurante ou nas proximidades. Você será notificado quando o pedido estiver pronto para retirada.",
@@ -300,27 +319,35 @@ const Map<String, String> ptBR = {
   "Payment is Not completed": "Pagamento não concluído",
   "Delivery Complete": "Entrega Concluída",
   "Join Our -Delivery Heros": "Junte-se aos Nossos Heróis das Entregas",
-  "Deliver food and make customers happy while maximizing your earnings.": "Entregue comida e deixe os clientes felizes enquanto aumenta seus ganhos.",
+  "Deliver food and make customers happy while maximizing your earnings.":
+      "Entregue comida e deixe os clientes felizes enquanto aumenta seus ganhos.",
   "Easy -Navigation": "Navegação Fácil",
-  "Effortlessly find the best routes with our easy-to-use navigation system.": "Encontre as melhores rotas sem esforço com nosso sistema de navegação fácil de usar.",
+  "Effortlessly find the best routes with our easy-to-use navigation system.":
+      "Encontre as melhores rotas sem esforço com nosso sistema de navegação fácil de usar.",
   "Easy -Documents Upload": "Envio de Documentos Fácil",
-  "Submit your documents effortlessly with our easy upload feature.": "Envie seus documentos facilmente com nosso recurso de upload.",
-  "Deliver Faster, Smarter, and Easier.": "Entregue mais rápido, de forma mais inteligente e mais fácil.",
+  "Submit your documents effortlessly with our easy upload feature.":
+      "Envie seus documentos facilmente com nosso recurso de upload.",
+  "Deliver Faster, Smarter, and Easier.":
+      "Entregue mais rápido, de forma mais inteligente e mais fácil.",
   "Continue with Google": "Continuar com Google",
   "Continue with Apple": "Continuar com Apple",
   "Select Language": "Selecionar Idioma",
-  "Choose your preferred language for the app interface.": "Escolha seu idioma preferido para a interface do app.",
+  "Choose your preferred language for the app interface.":
+      "Escolha seu idioma preferido para a interface do app.",
   "Invalid Phone Number": "Número de telefone inválido",
   "Multiple Time Request": "Solicitação Múltipla",
   "something went wrong!": "algo deu errado!",
   "Something Went Wrong": "Algo deu errado",
   "Please Wait..": "Por favor, aguarde..",
-  "Unable to Log In?  Please Contact the Admin for Assistance": "Não consegue entrar? Por favor, contate o administrador para assistência",
-  "This Account doesn't match with this app": "Esta conta não corresponde a este app",
+  "Unable to Log In?  Please Contact the Admin for Assistance":
+      "Não consegue entrar? Por favor, contate o administrador para assistência",
+  "This Account doesn't match with this app":
+      "Esta conta não corresponde a este app",
   "Get OTP": "Obter OTP",
   "Please enter a valid number": "Por favor, insira um número válido",
   "Enter Your Mobile Number": "Digite seu número de celular",
-  "Provide your mobile number for order updates.": "Forneça seu número de celular para atualizações de pedidos.",
+  "Provide your mobile number for order updates.":
+      "Forneça seu número de celular para atualizações de pedidos.",
   "Resend OTP": "Reenviar OTP",
   "Didn’t received it? Retry in ": "Não recebeu? Tente novamente em ",
   "Verify OTP": "Verificar OTP",
@@ -331,32 +358,39 @@ const Map<String, String> ptBR = {
   "Change Number": "Alterar Número",
   "Bank Detail deleted...!": "Detalhe bancário excluído...!",
   "My Banks": "Meus Bancos",
-  "View and manage your linked bank accounts for withdrawals and transactions.": "Visualize e gerencie suas contas bancárias vinculadas para saques e transações.",
+  "View and manage your linked bank accounts for withdrawals and transactions.":
+      "Visualize e gerencie suas contas bancárias vinculadas para saques e transações.",
   "Add New Bank": "Adicionar Novo Banco",
   "Edit": "Editar",
   "My Documents": "Meus Documentos",
   "Documents": "Documentos",
   "Delete Document": "Excluir Documento",
-  "Are you sure you want to delete this document?": "Tem certeza de que deseja excluir este documento?",
+  "Are you sure you want to delete this document?":
+      "Tem certeza de que deseja excluir este documento?",
   "Yes": "Sim",
   "No": "Não",
   "Amount added to your wallet.": "Valor adicionado à sua carteira.",
-  "Something went wrong. Please contact support.": "Algo deu errado. Por favor, contate o suporte.",
+  "Something went wrong. Please contact support.":
+      "Algo deu errado. Por favor, contate o suporte.",
   "Payment completed successfully.": "Pagamento concluído com sucesso.",
   " Payment processed successfully.": "Pagamento processado com sucesso.",
   "Payment failed or was canceled.": "Pagamento falhou ou foi cancelado.",
-  "Transaction failed. Please try again.": "Transação falhou. Por favor, tente novamente.",
+  "Transaction failed. Please try again.":
+      "Transação falhou. Por favor, tente novamente.",
   "Payment processed successfully.": "Pagamento processado com sucesso.",
   "Payment failed!": "Pagamento falhou!",
   "Transaction error occurred.": "Ocorreu um erro na transação.",
-  " Unable to process the request. Please try again.": "Não foi possível processar a solicitação. Por favor, tente novamente.",
+  " Unable to process the request. Please try again.":
+      "Não foi possível processar a solicitação. Por favor, tente novamente.",
   "My Wallet": "Minha Carteira",
-  "Manage your earnings and transactions in one place.": "Gerencie seus ganhos e transações em um único lugar.",
+  "Manage your earnings and transactions in one place.":
+      "Gerencie seus ganhos e transações em um único lugar.",
   "Withdraw": "Sacar",
   "Add Money": "Adicionar Dinheiro",
   "No Data View": "Nenhuma Visualização de Dados",
   "No Data": "Sem Dados",
-  "View the full details of the customer’s order below.": "Veja os detalhes completos do pedido do cliente abaixo.",
+  "View the full details of the customer’s order below.":
+      "Veja os detalhes completos do pedido do cliente abaixo.",
   "Order ID": "ID do Pedido",
   "Stay updated with the latest offers, order updates, and important notifications.":
       "Mantenha-se atualizado com as últimas ofertas, atualizações de pedidos e notificações importantes.",
@@ -368,7 +402,8 @@ const Map<String, String> ptBR = {
   "Customer Not add review": "Cliente não adicionou avaliação",
   "New Order": "Novo Pedido",
   "Orders": "Pedidos",
-  "Track your order history and stay updated on your current deliveries.": "Acompanhe seu histórico de pedidos e fique atualizado sobre suas entregas atuais.",
+  "Track your order history and stay updated on your current deliveries.":
+      "Acompanhe seu histórico de pedidos e fique atualizado sobre suas entregas atuais.",
   "Koolbox": "Koolbox",
   "Quick Bites, Big Delights": "Lanches Rápidos, Grandes Delícias",
   "Notifications": "Notificações",
@@ -377,10 +412,12 @@ const Map<String, String> ptBR = {
   "App Settings": "Configurações do App",
   "Language": "Idioma",
   "Dark Mode": "Modo Escuro",
-  "Logging out will require you to sign in again to access your account.": "Ao sair, será necessário fazer login novamente para acessar sua conta.",
+  "Logging out will require you to sign in again to access your account.":
+      "Ao sair, será necessário fazer login novamente para acessar sua conta.",
   "Log out": "Sair",
   "Order Rejected": "Pedido Rejeitado",
-  "Your order has been Rejected. The request has been removed from your list.": "Seu pedido foi rejeitado. A solicitação foi removida da sua lista.",
+  "Your order has been Rejected. The request has been removed from your list.":
+      "Seu pedido foi rejeitado. A solicitação foi removida da sua lista.",
   "Back to home": "Voltar para a página inicial",
   "My Bank": "Meu Banco",
   "Order Statement": "Extrato de Pedidos",
@@ -401,25 +438,34 @@ const Map<String, String> ptBR = {
   "Continue with mobile number": "Continuar com número de celular",
   "Create account": "Criar conta",
   "Forgot Your Password?": "Esqueceu sua senha?",
-  "Enter the email to recover the password": "Digite o e-mail para recuperar a senha",
+  "Enter the email to recover the password":
+      "Digite o e-mail para recuperar a senha",
   "Back to Sign In": "Voltar para Entrar",
   "Didn’t have an account? ": "Não tinha uma conta? ",
-  "Forgot password link send successfully": "Link para redefinir senha enviado com sucesso",
+  "Forgot password link send successfully":
+      "Link para redefinir senha enviado com sucesso",
   "Please enter a valid email": "Por favor, insira um e-mail válido",
   "Please enter mobile number": "Por favor, insira o número de celular",
-  "Minimum password length should be 6": "O comprimento mínimo da senha deve ser 6",
+  "Minimum password length should be 6":
+      "O comprimento mínimo da senha deve ser 6",
   "Confirm password is required.": "A confirmação da senha é obrigatória.",
   "Login to manage your Account.": "Faça login para gerenciar sua conta.",
   "Login Successful!": "Login bem-sucedido!",
   "Email and Password is Invalid": "Email e senha são inválidos",
   "Invalid Email & Password": "Email e senha inválidos",
   "This email is already in use.": "Este e-mail já está em uso.",
-  "Please enter a valid email address.": "Por favor, insira um endereço de e-mail válido.",
-  "The password is too weak. Try using a stronger password.": "A senha é muito fraca. Tente usar uma senha mais forte.",
-  "Unexpected error during registration.": "Erro inesperado durante o registro.",
-  "Registration failed. Please try again.": "Registro falhou. Por favor, tente novamente.",
-  "Something went wrong. Please try again later.": "Algo deu errado. Por favor, tente novamente mais tarde.",
-  "Please enter the Verification code, we sent to": "Por favor, insira o código de verificação que enviamos para",
+  "Please enter a valid email address.":
+      "Por favor, insira um endereço de e-mail válido.",
+  "The password is too weak. Try using a stronger password.":
+      "A senha é muito fraca. Tente usar uma senha mais forte.",
+  "Unexpected error during registration.":
+      "Erro inesperado durante o registro.",
+  "Registration failed. Please try again.":
+      "Registro falhou. Por favor, tente novamente.",
+  "Something went wrong. Please try again later.":
+      "Algo deu errado. Por favor, tente novamente mais tarde.",
+  "Please enter the Verification code, we sent to":
+      "Por favor, insira o código de verificação que enviamos para",
   "No Reviews Found": "Nenhuma avaliação encontrada",
   "Refer & Earn": "Indique e Ganhe",
   "Create Your Referral Code": "Crie seu Código de Indicação",
@@ -433,31 +479,42 @@ const Map<String, String> ptBR = {
   "Copied": "Copiado",
   "How it Works": "Como Funciona",
   "Refer Friends": "Indicar Amigos",
-  "Invite friends and family to join the app and experience our services.": "Convide amigos e familiares para usar o app e experimentar nossos serviços.",
+  "Invite friends and family to join the app and experience our services.":
+      "Convide amigos e familiares para usar o app e experimentar nossos serviços.",
   "Earn Credits": "Ganhe Créditos",
-  "Get app credits for every friend who signs up with your code.": "Ganhe créditos no app para cada amigo que se inscrever com seu código.",
+  "Get app credits for every friend who signs up with your code.":
+      "Ganhe créditos no app para cada amigo que se inscrever com seu código.",
   "Refer Now": "Indicar Agora",
   "Pickup Point": "Ponto de Retirada",
   "Weekly": "Semanal",
   "From Last": "Desde Último",
-  "Something went wrong while picking the image.": "Algo deu errado ao escolher a imagem.",
-  "Something went wrong. Please try again.": "Algo deu errado. Por favor, tente novamente.",
-  "Failed to load restaurant or customer data.": "Falha ao carregar dados do restaurante ou cliente.",
+  "Something went wrong while picking the image.":
+      "Algo deu errado ao escolher a imagem.",
+  "Something went wrong. Please try again.":
+      "Algo deu errado. Por favor, tente novamente.",
+  "Failed to load restaurant or customer data.":
+      "Falha ao carregar dados do restaurante ou cliente.",
   "Failed to add marker:": "Falha ao adicionar marcador:",
   "Failed to load marker icons:": "Falha ao carregar ícones de marcador:",
-  "Background location permission denied.": "Permissão de localização em segundo plano negada.",
+  "Background location permission denied.":
+      "Permissão de localização em segundo plano negada.",
   "Location permission denied.": "Permissão de localização negada.",
-  "Please enable location services.": "Por favor, ative os serviços de localização.",
-  "Something went wrong while processing wallet transaction.": "Algo deu errado ao processar a transação da carteira.",
+  "Please enable location services.":
+      "Por favor, ative os serviços de localização.",
+  "Something went wrong while processing wallet transaction.":
+      "Algo deu errado ao processar a transação da carteira.",
   "Get Next Order": "Obter Próximo Pedido",
-  "Thank you! The order has been successfully delivered to the customer.": "Obrigado! O pedido foi entregue com sucesso ao cliente.",
+  "Thank you! The order has been successfully delivered to the customer.":
+      "Obrigado! O pedido foi entregue com sucesso ao cliente.",
   "Order Delivered": "Pedido Entregue",
   "Account Deleted Successfully..": "Conta excluída com sucesso..",
-  "Your account will be deleted permanently. Your Data will not be Restored Again.": "Sua conta será excluída permanentemente. Seus dados não serão restaurados.",
+  "Your account will be deleted permanently. Your Data will not be Restored Again.":
+      "Sua conta será excluída permanentemente. Seus dados não serão restaurados.",
   "Accept in": "Aceitar em",
   "Reject": "Rejeitar",
   "Payment Type": "Tipo de Pagamento",
-  "Not enough balance in your wallet. Minimum amount required is not met.": "Saldo insuficiente na sua carteira. O valor mínimo exigido não foi atendido.",
+  "Not enough balance in your wallet. Minimum amount required is not met.":
+      "Saldo insuficiente na sua carteira. O valor mínimo exigido não foi atendido.",
   "Note: ": "Observação: ",
   "Insufficient Wallet Balance": "Saldo Insuficiente na Carteira",
   "Your Location To Drop Point: ": "Sua localização até o ponto de entrega: ",
@@ -465,47 +522,63 @@ const Map<String, String> ptBR = {
       "Para pedidos Cash on Delivery (COD), o saldo da sua carteira deve ser igual ou superior ao valor total do pedido, caso contrário você não poderá aceitar o pedido.",
   "ID": "ID",
   "Apple Sign-in Failed": "Falha no login com Apple",
-  "Apple sign-in failed. Try again.": "Falha no login com Apple. Tente novamente.",
+  "Apple sign-in failed. Try again.":
+      "Falha no login com Apple. Tente novamente.",
   "Skip": "Pular",
-  "Invalid credentials. Please try again.": "Credenciais inválidas. Por favor, tente novamente.",
+  "Invalid credentials. Please try again.":
+      "Credenciais inválidas. Por favor, tente novamente.",
   "The email address is not valid.": "O endereço de e-mail não é válido.",
-  "This user account has been disabled.": "Esta conta de usuário foi desativada.",
-  "No account found for this email.": "Nenhuma conta encontrada para este e-mail.",
-  "Incorrect password. Please try again.": "Senha incorreta. Por favor, tente novamente.",
-  "Too many login attempts. Please try again later.": "Muitas tentativas de login. Por favor, tente novamente mais tarde.",
+  "This user account has been disabled.":
+      "Esta conta de usuário foi desativada.",
+  "No account found for this email.":
+      "Nenhuma conta encontrada para este e-mail.",
+  "Incorrect password. Please try again.":
+      "Senha incorreta. Por favor, tente novamente.",
+  "Too many login attempts. Please try again later.":
+      "Muitas tentativas de login. Por favor, tente novamente mais tarde.",
   "Login Failed": "Falha no Login",
   "Or": "Ou",
   "Image compression failed.": "Falha na compressão da imagem.",
   "Upload Document": "Enviar Documento",
   "Failed to upload image:": "Falha ao enviar a imagem:",
   "Something went wrong:": "Algo deu errado:",
-  "An error occurred. Please try again.": "Ocorreu um erro. Por favor, tente novamente.",
-  "Failed to initiate payment. Please try again.": "Falha ao iniciar o pagamento. Por favor, tente novamente.",
+  "An error occurred. Please try again.":
+      "Ocorreu um erro. Por favor, tente novamente.",
+  "Failed to initiate payment. Please try again.":
+      "Falha ao iniciar o pagamento. Por favor, tente novamente.",
   "Payment unsuccessful!": "Pagamento não realizado!",
   "Failed to add amount to wallet.": "Falha ao adicionar valor à carteira.",
   "Recommended": "Recomendado",
   "Min. Add money amount will be a": "Valor mínimo para adicionar será",
-  "Top up your wallet by adding funds from your bank account or card.": "Recarregue sua carteira adicionando fundos da sua conta bancária ou cartão.",
-  "Unable to process the request. Please try again.": "Não foi possível processar a solicitação. Por favor, tente novamente.",
-  "Your wallet has been successfully topped up with the added funds.": "Sua carteira foi recarregada com sucesso com os fundos adicionados.",
+  "Top up your wallet by adding funds from your bank account or card.":
+      "Recarregue sua carteira adicionando fundos da sua conta bancária ou cartão.",
+  "Unable to process the request. Please try again.":
+      "Não foi possível processar a solicitação. Por favor, tente novamente.",
+  "Your wallet has been successfully topped up with the added funds.":
+      "Sua carteira foi recarregada com sucesso com os fundos adicionados.",
   "Select a payment method.": "Selecione um método de pagamento.",
-  "Please enter at least the minimum amount.": "Por favor, insira pelo menos o valor mínimo.",
-  "Minimum amount required is not met.": "O valor mínimo exigido não foi atendido.",
+  "Please enter at least the minimum amount.":
+      "Por favor, insira pelo menos o valor mínimo.",
+  "Minimum amount required is not met.":
+      "O valor mínimo exigido não foi atendido.",
   "Payment Method": "Método de Pagamento",
   "Money Added Successfully!": "Dinheiro adicionado com sucesso!",
   "Your withdrawal request has been processed successfully. The amount will be credited to your bank account shortly.":
       "Sua solicitação de retirada foi processada com sucesso. O valor será creditado em sua conta bancária em breve.",
   "Withdrawal Successful!": "Retirada bem-sucedida!",
   "Enter Withdraw Amount": "Digite o Valor de Retirada",
-  "Enter the amount you wish to withdraw from your wallet.": "Digite o valor que deseja sacar da sua carteira.",
+  "Enter the amount you wish to withdraw from your wallet.":
+      "Digite o valor que deseja sacar da sua carteira.",
   "Withdraw Amount": "Valor a Sacar",
   "Min. Withdrawal amount will be a": "O valor mínimo de retirada será",
   "Select Bank": "Selecionar Banco",
   "Insufficient wallet balance.": "Saldo insuficiente na carteira.",
-  "Minimum withdrawal amount not met.": "Valor mínimo de retirada não atendido.",
+  "Minimum withdrawal amount not met.":
+      "Valor mínimo de retirada não atendido.",
   "Restaurant Details": "Detalhes do Restaurante",
   "Please enter a note.": "Por favor, insira uma observação.",
-  "Not enough balance in your wallet. Minimum amount is": "Saldo insuficiente na sua carteira. O valor mínimo é",
+  "Not enough balance in your wallet. Minimum amount is":
+      "Saldo insuficiente na sua carteira. O valor mínimo é",
   "No New Order Found": "Nenhum Novo Pedido Encontrado",
   "Passwords do not match": "As senhas não coincidem",
   "Please confirm your password": "Por favor, confirme sua senha",
@@ -516,13 +589,18 @@ const Map<String, String> ptBR = {
   "Please enter your first name": "Por favor, insira seu nome",
   "Enter Refer Code": "Digite o Código de Indicação",
   "Refer Code": "Código de Indicação",
-  "Upload required legal document images": "Envie as imagens dos documentos legais obrigatórios",
-  "Access to your account has been disabled. please contact to the admin.": "O acesso à sua conta foi desativado. Por favor, contate o administrador.",
+  "Upload required legal document images":
+      "Envie as imagens dos documentos legais obrigatórios",
+  "Access to your account has been disabled. please contact to the admin.":
+      "O acesso à sua conta foi desativado. Por favor, contate o administrador.",
   "Your Account Has Been Disabled": "Sua Conta Foi Desativada",
   "Select Date": "Selecionar Data",
-  "Failed to generate report. Please try again.": "Falha ao gerar o relatório. Por favor, tente novamente.",
-  "No data found for the selected date range.": "Nenhum dado encontrado para o intervalo de datas selecionado.",
-  "wallet_balance_message": "O saldo da sua carteira é atualmente @amount. Você deve ter saldo positivo para aceitar novos pedidos.",
+  "Failed to generate report. Please try again.":
+      "Falha ao gerar o relatório. Por favor, tente novamente.",
+  "No data found for the selected date range.":
+      "Nenhum dado encontrado para o intervalo de datas selecionado.",
+  "wallet_balance_message":
+      "O saldo da sua carteira é atualmente @amount. Você deve ter saldo positivo para aceitar novos pedidos.",
   "Order Amount Credited": "Valor do Pedido Creditado",
   "Admin Commission Debited": "Comissão do Admin Debitada",
   "Delivery Charge": "Taxa de Entrega",
@@ -540,7 +618,8 @@ const Map<String, String> ptBR = {
   "Product Issue": "Problema do Produto",
   "choose Image": "escolher Imagem",
   "No support tickets found": "Nenhum ticket de suporte encontrado",
-  "View and manage all your support conversations in one place.": "Visualize e gerencie todas as suas conversas de suporte em um só lugar.",
+  "View and manage all your support conversations in one place.":
+      "Visualize e gerencie todas as suas conversas de suporte em um só lugar.",
   "All Support Tickets": "Todos os Tickets de Suporte",
   "CHAT WITH US": "CONVERSE CONOSCO",
   "No conversation found": "Nenhuma conversa encontrada",
@@ -550,12 +629,15 @@ const Map<String, String> ptBR = {
   "Type here..": "Digite aqui..",
   "Help & Support": "Ajuda e Suporte",
   "RECENT ORDER": "PEDIDO RECENTE",
-  "No recent completed orders available": "Nenhum pedido recente concluído disponível",
-  "Get assistance with your orders, payments, deliveries, and account-related queries.": "Obtenha assistência com seus pedidos, pagamentos, entregas e dúvidas sobre a conta.",
+  "No recent completed orders available":
+      "Nenhum pedido recente concluído disponível",
+  "Get assistance with your orders, payments, deliveries, and account-related queries.":
+      "Obtenha assistência com seus pedidos, pagamentos, entregas e dúvidas sobre a conta.",
   "Help": "Ajuda",
   "Issues with Previous Orders": "Problemas com Pedidos Anteriores",
   "CONVERSATION ARCHIVE": "ARQUIVO DE CONVERSAS",
-  "We're here to help you with any issues or questions you may have.": "Estamos aqui para ajudar com quaisquer problemas ou dúvidas que você possa ter.",
+  "We're here to help you with any issues or questions you may have.":
+      "Estamos aqui para ajudar com quaisquer problemas ou dúvidas que você possa ter.",
   "PAST CONVERSATIONS": "CONVERSAS PASSADAS",
   "To provide food delivery services smoothly, we need access to the following on your device.":
       "Para fornecer serviços de entrega de alimentos de forma eficiente, precisamos de acesso ao seguinte no seu dispositivo.",
@@ -569,20 +651,25 @@ const Map<String, String> ptBR = {
           "• Sem isso, o sistema não pode saber quais pedidos você pode aceitar de forma eficiente.\n\n"
           "• A localização ajuda o sistema a priorizar os entregadores mais próximos do restaurante ou cliente, o que melhora a velocidade de entrega.",
   "Allow Permission": "Permitir Permissão",
-  "All permissions granted and background mode enabled.": "Todas as permissões concedidas e modo em segundo plano ativado.",
-  "Background mode is not enabled. Please enable it in settings.": "O modo em segundo plano não está ativado. Por favor, ative-o nas configurações.",
+  "All permissions granted and background mode enabled.":
+      "Todas as permissões concedidas e modo em segundo plano ativado.",
+  "Background mode is not enabled. Please enable it in settings.":
+      "O modo em segundo plano não está ativado. Por favor, ative-o nas configurações.",
   "All permissions granted.": "Todas as permissões concedidas.",
   "Background location permission is denied. Please allow 'Always' access for full functionality.":
       "Permissão de localização em segundo plano negada. Permita acesso 'Sempre' para funcionalidade completa.",
-  "Location services are disabled. Please turn on GPS to continue.": "Serviços de localização estão desativados. Por favor, ative o GPS para continuar.",
-  "Location permission denied. Please allow access to continue.": "Permissão de localização negada. Por favor, permita o acesso para continuar.",
+  "Location services are disabled. Please turn on GPS to continue.":
+      "Serviços de localização estão desativados. Por favor, ative o GPS para continuar.",
+  "Location permission denied. Please allow access to continue.":
+      "Permissão de localização negada. Por favor, permita o acesso para continuar.",
   "Close At: ": "Fecha às: ",
   "Open At: ": "Abre às: ",
   "Order ID: ": "ID do Pedido: ",
   "Opened on : ": "Aberto em : ",
   "Closed on : ": "Fechado em : ",
   "Language Changed Successfully.": "Idioma alterado com sucesso.",
-  "See what customers say about your delivery service, timing, and professionalism.": "Veja o que os clientes dizem sobre seu serviço de entrega, pontualidade e profissionalismo.",
+  "See what customers say about your delivery service, timing, and professionalism.":
+      "Veja o que os clientes dizem sobre seu serviço de entrega, pontualidade e profissionalismo.",
   "Tax & Other": "Impostos e Outros",
   "Delivery Fee": "Taxa de Entrega",
   "Item Total": "Total dos Itens",
@@ -595,10 +682,13 @@ const Map<String, String> ptBR = {
   "Tax & Other Details": "Detalhes de Impostos e Outros",
   "Platform Fee": "Taxa da Plataforma",
   "Restaurant Packaging Fee": "Taxa de Embalagem do Restaurante",
-  "(Packaging may vary depending on the restaurant.)": "(A embalagem pode variar dependendo do restaurante.)",
+  "(Packaging may vary depending on the restaurant.)":
+      "(A embalagem pode variar dependendo do restaurante.)",
   "Delivery Zones": "Zonas de Entrega",
-  "Zone removed. Please select another zone to continue receiving orders.": "Zona removida. Por favor, selecione outra zona para continuar recebendo pedidos.",
-  "Manage your wallet balance and view your transaction history easily.": "Gerencie o saldo da sua carteira e veja seu histórico de transações facilmente.",
+  "Zone removed. Please select another zone to continue receiving orders.":
+      "Zona removida. Por favor, selecione outra zona para continuar recebendo pedidos.",
+  "Manage your wallet balance and view your transaction history easily.":
+      "Gerencie o saldo da sua carteira e veja seu histórico de transações facilmente.",
   "Account Created Successfully": "Conta criada com sucesso",
   "Your account has been created successfully. You can now continue and start using all the features of the app.":
       "Sua conta foi criada com sucesso. Você agora pode continuar e começar a usar todos os recursos do aplicativo.",

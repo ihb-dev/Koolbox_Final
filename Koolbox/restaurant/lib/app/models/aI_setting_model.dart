@@ -7,7 +7,8 @@ class AISettingModel {
   String? gptModel;
   bool? active;
 
-  AISettingModel({this.id, this.apiKey, this.maxToken, this.gptModel, this.active});
+  AISettingModel(
+      {this.id, this.apiKey, this.maxToken, this.gptModel, this.active});
 
   AISettingModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];

@@ -114,7 +114,8 @@ class DashedPainter extends CustomPainter {
 /// Provides extension methods on [Size] to convert it to a path.
 extension _SizeToPathExtension on Size {
   /// Returns a rectangular path of the given size.
-  Path toRectangularPath() => Path()..addRect(Rect.fromLTWH(0, 0, width, height));
+  Path toRectangularPath() =>
+      Path()..addRect(Rect.fromLTWH(0, 0, width, height));
 
   /// Returns a rounded rectangular path of the given size and radius.
   Path toRoundedRectangularPath(Radius radius) => Path()

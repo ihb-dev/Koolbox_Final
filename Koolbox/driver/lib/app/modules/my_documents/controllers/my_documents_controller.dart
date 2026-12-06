@@ -26,7 +26,8 @@ class MyDocumentController extends GetxController {
   RxList<DocumentModel> documentsList = <DocumentModel>[].obs;
   Rx<DriverUserModel> driverModel = DriverUserModel().obs;
 
-  RxList<DriverVerifyDocumentModel> verifyDocumentList = <DriverVerifyDocumentModel>[].obs;
+  RxList<DriverVerifyDocumentModel> verifyDocumentList =
+      <DriverVerifyDocumentModel>[].obs;
   RxMap<String, DocumentModel> documentMap = <String, DocumentModel>{}.obs;
   final ImagePicker documentImagePicker = ImagePicker();
 
@@ -39,7 +40,9 @@ class MyDocumentController extends GetxController {
   }
 
   Future<void> getDriverProfile() async {
-    driverModel.value = await FireStoreUtils.getDriverUserProfile(FireStoreUtils.getCurrentUid()) ?? DriverUserModel();
+    driverModel.value = await FireStoreUtils.getDriverUserProfile(
+            FireStoreUtils.getCurrentUid()) ??
+        DriverUserModel();
   }
 
   Future<void> loadDocuments() async {
@@ -51,18 +54,19 @@ class MyDocumentController extends GetxController {
     }
   }
 
-
   Future<void> getData() async {
     isLoading.value = true;
     try {
       final masterDocs = await FireStoreUtils.getDocumentsList();
-      DriverUserModel? driver = await FireStoreUtils.getDriverUserProfile(FireStoreUtils.getCurrentUid());
+      DriverUserModel? driver = await FireStoreUtils.getDriverUserProfile(
+          FireStoreUtils.getCurrentUid());
 
       if (masterDocs != null) {
         List<DriverVerifyDocumentModel> tempPathList = [];
 
         for (var masterDoc in masterDocs) {
-          var existingDoc = driver?.verifyDocument?.firstWhereOrNull((element) => element.documentId == masterDoc.id);
+          var existingDoc = driver?.verifyDocument?.firstWhereOrNull(
+              (element) => element.documentId == masterDoc.id);
 
           tempPathList.add(DriverVerifyDocumentModel(
             documentId: masterDoc.id,
@@ -87,7 +91,8 @@ class MyDocumentController extends GetxController {
     required int imageIndex,
   }) async {
     try {
-      XFile? image = await documentImagePicker.pickImage(source: source, imageQuality: 60);
+      XFile? image =
+          await documentImagePicker.pickImage(source: source, imageQuality: 60);
       if (image == null) return;
 
       Uint8List? compressedBytes = await FlutterImageCompress.compressWithFile(
@@ -103,7 +108,8 @@ class MyDocumentController extends GetxController {
       File compressedFile = File(image.path);
       await compressedFile.writeAsBytes(compressedBytes);
 
-      if (verifyDocumentModel.documentImage != null && verifyDocumentModel.documentImage!.length > imageIndex) {
+      if (verifyDocumentModel.documentImage != null &&
+          verifyDocumentModel.documentImage!.length > imageIndex) {
         verifyDocumentModel.documentImage![imageIndex] = compressedFile.path;
       } else {
         verifyDocumentModel.documentImage ??= [];
@@ -144,13 +150,15 @@ class MyDocumentController extends GetxController {
         verifyDocumentList.refresh();
       }
       driverModel.value.verifyDocument = verifyDocumentList;
-      final saved = await FireStoreUtils.submitDriverVerification(driverModel.value);
+      final saved =
+          await FireStoreUtils.submitDriverVerification(driverModel.value);
       ShowToastDialog.closeLoader();
       if (saved) {
         await getDriverProfile();
         ShowToastDialog.showToast("Documents submitted successfully.".tr);
       } else {
-        ShowToastDialog.showToast("Could not save documents. Finish active orders and try again.".tr);
+        ShowToastDialog.showToast(
+            "Could not save documents. Finish active orders and try again.".tr);
       }
     } catch (e, stack) {
       developer.log("Error in saveDocuments", error: e, stackTrace: stack);

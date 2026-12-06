@@ -37,7 +37,8 @@ class NewOrderWidget extends StatelessWidget {
                 ? Constant.loader()
                 : controller.newOrderList.isEmpty
                     ? Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 12),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.center,
@@ -50,7 +51,8 @@ class NewOrderWidget extends StatelessWidget {
                             ),
                             spaceH(height: 12),
                             Padding(
-                                padding: paddingEdgeInsets(horizontal: 48, vertical: 0),
+                                padding: paddingEdgeInsets(
+                                    horizontal: 48, vertical: 0),
                                 child: TextCustom(
                                   title: "No New Orders".tr,
                                   fontSize: 20,
@@ -58,9 +60,12 @@ class NewOrderWidget extends StatelessWidget {
                                 )),
                             spaceH(height: 4),
                             Padding(
-                              padding: paddingEdgeInsets(horizontal: 48, vertical: 0),
+                              padding: paddingEdgeInsets(
+                                  horizontal: 48, vertical: 0),
                               child: TextCustom(
-                                title: "There are currently no new orders to display.".tr,
+                                title:
+                                    "There are currently no new orders to display."
+                                        .tr,
                                 fontSize: 14,
                                 maxLine: 2,
                               ),
@@ -73,24 +78,33 @@ class NewOrderWidget extends StatelessWidget {
                         itemCount: controller.newOrderList.length,
                         physics: AlwaysScrollableScrollPhysics(),
                         itemBuilder: (context, index) {
-                          OrderModel pendingOrder = controller.newOrderList[index];
+                          OrderModel pendingOrder =
+                              controller.newOrderList[index];
                           return GestureDetector(
                             onTap: () {
-                              Get.to(() => OrderDetailScreenView(), arguments: {'BookingModel': pendingOrder});
+                              Get.to(() => OrderDetailScreenView(),
+                                  arguments: {'BookingModel': pendingOrder});
                             },
                             child: ContainerCustom(
                               child: Column(
                                 children: [
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       TextCustom(
-                                        title: Constant.timestampToDateWithTime(pendingOrder.createdAt!),
-                                        color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                        title: Constant.timestampToDateWithTime(
+                                            pendingOrder.createdAt!),
+                                        color: themeChange.isDarkTheme()
+                                            ? AppThemeData.grey400
+                                            : AppThemeData.grey600,
                                       ),
                                       TextCustom(
-                                        title: Constant.showId(pendingOrder.id.toString()),
-                                        color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                        title: Constant.showId(
+                                            pendingOrder.id.toString()),
+                                        color: themeChange.isDarkTheme()
+                                            ? AppThemeData.grey400
+                                            : AppThemeData.grey600,
                                         isUnderLine: true,
                                       ),
                                     ],
@@ -98,12 +112,15 @@ class NewOrderWidget extends StatelessWidget {
                                   spaceH(height: 12),
                                   ListView.builder(
                                     shrinkWrap: true,
-                                    physics: const NeverScrollableScrollPhysics(),
+                                    physics:
+                                        const NeverScrollableScrollPhysics(),
                                     itemCount: pendingOrder.items!.length,
                                     itemBuilder: (context, index) {
-                                      CartModel cartModel = pendingOrder.items![index];
+                                      CartModel cartModel =
+                                          pendingOrder.items![index];
                                       return Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Row(
@@ -114,8 +131,11 @@ class NewOrderWidget extends StatelessWidget {
                                               ),
                                               spaceW(width: 5),
                                               TextCustom(
-                                                title: '${cartModel.quantity}x ',
-                                                color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                title:
+                                                    '${cartModel.quantity}x ',
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey50
+                                                    : AppThemeData.grey1000,
                                                 fontFamily: FontFamily.bold,
                                                 fontSize: 16,
                                               ),
@@ -126,39 +146,74 @@ class NewOrderWidget extends StatelessWidget {
                                                   fontSize: 16,
                                                   fontFamily: FontFamily.bold,
                                                   textAlign: TextAlign.start,
-                                                  color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                  color: themeChange
+                                                          .isDarkTheme()
+                                                      ? AppThemeData.grey50
+                                                      : AppThemeData.grey1000,
                                                 ),
                                               ),
                                               spaceW(width: 12),
                                               // Total amount
                                               TextCustom(
-                                                title: Constant.amountShow(amount: cartModel.totalAmount.toString()),
+                                                title: Constant.amountShow(
+                                                    amount: cartModel
+                                                        .totalAmount
+                                                        .toString()),
                                                 fontSize: 16,
                                                 fontFamily: FontFamily.medium,
-                                                color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey50
+                                                    : AppThemeData.grey1000,
                                               ),
                                             ],
                                           ),
 
                                           // Variation
-                                          if (cartModel.variation != null && cartModel.variation!.name?.trim().isNotEmpty == true && (cartModel.variation!.optionList?.isNotEmpty ?? false))
+                                          if (cartModel.variation != null &&
+                                              cartModel.variation!.name
+                                                      ?.trim()
+                                                      .isNotEmpty ==
+                                                  true &&
+                                              (cartModel.variation!.optionList
+                                                      ?.isNotEmpty ??
+                                                  false))
                                             Padding(
-                                              padding: const EdgeInsets.only(top: 6),
+                                              padding:
+                                                  const EdgeInsets.only(top: 6),
                                               child: RichText(
                                                 text: TextSpan(
                                                   children: [
                                                     TextSpan(
-                                                        text: "${cartModel.variation?.name ?? ''}: ",
+                                                        text:
+                                                            "${cartModel.variation?.name ?? ''}: ",
                                                         style: TextStyle(
                                                             fontSize: 14,
-                                                            fontFamily: FontFamily.light,
-                                                            color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600)),
+                                                            fontFamily:
+                                                                FontFamily
+                                                                    .light,
+                                                            color: themeChange
+                                                                    .isDarkTheme()
+                                                                ? AppThemeData
+                                                                    .grey400
+                                                                : AppThemeData
+                                                                    .grey600)),
                                                     TextSpan(
-                                                      text: cartModel.variation?.optionList?.map((e) => e.name ?? '').join(", ") ?? '',
+                                                      text: cartModel.variation
+                                                              ?.optionList
+                                                              ?.map((e) =>
+                                                                  e.name ?? '')
+                                                              .join(", ") ??
+                                                          '',
                                                       style: TextStyle(
                                                         fontSize: 14,
-                                                        fontFamily: FontFamily.regular,
-                                                        color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                        fontFamily:
+                                                            FontFamily.regular,
+                                                        color: themeChange
+                                                                .isDarkTheme()
+                                                            ? AppThemeData
+                                                                .grey50
+                                                            : AppThemeData
+                                                                .grey1000,
                                                       ),
                                                     ),
                                                   ],
@@ -169,44 +224,70 @@ class NewOrderWidget extends StatelessWidget {
                                             ),
 
                                           // Addons
-                                          if (cartModel.addOns != null && cartModel.addOns!.isNotEmpty)
+                                          if (cartModel.addOns != null &&
+                                              cartModel.addOns!.isNotEmpty)
                                             Row(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
                                               children: [
                                                 TextCustom(
                                                     title: "Addons : ",
                                                     fontSize: 14,
-                                                    fontFamily: FontFamily.light,
+                                                    fontFamily:
+                                                        FontFamily.light,
                                                     textAlign: TextAlign.start,
                                                     maxLine: 1,
-                                                    color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600),
+                                                    color: themeChange
+                                                            .isDarkTheme()
+                                                        ? AppThemeData.grey400
+                                                        : AppThemeData.grey600),
                                                 Expanded(
                                                   child: TextCustom(
-                                                    title: cartModel.addOns!.map((addon) => addon['name']).join(", "),
+                                                    title: cartModel.addOns!
+                                                        .map((addon) =>
+                                                            addon['name'])
+                                                        .join(", "),
                                                     fontSize: 14,
                                                     maxLine: 4,
-                                                    fontFamily: FontFamily.regular,
+                                                    fontFamily:
+                                                        FontFamily.regular,
                                                     textAlign: TextAlign.start,
-                                                    color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                    color: themeChange
+                                                            .isDarkTheme()
+                                                        ? AppThemeData.grey50
+                                                        : AppThemeData.grey1000,
                                                   ),
                                                 ),
                                               ],
                                             ),
-                                          if (index != pendingOrder.items!.length - 1)
+                                          if (index !=
+                                              pendingOrder.items!.length - 1)
                                             Padding(
-                                              padding: paddingEdgeInsets(vertical: 12, horizontal: 12),
+                                              padding: paddingEdgeInsets(
+                                                  vertical: 12, horizontal: 12),
                                               child: LayoutBuilder(
-                                                builder: (context, constraints) {
+                                                builder:
+                                                    (context, constraints) {
                                                   return Row(
-                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .spaceBetween,
                                                     children: List.generate(
-                                                      (constraints.constrainWidth() / 6).floor(),
+                                                      (constraints.constrainWidth() /
+                                                              6)
+                                                          .floor(),
                                                       (index) => SizedBox(
                                                         width: 3,
                                                         height: 1,
                                                         child: DecoratedBox(
-                                                          decoration: BoxDecoration(
-                                                            color: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey300,
+                                                          decoration:
+                                                              BoxDecoration(
+                                                            color: themeChange
+                                                                    .isDarkTheme()
+                                                                ? AppThemeData
+                                                                    .grey700
+                                                                : AppThemeData
+                                                                    .grey300,
                                                           ),
                                                         ),
                                                       ),
@@ -221,25 +302,35 @@ class NewOrderWidget extends StatelessWidget {
                                   ),
                                   spaceH(height: 12),
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       Expanded(
                                         child: TextCustom(
-                                          title: "Estimated food preparation time".tr,
+                                          title:
+                                              "Estimated food preparation time"
+                                                  .tr,
                                           color: AppThemeData.secondary300,
                                           textAlign: TextAlign.start,
                                         ),
                                       ),
                                       Container(
-                                        padding: paddingEdgeInsets(horizontal: 6, vertical: 6),
+                                        padding: paddingEdgeInsets(
+                                            horizontal: 6, vertical: 6),
                                         decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(6),
+                                            borderRadius:
+                                                BorderRadius.circular(6),
                                             border: Border.all(
-                                              color: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey300,
+                                              color: themeChange.isDarkTheme()
+                                                  ? AppThemeData.grey700
+                                                  : AppThemeData.grey300,
                                             )),
                                         child: TextCustom(
-                                          title: "${controller.getOrderPrepMinutes(pendingOrder)} ${"mins".tr}",
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey900,
+                                          title:
+                                              "${controller.getOrderPrepMinutes(pendingOrder)} ${"mins".tr}",
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey200
+                                              : AppThemeData.grey900,
                                         ),
                                       ),
                                     ],
@@ -250,7 +341,11 @@ class NewOrderWidget extends StatelessWidget {
                                     children: [
                                       GestureDetector(
                                         onTap: () {
-                                          Get.to(const HelpSupportView(), arguments: {"orderId": controller.orderModel.value.id});
+                                          Get.to(const HelpSupportView(),
+                                              arguments: {
+                                                "orderId": controller
+                                                    .orderModel.value.id
+                                              });
                                         },
                                         child: TextCustom(
                                           title: "Help".tr,
@@ -264,25 +359,35 @@ class NewOrderWidget extends StatelessWidget {
                                     ],
                                   ),
                                   Padding(
-                                      padding: paddingEdgeInsets(vertical: 12, horizontal: 12),
-                                      child: Divider(color: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey300)),
+                                      padding: paddingEdgeInsets(
+                                          vertical: 12, horizontal: 12),
+                                      child: Divider(
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey700
+                                              : AppThemeData.grey300)),
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       Expanded(
                                         child: RoundShapeButton(
                                           title: "Reject".tr,
                                           buttonColor: AppThemeData.danger300,
-                                          buttonTextColor: AppThemeData.primaryWhite,
+                                          buttonTextColor:
+                                              AppThemeData.primaryWhite,
                                           onTap: () async {
-                                            pendingOrder.orderStatus = OrderStatus.orderRejected;
+                                            pendingOrder.orderStatus =
+                                                OrderStatus.orderRejected;
                                             if (!await controller.updateOrder(
                                               pendingOrder,
-                                              reason: "Restaurant could not fulfil this order",
+                                              reason:
+                                                  "Restaurant could not fulfil this order",
                                             )) return;
-                                            controller.newOrderList.remove(pendingOrder);
+                                            controller.newOrderList
+                                                .remove(pendingOrder);
                                           },
-                                          size: Size(157, ScreenSize.height(6, context)),
+                                          size: Size(157,
+                                              ScreenSize.height(6, context)),
                                         ),
                                       ),
                                       spaceW(width: 12),
@@ -290,27 +395,55 @@ class NewOrderWidget extends StatelessWidget {
                                         child: RoundShapeButton(
                                           title: "Accept".tr,
                                           buttonColor: AppThemeData.success300,
-                                          buttonTextColor: AppThemeData.grey1000,
+                                          buttonTextColor:
+                                              AppThemeData.grey1000,
                                           onTap: () async {
-                                            if (pendingOrder.deliveryType == "take_away") {
-                                              pendingOrder.orderStatus = OrderStatus.orderAccepted;
-                                              pendingOrder.foodIsReadyToPickup = false;
-                                              controller.computeAndSaveEtaLocalFallback(pendingOrder);
-                                              if (!await controller.updateOrder(pendingOrder)) return;
-                                              controller.newOrderList.remove(pendingOrder);
+                                            if (pendingOrder.deliveryType ==
+                                                "take_away") {
+                                              pendingOrder.orderStatus =
+                                                  OrderStatus.orderAccepted;
+                                              pendingOrder.foodIsReadyToPickup =
+                                                  false;
+                                              controller
+                                                  .computeAndSaveEtaLocalFallback(
+                                                      pendingOrder);
+                                              if (!await controller.updateOrder(
+                                                  pendingOrder)) return;
+                                              controller.newOrderList
+                                                  .remove(pendingOrder);
                                               return;
                                             }
 
-                                            if (Constant.isSelfDelivery == true && Constant.vendorModel!.isSelfDelivery == true) {
-                                              pendingOrder.orderStatus = OrderStatus.orderAccepted;
-                                              pendingOrder.foodIsReadyToPickup = false;
-                                              controller.computeAndSaveEtaLocalFallback(pendingOrder);
-                                              if (!await controller.updateOrder(pendingOrder)) return;
-                                              Get.to(DriverOrderAssignView(), arguments: {'OrderModel': pendingOrder, 'preparationTime': controller.minutes.value});
+                                            if (Constant.isSelfDelivery ==
+                                                    true &&
+                                                Constant.vendorModel!
+                                                        .isSelfDelivery ==
+                                                    true) {
+                                              pendingOrder.orderStatus =
+                                                  OrderStatus.orderAccepted;
+                                              pendingOrder.foodIsReadyToPickup =
+                                                  false;
+                                              controller
+                                                  .computeAndSaveEtaLocalFallback(
+                                                      pendingOrder);
+                                              if (!await controller.updateOrder(
+                                                  pendingOrder)) return;
+                                              Get.to(DriverOrderAssignView(),
+                                                  arguments: {
+                                                    'OrderModel': pendingOrder,
+                                                    'preparationTime':
+                                                        controller.minutes.value
+                                                  });
                                             } else {
-                                              bool isDriverAvailable = await controller.checkNearestDriverAvailable(
-                                                Constant.vendorModel!.address!.location?.latitude ?? 0.0,
-                                                Constant.vendorModel!.address!.location?.longitude ?? 0.0,
+                                              bool isDriverAvailable =
+                                                  await controller
+                                                      .checkNearestDriverAvailable(
+                                                Constant.vendorModel!.address!
+                                                        .location?.latitude ??
+                                                    0.0,
+                                                Constant.vendorModel!.address!
+                                                        .location?.longitude ??
+                                                    0.0,
                                                 order: pendingOrder,
                                               );
 
@@ -319,42 +452,79 @@ class NewOrderWidget extends StatelessWidget {
                                                   context: context,
                                                   builder: (context) {
                                                     return Dialog(
-                                                      shape: RoundedRectangleBorder(
-                                                        borderRadius: BorderRadius.circular(16),
+                                                      shape:
+                                                          RoundedRectangleBorder(
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(16),
                                                       ),
                                                       elevation: 0,
-                                                      backgroundColor: Colors.transparent,
+                                                      backgroundColor:
+                                                          Colors.transparent,
                                                       child: Container(
-                                                        padding: const EdgeInsets.only(left: 20, top: 20, right: 20, bottom: 20),
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .only(
+                                                                left: 20,
+                                                                top: 20,
+                                                                right: 20,
+                                                                bottom: 20),
                                                         decoration: BoxDecoration(
-                                                            shape: BoxShape.rectangle,
-                                                            color: themeChange.isDarkTheme() ? Colors.black : Colors.white,
-                                                            borderRadius: BorderRadius.circular(20)),
+                                                            shape: BoxShape
+                                                                .rectangle,
+                                                            color: themeChange
+                                                                    .isDarkTheme()
+                                                                ? Colors.black
+                                                                : Colors.white,
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .circular(
+                                                                        20)),
                                                         child: Column(
-                                                          mainAxisSize: MainAxisSize.min,
+                                                          mainAxisSize:
+                                                              MainAxisSize.min,
                                                           children: <Widget>[
                                                             Icon(
-                                                              Icons.delivery_dining,
+                                                              Icons
+                                                                  .delivery_dining,
                                                               size: 50,
-                                                              color: AppThemeData.primary300,
+                                                              color: AppThemeData
+                                                                  .primary300,
                                                             ),
                                                             SizedBox(height: 6),
                                                             TextCustom(
-                                                              title: "No Nearest Driver Available".tr,
+                                                              title:
+                                                                  "No Nearest Driver Available"
+                                                                      .tr,
                                                               fontSize: 20,
-                                                              fontFamily: FontFamily.bold,
+                                                              fontFamily:
+                                                                  FontFamily
+                                                                      .bold,
                                                               maxLine: 2,
-                                                              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                              color: themeChange
+                                                                      .isDarkTheme()
+                                                                  ? AppThemeData
+                                                                      .grey50
+                                                                  : AppThemeData
+                                                                      .grey1000,
                                                             ),
                                                             const SizedBox(
                                                               height: 5,
                                                             ),
                                                             TextCustom(
                                                               title:
-                                                                  "Currently, no delivery drivers are available within your delivery radius. Please try again in a few minutes.".tr,
+                                                                  "Currently, no delivery drivers are available within your delivery radius. Please try again in a few minutes."
+                                                                      .tr,
                                                               fontSize: 14,
-                                                              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
-                                                              textAlign: TextAlign.center,
+                                                              color: themeChange
+                                                                      .isDarkTheme()
+                                                                  ? AppThemeData
+                                                                      .grey50
+                                                                  : AppThemeData
+                                                                      .grey1000,
+                                                              textAlign:
+                                                                  TextAlign
+                                                                      .center,
                                                               maxLine: 5,
                                                             ),
                                                           ],
@@ -366,14 +536,21 @@ class NewOrderWidget extends StatelessWidget {
                                                 return;
                                               }
 
-                                              pendingOrder.orderStatus = OrderStatus.orderAccepted;
-                                              pendingOrder.foodIsReadyToPickup = false;
-                                              controller.computeAndSaveEtaLocalFallback(pendingOrder);
-                                              if (!await controller.updateOrder(pendingOrder)) return;
-                                              controller.newOrderList.remove(pendingOrder);
+                                              pendingOrder.orderStatus =
+                                                  OrderStatus.orderAccepted;
+                                              pendingOrder.foodIsReadyToPickup =
+                                                  false;
+                                              controller
+                                                  .computeAndSaveEtaLocalFallback(
+                                                      pendingOrder);
+                                              if (!await controller.updateOrder(
+                                                  pendingOrder)) return;
+                                              controller.newOrderList
+                                                  .remove(pendingOrder);
                                             }
                                           },
-                                          size: Size(157, ScreenSize.height(6, context)),
+                                          size: Size(157,
+                                              ScreenSize.height(6, context)),
                                         ),
                                       ),
                                     ],

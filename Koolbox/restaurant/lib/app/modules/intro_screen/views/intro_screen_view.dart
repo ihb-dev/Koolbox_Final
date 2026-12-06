@@ -38,7 +38,8 @@ class IntroScreenView extends StatelessWidget {
                       controller.currentPage.value = index;
                     },
                     itemBuilder: (context, index) {
-                      OnboardingScreenModel item = controller.onboardingList[index];
+                      OnboardingScreenModel item =
+                          controller.onboardingList[index];
                       return IntroScreenPage(
                         title: item.title!,
                         body: item.description!,

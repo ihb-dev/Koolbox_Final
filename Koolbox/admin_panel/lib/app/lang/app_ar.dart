@@ -484,7 +484,7 @@ const Map<String, String> lnAr = {
   "Cuisine Saved...!": "تم حفظ المطبخ...!",
   "Item Saved...!": "تم حفظ المنتج...!",
   "Documents": "المستندات",
-  "Go 4 Food": "Go 4 Food",
+  "Koolbox": "Koolbox",
   "Finance Settings": "إعدادات التمويل",
   "Policy Settings": "إعدادات السياسة",
   "Phone Number": "رقم الهاتف",

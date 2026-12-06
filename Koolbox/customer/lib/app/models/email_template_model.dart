@@ -5,7 +5,8 @@ class EmailTemplateModel {
   String? type;
   bool? status;
 
-  EmailTemplateModel({this.id, this.subject, this.body, this.type, this.status});
+  EmailTemplateModel(
+      {this.id, this.subject, this.body, this.type, this.status});
 
   EmailTemplateModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];

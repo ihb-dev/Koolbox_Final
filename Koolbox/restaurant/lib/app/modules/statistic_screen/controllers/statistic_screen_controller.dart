@@ -75,7 +75,15 @@ class StatisticScreenController extends GetxController {
       Map<String, double> monthlyReve = monthlyRevenue;
 
       if (selectedTimeRevenue.value == 'Weekly') {
-        List<String> daysOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        List<String> daysOfWeek = [
+          'Mon',
+          'Tue',
+          'Wed',
+          'Thu',
+          'Fri',
+          'Sat',
+          'Sun'
+        ];
 
         return daysOfWeek.asMap().entries.map((entry) {
           String day = entry.value;
@@ -86,7 +94,20 @@ class StatisticScreenController extends GetxController {
           );
         }).toList();
       } else if (selectedTimeRevenue.value == 'Monthly') {
-        List<String> months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        List<String> months = [
+          'Jan',
+          'Feb',
+          'Mar',
+          'Apr',
+          'May',
+          'Jun',
+          'Jul',
+          'Aug',
+          'Sep',
+          'Oct',
+          'Nov',
+          'Dec'
+        ];
 
         return months.asMap().entries.map((entry) {
           String month = entry.value;
@@ -162,18 +183,22 @@ class StatisticScreenController extends GetxController {
         try {
           if (order.createdAt != null) {
             DateTime orderDate = order.createdAt!.toDate();
-            double orderSubtotal = double.tryParse(order.subTotal ?? '0') ?? 0.0;
+            double orderSubtotal =
+                double.tryParse(order.subTotal ?? '0') ?? 0.0;
 
             if (orderDate.year == currentYear) {
-              if (orderDate.isAfter(weekStartDate) && orderDate.isBefore(todayDate.add(Duration(days: 1)))) {
+              if (orderDate.isAfter(weekStartDate) &&
+                  orderDate.isBefore(todayDate.add(Duration(days: 1)))) {
                 String dayOfWeek = getDayOfWeek(orderDate);
                 weeklyRevenue.value += orderSubtotal;
-                tempDailyRevenue[dayOfWeek] = tempDailyRevenue[dayOfWeek]! + orderSubtotal;
+                tempDailyRevenue[dayOfWeek] =
+                    tempDailyRevenue[dayOfWeek]! + orderSubtotal;
               }
 
               String month = getMonthName(orderDate);
               totalRevenue.value += orderSubtotal;
-              tempMonthlyRevenue[month] = tempMonthlyRevenue[month]! + orderSubtotal;
+              tempMonthlyRevenue[month] =
+                  tempMonthlyRevenue[month]! + orderSubtotal;
             }
           }
         } catch (e, stack) {
@@ -193,17 +218,24 @@ class StatisticScreenController extends GetxController {
       pieData.clear();
 
       if (rejectedOrderListCount.value > 0) {
-        pieData.add(PieData('Rejected', rejectedOrderListCount.value, '${rejectedOrderListCount.value}', AppThemeData.danger300));
+        pieData.add(PieData('Rejected', rejectedOrderListCount.value,
+            '${rejectedOrderListCount.value}', AppThemeData.danger300));
       }
       if (completedOrderListCount.value > 0) {
-        pieData.add(PieData('Completed', completedOrderListCount.value, '${completedOrderListCount.value}', AppThemeData.secondary300));
+        pieData.add(PieData('Completed', completedOrderListCount.value,
+            '${completedOrderListCount.value}', AppThemeData.secondary300));
       }
       if (cancelledOrderListCount.value > 0) {
-        pieData.add(PieData('Cancelled', cancelledOrderListCount.value, '${cancelledOrderListCount.value}', AppThemeData.info300));
+        pieData.add(PieData('Cancelled', cancelledOrderListCount.value,
+            '${cancelledOrderListCount.value}', AppThemeData.info300));
       }
 
       if (pieData.isEmpty) {
-        pieData.add(PieData('No Data ${selectedTimeTotalOrders.value}', 1, 'No Data ${selectedTimeTotalOrders.value}', AppThemeData.primary200));
+        pieData.add(PieData(
+            'No Data ${selectedTimeTotalOrders.value}',
+            1,
+            'No Data ${selectedTimeTotalOrders.value}',
+            AppThemeData.primary200));
       }
     } catch (e, stack) {
       developer.log('Error updating chart data: $e\n$stack');
@@ -222,7 +254,8 @@ class StatisticScreenController extends GetxController {
 
       if (selectedTimeTotalOrders.value == 'Monthly') {
         DateTime startOfMonth = DateTime(today.year, today.month, 1);
-        DateTime endOfMonth = DateTime(today.year, today.month + 1, 0, 23, 59, 59);
+        DateTime endOfMonth =
+            DateTime(today.year, today.month + 1, 0, 23, 59, 59);
 
         rejectedOrdersCount = allOrders
             .where((order) =>
@@ -242,7 +275,10 @@ class StatisticScreenController extends GetxController {
 
         cancelledOrdersCount = allOrders
             .where((order) =>
-                order.orderStatus == 'order_cancel' && order.createdAt != null && order.createdAt!.toDate().isAfter(startOfMonth) && order.createdAt!.toDate().isBefore(endOfMonth))
+                order.orderStatus == 'order_cancel' &&
+                order.createdAt != null &&
+                order.createdAt!.toDate().isAfter(startOfMonth) &&
+                order.createdAt!.toDate().isBefore(endOfMonth))
             .length;
       } else {
         DateTime weekStartDate = today.subtract(Duration(days: 7));
@@ -287,7 +323,20 @@ class StatisticScreenController extends GetxController {
 }
 
 String getMonthName(DateTime date) {
-  List<String> months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  List<String> months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec'
+  ];
   return months[date.month - 1];
 }
 

@@ -26,7 +26,9 @@ class LocationSuggestion {
     displayName = parts.join(', ');
 
     return LocationSuggestion(
-      displayName: displayName.isNotEmpty ? displayName : json['display_name'] ?? 'Unknown Location',
+      displayName: displayName.isNotEmpty
+          ? displayName
+          : json['display_name'] ?? 'Unknown Location',
       lat: double.tryParse(json['lat'] ?? '0') ?? 0.0,
       lon: double.tryParse(json['lon'] ?? '0') ?? 0.0,
     );

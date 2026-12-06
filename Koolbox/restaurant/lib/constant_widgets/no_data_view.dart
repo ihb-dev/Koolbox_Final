@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:restaurant/app/widget/global_widgets.dart';
 import 'package:restaurant/utils/dark_theme_provider.dart';
@@ -38,7 +37,9 @@ class NoDataView extends StatelessWidget {
             title: title ?? "No Data Found",
             fontSize: 18,
             fontFamily: FontFamily.bold,
-            color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+            color: themeChange.isDarkTheme()
+                ? AppThemeData.grey200
+                : AppThemeData.grey800,
           ),
         ],
       ),

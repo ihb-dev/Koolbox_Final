@@ -53,17 +53,23 @@ class NoMenuItemsView extends StatelessWidget {
               title: "No Menu Items Yet".tr,
               fontSize: 18,
               fontFamily: FontFamily.bold,
-              color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.grey200
+                  : AppThemeData.grey800,
             ),
             spaceH(height: 4),
             Padding(
               padding: paddingEdgeInsets(horizontal: 53, vertical: 0),
               child: TextCustom(
-                title: "You haven’t added any menu items. Start by adding your first item now.".tr,
+                title:
+                    "You haven’t added any menu items. Start by adding your first item now."
+                        .tr,
                 maxLine: 3,
                 fontSize: 14,
                 fontFamily: FontFamily.regular,
-                color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                color: themeChange.isDarkTheme()
+                    ? AppThemeData.grey400
+                    : AppThemeData.grey600,
               ),
             ),
             spaceH(height: 24),
@@ -79,10 +85,12 @@ class NoMenuItemsView extends StatelessWidget {
                       onAddPressed!();
                       return;
                     }
-                    if (Constant.ownerModel!.vendorId != null && Constant.ownerModel!.vendorId!.isNotEmpty) {
+                    if (Constant.ownerModel!.vendorId != null &&
+                        Constant.ownerModel!.vendorId!.isNotEmpty) {
                       Get.to(() => AddMenuItemsScreenView());
                     } else {
-                      ShowToastDialog.toast('First Add your restaurant to change Option.'.tr);
+                      ShowToastDialog.toast(
+                          'First Add your restaurant to change Option.'.tr);
                     }
                   }),
             ),

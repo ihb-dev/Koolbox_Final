@@ -13,10 +13,10 @@
 // import 'package:customer/utils/dark_theme_provider.dart';
 // import 'package:flutter/gestures.dart';
 // import 'package:flutter/material.dart';
-// 
+//
 // import 'package:flutter_svg/flutter_svg.dart';
 // import 'package:get/get.dart';
-// 
+//
 // import 'package:provider/provider.dart';
 //
 // class EnterPasswordScreenView extends GetView<SignupScreenController> {

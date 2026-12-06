@@ -34,12 +34,19 @@ class HelpSupportView extends GetView<HelpSupportController> {
             decoration: BoxDecoration(
                 gradient: LinearGradient(
                     stops: const [0.1, 0.3],
-                    colors: themeChange.isDarkTheme() ? [Color(0xff180202), Color(0xff1C1C22)] : [Color(0xffFDE7E7), Color(0xffFAFAFA)],
+                    colors: themeChange.isDarkTheme()
+                        ? [Color(0xff180202), Color(0xff1C1C22)]
+                        : [Color(0xffFDE7E7), Color(0xffFAFAFA)],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter)),
             child: Scaffold(
               backgroundColor: Colors.transparent,
-              appBar: UiInterface.customAppBar(backgroundColor: Colors.transparent, context, themeChange, "".tr, actions: []),
+              appBar: UiInterface.customAppBar(
+                  backgroundColor: Colors.transparent,
+                  context,
+                  themeChange,
+                  "".tr,
+                  actions: []),
               body: Padding(
                 padding: const EdgeInsets.all(16),
                 child: SingleChildScrollView(
@@ -50,16 +57,22 @@ class HelpSupportView extends GetView<HelpSupportController> {
                         title: "Help & Support".tr,
                         fontSize: 28,
                         maxLine: 2,
-                        color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey100
+                            : AppThemeData.grey1000,
                         fontFamily: FontFamily.bold,
                         textAlign: TextAlign.start,
                       ),
                       spaceH(height: 2),
                       TextCustom(
-                        title: "We're here to help you with any issues or questions you may have.".tr,
+                        title:
+                            "We're here to help you with any issues or questions you may have."
+                                .tr,
                         fontSize: 16,
                         maxLine: 2,
-                        color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey400
+                            : AppThemeData.grey600,
                         fontFamily: FontFamily.regular,
                         textAlign: TextAlign.start,
                       ),
@@ -73,13 +86,17 @@ class HelpSupportView extends GetView<HelpSupportController> {
                             final chat = controller.activeChats[index];
                             return GestureDetector(
                               onTap: () {
-                                Get.to(() => ChatScreenSupportView(), arguments: {"HelpSupportModel": chat});
+                                Get.to(() => ChatScreenSupportView(),
+                                    arguments: {"HelpSupportModel": chat});
                               },
                               child: Container(
-                                margin: const EdgeInsets.symmetric(horizontal: 0, vertical: 2),
+                                margin: const EdgeInsets.symmetric(
+                                    horizontal: 0, vertical: 2),
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.grey900
+                                      : AppThemeData.grey100,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Row(
@@ -87,7 +104,8 @@ class HelpSupportView extends GetView<HelpSupportController> {
                                     Container(
                                       padding: const EdgeInsets.all(10),
                                       decoration: BoxDecoration(
-                                        color: AppThemeData.primary300.withValues(alpha: 0.1),
+                                        color: AppThemeData.primary300
+                                            .withValues(alpha: 0.1),
                                         shape: BoxShape.circle,
                                       ),
                                       child: Icon(
@@ -98,11 +116,14 @@ class HelpSupportView extends GetView<HelpSupportController> {
                                     const SizedBox(width: 10),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Row(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            mainAxisAlignment: MainAxisAlignment.start,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.start,
                                             children: [
                                               TextCustom(
                                                 title: "Order ID: ".tr,
@@ -111,7 +132,8 @@ class HelpSupportView extends GetView<HelpSupportController> {
                                               ),
                                               Expanded(
                                                 child: TextCustom(
-                                                  title: chat.orderId.toString(),
+                                                  title:
+                                                      chat.orderId.toString(),
                                                   fontSize: 10,
                                                   maxLine: 1,
                                                   textAlign: TextAlign.start,
@@ -121,8 +143,10 @@ class HelpSupportView extends GetView<HelpSupportController> {
                                           ),
                                           const SizedBox(height: 4),
                                           Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
                                               Expanded(
                                                 child: TextCustom(
@@ -131,20 +155,35 @@ class HelpSupportView extends GetView<HelpSupportController> {
                                                   fontFamily: FontFamily.bold,
                                                   maxLine: 3,
                                                   textAlign: TextAlign.start,
-                                                  color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                  color: themeChange
+                                                          .isDarkTheme()
+                                                      ? AppThemeData.grey50
+                                                      : AppThemeData.grey1000,
                                                 ),
                                               ),
                                               const SizedBox(width: 8),
                                               Container(
-                                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 10,
+                                                        vertical: 4),
                                                 decoration: BoxDecoration(
-                                                  color: Constant().getStatusContainerColor(chat.status, themeChange.isDarkTheme()),
-                                                  borderRadius: BorderRadius.circular(20),
+                                                  color: Constant()
+                                                      .getStatusContainerColor(
+                                                          chat.status,
+                                                          themeChange
+                                                              .isDarkTheme()),
+                                                  borderRadius:
+                                                      BorderRadius.circular(20),
                                                 ),
                                                 child: TextCustom(
-                                                  title: Constant().getStatusText(chat.status),
+                                                  title: Constant()
+                                                      .getStatusText(
+                                                          chat.status),
                                                   fontSize: 12,
-                                                  color: Constant().getStatusColor(chat.status),
+                                                  color: Constant()
+                                                      .getStatusColor(
+                                                          chat.status),
                                                 ),
                                               ),
                                             ],
@@ -162,7 +201,9 @@ class HelpSupportView extends GetView<HelpSupportController> {
                       spaceH(height: 14),
                       Container(
                         decoration: BoxDecoration(
-                          color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey900
+                              : AppThemeData.grey100,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: ListView.separated(
@@ -172,11 +213,14 @@ class HelpSupportView extends GetView<HelpSupportController> {
                           separatorBuilder: (context, index) => Divider(
                             height: 1,
                             thickness: 1,
-                            color: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey300,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey700
+                                : AppThemeData.grey300,
                           ),
                           itemBuilder: (context, index) {
                             return Obx(() {
-                              final bool isExpanded = controller.expandedIndexes.contains(index);
+                              final bool isExpanded =
+                                  controller.expandedIndexes.contains(index);
                               return Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -187,16 +231,24 @@ class HelpSupportView extends GetView<HelpSupportController> {
                                       right: 8,
                                     ),
                                     title: TextCustom(
-                                      title: controller.helpSupportReason[index].title.toString(),
+                                      title: controller
+                                          .helpSupportReason[index].title
+                                          .toString(),
                                       fontSize: 16,
                                       fontFamily: FontFamily.regular,
                                       maxLine: 3,
                                       textAlign: TextAlign.start,
-                                      color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey50
+                                          : AppThemeData.grey1000,
                                     ),
                                     trailing: Icon(
-                                      isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                                      color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                      isExpanded
+                                          ? Icons.keyboard_arrow_up
+                                          : Icons.keyboard_arrow_down,
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey400
+                                          : AppThemeData.grey600,
                                     ),
                                     onTap: () {
                                       controller.toggleExpand(index);
@@ -204,60 +256,116 @@ class HelpSupportView extends GetView<HelpSupportController> {
                                   ),
                                   if (isExpanded)
                                     Container(
-                                      margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                                      margin: const EdgeInsets.fromLTRB(
+                                          16, 0, 16, 16),
                                       padding: const EdgeInsets.all(12),
                                       decoration: BoxDecoration(
-                                        color: themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.primaryWhite,
+                                        color: themeChange.isDarkTheme()
+                                            ? AppThemeData.grey800
+                                            : AppThemeData.primaryWhite,
                                         borderRadius: BorderRadius.circular(12),
                                       ),
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           TextCustom(
-                                            title: controller.helpSupportReason[index].description.toString(),
+                                            title: controller
+                                                .helpSupportReason[index]
+                                                .description
+                                                .toString(),
                                             fontSize: 14,
                                             maxLine: 3,
                                             textAlign: TextAlign.start,
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey400
+                                                : AppThemeData.grey600,
                                           ),
                                           RoundShapeButton(
                                               title: "CHAT WITH US".tr,
-                                              buttonColor: AppThemeData.primary300,
+                                              buttonColor:
+                                                  AppThemeData.primary300,
                                               textSize: 14,
-                                              buttonTextColor: AppThemeData.primaryWhite,
+                                              buttonTextColor:
+                                                  AppThemeData.primaryWhite,
                                               size: const Size(154, 42),
                                               onTap: () async {
-                                                final selectedReason = controller.helpSupportReason[index];
-                                                final selectedTitle = selectedReason.title ?? "";
-                                                if (controller.isChatAlreadyOpen.value && controller.activeChats.isNotEmpty) {
-                                                  Get.to(() => ChatScreenSupportView(), arguments: {
-                                                    "HelpSupportModel": controller.activeChats.first,
-                                                  });
+                                                final selectedReason =
+                                                    controller
+                                                            .helpSupportReason[
+                                                        index];
+                                                final selectedTitle =
+                                                    selectedReason.title ?? "";
+                                                if (controller.isChatAlreadyOpen
+                                                        .value &&
+                                                    controller.activeChats
+                                                        .isNotEmpty) {
+                                                  Get.to(
+                                                      () =>
+                                                          ChatScreenSupportView(),
+                                                      arguments: {
+                                                        "HelpSupportModel":
+                                                            controller
+                                                                .activeChats
+                                                                .first,
+                                                      });
                                                   return;
                                                 }
-                                                if (selectedReason.allowImageUpload == true) {
-                                                  Get.to(() => AddChatWithUsView(), arguments: {"orderId": controller.orderId.value, "issueTitle": selectedTitle});
+                                                if (selectedReason
+                                                        .allowImageUpload ==
+                                                    true) {
+                                                  Get.to(
+                                                      () => AddChatWithUsView(),
+                                                      arguments: {
+                                                        "orderId": controller
+                                                            .orderId.value,
+                                                        "issueTitle":
+                                                            selectedTitle
+                                                      });
                                                 } else {
-                                                  ShowToastDialog.showLoader("Please Wait..".tr);
-                                                  HelpSupportModel chatWithUsModel = HelpSupportModel();
-                                                  chatWithUsModel.id = Constant.getUuid();
-                                                  chatWithUsModel.issue = selectedTitle;
-                                                  chatWithUsModel.orderId = controller.orderId.value;
-                                                  chatWithUsModel.userId = FireStoreUtils.getCurrentUid();
-                                                  chatWithUsModel.status = Constant.ticketPending;
-                                                  chatWithUsModel.openAt = Timestamp.now();
-                                                  chatWithUsModel.type = Constant.owner;
+                                                  ShowToastDialog.showLoader(
+                                                      "Please Wait..".tr);
+                                                  HelpSupportModel
+                                                      chatWithUsModel =
+                                                      HelpSupportModel();
+                                                  chatWithUsModel.id =
+                                                      Constant.getUuid();
+                                                  chatWithUsModel.issue =
+                                                      selectedTitle;
+                                                  chatWithUsModel.orderId =
+                                                      controller.orderId.value;
+                                                  chatWithUsModel.userId =
+                                                      FireStoreUtils
+                                                          .getCurrentUid();
+                                                  chatWithUsModel.status =
+                                                      Constant.ticketPending;
+                                                  chatWithUsModel.openAt =
+                                                      Timestamp.now();
+                                                  chatWithUsModel.type =
+                                                      Constant.owner;
                                                   try {
-                                                    await FireStoreUtils.addHelpSupport(chatWithUsModel);
-                                                    ShowToastDialog.closeLoader();
-                                                    controller.fetchActiveHelpSupportChats(Constant.owner);
+                                                    await FireStoreUtils
+                                                        .addHelpSupport(
+                                                            chatWithUsModel);
+                                                    ShowToastDialog
+                                                        .closeLoader();
+                                                    controller
+                                                        .fetchActiveHelpSupportChats(
+                                                            Constant.owner);
                                                   } catch (error) {
-                                                    ShowToastDialog.closeLoader();
-                                                    ShowToastDialog.toast("Something Went Wrong!".tr);
+                                                    ShowToastDialog
+                                                        .closeLoader();
+                                                    ShowToastDialog.toast(
+                                                        "Something Went Wrong!"
+                                                            .tr);
                                                   }
-                                                  Get.to(() => ChatScreenSupportView(), arguments: {
-                                                    "HelpSupportModel": chatWithUsModel,
-                                                  });
+                                                  Get.to(
+                                                      () =>
+                                                          ChatScreenSupportView(),
+                                                      arguments: {
+                                                        "HelpSupportModel":
+                                                            chatWithUsModel,
+                                                      });
                                                 }
                                               }).paddingOnly(bottom: 12),
                                         ],
@@ -286,7 +394,9 @@ class HelpSupportView extends GetView<HelpSupportController> {
                                 title: "PAST CONVERSATIONS".tr,
                                 fontSize: 16,
                                 fontFamily: FontFamily.bold,
-                                color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                color: themeChange.isDarkTheme()
+                                    ? AppThemeData.grey50
+                                    : AppThemeData.grey1000,
                               ),
                               spaceH(height: 12),
                               ListView.builder(
@@ -297,17 +407,23 @@ class HelpSupportView extends GetView<HelpSupportController> {
                                   final chat = controller.pastChats[index];
                                   return GestureDetector(
                                     onTap: () {
-                                      Get.to(() => ChatScreenSupportView(), arguments: {"HelpSupportModel": chat});
+                                      Get.to(() => ChatScreenSupportView(),
+                                          arguments: {
+                                            "HelpSupportModel": chat
+                                          });
                                     },
                                     child: Container(
                                       margin: const EdgeInsets.only(bottom: 12),
                                       padding: const EdgeInsets.all(12),
                                       decoration: BoxDecoration(
-                                        color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                                        color: themeChange.isDarkTheme()
+                                            ? AppThemeData.grey900
+                                            : AppThemeData.grey100,
                                         borderRadius: BorderRadius.circular(12),
                                       ),
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Row(
                                             children: [
@@ -318,12 +434,17 @@ class HelpSupportView extends GetView<HelpSupportController> {
                                                   fontSize: 14,
                                                   fontFamily: FontFamily.bold,
                                                   maxLine: 3,
-                                                  color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                  color: themeChange
+                                                          .isDarkTheme()
+                                                      ? AppThemeData.grey50
+                                                      : AppThemeData.grey1000,
                                                 ),
                                               ),
                                               Icon(
                                                 Icons.keyboard_arrow_right,
-                                                color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey400
+                                                    : AppThemeData.grey600,
                                                 size: 22,
                                               ),
                                             ],
@@ -333,7 +454,9 @@ class HelpSupportView extends GetView<HelpSupportController> {
                                             dashWidth: 6,
                                             dashSpacing: 4,
                                             thickness: 1,
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey300,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey700
+                                                : AppThemeData.grey300,
                                           ),
                                           const SizedBox(height: 8),
                                           Row(
@@ -341,12 +464,16 @@ class HelpSupportView extends GetView<HelpSupportController> {
                                               TextCustom(
                                                 title: "Order ID: ".tr,
                                                 fontSize: 12,
-                                                color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey200
+                                                    : AppThemeData.grey800,
                                               ),
                                               TextCustom(
                                                 title: controller.orderId.value,
                                                 fontSize: 10,
-                                                color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey400
+                                                    : AppThemeData.grey600,
                                               ),
                                             ],
                                           ),
@@ -355,7 +482,9 @@ class HelpSupportView extends GetView<HelpSupportController> {
                                             dashWidth: 6,
                                             dashSpacing: 4,
                                             thickness: 1,
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey700 : AppThemeData.grey300,
+                                            color: themeChange.isDarkTheme()
+                                                ? AppThemeData.grey700
+                                                : AppThemeData.grey300,
                                           ),
                                           const SizedBox(height: 8),
                                           Row(
@@ -363,12 +492,17 @@ class HelpSupportView extends GetView<HelpSupportController> {
                                               TextCustom(
                                                 title: "Opened on : ".tr,
                                                 fontSize: 12,
-                                                color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey200
+                                                    : AppThemeData.grey800,
                                               ),
                                               TextCustom(
-                                                title: "${Constant.timestampToDate(chat.openAt!)} at ${Constant.timestampToTime12Hour(chat.openAt!)}",
+                                                title:
+                                                    "${Constant.timestampToDate(chat.openAt!)} at ${Constant.timestampToTime12Hour(chat.openAt!)}",
                                                 fontSize: 10,
-                                                color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey400
+                                                    : AppThemeData.grey600,
                                               ),
                                             ],
                                           ),
@@ -379,12 +513,19 @@ class HelpSupportView extends GetView<HelpSupportController> {
                                                 TextCustom(
                                                   title: "Closed on : ".tr,
                                                   fontSize: 12,
-                                                  color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                                                  color: themeChange
+                                                          .isDarkTheme()
+                                                      ? AppThemeData.grey200
+                                                      : AppThemeData.grey800,
                                                 ),
                                                 TextCustom(
-                                                  title: "${Constant.timestampToDate(chat.closeAt!)} at ${Constant.timestampToTime12Hour(chat.closeAt!)}",
+                                                  title:
+                                                      "${Constant.timestampToDate(chat.closeAt!)} at ${Constant.timestampToTime12Hour(chat.closeAt!)}",
                                                   fontSize: 10,
-                                                  color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                                  color: themeChange
+                                                          .isDarkTheme()
+                                                      ? AppThemeData.grey400
+                                                      : AppThemeData.grey600,
                                                 ),
                                               ],
                                             )

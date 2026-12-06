@@ -531,12 +531,14 @@ class Constant {
     final currencyLabel = Constant.currencySymbolOrCode;
     if (value == null || !value.isFinite || currencyLabel == null) return 'N/A';
 
-    final digits = (Constant.currencyModel?.decimalDigits ?? 2).clamp(0, 4).toInt();
+    final digits =
+        (Constant.currencyModel?.decimalDigits ?? 2).clamp(0, 4).toInt();
     final formatted = value.toStringAsFixed(digits);
     return Constant.currencyModel?.symbolAtRight == true
         ? '$formatted $currencyLabel'
         : '$currencyLabel $formatted';
   }
+
   static double calculateTax({String? amount, TaxModel? taxModel}) {
     double taxAmount = 0.0;
     try {
@@ -629,7 +631,8 @@ class Constant {
           deliveryTip;
 
       return double.parse(
-        finalAmount.toStringAsFixed((Constant.currencyModel?.decimalDigits ?? 2).clamp(0, 4).toInt()),
+        finalAmount.toStringAsFixed(
+            (Constant.currencyModel?.decimalDigits ?? 2).clamp(0, 4).toInt()),
       );
     } catch (e) {
       developer.log(
@@ -646,13 +649,17 @@ class Constant {
       if (productModel.discountType == "Fixed") {
         discountedPrice.value = (double.parse(productModel.price.toString()) -
                 double.parse(productModel.discount.toString()))
-            .toStringAsFixed((Constant.currencyModel?.decimalDigits ?? 2).clamp(0, 4).toInt());
+            .toStringAsFixed((Constant.currencyModel?.decimalDigits ?? 2)
+                .clamp(0, 4)
+                .toInt());
       } else {
         discountedPrice.value = (double.parse(productModel.price.toString()) -
                 (double.parse(productModel.discount.toString()) *
                     double.parse(productModel.price.toString()) /
                     100))
-            .toStringAsFixed((Constant.currencyModel?.decimalDigits ?? 2).clamp(0, 4).toInt());
+            .toStringAsFixed((Constant.currencyModel?.decimalDigits ?? 2)
+                .clamp(0, 4)
+                .toInt());
       }
       return double.parse(discountedPrice.value);
     } catch (e) {
@@ -1181,7 +1188,8 @@ class Constant {
       final data = jsonDecode(response.body);
       final routes = data['routes'] as List?;
       if (routes != null && routes.isNotEmpty) {
-        final routeCoordinates = routes.first['geometry']['coordinates'] as List;
+        final routeCoordinates =
+            routes.first['geometry']['coordinates'] as List;
         return routeCoordinates
             .map<LatLng>((point) => LatLng(point[1], point[0]))
             .toList();

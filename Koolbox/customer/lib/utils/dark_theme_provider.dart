@@ -35,7 +35,8 @@ class DarkThemeProvider with ChangeNotifier {
 
   bool getSystemThem() {
     try {
-      var brightness = SchedulerBinding.instance.platformDispatcher.platformBrightness;
+      var brightness =
+          SchedulerBinding.instance.platformDispatcher.platformBrightness;
       return brightness == Brightness.dark;
     } catch (e) {
       developer.log("Error getting system theme: ${e.toString()}");

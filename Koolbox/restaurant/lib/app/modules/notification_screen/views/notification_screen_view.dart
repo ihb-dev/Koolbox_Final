@@ -34,7 +34,9 @@ class NotificationScreenView extends StatelessWidget {
             decoration: BoxDecoration(
                 gradient: LinearGradient(
                     stops: const [0.1, 0.3],
-                    colors: themeChange.isDarkTheme() ? [const Color(0xff1C1C22), const Color(0xff1C1C22)] : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
+                    colors: themeChange.isDarkTheme()
+                        ? [const Color(0xff1C1C22), const Color(0xff1C1C22)]
+                        : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter)),
             child: Scaffold(
@@ -57,12 +59,16 @@ class NotificationScreenView extends StatelessWidget {
                       child: Container(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey900
+                              : AppThemeData.grey100,
                         ),
                         child: Icon(
                           Icons.arrow_back_ios_sharp,
                           size: 20,
-                          color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey100
+                              : AppThemeData.grey900,
                         ),
                       ),
                     ),
@@ -77,16 +83,22 @@ class NotificationScreenView extends StatelessWidget {
                         title: "Notification".tr,
                         fontSize: 28,
                         maxLine: 2,
-                        color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey100
+                            : AppThemeData.grey1000,
                         fontFamily: FontFamily.bold,
                         textAlign: TextAlign.start,
                       ),
                       spaceH(height: 2),
                       TextCustom(
-                        title: "Stay updated with the latest offers, order updates, and important notifications.".tr,
+                        title:
+                            "Stay updated with the latest offers, order updates, and important notifications."
+                                .tr,
                         fontSize: 16,
                         maxLine: 2,
-                        color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                        color: themeChange.isDarkTheme()
+                            ? AppThemeData.grey400
+                            : AppThemeData.grey600,
                         fontFamily: FontFamily.regular,
                         textAlign: TextAlign.start,
                       ),
@@ -102,18 +114,31 @@ class NotificationScreenView extends StatelessWidget {
                                     return CustomDialogBox(
                                         themeChange: themeChange,
                                         title: "Clear All Notifications".tr,
-                                        descriptions: "Are you sure you want to delete all notifications? This action cannot be undone.".tr,
+                                        descriptions:
+                                            "Are you sure you want to delete all notifications? This action cannot be undone."
+                                                .tr,
                                         positiveString: "Delete".tr,
                                         negativeString: "Cancel".tr,
                                         positiveClick: () async {
                                           Navigator.pop(context);
                                           controller.deleteAllNotification();
                                         },
-                                        positiveButtonColor: AppThemeData.primary300,
-                                        positiveButtonTextColor: AppThemeData.primaryWhite,
-                                        negativeButtonColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
-                                        negativeButtonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
-                                        negativeButtonBorderColor: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
+                                        positiveButtonColor:
+                                            AppThemeData.primary300,
+                                        positiveButtonTextColor:
+                                            AppThemeData.primaryWhite,
+                                        negativeButtonColor:
+                                            themeChange.isDarkTheme()
+                                                ? AppThemeData.grey1000
+                                                : AppThemeData.grey50,
+                                        negativeButtonTextColor:
+                                            themeChange.isDarkTheme()
+                                                ? AppThemeData.grey100
+                                                : AppThemeData.grey900,
+                                        negativeButtonBorderColor:
+                                            themeChange.isDarkTheme()
+                                                ? AppThemeData.grey600
+                                                : AppThemeData.grey400,
                                         negativeClick: () {
                                           Navigator.pop(context);
                                         },
@@ -139,42 +164,67 @@ class NotificationScreenView extends StatelessWidget {
                         child: controller.isLoading.value
                             ? Constant.loader()
                             : controller.notificationList.isEmpty
-                                ? NoDataView(themeChange: themeChange, title: "No Available Notification".tr)
+                                ? NoDataView(
+                                    themeChange: themeChange,
+                                    title: "No Available Notification".tr)
                                 : SingleChildScrollView(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         ListView.builder(
                                           shrinkWrap: true,
-                                          controller: controller.scrollController,
-                                          itemCount: controller.groupedNotifications.length + (controller.hasMore.value ? 1 : 0),
+                                          controller:
+                                              controller.scrollController,
+                                          itemCount: controller
+                                                  .groupedNotifications.length +
+                                              (controller.hasMore.value
+                                                  ? 1
+                                                  : 0),
                                           itemBuilder: (context, index) {
-                                            if (index == controller.groupedNotifications.length) {
-                                              return controller.isMoreLoading.value
+                                            if (index ==
+                                                controller.groupedNotifications
+                                                    .length) {
+                                              return controller
+                                                      .isMoreLoading.value
                                                   ? Padding(
-                                                      padding: const EdgeInsets.all(16),
-                                                      child: Center(child: Constant.loader()),
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                              16),
+                                                      child: Center(
+                                                          child: Constant
+                                                              .loader()),
                                                     )
                                                   : const SizedBox();
                                             }
-                                            String date = controller.groupedNotifications.keys.elementAt(index);
-                                            List<NotificationModel> notifications = controller.groupedNotifications[date]!;
+                                            String date = controller
+                                                .groupedNotifications.keys
+                                                .elementAt(index);
+                                            List<NotificationModel>
+                                                notifications =
+                                                controller.groupedNotifications[
+                                                    date]!;
 
                                             return Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
                                               children: [
                                                 Padding(
-                                                  padding: const EdgeInsets.all(8.0),
-                                                  child: TextCustom(title:
-                                                    date,
-                                                      fontSize: 16,
+                                                  padding:
+                                                      const EdgeInsets.all(8.0),
+                                                  child: TextCustom(
+                                                    title: date,
+                                                    fontSize: 16,
                                                   ),
                                                 ),
                                                 ...notifications.map(
-                                                  (notification) => NotificationTile(
+                                                  (notification) =>
+                                                      NotificationTile(
                                                     notification: notification,
                                                     onDelete: (value) {
-                                                      controller.deleteNotification(value);
+                                                      controller
+                                                          .deleteNotification(
+                                                              value);
                                                     },
                                                   ),
                                                 ),

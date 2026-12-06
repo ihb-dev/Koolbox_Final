@@ -25,28 +25,28 @@ class XenditModel {
 
   XenditModel(
       {this.id,
-        this.externalId,
-        this.userId,
-        this.status,
-        this.merchantName,
-        this.merchantProfilePictureUrl,
-        this.amount,
-        this.payerEmail,
-        this.description,
-        this.expiryDate,
-        this.invoiceUrl,
-        this.availableBanks,
-        this.availableRetailOutlets,
-        this.availableEwallets,
-        this.availableQrCodes,
-        this.availableDirectDebits,
-        this.availablePaylaters,
-        this.shouldExcludeCreditCard,
-        this.shouldSendEmail,
-        this.created,
-        this.updated,
-        this.currency,
-        this.metadata});
+      this.externalId,
+      this.userId,
+      this.status,
+      this.merchantName,
+      this.merchantProfilePictureUrl,
+      this.amount,
+      this.payerEmail,
+      this.description,
+      this.expiryDate,
+      this.invoiceUrl,
+      this.availableBanks,
+      this.availableRetailOutlets,
+      this.availableEwallets,
+      this.availableQrCodes,
+      this.availableDirectDebits,
+      this.availablePaylaters,
+      this.shouldExcludeCreditCard,
+      this.shouldSendEmail,
+      this.created,
+      this.updated,
+      this.currency,
+      this.metadata});
 
   XenditModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -118,8 +118,7 @@ class XenditModel {
     data['expiry_date'] = expiryDate;
     data['invoice_url'] = invoiceUrl;
     if (availableBanks != null) {
-      data['available_banks'] =
-          availableBanks!.map((v) => v.toJson()).toList();
+      data['available_banks'] = availableBanks!.map((v) => v.toJson()).toList();
     }
     if (availableRetailOutlets != null) {
       data['available_retail_outlets'] =
@@ -161,11 +160,11 @@ class AvailableBanks {
 
   AvailableBanks(
       {this.bankCode,
-        this.collectionType,
-        this.transferAmount,
-        this.bankBranch,
-        this.accountHolderName,
-        this.identityAmount});
+      this.collectionType,
+      this.transferAmount,
+      this.bankBranch,
+      this.accountHolderName,
+      this.identityAmount});
 
   AvailableBanks.fromJson(Map<String, dynamic> json) {
     bankCode = json['bank_code'];

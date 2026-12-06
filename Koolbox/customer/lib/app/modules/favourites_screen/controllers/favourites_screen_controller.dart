@@ -31,11 +31,13 @@ class FavouritesScreenController extends GetxController {
       getFavouriteDishes();
       getFavouriteRestaurant();
       if (FireStoreUtils.getCurrentUid() != null) {
-        cartItemsList.value = await cartDatabaseHelper.getAllCartItems(FireStoreUtils.getCurrentUid().toString());
+        cartItemsList.value = await cartDatabaseHelper
+            .getAllCartItems(FireStoreUtils.getCurrentUid().toString());
         if (cartItemsList.isNotEmpty) {
           String? vendorId = cartItemsList.first.vendorId;
           if (vendorId!.isNotEmpty) {
-            restaurantModel.value = (await FireStoreUtils.getRestaurant(vendorId))!;
+            restaurantModel.value =
+                (await FireStoreUtils.getRestaurant(vendorId))!;
           }
         }
       }
@@ -62,14 +64,21 @@ class FavouritesScreenController extends GetxController {
 
   void updateQuantity(CartModel cartModel, int newQuantity) async {
     try {
-      String addOnsJson = cartModel.addOns != null ? jsonEncode(cartModel.addOns) : '[]';
-      String variationJson = cartModel.variation != null ? jsonEncode(cartModel.variation) : 'null';
+      String addOnsJson =
+          cartModel.addOns != null ? jsonEncode(cartModel.addOns) : '[]';
+      String variationJson = cartModel.variation != null
+          ? jsonEncode(cartModel.variation)
+          : 'null';
 
       int index = cartItemsList.indexWhere((item) {
-        String itemAddOns = item.addOns != null ? jsonEncode(item.addOns) : '[]';
-        String itemVariation = item.variation != null ? jsonEncode(item.variation) : 'null';
+        String itemAddOns =
+            item.addOns != null ? jsonEncode(item.addOns) : '[]';
+        String itemVariation =
+            item.variation != null ? jsonEncode(item.variation) : 'null';
 
-        return item.productId == cartModel.productId && itemAddOns == addOnsJson && itemVariation == variationJson;
+        return item.productId == cartModel.productId &&
+            itemAddOns == addOnsJson &&
+            itemVariation == variationJson;
       });
 
       if (index != -1) {
@@ -92,7 +101,8 @@ class FavouritesScreenController extends GetxController {
         cartItemsList[index] = newCart;
         cartItemsList.refresh();
 
-        await cartDatabaseHelper.updateCartItem(oldCart: oldCart, newCart: newCart);
+        await cartDatabaseHelper.updateCartItem(
+            oldCart: oldCart, newCart: newCart);
       }
     } catch (e, stackTrace) {
       developer.log("Error updating quantity: $e", stackTrace: stackTrace);
@@ -101,16 +111,24 @@ class FavouritesScreenController extends GetxController {
 
   void removeItem(CartModel cartModel) async {
     try {
-      String addOnsJson = cartModel.addOns != null ? jsonEncode(cartModel.addOns) : '[]';
-      String variationJson = cartModel.variation != null ? jsonEncode(cartModel.variation) : 'null';
+      String addOnsJson =
+          cartModel.addOns != null ? jsonEncode(cartModel.addOns) : '[]';
+      String variationJson = cartModel.variation != null
+          ? jsonEncode(cartModel.variation)
+          : 'null';
 
-      await cartDatabaseHelper.deleteCartItemByProductId(cartModel.productId ?? "", variationJson, addOnsJson);
+      await cartDatabaseHelper.deleteCartItemByProductId(
+          cartModel.productId ?? "", variationJson, addOnsJson);
 
       cartItemsList.removeWhere((item) {
-        String itemAddOns = item.addOns != null ? jsonEncode(item.addOns) : '[]';
-        String itemVariation = item.variation != null ? jsonEncode(item.variation) : 'null';
+        String itemAddOns =
+            item.addOns != null ? jsonEncode(item.addOns) : '[]';
+        String itemVariation =
+            item.variation != null ? jsonEncode(item.variation) : 'null';
 
-        return item.productId == cartModel.productId && itemAddOns == addOnsJson && itemVariation == variationJson;
+        return item.productId == cartModel.productId &&
+            itemAddOns == addOnsJson &&
+            itemVariation == variationJson;
       });
 
       cartItemsList.refresh();
@@ -137,7 +155,8 @@ class FavouritesScreenController extends GetxController {
       double price = 0.0;
       double addOnsTotal = 0.0;
 
-      if (selectedOption.value.name == null || selectedOption.value.name!.isEmpty) {
+      if (selectedOption.value.name == null ||
+          selectedOption.value.name!.isEmpty) {
         price += double.tryParse(productModel!.price.toString()) ?? 0.0;
       } else {
         price += double.tryParse(selectedOption.value.price.toString()) ?? 0.0;

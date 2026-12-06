@@ -22,7 +22,8 @@ class CuisineScreenController extends GetxController {
     cuisineList.assignAll(cuisines);
 
     if (FireStoreUtils.getCurrentUid() != null) {
-      cartItemsList.value = await cartDatabaseHelper.getAllCartItems(FireStoreUtils.getCurrentUid().toString());
+      cartItemsList.value = await cartDatabaseHelper
+          .getAllCartItems(FireStoreUtils.getCurrentUid().toString());
     }
   }
 

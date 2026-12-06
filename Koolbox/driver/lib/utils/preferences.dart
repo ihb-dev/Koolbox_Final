@@ -18,7 +18,8 @@ class Preferences {
       pref = await SharedPreferences.getInstance();
       developer.log("SharedPreferences initialized successfully");
     } catch (e, stack) {
-      developer.log("Error:initializing SharedPreferences:", error: e, stackTrace: stack);
+      developer.log("Error:initializing SharedPreferences:",
+          error: e, stackTrace: stack);
     }
   }
 
@@ -26,7 +27,8 @@ class Preferences {
     try {
       return pref.getBool(key) ?? false;
     } catch (e, stack) {
-      developer.log("Error:getting boolean from SharedPreferences:", error: e, stackTrace: stack);
+      developer.log("Error:getting boolean from SharedPreferences:",
+          error: e, stackTrace: stack);
       return false;
     }
   }
@@ -35,7 +37,8 @@ class Preferences {
     try {
       await pref.setBool(key, value);
     } catch (e, stack) {
-      developer.log("Error:setting boolean in SharedPreferences:", error: e, stackTrace: stack);
+      developer.log("Error:setting boolean in SharedPreferences:",
+          error: e, stackTrace: stack);
     }
   }
 
@@ -43,7 +46,8 @@ class Preferences {
     try {
       return pref.getString(key) ?? "";
     } catch (e, stack) {
-      developer.log("Error:getting string from SharedPreferences:", error: e, stackTrace: stack);
+      developer.log("Error:getting string from SharedPreferences:",
+          error: e, stackTrace: stack);
       return "";
     }
   }
@@ -52,7 +56,8 @@ class Preferences {
     try {
       await pref.setString(key, value);
     } catch (e, stack) {
-      developer.log("Error:setting string in SharedPreferences:", error: e, stackTrace: stack);
+      developer.log("Error:setting string in SharedPreferences:",
+          error: e, stackTrace: stack);
     }
   }
 
@@ -60,7 +65,8 @@ class Preferences {
     try {
       return pref.getInt(key) ?? 0;
     } catch (e, stack) {
-      developer.log("Error:getting int from SharedPreferences:", error: e, stackTrace: stack);
+      developer.log("Error:getting int from SharedPreferences:",
+          error: e, stackTrace: stack);
       return 0;
     }
   }
@@ -69,7 +75,8 @@ class Preferences {
     try {
       await pref.setInt(key, value);
     } catch (e, stack) {
-      developer.log("Error:setting int in SharedPreferences:", error: e, stackTrace: stack);
+      developer.log("Error:setting int in SharedPreferences:",
+          error: e, stackTrace: stack);
     }
   }
 
@@ -77,7 +84,8 @@ class Preferences {
     try {
       await pref.clear();
     } catch (e, stack) {
-      developer.log("Error:clearing SharedPreferences:", error: e, stackTrace: stack);
+      developer.log("Error:clearing SharedPreferences:",
+          error: e, stackTrace: stack);
     }
   }
 
@@ -85,7 +93,8 @@ class Preferences {
     try {
       await pref.remove(key);
     } catch (e, stack) {
-      developer.log("Error:clearing key data from SharedPreferences:", error: e, stackTrace: stack);
+      developer.log("Error:clearing key data from SharedPreferences:",
+          error: e, stackTrace: stack);
     }
   }
 }

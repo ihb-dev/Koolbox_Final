@@ -14,8 +14,8 @@ class OrderCreationResult {
 
 class WalletService {
   WalletService({FirebaseFunctions? functions})
-      : _functions = functions ??
-            FirebaseFunctions.instanceFor(region: 'us-central1');
+      : _functions =
+            functions ?? FirebaseFunctions.instanceFor(region: 'us-central1');
 
   final FirebaseFunctions _functions;
 
@@ -34,7 +34,8 @@ class WalletService {
 
     final transactionId = result.data['transactionId'];
     if (transactionId is! String || transactionId.isEmpty) {
-      throw StateError('Wallet transfer response did not include a transaction ID.');
+      throw StateError(
+          'Wallet transfer response did not include a transaction ID.');
     }
     return transactionId;
   }
@@ -69,7 +70,8 @@ class WalletService {
       throw StateError('Order response did not include an order ID.');
     }
     if (totalAmount is! String || paymentState is! String) {
-      throw StateError('Order response did not include its trusted total and payment state.');
+      throw StateError(
+          'Order response did not include its trusted total and payment state.');
     }
     return OrderCreationResult(
       orderId: orderId,
@@ -103,14 +105,17 @@ class WalletService {
     final value = rawAmount.trim();
     final match = RegExp(r'^(\d{1,7})(?:\.(\d{1,2}))?$').firstMatch(value);
     if (match == null) {
-      throw const FormatException('Enter an amount with at most two decimal places.');
+      throw const FormatException(
+          'Enter an amount with at most two decimal places.');
     }
 
     final whole = int.parse(match.group(1)!);
     final fraction = (match.group(2) ?? '').padRight(2, '0');
-    final amountMinor = whole * 100 + int.parse(fraction.isEmpty ? '0' : fraction);
+    final amountMinor =
+        whole * 100 + int.parse(fraction.isEmpty ? '0' : fraction);
     if (amountMinor < 1 || amountMinor > 50000) {
-      throw const FormatException('Transfer amount is outside the permitted limit.');
+      throw const FormatException(
+          'Transfer amount is outside the permitted limit.');
     }
     return amountMinor;
   }

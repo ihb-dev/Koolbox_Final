@@ -33,9 +33,13 @@ class ForgotPassword extends GetView<LoginScreenController> {
           statusBarIconBrightness: Brightness.dark, // Android → black
           statusBarBrightness: Brightness.light, // iOS → black
         ),
-        backgroundColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+        backgroundColor: themeChange.isDarkTheme()
+            ? AppThemeData.grey1000
+            : AppThemeData.grey50,
       ),
-      backgroundColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+      backgroundColor: themeChange.isDarkTheme()
+          ? AppThemeData.grey1000
+          : AppThemeData.grey50,
       body: Form(
         key: controller.forgotPasswordFormKey,
         child: SingleChildScrollView(
@@ -55,18 +59,22 @@ class ForgotPassword extends GetView<LoginScreenController> {
                       buttonColor: AppThemeData.primary300,
                       buttonTextColor: AppThemeData.primaryWhite,
                       onTap: () async {
-                        if (controller.resetEmailController.value.text.isNotEmpty) {
+                        if (controller
+                            .resetEmailController.value.text.isNotEmpty) {
                           try {
-                            await controller.resetPassword(controller.resetEmailController.value.text);
+                            await controller.resetPassword(
+                                controller.resetEmailController.value.text);
                             ShowToastDialog.closeLoader();
-                            ShowToastDialog.toast("Reset password link sent successfully.".tr);
+                            ShowToastDialog.toast(
+                                "Reset password link sent successfully.".tr);
                             Get.offAllNamed(Routes.LOGIN_SCREEN);
                           } catch (e) {
                             ShowToastDialog.toast("Error".tr);
                             ShowToastDialog.closeLoader();
                           }
                         } else {
-                          ShowToastDialog.toast("Please enter a valid email address.".tr);
+                          ShowToastDialog.toast(
+                              "Please enter a valid email address.".tr);
                         }
                       },
                       size: const Size(350, 55),
@@ -81,7 +89,9 @@ class ForgotPassword extends GetView<LoginScreenController> {
                   child: TextCustom(
                     title: "Back to Sign In".tr,
                     fontFamily: FontFamily.regular,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey100
+                        : AppThemeData.grey1000,
                     isUnderLine: true,
                     textAlign: TextAlign.right,
                   ),
@@ -99,12 +109,24 @@ class ForgotPassword extends GetView<LoginScreenController> {
             RichText(
               text: TextSpan(
                   text: "Didn’t have an account?".tr,
-                  style: TextStyle(fontSize: 14, color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800, fontFamily: FontFamily.light),
+                  style: TextStyle(
+                      fontSize: 14,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey200
+                          : AppThemeData.grey800,
+                      fontFamily: FontFamily.light),
                   children: [
                     TextSpan(
                       text: "Sign Up".tr,
-                      style: TextStyle(fontSize: 14, color: themeChange.isDarkTheme() ? AppThemeData.primary200 : AppThemeData.primary500, fontFamily: FontFamily.medium),
-                      recognizer: TapGestureRecognizer()..onTap = () => Get.to(() => SignupScreenView(), arguments: {"type": Constant.emailLoginType}),
+                      style: TextStyle(
+                          fontSize: 14,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.primary200
+                              : AppThemeData.primary500,
+                          fontFamily: FontFamily.medium),
+                      recognizer: TapGestureRecognizer()
+                        ..onTap = () => Get.to(() => SignupScreenView(),
+                            arguments: {"type": Constant.emailLoginType}),
                     )
                   ]),
             ),
@@ -126,13 +148,17 @@ class ForgotPassword extends GetView<LoginScreenController> {
               title: "Forgot Your Password?".tr,
               fontFamily: FontFamily.bold,
               fontSize: 24,
-              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey900,
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.grey50
+                  : AppThemeData.grey900,
             ),
             TextCustom(
               title: "Enter the email to recover the password".tr,
               fontSize: 14,
               fontFamily: FontFamily.regular,
-              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey900,
+              color: themeChange.isDarkTheme()
+                  ? AppThemeData.grey50
+                  : AppThemeData.grey900,
               textAlign: TextAlign.center,
             ),
             spaceH(height: 24)
@@ -160,14 +186,19 @@ class ForgotPassword extends GetView<LoginScreenController> {
         controller: controller.resetEmailController.value,
         prefix: SvgPicture.asset(
           "assets/icons/ic_mail.svg",
-          color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
+          color: themeChange.isDarkTheme()
+              ? AppThemeData.grey600
+              : AppThemeData.grey400,
         ),
         onPress: () {},
       );
     } catch (e) {
       return Padding(
         padding: const EdgeInsets.all(8.0),
-        child: TextCustom(title: "Failed to load input field".tr, color: Colors.red, fontSize: 16),
+        child: TextCustom(
+            title: "Failed to load input field".tr,
+            color: Colors.red,
+            fontSize: 16),
       );
     }
   }

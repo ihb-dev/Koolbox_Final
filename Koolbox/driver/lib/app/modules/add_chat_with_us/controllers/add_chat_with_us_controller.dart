@@ -84,7 +84,8 @@ class AddChatWithUsController extends GetxController {
         );
         if (image == null) return;
 
-        Uint8List? compressedBytes = await FlutterImageCompress.compressWithFile(
+        Uint8List? compressedBytes =
+            await FlutterImageCompress.compressWithFile(
           image.path,
           quality: 50,
         );
@@ -98,7 +99,8 @@ class AddChatWithUsController extends GetxController {
         if (images.isEmpty) return;
 
         for (var image in images) {
-          Uint8List? compressedBytes = await FlutterImageCompress.compressWithFile(
+          Uint8List? compressedBytes =
+              await FlutterImageCompress.compressWithFile(
             image.path,
             quality: 50,
           );

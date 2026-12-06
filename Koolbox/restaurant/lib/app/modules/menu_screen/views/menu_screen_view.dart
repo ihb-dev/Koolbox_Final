@@ -48,7 +48,9 @@ class MenuScreenView extends StatelessWidget {
               decoration: BoxDecoration(
                   gradient: LinearGradient(
                       stops: const [0.1, 0.3],
-                      colors: themeChange.isDarkTheme() ? [Color(0xff180202), Color(0xff1C1C22)] : [Color(0xffFDE7E7), Color(0xffFAFAFA)],
+                      colors: themeChange.isDarkTheme()
+                          ? [Color(0xff180202), Color(0xff1C1C22)]
+                          : [Color(0xffFDE7E7), Color(0xffFAFAFA)],
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter)),
               child: Scaffold(
@@ -86,18 +88,24 @@ class MenuScreenView extends StatelessWidget {
                     if (Constant.taxMode == 'product_wise') ...[
                       GestureDetector(
                         onTap: () {
-                          Get.to(() => const BulkApplyTaxScreen());
+                          Get.to(() => BulkApplyTaxScreen());
                         },
                         child: Container(
                           height: 36,
                           width: 36,
-                          decoration: BoxDecoration(color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100, shape: BoxShape.circle),
+                          decoration: BoxDecoration(
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey900
+                                  : AppThemeData.grey100,
+                              shape: BoxShape.circle),
                           child: Padding(
                             padding: const EdgeInsets.all(8.0),
                             child: Icon(
                               Icons.sell_outlined,
                               size: 20,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey200
+                                  : AppThemeData.grey800,
                             ),
                           ),
                         ),
@@ -111,12 +119,18 @@ class MenuScreenView extends StatelessWidget {
                       child: Container(
                         height: 36,
                         width: 36,
-                        decoration: BoxDecoration(color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100, shape: BoxShape.circle),
+                        decoration: BoxDecoration(
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey900
+                                : AppThemeData.grey100,
+                            shape: BoxShape.circle),
                         child: Padding(
                           padding: const EdgeInsets.all(8.0),
                           child: SvgPicture.asset(
                             "assets/icons/ic_wallet.svg",
-                            color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey200
+                                : AppThemeData.grey800,
                           ),
                         ),
                       ),
@@ -129,12 +143,18 @@ class MenuScreenView extends StatelessWidget {
                       child: Container(
                         height: 36,
                         width: 36,
-                        decoration: BoxDecoration(color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100, shape: BoxShape.circle),
+                        decoration: BoxDecoration(
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey900
+                                : AppThemeData.grey100,
+                            shape: BoxShape.circle),
                         child: Padding(
                           padding: const EdgeInsets.all(8.0),
                           child: SvgPicture.asset(
                             "assets/icons/ic_bell.svg",
-                            color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey200
+                                : AppThemeData.grey800,
                           ),
                         ),
                       ),
@@ -147,7 +167,8 @@ class MenuScreenView extends StatelessWidget {
                     : controller.productList.isEmpty
                         ? NoMenuItemsView(
                             themeChange: themeChange,
-                            onAddPressed: () => _handleAddMenuItem(context, themeChange, controller),
+                            onAddPressed: () => _handleAddMenuItem(
+                                context, themeChange, controller),
                           )
                         : Obx(
                             () => SingleChildScrollView(
@@ -157,12 +178,13 @@ class MenuScreenView extends StatelessWidget {
                                   children: [
                                     InkWell(
                                       onTap: () {
-                                        Get.to(() => const SearchMenuItems());
+                                        Get.to(() => SearchMenuItems());
                                       },
                                       child: IgnorePointer(
                                         ignoring: true,
                                         child: SearchField(
-                                          controller: controller.notUseController.value,
+                                          controller:
+                                              controller.notUseController.value,
                                           onChanged: () {},
                                           readOnly: true,
                                         ),
@@ -173,43 +195,80 @@ class MenuScreenView extends StatelessWidget {
                                       height: 38,
                                       child: ListView.builder(
                                         scrollDirection: Axis.horizontal,
-                                        physics: AlwaysScrollableScrollPhysics(),
-                                        itemCount: controller.categoryList.length,
+                                        physics:
+                                            AlwaysScrollableScrollPhysics(),
+                                        itemCount:
+                                            controller.categoryList.length,
                                         itemBuilder: (context, index) {
-                                          CategoryModel categoryModel = controller.categoryList[index];
+                                          CategoryModel categoryModel =
+                                              controller.categoryList[index];
 
-                                          int productCount = categoryModel.id == 'all' ? controller.allProductList.length : controller.categoryProductCount[categoryModel.id] ?? 0;
+                                          int productCount = categoryModel.id ==
+                                                  'all'
+                                              ? controller.allProductList.length
+                                              : controller.categoryProductCount[
+                                                      categoryModel.id] ??
+                                                  0;
                                           return GestureDetector(
                                             onTap: () {
-                                              controller.selectedCategory.value = categoryModel;
-                                              controller.isSubCategoryLoading.value = true;
+                                              controller.selectedCategory
+                                                  .value = categoryModel;
+                                              controller.isSubCategoryLoading
+                                                  .value = true;
 
                                               if (categoryModel.id == 'all') {
-                                                controller.productList.value = controller.allProductList;
-                                                controller.isSubCategoryLoading.value = false;
+                                                controller.productList.value =
+                                                    controller.allProductList;
+                                                controller.isSubCategoryLoading
+                                                    .value = false;
                                               } else {
-                                                controller.getSubCategory(categoryModel.id.toString());
+                                                controller.getSubCategory(
+                                                    categoryModel.id
+                                                        .toString());
                                               }
                                             },
                                             child: Obx(
                                               () => Container(
-                                                margin: EdgeInsets.only(right: 8),
+                                                margin:
+                                                    EdgeInsets.only(right: 8),
                                                 decoration: BoxDecoration(
-                                                    color: controller.selectedCategory.value == controller.categoryList[index]
-                                                        ? AppThemeData.secondary300
-                                                        : themeChange.isDarkTheme()
-                                                            ? AppThemeData.grey800
-                                                            : AppThemeData.grey200,
-                                                    borderRadius: BorderRadius.circular(30)),
-                                                padding: paddingEdgeInsets(horizontal: 16, vertical: 8),
+                                                    color: controller
+                                                                .selectedCategory
+                                                                .value ==
+                                                            controller
+                                                                    .categoryList[
+                                                                index]
+                                                        ? AppThemeData
+                                                            .secondary300
+                                                        : themeChange
+                                                                .isDarkTheme()
+                                                            ? AppThemeData
+                                                                .grey800
+                                                            : AppThemeData
+                                                                .grey200,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            30)),
+                                                padding: paddingEdgeInsets(
+                                                    horizontal: 16,
+                                                    vertical: 8),
                                                 child: Center(
                                                   child: TextCustom(
-                                                    title: "${controller.categoryList[index].categoryName.toString()} ($productCount)",
-                                                    color: controller.selectedCategory.value == controller.categoryList[index]
+                                                    title:
+                                                        "${controller.categoryList[index].categoryName.toString()} ($productCount)",
+                                                    color: controller
+                                                                .selectedCategory
+                                                                .value ==
+                                                            controller
+                                                                    .categoryList[
+                                                                index]
                                                         ? AppThemeData.grey50
-                                                        : themeChange.isDarkTheme()
-                                                            ? AppThemeData.grey400
-                                                            : AppThemeData.grey600,
+                                                        : themeChange
+                                                                .isDarkTheme()
+                                                            ? AppThemeData
+                                                                .grey400
+                                                            : AppThemeData
+                                                                .grey600,
                                                   ),
                                                 ),
                                               ),
@@ -220,49 +279,93 @@ class MenuScreenView extends StatelessWidget {
                                     ),
                                     spaceH(height: 16),
                                     Obx(() {
-                                      if (controller.selectedCategory.value.id == 'all') {
+                                      if (controller
+                                              .selectedCategory.value.id ==
+                                          'all') {
                                         return controller.productList.isEmpty
-                                            ? Center(child: TextCustom(title: "No Available Products".tr))
+                                            ? Center(
+                                                child: TextCustom(
+                                                    title:
+                                                        "No Available Products"
+                                                            .tr))
                                             : ListView.builder(
                                                 shrinkWrap: true,
-                                                itemCount: controller.productList.length,
-                                                physics: NeverScrollableScrollPhysics(),
+                                                itemCount: controller
+                                                    .productList.length,
+                                                physics:
+                                                    NeverScrollableScrollPhysics(),
                                                 itemBuilder: (context, index) {
-                                                  ProductModel product = controller.productList[index];
+                                                  ProductModel product =
+                                                      controller
+                                                          .productList[index];
                                                   return Padding(
-                                                    padding: paddingEdgeInsets(horizontal: 0, vertical: 8),
+                                                    padding: paddingEdgeInsets(
+                                                        horizontal: 0,
+                                                        vertical: 8),
                                                     child: FittedBox(
                                                       child: Row(
                                                         children: [
                                                           Stack(
                                                             children: [
                                                               NetworkImageWidget(
-                                                                imageUrl: product.productImage.toString(),
+                                                                imageUrl: product
+                                                                    .productImage
+                                                                    .toString(),
                                                                 width: 140,
                                                                 height: 162,
-                                                                borderRadius: 10,
-                                                                fit: BoxFit.cover,
+                                                                borderRadius:
+                                                                    10,
+                                                                fit: BoxFit
+                                                                    .cover,
                                                               ),
                                                               Positioned(
                                                                 left: 2,
-                                                                child: Container(
-                                                                  margin: paddingEdgeInsets(horizontal: 8, vertical: 8),
-                                                                  padding: paddingEdgeInsets(horizontal: 8, vertical: 4),
+                                                                child:
+                                                                    Container(
+                                                                  margin: paddingEdgeInsets(
+                                                                      horizontal:
+                                                                          8,
+                                                                      vertical:
+                                                                          8),
+                                                                  padding: paddingEdgeInsets(
+                                                                      horizontal:
+                                                                          8,
+                                                                      vertical:
+                                                                          4),
                                                                   decoration: BoxDecoration(
-                                                                      color:
-                                                                          themeChange.isDarkTheme() ? AppThemeData.grey900.withOpacity(0.8) : AppThemeData.grey100.withOpacity(0.8),
-                                                                      borderRadius: BorderRadius.circular(5)),
-                                                                  child: ConstrainedBox(
-                                                                    constraints: BoxConstraints(
-                                                                      maxWidth: 100,
+                                                                      color: themeChange
+                                                                              .isDarkTheme()
+                                                                          ? AppThemeData.grey900.withOpacity(
+                                                                              0.8)
+                                                                          : AppThemeData.grey100.withOpacity(
+                                                                              0.8),
+                                                                      borderRadius:
+                                                                          BorderRadius.circular(
+                                                                              5)),
+                                                                  child:
+                                                                      ConstrainedBox(
+                                                                    constraints:
+                                                                        BoxConstraints(
+                                                                      maxWidth:
+                                                                          100,
                                                                     ),
-                                                                    child: TextCustom(
-                                                                      title: product.itemTag.toString(),
-                                                                      color: AppThemeData.getRandomColor(),
-                                                                      fontSize: 12,
-                                                                      maxLine: 1,
-                                                                      textAlign: TextAlign.start,
-                                                                      fontFamily: FontFamily.bold,
+                                                                    child:
+                                                                        TextCustom(
+                                                                      title: product
+                                                                          .itemTag
+                                                                          .toString(),
+                                                                      color: AppThemeData
+                                                                          .getRandomColor(),
+                                                                      fontSize:
+                                                                          12,
+                                                                      maxLine:
+                                                                          1,
+                                                                      textAlign:
+                                                                          TextAlign
+                                                                              .start,
+                                                                      fontFamily:
+                                                                          FontFamily
+                                                                              .bold,
                                                                     ),
                                                                   ),
                                                                 ),
@@ -271,32 +374,54 @@ class MenuScreenView extends StatelessWidget {
                                                           ),
                                                           spaceW(width: 12),
                                                           Column(
-                                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                                            crossAxisAlignment:
+                                                                CrossAxisAlignment
+                                                                    .start,
                                                             children: [
                                                               SizedBox(
                                                                 width: 206,
                                                                 child: Row(
                                                                   children: [
-                                                                    Constant.showFoodType(name: product.foodType.toString()),
+                                                                    Constant.showFoodType(
+                                                                        name: product
+                                                                            .foodType
+                                                                            .toString()),
                                                                     Spacer(),
                                                                     GestureDetector(
-                                                                      onTap: () async {
-                                                                        bool? result = await Get.to(() => AddMenuItemsScreenView(), arguments: {'productModelId': product.id});
-                                                                        if (result != null && result == true) {
-                                                                          controller.getData();
+                                                                      onTap:
+                                                                          () async {
+                                                                        bool? result = await Get.to(
+                                                                            () =>
+                                                                                AddMenuItemsScreenView(),
+                                                                            arguments: {
+                                                                              'productModelId': product.id
+                                                                            });
+                                                                        if (result !=
+                                                                                null &&
+                                                                            result ==
+                                                                                true) {
+                                                                          controller
+                                                                              .getData();
                                                                         }
                                                                       },
-                                                                      child: SvgPicture.asset(
+                                                                      child: SvgPicture
+                                                                          .asset(
                                                                         "assets/icons/ic_edit_2.svg",
-                                                                        color: AppThemeData.secondary300,
+                                                                        color: AppThemeData
+                                                                            .secondary300,
                                                                       ),
                                                                     ),
-                                                                    spaceW(width: 12),
+                                                                    spaceW(
+                                                                        width:
+                                                                            12),
                                                                     GestureDetector(
-                                                                      onTap: () {
+                                                                      onTap:
+                                                                          () {
                                                                         showDialog(
-                                                                            context: context,
-                                                                            builder: (BuildContext context) {
+                                                                            context:
+                                                                                context,
+                                                                            builder:
+                                                                                (BuildContext context) {
                                                                               return CustomDialogBox(
                                                                                 img: Image.asset(
                                                                                   "assets/animation/am_delete.gif",
@@ -323,54 +448,98 @@ class MenuScreenView extends StatelessWidget {
                                                                               );
                                                                             });
                                                                       },
-                                                                      child: SvgPicture.asset(
+                                                                      child: SvgPicture
+                                                                          .asset(
                                                                         "assets/icons/ic_delete.svg",
-                                                                        color: AppThemeData.danger300,
+                                                                        color: AppThemeData
+                                                                            .danger300,
                                                                       ),
                                                                     ),
                                                                   ],
                                                                 ),
                                                               ),
                                                               TextCustom(
-                                                                title: product.productName.toString(),
+                                                                title: product
+                                                                    .productName
+                                                                    .toString(),
                                                                 fontSize: 16,
-                                                                fontFamily: FontFamily.medium,
-                                                                color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                                fontFamily:
+                                                                    FontFamily
+                                                                        .medium,
+                                                                color: themeChange
+                                                                        .isDarkTheme()
+                                                                    ? AppThemeData
+                                                                        .grey50
+                                                                    : AppThemeData
+                                                                        .grey1000,
                                                               ),
                                                               TextCustom(
-                                                                title: Constant.amountShow(amount: product.price.toString()),
+                                                                title: Constant
+                                                                    .amountShow(
+                                                                        amount: product
+                                                                            .price
+                                                                            .toString()),
                                                                 fontSize: 16,
-                                                                fontFamily: FontFamily.bold,
-                                                                color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                                fontFamily:
+                                                                    FontFamily
+                                                                        .bold,
+                                                                color: themeChange
+                                                                        .isDarkTheme()
+                                                                    ? AppThemeData
+                                                                        .grey50
+                                                                    : AppThemeData
+                                                                        .grey1000,
                                                               ),
                                                               SizedBox(
                                                                 width: 206,
-                                                                child: TextCustom(
-                                                                  title: product.description.toString(),
+                                                                child:
+                                                                    TextCustom(
+                                                                  title: product
+                                                                      .description
+                                                                      .toString(),
                                                                   maxLine: 1,
-                                                                  textAlign: TextAlign.start,
-                                                                  textOverflow: TextOverflow.ellipsis,
-                                                                  color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                                                  textAlign:
+                                                                      TextAlign
+                                                                          .start,
+                                                                  textOverflow:
+                                                                      TextOverflow
+                                                                          .ellipsis,
+                                                                  color: themeChange.isDarkTheme()
+                                                                      ? AppThemeData
+                                                                          .grey400
+                                                                      : AppThemeData
+                                                                          .grey600,
                                                                 ),
                                                               ),
                                                               spaceH(height: 8),
                                                               SizedBox(
                                                                 width: 206,
                                                                 child: Row(
-                                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                                  mainAxisAlignment:
+                                                                      MainAxisAlignment
+                                                                          .spaceBetween,
                                                                   children: [
                                                                     Row(
                                                                       children: [
-                                                                        SvgPicture.asset("assets/icons/ic_star.svg"),
-                                                                        spaceW(width: 4),
+                                                                        SvgPicture.asset(
+                                                                            "assets/icons/ic_star.svg"),
+                                                                        spaceW(
+                                                                            width:
+                                                                                4),
                                                                         TextCustom(
-                                                                          title: Constant.calculateProductReview(
+                                                                          title: Constant
+                                                                              .calculateProductReview(
                                                                             Constant.safeProductParse(product.reviewSum),
                                                                             Constant.safeProductParse(product.reviewCount),
-                                                                          ).toStringAsFixed(1),
-                                                                          fontSize: 14,
-                                                                          fontFamily: FontFamily.regular,
-                                                                          color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                                                          ).toStringAsFixed(
+                                                                              1),
+                                                                          fontSize:
+                                                                              14,
+                                                                          fontFamily:
+                                                                              FontFamily.regular,
+                                                                          color: themeChange.isDarkTheme()
+                                                                              ? AppThemeData.grey50
+                                                                              : AppThemeData.grey1000,
                                                                         ),
                                                                       ],
                                                                     ),
@@ -378,15 +547,24 @@ class MenuScreenView extends StatelessWidget {
                                                                     Row(
                                                                       children: [
                                                                         TextCustom(
-                                                                          title: "In Stock".tr,
-                                                                          fontSize: 16,
-                                                                          color: themeChange.isDarkTheme() ? AppThemeData.grey300 : AppThemeData.grey700,
+                                                                          title:
+                                                                              "In Stock".tr,
+                                                                          fontSize:
+                                                                              16,
+                                                                          color: themeChange.isDarkTheme()
+                                                                              ? AppThemeData.grey300
+                                                                              : AppThemeData.grey700,
                                                                         ),
-                                                                        spaceW(width: 8),
+                                                                        spaceW(
+                                                                            width:
+                                                                                8),
                                                                         SizedBox(
-                                                                          height: 26,
-                                                                          child: FittedBox(
-                                                                            child: CupertinoSwitch(
+                                                                          height:
+                                                                              26,
+                                                                          child:
+                                                                              FittedBox(
+                                                                            child:
+                                                                                CupertinoSwitch(
                                                                               activeTrackColor: AppThemeData.primary300,
                                                                               value: product.inStock!,
                                                                               onChanged: (value) {
@@ -396,23 +574,18 @@ class MenuScreenView extends StatelessWidget {
                                                                                 log("===> Product Limit :: $productLimit");
                                                                                 if (Constant.isSubscriptionEnable == true) {
                                                                                   if (value == true) {
-                                                                                    if (Constant.ownerModel!.subscriptionPlanId != null &&
-                                                                                        Constant.ownerModel!.subscriptionPlanId!.isNotEmpty) {
-                                                                                      if (activeProducts >= productLimit &&
-                                                                                          Constant.ownerModel!.subscriptionPlan!.totalProducts != "-1") {
+                                                                                    if (Constant.ownerModel!.subscriptionPlanId != null && Constant.ownerModel!.subscriptionPlanId!.isNotEmpty) {
+                                                                                      if (activeProducts >= productLimit && Constant.ownerModel!.subscriptionPlan!.totalProducts != "-1") {
                                                                                         showDialog(
                                                                                             context: context,
                                                                                             builder: (context) {
                                                                                               return SubscriptionAlertDialog(
-                                                                                                title:
-                                                                                                    "You have reached your product limit. Upgrade your plan to enable more products."
-                                                                                                        .tr,
+                                                                                                title: "You have reached your product limit. Upgrade your plan to enable more products.".tr,
                                                                                                 themeChange: themeChange,
                                                                                               );
                                                                                             });
                                                                                         return;
-                                                                                      } else if (Constant.ownerModel!.subscriptionExpiryDate != null &&
-                                                                                          Constant.ownerModel!.subscriptionExpiryDate!.toDate().isBefore(DateTime.now())) {
+                                                                                      } else if (Constant.ownerModel!.subscriptionExpiryDate != null && Constant.ownerModel!.subscriptionExpiryDate!.toDate().isBefore(DateTime.now())) {
                                                                                         showDialog(
                                                                                             context: context,
                                                                                             builder: (context) {
@@ -449,55 +622,127 @@ class MenuScreenView extends StatelessWidget {
                                                 },
                                               );
                                       } else {
-                                        return controller.isSubCategoryLoading.value
+                                        return controller
+                                                .isSubCategoryLoading.value
                                             ? Constant.loader()
                                             : controller.subCategoryList.isEmpty
-                                                ? Center(child: Container(margin: EdgeInsets.only(top: 50), child: TextCustom(title: "No Available Menu Items".tr)))
+                                                ? Center(
+                                                    child: Container(
+                                                        margin: EdgeInsets.only(
+                                                            top: 50),
+                                                        child: TextCustom(
+                                                            title:
+                                                                "No Available Menu Items"
+                                                                    .tr)))
                                                 : ListView.builder(
                                                     shrinkWrap: true,
-                                                    itemCount: controller.subCategoryList.length,
-                                                    scrollDirection: Axis.vertical,
-                                                    physics: NeverScrollableScrollPhysics(),
-                                                    itemBuilder: (context, index) {
-                                                      final subCategory = controller.subCategoryList[index];
-                                                      final products = controller.allProductList.where((product) => product.subCategoryId == subCategory.id).toList();
+                                                    itemCount: controller
+                                                        .subCategoryList.length,
+                                                    scrollDirection:
+                                                        Axis.vertical,
+                                                    physics:
+                                                        NeverScrollableScrollPhysics(),
+                                                    itemBuilder:
+                                                        (context, index) {
+                                                      final subCategory =
+                                                          controller
+                                                                  .subCategoryList[
+                                                              index];
+                                                      final products = controller
+                                                          .allProductList
+                                                          .where((product) =>
+                                                              product
+                                                                  .subCategoryId ==
+                                                              subCategory.id)
+                                                          .toList();
                                                       return ListTileTheme(
                                                         minLeadingWidth: 20,
                                                         child: Theme(
-                                                          data: ThemeData().copyWith(dividerColor: Colors.transparent),
+                                                          data: ThemeData().copyWith(
+                                                              dividerColor: Colors
+                                                                  .transparent),
                                                           child: ExpansionTile(
-                                                            initiallyExpanded: controller.isOpen.length > index && controller.isOpen[index],
-                                                            onExpansionChanged: (value) {
-                                                              if (index < controller.isOpen.length) {
-                                                                controller.isOpen[index] = value;
+                                                            initiallyExpanded: controller
+                                                                        .isOpen
+                                                                        .length >
+                                                                    index &&
+                                                                controller
+                                                                        .isOpen[
+                                                                    index],
+                                                            onExpansionChanged:
+                                                                (value) {
+                                                              if (index <
+                                                                  controller
+                                                                      .isOpen
+                                                                      .length) {
+                                                                controller.isOpen[
+                                                                        index] =
+                                                                    value;
                                                               } else {
-                                                                controller.selectedSubCategory.value = controller.subCategoryList[index];
-                                                                controller.filterProductList();
+                                                                controller
+                                                                    .selectedSubCategory
+                                                                    .value = controller
+                                                                        .subCategoryList[
+                                                                    index];
+                                                                controller
+                                                                    .filterProductList();
                                                               }
                                                             },
-                                                            tilePadding: paddingEdgeInsets(horizontal: 0, vertical: 0),
+                                                            tilePadding:
+                                                                paddingEdgeInsets(
+                                                                    horizontal:
+                                                                        0,
+                                                                    vertical:
+                                                                        0),
                                                             minTileHeight: 8,
                                                             title: Align(
-                                                              alignment: Alignment.centerLeft,
+                                                              alignment: Alignment
+                                                                  .centerLeft,
                                                               child: TextCustom(
-                                                                title: subCategory.subCategoryName!.capitalizeFirst ?? '',
+                                                                title: subCategory
+                                                                        .subCategoryName!
+                                                                        .capitalizeFirst ??
+                                                                    '',
                                                                 fontSize: 16,
-                                                                fontFamily: FontFamily.medium,
+                                                                fontFamily:
+                                                                    FontFamily
+                                                                        .medium,
                                                               ),
                                                             ),
                                                             children: [
                                                               ListView.builder(
-                                                                itemCount: products.length,
-                                                                shrinkWrap: true,
-                                                                physics: NeverScrollableScrollPhysics(),
-                                                                scrollDirection: Axis.vertical,
-                                                                itemBuilder: (context, productIndex) {
-                                                                  ProductModel product = products[productIndex];
-                                                                  if (product.subCategoryId == controller.subCategoryList[index].id) {
+                                                                itemCount:
+                                                                    products
+                                                                        .length,
+                                                                shrinkWrap:
+                                                                    true,
+                                                                physics:
+                                                                    NeverScrollableScrollPhysics(),
+                                                                scrollDirection:
+                                                                    Axis.vertical,
+                                                                itemBuilder:
+                                                                    (context,
+                                                                        productIndex) {
+                                                                  ProductModel
+                                                                      product =
+                                                                      products[
+                                                                          productIndex];
+                                                                  if (product
+                                                                          .subCategoryId ==
+                                                                      controller
+                                                                          .subCategoryList[
+                                                                              index]
+                                                                          .id) {
                                                                     return Padding(
-                                                                      padding: paddingEdgeInsets(horizontal: 0, vertical: 8),
-                                                                      child: FittedBox(
-                                                                        child: Row(
+                                                                      padding: paddingEdgeInsets(
+                                                                          horizontal:
+                                                                              0,
+                                                                          vertical:
+                                                                              8),
+                                                                      child:
+                                                                          FittedBox(
+                                                                        child:
+                                                                            Row(
                                                                           children: [
                                                                             Stack(
                                                                               children: [
@@ -513,11 +758,7 @@ class MenuScreenView extends StatelessWidget {
                                                                                   child: Container(
                                                                                     margin: paddingEdgeInsets(horizontal: 8, vertical: 8),
                                                                                     padding: paddingEdgeInsets(horizontal: 8, vertical: 4),
-                                                                                    decoration: BoxDecoration(
-                                                                                        color: themeChange.isDarkTheme()
-                                                                                            ? AppThemeData.grey900.withOpacity(0.8)
-                                                                                            : AppThemeData.grey100.withOpacity(0.8),
-                                                                                        borderRadius: BorderRadius.circular(5)),
+                                                                                    decoration: BoxDecoration(color: themeChange.isDarkTheme() ? AppThemeData.grey900.withOpacity(0.8) : AppThemeData.grey100.withOpacity(0.8), borderRadius: BorderRadius.circular(5)),
                                                                                     child: ConstrainedBox(
                                                                                       constraints: BoxConstraints(
                                                                                         maxWidth: 100,
@@ -547,8 +788,9 @@ class MenuScreenView extends StatelessWidget {
                                                                                       Spacer(),
                                                                                       GestureDetector(
                                                                                         onTap: () async {
-                                                                                          bool result = await Get.to(() => AddMenuItemsScreenView(),
-                                                                                              arguments: {'productModelId': product.id});
+                                                                                          bool result = await Get.to(() => AddMenuItemsScreenView(), arguments: {
+                                                                                            'productModelId': product.id
+                                                                                          });
                                                                                           if (result == true) {
                                                                                             controller.getData();
                                                                                           }
@@ -582,14 +824,10 @@ class MenuScreenView extends StatelessWidget {
                                                                                                     Navigator.pop(context);
                                                                                                   },
                                                                                                   positiveButtonColor: AppThemeData.danger300,
-                                                                                                  negativeButtonColor:
-                                                                                                      themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
-                                                                                                  positiveButtonTextColor:
-                                                                                                      themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
-                                                                                                  negativeButtonTextColor:
-                                                                                                      themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
-                                                                                                  negativeButtonBorderColor:
-                                                                                                      themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
+                                                                                                  negativeButtonColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+                                                                                                  positiveButtonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+                                                                                                  negativeButtonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                                                                                  negativeButtonBorderColor: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
                                                                                                 );
                                                                                               });
                                                                                         },
@@ -659,39 +897,29 @@ class MenuScreenView extends StatelessWidget {
                                                                                                 activeTrackColor: AppThemeData.primary300,
                                                                                                 value: product.inStock!,
                                                                                                 onChanged: (value) {
-                                                                                                  int activeProducts =
-                                                                                                      controller.productList.where((product) => product.inStock == true).length;
+                                                                                                  int activeProducts = controller.productList.where((product) => product.inStock == true).length;
                                                                                                   log("===> Active Products :: $activeProducts");
                                                                                                   int productLimit = Constant.ownerModel!.subscriptionPlan!.totalProducts.toInt();
                                                                                                   log("===> Product Limit :: $productLimit");
                                                                                                   if (Constant.isSubscriptionEnable == true) {
                                                                                                     if (value == true) {
-                                                                                                      if (Constant.ownerModel!.subscriptionPlanId != null &&
-                                                                                                          Constant.ownerModel!.subscriptionPlanId!.isNotEmpty) {
-                                                                                                        if (activeProducts >= productLimit &&
-                                                                                                            Constant.ownerModel!.subscriptionPlan!.totalProducts != "-1") {
+                                                                                                      if (Constant.ownerModel!.subscriptionPlanId != null && Constant.ownerModel!.subscriptionPlanId!.isNotEmpty) {
+                                                                                                        if (activeProducts >= productLimit && Constant.ownerModel!.subscriptionPlan!.totalProducts != "-1") {
                                                                                                           showDialog(
                                                                                                               context: context,
                                                                                                               builder: (context) {
                                                                                                                 return SubscriptionAlertDialog(
-                                                                                                                  title:
-                                                                                                                      "You have reached your product limit. Upgrade your plan to enable more products."
-                                                                                                                          .tr,
+                                                                                                                  title: "You have reached your product limit. Upgrade your plan to enable more products.".tr,
                                                                                                                   themeChange: themeChange,
                                                                                                                 );
                                                                                                               });
                                                                                                           return;
-                                                                                                        } else if (Constant.ownerModel!.subscriptionExpiryDate != null &&
-                                                                                                            Constant.ownerModel!.subscriptionExpiryDate!
-                                                                                                                .toDate()
-                                                                                                                .isBefore(DateTime.now())) {
+                                                                                                        } else if (Constant.ownerModel!.subscriptionExpiryDate != null && Constant.ownerModel!.subscriptionExpiryDate!.toDate().isBefore(DateTime.now())) {
                                                                                                           showDialog(
                                                                                                               context: context,
                                                                                                               builder: (context) {
                                                                                                                 return SubscriptionAlertDialog(
-                                                                                                                  title:
-                                                                                                                      "Your subscription has expired. Renew your plan to enable products."
-                                                                                                                          .tr,
+                                                                                                                  title: "Your subscription has expired. Renew your plan to enable products.".tr,
                                                                                                                   themeChange: themeChange,
                                                                                                                 );
                                                                                                               });
@@ -738,7 +966,8 @@ class MenuScreenView extends StatelessWidget {
                             ),
                           ),
                 floatingActionButton: FloatingActionButton(
-                  onPressed: () => _handleAddMenuItem(context, themeChange, controller),
+                  onPressed: () =>
+                      _handleAddMenuItem(context, themeChange, controller),
                   child: Icon(Icons.add),
                 ),
               ),
@@ -758,23 +987,32 @@ Future<void> _handleAddMenuItem(
   MenuScreenController controller,
 ) async {
   if (Constant.isSubscriptionEnable == true) {
-    if (Constant.ownerModel!.subscriptionPlanId != null && Constant.ownerModel!.subscriptionPlanId!.isNotEmpty) {
-      if (int.parse(Constant.ownerModel!.remainingProducts ?? "0") <= 0 && Constant.ownerModel!.remainingProducts != "-1") {
+    if (Constant.ownerModel!.subscriptionPlanId != null &&
+        Constant.ownerModel!.subscriptionPlanId!.isNotEmpty) {
+      if (int.parse(Constant.ownerModel!.remainingProducts ?? "0") <= 0 &&
+          Constant.ownerModel!.remainingProducts != "-1") {
         showDialog(
             context: context,
             builder: (context) {
               return SubscriptionAlertDialog(
-                title: "Your product limit has been reached. Please upgrade your subscription plan to add more products.".tr,
+                title:
+                    "Your product limit has been reached. Please upgrade your subscription plan to add more products."
+                        .tr,
                 themeChange: themeChange,
               );
             });
         return;
-      } else if (Constant.ownerModel!.subscriptionExpiryDate != null && Constant.ownerModel!.subscriptionExpiryDate!.toDate().isBefore(DateTime.now())) {
+      } else if (Constant.ownerModel!.subscriptionExpiryDate != null &&
+          Constant.ownerModel!.subscriptionExpiryDate!
+              .toDate()
+              .isBefore(DateTime.now())) {
         showDialog(
             context: context,
             builder: (context) {
               return SubscriptionAlertDialog(
-                title: "Your subscription plan has expired. Please renew your plan to continue.".tr,
+                title:
+                    "Your subscription plan has expired. Please renew your plan to continue."
+                        .tr,
                 themeChange: themeChange,
               );
             });
@@ -783,10 +1021,12 @@ Future<void> _handleAddMenuItem(
     }
   }
 
-  if (Constant.ownerModel!.vendorId != null && Constant.ownerModel!.vendorId!.isNotEmpty) {
+  if (Constant.ownerModel!.vendorId != null &&
+      Constant.ownerModel!.vendorId!.isNotEmpty) {
     await _showAddItemOptions(context, themeChange, controller);
   } else {
-    ShowToastDialog.toast("Please add your restaurant first before adding menu items.".tr);
+    ShowToastDialog.toast(
+        "Please add your restaurant first before adding menu items.".tr);
   }
 }
 
@@ -801,7 +1041,9 @@ Future<void> _showAddItemOptions(
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     builder: (sheetContext) {
-      final bg = themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50;
+      final bg = themeChange.isDarkTheme()
+          ? AppThemeData.grey900
+          : AppThemeData.grey50;
       return Container(
         decoration: BoxDecoration(
           color: bg,
@@ -856,7 +1098,8 @@ Future<void> _showAddItemOptions(
               subtitle: "Select one or more from the curated admin catalog.".tr,
               onTap: () async {
                 Navigator.pop(sheetContext);
-                final result = await Get.to(() => const ImportAdminProductView());
+                final result =
+                    await Get.to(() => ImportAdminProductView());
                 if (result == true) {
                   controller.getData();
                 }
@@ -886,8 +1129,11 @@ class _AddItemOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cardBg = themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey100;
-    final borderColor = themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.grey400;
+    final cardBg = themeChange.isDarkTheme()
+        ? AppThemeData.grey1000
+        : AppThemeData.grey100;
+    final borderColor =
+        themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.grey400;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
@@ -914,7 +1160,8 @@ class _AddItemOption extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  TextCustom(title: title, fontFamily: FontFamily.bold, fontSize: 15),
+                  TextCustom(
+                      title: title, fontFamily: FontFamily.bold, fontSize: 15),
                   spaceH(height: 2),
                   TextCustom(
                     title: subtitle,

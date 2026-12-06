@@ -29,9 +29,8 @@ class KoolboxBrandLogo extends StatelessWidget {
       height: size,
       padding: EdgeInsets.all(size * 0.12),
       decoration: BoxDecoration(
-        color: isDark
-            ? AppThemeData.darkElevatedSurface
-            : AppThemeData.primary50,
+        color:
+            isDark ? AppThemeData.darkElevatedSurface : AppThemeData.primary50,
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(
           color: isDark ? AppThemeData.darkBorder : AppThemeData.lightBorder,

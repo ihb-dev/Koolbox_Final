@@ -15,12 +15,14 @@ class EmailTemplateService {
     String? orderId,
   }) async {
     if (toEmail?.isNotEmpty == true || variables.isNotEmpty) {
-      developer.log('Ignoring client-supplied email recipient and template values.');
+      developer
+          .log('Ignoring client-supplied email recipient and template values.');
     }
     if (type == 'wallet_topup') {
       // Wallet top-ups are not currently finalized by a trusted payment
       // operation, so do not send a client-asserted balance notification.
-      developer.log('Skipped wallet top-up email without verified server settlement.');
+      developer.log(
+          'Skipped wallet top-up email without verified server settlement.');
       return;
     }
 
@@ -45,7 +47,8 @@ class EmailTemplateService {
         stackTrace: stackTrace,
       );
     } catch (error, stackTrace) {
-      developer.log('Transactional email queue request failed.', error: error, stackTrace: stackTrace);
+      developer.log('Transactional email queue request failed.',
+          error: error, stackTrace: stackTrace);
     }
   }
 }

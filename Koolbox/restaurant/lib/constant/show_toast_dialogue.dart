@@ -23,8 +23,8 @@ class ShowToastDialog {
     }
   }
 
-
-  static void toast(String? value, {
+  static void toast(
+    String? value, {
     EasyLoadingToastPosition position = EasyLoadingToastPosition.top,
     Duration duration = const Duration(seconds: 2),
     bool log = false,

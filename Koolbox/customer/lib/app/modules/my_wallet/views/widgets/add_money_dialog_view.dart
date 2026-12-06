@@ -15,9 +15,8 @@ class AddMoneyDialogView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final themeChange = Provider.of<DarkThemeProvider>(context);
-    final foreground = themeChange.isDarkTheme()
-        ? AppThemeData.grey100
-        : AppThemeData.grey900;
+    final foreground =
+        themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900;
 
     return Scaffold(
       appBar: UiInterface.customAppBar(
@@ -51,8 +50,9 @@ class AddMoneyDialogView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     TextCustom(
-                      title: "Wallet balance can currently be credited only by an authorized Koolbox administrator."
-                          .tr,
+                      title:
+                          "Wallet balance can currently be credited only by an authorized Koolbox administrator."
+                              .tr,
                       fontSize: 16,
                       fontFamily: FontFamily.medium,
                       color: foreground,
@@ -60,8 +60,9 @@ class AddMoneyDialogView extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     TextCustom(
-                      title: "Approved wallet funding options may be added here in a future release."
-                          .tr,
+                      title:
+                          "Approved wallet funding options may be added here in a future release."
+                              .tr,
                       fontSize: 14,
                       fontFamily: FontFamily.regular,
                       color: foreground,

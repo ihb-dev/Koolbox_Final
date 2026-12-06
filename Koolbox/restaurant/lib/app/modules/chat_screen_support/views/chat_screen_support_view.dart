@@ -25,8 +25,12 @@ class ChatScreenSupportView extends GetView<ChatScreenSupportController> {
       init: ChatScreenSupportController(),
       builder: (controller) {
         return Scaffold(
-          backgroundColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
-          appBar: UiInterface.customAppBar(context, themeChange, "Chat With Us".tr, backgroundColor: Colors.transparent),
+          backgroundColor: themeChange.isDarkTheme()
+              ? AppThemeData.grey1000
+              : AppThemeData.grey50,
+          appBar: UiInterface.customAppBar(
+              context, themeChange, "Chat With Us".tr,
+              backgroundColor: Colors.transparent),
           body: controller.isLoading.value
               ? Constant.loader()
               : Padding(
@@ -44,24 +48,39 @@ class ChatScreenSupportView extends GetView<ChatScreenSupportController> {
                           itemBuilderType: PaginateBuilderType.listView,
                           isLive: true,
                           reverse: true,
-                          physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-                          onEmpty: Constant.showEmptyView(message: "No conversation found".tr, context),
+                          physics: const BouncingScrollPhysics(
+                              parent: AlwaysScrollableScrollPhysics()),
+                          onEmpty: Constant.showEmptyView(
+                              message: "No conversation found".tr, context),
                           itemBuilder: (context, documentSnapshots, index) {
-                            final hasStaticMessage = controller.helpSupportChatModel.value.issue?.isNotEmpty ?? false;
+                            final hasStaticMessage = controller
+                                    .helpSupportChatModel
+                                    .value
+                                    .issue
+                                    ?.isNotEmpty ??
+                                false;
                             ChatModel chatModel;
-                            if (hasStaticMessage && index == documentSnapshots.length) {
+                            if (hasStaticMessage &&
+                                index == documentSnapshots.length) {
                               chatModel = ChatModel(
-                                message: controller.helpSupportChatModel.value.issue!,
+                                message: controller
+                                    .helpSupportChatModel.value.issue!,
                                 timestamp: Timestamp.now(),
                                 senderId: Constant.ownerModel!.id.toString(),
                               );
                             } else {
-                              chatModel = ChatModel.fromJson(documentSnapshots[index].data() as Map<String, dynamic>);
+                              chatModel = ChatModel.fromJson(
+                                  documentSnapshots[index].data()
+                                      as Map<String, dynamic>);
                             }
                             return Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 6),
                               child: chatBubbles(
-                                chatModel.senderId == Constant.ownerModel!.id.toString() ? true : false,
+                                chatModel.senderId ==
+                                        Constant.ownerModel!.id.toString()
+                                    ? true
+                                    : false,
                                 chatModel,
                                 themeChange,
                               ),
@@ -69,10 +88,14 @@ class ChatScreenSupportView extends GetView<ChatScreenSupportController> {
                           },
                         ),
                       ),
-                      if (controller.helpSupportChatModel.value.employeeId != null &&
-                          controller.helpSupportChatModel.value.employeeId!.isNotEmpty &&
-                          controller.helpSupportChatModel.value.status != Constant.ticketComplete &&
-                          controller.helpSupportChatModel.value.status != Constant.ticketPending)
+                      if (controller.helpSupportChatModel.value.employeeId !=
+                              null &&
+                          controller.helpSupportChatModel.value.employeeId!
+                              .isNotEmpty &&
+                          controller.helpSupportChatModel.value.status !=
+                              Constant.ticketComplete &&
+                          controller.helpSupportChatModel.value.status !=
+                              Constant.ticketPending)
                         TextFieldWidget(
                           title: "",
                           hintText: "Type here..".tr,
@@ -82,7 +105,9 @@ class ChatScreenSupportView extends GetView<ChatScreenSupportController> {
                           suffix: InkWell(
                             onTap: controller.canChat.value
                                 ? () {
-                                    if (controller.messageController.value.text.trim().isNotEmpty) {
+                                    if (controller.messageController.value.text
+                                        .trim()
+                                        .isNotEmpty) {
                                       controller.sendMessage();
                                     }
                                   }
@@ -94,7 +119,9 @@ class ChatScreenSupportView extends GetView<ChatScreenSupportController> {
                                 height: 25,
                                 width: 25,
                                 colorFilter: ColorFilter.mode(
-                                  controller.canChat.value ? AppThemeData.primary300 : Colors.grey,
+                                  controller.canChat.value
+                                      ? AppThemeData.primary300
+                                      : Colors.grey,
                                   BlendMode.srcIn,
                                 ),
                               ),
@@ -111,7 +138,8 @@ class ChatScreenSupportView extends GetView<ChatScreenSupportController> {
 
   Row chatBubbles(bool isMe, ChatModel chatModel, themeChange) {
     return Row(
-      mainAxisAlignment: isMe == false ? MainAxisAlignment.start : MainAxisAlignment.end,
+      mainAxisAlignment:
+          isMe == false ? MainAxisAlignment.start : MainAxisAlignment.end,
       children: [
         Flexible(
           child: Container(
@@ -134,7 +162,9 @@ class ChatScreenSupportView extends GetView<ChatScreenSupportController> {
                         bottomRight: Radius.circular(12),
                       )),
             child: Column(
-              crossAxisAlignment: isMe == false ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+              crossAxisAlignment: isMe == false
+                  ? CrossAxisAlignment.start
+                  : CrossAxisAlignment.end,
               children: [
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -154,7 +184,8 @@ class ChatScreenSupportView extends GetView<ChatScreenSupportController> {
                   height: 10,
                 ),
                 TextCustom(
-                  title: "${Constant.timestampToDate(chatModel.timestamp!)} at ${Constant.timestampToTime12Hour(chatModel.timestamp!)}",
+                  title:
+                      "${Constant.timestampToDate(chatModel.timestamp!)} at ${Constant.timestampToTime12Hour(chatModel.timestamp!)}",
                   fontSize: 12,
                   color: isMe
                       ? AppThemeData.primaryBlack
@@ -164,7 +195,8 @@ class ChatScreenSupportView extends GetView<ChatScreenSupportController> {
                 ),
               ],
             ),
-          ).paddingOnly(left: isMe == false ? 0 : 70, right: isMe == false ? 70 : 0),
+          ).paddingOnly(
+              left: isMe == false ? 0 : 70, right: isMe == false ? 70 : 0),
         ),
       ],
     );

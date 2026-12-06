@@ -10,13 +10,22 @@ class SubscriptionHistoryModel {
   Timestamp? expireDate;
   Timestamp? createdAt;
 
-  SubscriptionHistoryModel({this.id, this.ownerId, this.vendorId, this.subscriptionPlan, this.paymentType, this.expireDate, this.createdAt});
+  SubscriptionHistoryModel(
+      {this.id,
+      this.ownerId,
+      this.vendorId,
+      this.subscriptionPlan,
+      this.paymentType,
+      this.expireDate,
+      this.createdAt});
 
   SubscriptionHistoryModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     ownerId = json['ownerId'];
     vendorId = json['vendorId'];
-    subscriptionPlan = json['subscriptionPlan'] != null ? SubscriptionPlanModel.fromJson(json['subscriptionPlan']) : SubscriptionPlanModel();
+    subscriptionPlan = json['subscriptionPlan'] != null
+        ? SubscriptionPlanModel.fromJson(json['subscriptionPlan'])
+        : SubscriptionPlanModel();
     paymentType = json['paymentType'];
     expireDate = json['expireDate'];
     createdAt = json['createdAt'];

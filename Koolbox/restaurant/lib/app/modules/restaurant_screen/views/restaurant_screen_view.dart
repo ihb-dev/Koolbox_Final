@@ -36,12 +36,14 @@ class RestaurantScreenView extends GetView<RestaurantScreenController> {
         return Obx(
           () => controller.isLoading.value
               ? Constant.loader()
-              : Constant.isDocumentVerificationEnable == true && controller.ownerModel.value.isVerified == false
+              : Constant.isDocumentVerificationEnable == true &&
+                      controller.ownerModel.value.isVerified == false
                   ? NoDocumentView(
                       themeChange: themeChange,
                       controller: controller,
                     )
-                  : controller.ownerModel.value.vendorId == null || controller.ownerModel.value.vendorId!.isEmpty
+                  : controller.ownerModel.value.vendorId == null ||
+                          controller.ownerModel.value.vendorId!.isEmpty
                       ? NoRestaurantView(
                           themeChange: themeChange,
                           controller: controller,
@@ -52,336 +54,523 @@ class RestaurantScreenView extends GetView<RestaurantScreenController> {
                           decoration: BoxDecoration(
                               gradient: LinearGradient(
                                   stops: const [0.1, 0.3],
-                                  colors: themeChange.isDarkTheme() ? [const Color(0xff1C1C22), const Color(0xff1C1C22)] : [const Color(0xffFDE7E7), const Color(0xffFFFFFF)],
+                                  colors: themeChange.isDarkTheme()
+                                      ? [
+                                          const Color(0xff1C1C22),
+                                          const Color(0xff1C1C22)
+                                        ]
+                                      : [
+                                          const Color(0xffFDE7E7),
+                                          const Color(0xffFFFFFF)
+                                        ],
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter)),
                           child: Scaffold(
-                            backgroundColor: themeChange.isDarkTheme() ? const Color(0xff1C1C22) : const Color(0xffFFFFFF),
-                            body: CustomScrollView(physics: const AlwaysScrollableScrollPhysics(), slivers: [
-                              SliverPersistentHeader(
-                                pinned: true,
-                                delegate: ExampleAppBar(),
-                              ),
-                              SliverToBoxAdapter(
-                                child: Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: 16),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      if (Constant.ownerModel!.isVerified != true)
-                                        Container(
-                                          height: 68,
-                                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(8),
-                                            color: AppThemeData.secondary50,
-                                          ),
-                                          child: TextCustom(
-                                            title: "Your restaurant account is not verified. Please contact the admin for approval.".tr,
-                                            maxLine: 3,
-                                            fontFamily: FontFamily.mediumItalic,
-                                            textAlign: TextAlign.left,
-                                            color: AppThemeData.secondary300,
-                                          ),
-                                        ),
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            backgroundColor: themeChange.isDarkTheme()
+                                ? const Color(0xff1C1C22)
+                                : const Color(0xffFFFFFF),
+                            body: CustomScrollView(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                slivers: [
+                                  SliverPersistentHeader(
+                                    pinned: true,
+                                    delegate: ExampleAppBar(),
+                                  ),
+                                  SliverToBoxAdapter(
+                                    child: Padding(
+                                      padding:
+                                          EdgeInsets.symmetric(horizontal: 16),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.start,
                                         children: [
+                                          if (Constant.ownerModel!.isVerified !=
+                                              true)
+                                            Container(
+                                              height: 68,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 16,
+                                                      vertical: 12),
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                                color: AppThemeData.secondary50,
+                                              ),
+                                              child: TextCustom(
+                                                title:
+                                                    "Your restaurant account is not verified. Please contact the admin for approval."
+                                                        .tr,
+                                                maxLine: 3,
+                                                fontFamily:
+                                                    FontFamily.mediumItalic,
+                                                textAlign: TextAlign.left,
+                                                color:
+                                                    AppThemeData.secondary300,
+                                              ),
+                                            ),
                                           Row(
-                                            crossAxisAlignment: CrossAxisAlignment.end,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
                                             children: [
-                                              TextCustom(
-                                                title: "${controller.restaurantModel.value.vendorName.toString()} ",
-                                                fontSize: 20,
-                                                fontFamily: FontFamily.bold,
-                                                color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                              Row(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.end,
+                                                children: [
+                                                  TextCustom(
+                                                    title:
+                                                        "${controller.restaurantModel.value.vendorName.toString()} ",
+                                                    fontSize: 20,
+                                                    fontFamily: FontFamily.bold,
+                                                    color: themeChange
+                                                            .isDarkTheme()
+                                                        ? AppThemeData.grey50
+                                                        : AppThemeData.grey1000,
+                                                  ),
+                                                  Container(
+                                                    margin:
+                                                        const EdgeInsets.only(
+                                                            bottom: 6,
+                                                            right: 3),
+                                                    alignment:
+                                                        Alignment.bottomCenter,
+                                                    height: 6,
+                                                    width: 6,
+                                                    decoration: BoxDecoration(
+                                                      shape: BoxShape.circle,
+                                                      color: themeChange
+                                                              .isDarkTheme()
+                                                          ? AppThemeData.grey50
+                                                          : AppThemeData
+                                                              .grey1000,
+                                                    ),
+                                                  ),
+                                                  spaceW(width: 4),
+                                                  TextCustom(
+                                                    title: controller
+                                                        .restaurantModel
+                                                        .value
+                                                        .cuisineName
+                                                        .toString(),
+                                                    fontSize: 16,
+                                                    color: themeChange
+                                                            .isDarkTheme()
+                                                        ? AppThemeData.grey50
+                                                        : AppThemeData.grey1000,
+                                                  ),
+                                                ],
                                               ),
-                                              Container(
-                                                margin: const EdgeInsets.only(bottom: 6, right: 3),
-                                                alignment: Alignment.bottomCenter,
-                                                height: 6,
-                                                width: 6,
-                                                decoration: BoxDecoration(
-                                                  shape: BoxShape.circle,
-                                                  color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
-                                                ),
-                                              ),
-                                              spaceW(width: 4),
-                                              TextCustom(
-                                                title: controller.restaurantModel.value.cuisineName.toString(),
-                                                fontSize: 16,
-                                                color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
-                                              ),
+                                              Constant.showFoodType(
+                                                  name: controller
+                                                      .restaurantModel
+                                                      .value
+                                                      .vendorType
+                                                      .toString())
                                             ],
                                           ),
-                                          Constant.showFoodType(name: controller.restaurantModel.value.vendorType.toString())
-                                        ],
-                                      ),
-                                      TextCustom(
-                                        textAlign: TextAlign.left,
-                                        title: controller.restaurantModel.value.address!.address.toString(),
-                                        color: AppThemeData.grey500,
-                                        textOverflow: TextOverflow.ellipsis,
-                                        maxLine: 3,
-                                      ),
-                                      spaceH(height: 20),
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
                                           TextCustom(
-                                            title: "Opening Hours".tr,
-                                            fontSize: 16,
-                                            fontFamily: FontFamily.regular,
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                            textAlign: TextAlign.left,
+                                            title: controller.restaurantModel
+                                                .value.address!.address
+                                                .toString(),
+                                            color: AppThemeData.grey500,
+                                            textOverflow: TextOverflow.ellipsis,
+                                            maxLine: 3,
                                           ),
-                                          GestureDetector(
-                                            onTap: () {
-                                              Get.to((() => AddRestaurantScreenView()),
-                                                  arguments: {"restaurantModel": controller.restaurantModel.value, "editPage": "Select Opening Hours"});
-                                            },
-                                            child: Wrap(children: [
-                                              SvgPicture.asset(
-                                                "assets/icons/ic_edit_2.svg",
-                                                color: AppThemeData.info300,
-                                                height: 16,
-                                                width: 16,
-                                              ),
-                                              spaceW(width: 4),
-                                              TextCustom(
-                                                title: "Edit".tr,
-                                                fontSize: 14,
-                                                fontFamily: FontFamily.medium,
-                                                isUnderLine: true,
-                                                color: AppThemeData.info300,
-                                              ),
-                                            ]),
-                                          ),
-                                        ],
-                                      ),
-                                      ContainerCustom(
-                                        padding: paddingEdgeInsets(horizontal: 16, vertical: 8),
-                                        child: Theme(
-                                          data: ThemeData().copyWith(dividerColor: Colors.transparent),
-                                          child: ExpansionTile(
-                                            tilePadding: paddingEdgeInsets(horizontal: 0, vertical: 0),
-                                            minTileHeight: 8,
-                                            initiallyExpanded: false,
-                                            title: Align(
-                                              alignment: Alignment.centerLeft,
-                                              child: TextCustom(
-                                                title: "Sun - Sat".tr,
-                                                fontSize: 16,
-                                                fontFamily: FontFamily.medium,
-                                              ),
-                                            ),
+                                          spaceH(height: 20),
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
                                             children: [
-                                              ListView.builder(
-                                                padding: EdgeInsets.zero,
-                                                physics: const NeverScrollableScrollPhysics(),
-                                                shrinkWrap: true,
-                                                itemCount: controller.restaurantModel.value.openingHoursList!.length,
-                                                itemBuilder: (context, index) {
-                                                  return rowTextWidget(
-                                                      name: controller.restaurantModel.value.openingHoursList![index].day.toString(),
-                                                      value: controller.restaurantModel.value.openingHoursList![index].isOpen!
-                                                          ? "${controller.restaurantModel.value.openingHoursList![index].openingHours.toString()} to ${controller.restaurantModel.value.openingHoursList![index].closingHours.toString()}"
-                                                          : "Closed");
+                                              TextCustom(
+                                                title: "Opening Hours".tr,
+                                                fontSize: 16,
+                                                fontFamily: FontFamily.regular,
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey100
+                                                    : AppThemeData.grey900,
+                                              ),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  Get.to(
+                                                      (() =>
+                                                          AddRestaurantScreenView()),
+                                                      arguments: {
+                                                        "restaurantModel":
+                                                            controller
+                                                                .restaurantModel
+                                                                .value,
+                                                        "editPage":
+                                                            "Select Opening Hours"
+                                                      });
                                                 },
-                                              )
+                                                child: Wrap(children: [
+                                                  SvgPicture.asset(
+                                                    "assets/icons/ic_edit_2.svg",
+                                                    color: AppThemeData.info300,
+                                                    height: 16,
+                                                    width: 16,
+                                                  ),
+                                                  spaceW(width: 4),
+                                                  TextCustom(
+                                                    title: "Edit".tr,
+                                                    fontSize: 14,
+                                                    fontFamily:
+                                                        FontFamily.medium,
+                                                    isUnderLine: true,
+                                                    color: AppThemeData.info300,
+                                                  ),
+                                                ]),
+                                              ),
                                             ],
                                           ),
-                                        ),
-                                      ),
-                                      spaceH(),
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          TextCustom(
-                                            title: "Restaurant Offer".tr,
-                                            fontSize: 16,
-                                            fontFamily: FontFamily.regular,
-                                            color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
-                                          ),
-                                          GestureDetector(
-                                            onTap: () {
-                                              controller.setDefaultData();
-                                              Get.to(() => RestaurantOfferWidget());
-                                            },
-                                            child: Wrap(children: [
-                                              SvgPicture.asset(
-                                                "assets/icons/ic_edit_2.svg",
-                                                color: AppThemeData.info300,
-                                                height: 16,
-                                                width: 16,
-                                              ),
-                                              spaceW(width: 4),
-                                              TextCustom(
-                                                title: "Add Offer".tr,
-                                                fontSize: 14,
-                                                fontFamily: FontFamily.medium,
-                                                isUnderLine: true,
-                                                color: AppThemeData.info300,
-                                              ),
-                                            ]),
-                                          ),
-                                        ],
-                                      ),
-                                      ContainerCustom(
-                                        padding: paddingEdgeInsets(horizontal: 16, vertical: 8),
-                                        child: Theme(
-                                          data: ThemeData().copyWith(dividerColor: Colors.transparent),
-                                          child: ExpansionTile(
-                                            tilePadding: paddingEdgeInsets(horizontal: 0, vertical: 0),
-                                            minTileHeight: 8,
-                                            initiallyExpanded: false,
-                                            title: Align(
-                                              alignment: Alignment.centerLeft,
-                                              child: TextCustom(
-                                                title: "All Offers".tr,
-                                                fontSize: 16,
-                                                fontFamily: FontFamily.medium,
+                                          ContainerCustom(
+                                            padding: paddingEdgeInsets(
+                                                horizontal: 16, vertical: 8),
+                                            child: Theme(
+                                              data: ThemeData().copyWith(
+                                                  dividerColor:
+                                                      Colors.transparent),
+                                              child: ExpansionTile(
+                                                tilePadding: paddingEdgeInsets(
+                                                    horizontal: 0, vertical: 0),
+                                                minTileHeight: 8,
+                                                initiallyExpanded: false,
+                                                title: Align(
+                                                  alignment:
+                                                      Alignment.centerLeft,
+                                                  child: TextCustom(
+                                                    title: "Sun - Sat".tr,
+                                                    fontSize: 16,
+                                                    fontFamily:
+                                                        FontFamily.medium,
+                                                  ),
+                                                ),
+                                                children: [
+                                                  ListView.builder(
+                                                    padding: EdgeInsets.zero,
+                                                    physics:
+                                                        const NeverScrollableScrollPhysics(),
+                                                    shrinkWrap: true,
+                                                    itemCount: controller
+                                                        .restaurantModel
+                                                        .value
+                                                        .openingHoursList!
+                                                        .length,
+                                                    itemBuilder:
+                                                        (context, index) {
+                                                      return rowTextWidget(
+                                                          name: controller
+                                                              .restaurantModel
+                                                              .value
+                                                              .openingHoursList![
+                                                                  index]
+                                                              .day
+                                                              .toString(),
+                                                          value: controller
+                                                                  .restaurantModel
+                                                                  .value
+                                                                  .openingHoursList![
+                                                                      index]
+                                                                  .isOpen!
+                                                              ? "${controller.restaurantModel.value.openingHoursList![index].openingHours.toString()} to ${controller.restaurantModel.value.openingHoursList![index].closingHours.toString()}"
+                                                              : "Closed");
+                                                    },
+                                                  )
+                                                ],
                                               ),
                                             ),
+                                          ),
+                                          spaceH(),
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
                                             children: [
-                                              ListView.builder(
-                                                padding: EdgeInsets.zero,
-                                                physics: const NeverScrollableScrollPhysics(),
-                                                shrinkWrap: true,
-                                                itemCount: controller.restaurantOfferList.length,
-                                                itemBuilder: (context, index) {
-                                                  CouponModel couponModel = controller.restaurantOfferList[index];
-                                                  return controller.restaurantOfferList.isEmpty
-                                                      ? TextCustom(title: "No Available Offer".tr)
-                                                      : Container(
-                                                          margin: EdgeInsets.only(bottom: 10),
-                                                          width: ScreenSize.width(100, context),
-                                                          decoration: BoxDecoration(
-                                                            borderRadius: BorderRadius.all(Radius.circular(10)),
-                                                            color: themeChange.isDarkTheme() ? AppThemeData.grey800 : AppThemeData.primaryWhite,
-                                                          ),
-                                                          padding: EdgeInsets.all(10),
-                                                          child: Row(
-                                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                            children: [
-                                                              Column(
-                                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                              TextCustom(
+                                                title: "Restaurant Offer".tr,
+                                                fontSize: 16,
+                                                fontFamily: FontFamily.regular,
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey100
+                                                    : AppThemeData.grey900,
+                                              ),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  controller.setDefaultData();
+                                                  Get.to(() =>
+                                                      RestaurantOfferWidget());
+                                                },
+                                                child: Wrap(children: [
+                                                  SvgPicture.asset(
+                                                    "assets/icons/ic_edit_2.svg",
+                                                    color: AppThemeData.info300,
+                                                    height: 16,
+                                                    width: 16,
+                                                  ),
+                                                  spaceW(width: 4),
+                                                  TextCustom(
+                                                    title: "Add Offer".tr,
+                                                    fontSize: 14,
+                                                    fontFamily:
+                                                        FontFamily.medium,
+                                                    isUnderLine: true,
+                                                    color: AppThemeData.info300,
+                                                  ),
+                                                ]),
+                                              ),
+                                            ],
+                                          ),
+                                          ContainerCustom(
+                                            padding: paddingEdgeInsets(
+                                                horizontal: 16, vertical: 8),
+                                            child: Theme(
+                                              data: ThemeData().copyWith(
+                                                  dividerColor:
+                                                      Colors.transparent),
+                                              child: ExpansionTile(
+                                                tilePadding: paddingEdgeInsets(
+                                                    horizontal: 0, vertical: 0),
+                                                minTileHeight: 8,
+                                                initiallyExpanded: false,
+                                                title: Align(
+                                                  alignment:
+                                                      Alignment.centerLeft,
+                                                  child: TextCustom(
+                                                    title: "All Offers".tr,
+                                                    fontSize: 16,
+                                                    fontFamily:
+                                                        FontFamily.medium,
+                                                  ),
+                                                ),
+                                                children: [
+                                                  ListView.builder(
+                                                    padding: EdgeInsets.zero,
+                                                    physics:
+                                                        const NeverScrollableScrollPhysics(),
+                                                    shrinkWrap: true,
+                                                    itemCount: controller
+                                                        .restaurantOfferList
+                                                        .length,
+                                                    itemBuilder:
+                                                        (context, index) {
+                                                      CouponModel couponModel =
+                                                          controller
+                                                                  .restaurantOfferList[
+                                                              index];
+                                                      return controller
+                                                              .restaurantOfferList
+                                                              .isEmpty
+                                                          ? TextCustom(
+                                                              title:
+                                                                  "No Available Offer"
+                                                                      .tr)
+                                                          : Container(
+                                                              margin: EdgeInsets
+                                                                  .only(
+                                                                      bottom:
+                                                                          10),
+                                                              width: ScreenSize
+                                                                  .width(100,
+                                                                      context),
+                                                              decoration:
+                                                                  BoxDecoration(
+                                                                borderRadius: BorderRadius
+                                                                    .all(Radius
+                                                                        .circular(
+                                                                            10)),
+                                                                color: themeChange.isDarkTheme()
+                                                                    ? AppThemeData
+                                                                        .grey800
+                                                                    : AppThemeData
+                                                                        .primaryWhite,
+                                                              ),
+                                                              padding:
+                                                                  EdgeInsets
+                                                                      .all(10),
+                                                              child: Row(
+                                                                crossAxisAlignment:
+                                                                    CrossAxisAlignment
+                                                                        .start,
+                                                                mainAxisAlignment:
+                                                                    MainAxisAlignment
+                                                                        .spaceBetween,
                                                                 children: [
-                                                                  TextCustom(
-                                                                    title: couponModel.title.toString(),
-                                                                    maxLine: 3,
-                                                                  ),
-                                                                  SizedBox(height: 8),
-                                                                  Row(
-                                                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                                                    mainAxisAlignment: MainAxisAlignment.start,
+                                                                  Column(
+                                                                    crossAxisAlignment:
+                                                                        CrossAxisAlignment
+                                                                            .start,
                                                                     children: [
-                                                                      Column(
-                                                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                                                        mainAxisAlignment: MainAxisAlignment.start,
+                                                                      TextCustom(
+                                                                        title: couponModel
+                                                                            .title
+                                                                            .toString(),
+                                                                        maxLine:
+                                                                            3,
+                                                                      ),
+                                                                      SizedBox(
+                                                                          height:
+                                                                              8),
+                                                                      Row(
+                                                                        crossAxisAlignment:
+                                                                            CrossAxisAlignment.start,
+                                                                        mainAxisAlignment:
+                                                                            MainAxisAlignment.start,
                                                                         children: [
-                                                                          TextCustom(
-                                                                            title: "Amount_A".trParams({"amount_a": Constant.amountShow(amount: couponModel.amount.toString())})
-                                                                            // 'Amount : ${Constant.amountShow(amount: couponModel.amount.toString())}'
-                                                                            ,
-                                                                          ),
-                                                                          TextCustom(
-                                                                            title: "Code_C".trParams({"code_c": couponModel.code.toString()}),
-                                                                            //'Code : ${couponModel.code}',
-                                                                          ),
-                                                                          Transform.scale(
-                                                                            scale: 0.8,
-                                                                            child: CupertinoSwitch(
-                                                                              activeTrackColor: AppThemeData.primary300,
-                                                                              value: couponModel.active!,
-                                                                              onChanged: (value) {
-                                                                                couponModel.active = value;
-                                                                                controller.isActive.value = value;
-                                                                                controller.update();
-                                                                                controller.updateOfferCoupon(couponModel);
-                                                                              },
-                                                                            ),
+                                                                          Column(
+                                                                            crossAxisAlignment:
+                                                                                CrossAxisAlignment.start,
+                                                                            mainAxisAlignment:
+                                                                                MainAxisAlignment.start,
+                                                                            children: [
+                                                                              TextCustom(
+                                                                                title: "Amount_A".trParams({
+                                                                                  "amount_a": Constant.amountShow(amount: couponModel.amount.toString())
+                                                                                })
+                                                                                // 'Amount : ${Constant.amountShow(amount: couponModel.amount.toString())}'
+                                                                                ,
+                                                                              ),
+                                                                              TextCustom(
+                                                                                title: "Code_C".trParams({
+                                                                                  "code_c": couponModel.code.toString()
+                                                                                }),
+                                                                                //'Code : ${couponModel.code}',
+                                                                              ),
+                                                                              Transform.scale(
+                                                                                scale: 0.8,
+                                                                                child: CupertinoSwitch(
+                                                                                  activeTrackColor: AppThemeData.primary300,
+                                                                                  value: couponModel.active!,
+                                                                                  onChanged: (value) {
+                                                                                    couponModel.active = value;
+                                                                                    controller.isActive.value = value;
+                                                                                    controller.update();
+                                                                                    controller.updateOfferCoupon(couponModel);
+                                                                                  },
+                                                                                ),
+                                                                              ),
+                                                                            ],
                                                                           ),
                                                                         ],
                                                                       ),
                                                                     ],
                                                                   ),
+                                                                  Spacer(),
+                                                                  GestureDetector(
+                                                                    onTap: () {
+                                                                      controller
+                                                                          .isEditing
+                                                                          .value = true;
+                                                                      controller
+                                                                          .couponTitleController
+                                                                          .value
+                                                                          .text = couponModel.title!;
+                                                                      controller
+                                                                          .couponCodeController
+                                                                          .value
+                                                                          .text = couponModel.code!;
+                                                                      controller
+                                                                          .couponMinAmountController
+                                                                          .value
+                                                                          .text = couponModel.minAmount!;
+                                                                      controller
+                                                                          .couponDiscountAmountController
+                                                                          .value
+                                                                          .text = couponModel.amount!;
+                                                                      controller
+                                                                          .expireDateController
+                                                                          .value
+                                                                          .text = Constant.timestampToDate(couponModel.expireAt!);
+                                                                      controller
+                                                                              .isActive
+                                                                              .value =
+                                                                          couponModel
+                                                                              .active!;
+                                                                      controller
+                                                                              .editingId
+                                                                              .value =
+                                                                          couponModel
+                                                                              .id!;
+                                                                      controller
+                                                                          .selectedAdminCommissionType
+                                                                          .value = couponModel.isFix ==
+                                                                              true
+                                                                          ? 'Fix'
+                                                                          : 'Percentage';
+                                                                      controller
+                                                                          .couponPrivateType
+                                                                          .value = couponModel.isPrivate ==
+                                                                              true
+                                                                          ? 'Private'
+                                                                          : 'Public';
+                                                                      Get.to(() =>
+                                                                          RestaurantOfferWidget());
+                                                                    },
+                                                                    child: SvgPicture
+                                                                        .asset(
+                                                                      "assets/icons/ic_edit_2.svg",
+                                                                      color: AppThemeData
+                                                                          .secondary300,
+                                                                    ),
+                                                                  ),
+                                                                  spaceW(),
+                                                                  GestureDetector(
+                                                                    onTap: () {
+                                                                      showDialog(
+                                                                          context:
+                                                                              context,
+                                                                          builder:
+                                                                              (BuildContext context) {
+                                                                            return CustomDialogBox(
+                                                                              img: Image.asset(
+                                                                                "assets/animation/am_delete.gif",
+                                                                                height: 64,
+                                                                                width: 64,
+                                                                              ),
+                                                                              themeChange: themeChange,
+                                                                              title: "Delete Item".tr,
+                                                                              descriptions: "Are you sure you want to delete this item from the menu?".tr,
+                                                                              positiveString: "Yes".tr,
+                                                                              negativeString: "No".tr,
+                                                                              positiveClick: () async {
+                                                                                controller.removeOffer(couponModel);
+                                                                                controller.restaurantOfferList.removeAt(index);
+                                                                                Navigator.pop(context);
+                                                                              },
+                                                                              negativeClick: () {
+                                                                                Navigator.pop(context);
+                                                                              },
+                                                                              positiveButtonColor: AppThemeData.danger300,
+                                                                              negativeButtonColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+                                                                              positiveButtonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+                                                                              negativeButtonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                                                              negativeButtonBorderColor: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
+                                                                            );
+                                                                          });
+                                                                    },
+                                                                    child: SvgPicture
+                                                                        .asset(
+                                                                      "assets/icons/ic_delete.svg",
+                                                                      color: AppThemeData
+                                                                          .danger300,
+                                                                    ),
+                                                                  ),
                                                                 ],
                                                               ),
-                                                              Spacer(),
-                                                              GestureDetector(
-                                                                onTap: () {
-                                                                  controller.isEditing.value = true;
-                                                                  controller.couponTitleController.value.text = couponModel.title!;
-                                                                  controller.couponCodeController.value.text = couponModel.code!;
-                                                                  controller.couponMinAmountController.value.text = couponModel.minAmount!;
-                                                                  controller.couponDiscountAmountController.value.text = couponModel.amount!;
-                                                                  controller.expireDateController.value.text = Constant.timestampToDate(couponModel.expireAt!);
-                                                                  controller.isActive.value = couponModel.active!;
-                                                                  controller.editingId.value = couponModel.id!;
-                                                                  controller.selectedAdminCommissionType.value = couponModel.isFix == true ? 'Fix' : 'Percentage';
-                                                                  controller.couponPrivateType.value = couponModel.isPrivate == true ? 'Private' : 'Public';
-                                                                  Get.to(() => RestaurantOfferWidget());
-                                                                },
-                                                                child: SvgPicture.asset(
-                                                                  "assets/icons/ic_edit_2.svg",
-                                                                  color: AppThemeData.secondary300,
-                                                                ),
-                                                              ),
-                                                              spaceW(),
-                                                              GestureDetector(
-                                                                onTap: () {
-                                                                  showDialog(
-                                                                      context: context,
-                                                                      builder: (BuildContext context) {
-                                                                        return CustomDialogBox(
-                                                                          img: Image.asset(
-                                                                            "assets/animation/am_delete.gif",
-                                                                            height: 64,
-                                                                            width: 64,
-                                                                          ),
-                                                                          themeChange: themeChange,
-                                                                          title: "Delete Item".tr,
-                                                                          descriptions: "Are you sure you want to delete this item from the menu?".tr,
-                                                                          positiveString: "Yes".tr,
-                                                                          negativeString: "No".tr,
-                                                                          positiveClick: () async {
-                                                                            controller.removeOffer(couponModel);
-                                                                            controller.restaurantOfferList.removeAt(index);
-                                                                            Navigator.pop(context);
-                                                                          },
-                                                                          negativeClick: () {
-                                                                            Navigator.pop(context);
-                                                                          },
-                                                                          positiveButtonColor: AppThemeData.danger300,
-                                                                          negativeButtonColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
-                                                                          positiveButtonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
-                                                                          negativeButtonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
-                                                                          negativeButtonBorderColor: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
-                                                                        );
-                                                                      });
-                                                                },
-                                                                child: SvgPicture.asset(
-                                                                  "assets/icons/ic_delete.svg",
-                                                                  color: AppThemeData.danger300,
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                        );
-                                                },
-                                              )
-                                            ],
+                                                            );
+                                                    },
+                                                  )
+                                                ],
+                                              ),
+                                            ),
                                           ),
-                                        ),
+                                          spaceH(),
+                                        ],
                                       ),
-                                      spaceH(),
-                                    ],
-                                  ),
-                                ),
-                              )
-                            ]),
+                                    ),
+                                  )
+                                ]),
                           ),
                         ),
         );
@@ -398,10 +587,19 @@ class ExampleAppBar extends SliverPersistentHeaderDelegate {
   Widget build(context, shrinkOffset, overlapsContent) {
     final themeChange = Provider.of<DarkThemeProvider>(Get.context!);
 
-    final imageTop = -shrinkOffset.clamp(0.0, maxExtent - minExtent - bottomHeight);
-    final double clowsingRate = (shrinkOffset == 0 ? 0.0 : (shrinkOffset / (maxExtent - minExtent - bottomHeight))).clamp(0, 1);
+    final imageTop =
+        -shrinkOffset.clamp(0.0, maxExtent - minExtent - bottomHeight);
+    final double clowsingRate = (shrinkOffset == 0
+            ? 0.0
+            : (shrinkOffset / (maxExtent - minExtent - bottomHeight)))
+        .clamp(0, 1);
 
-    final double opacity = (shrinkOffset == minExtent ? 0.0 : 1.0 - (shrinkOffset.clamp(minExtent, minExtent + 30) - minExtent) / 30).clamp(0.0, 1.0);
+    final double opacity = (shrinkOffset == minExtent
+            ? 0.0
+            : 1.0 -
+                (shrinkOffset.clamp(minExtent, minExtent + 30) - minExtent) /
+                    30)
+        .clamp(0.0, 1.0);
 
     return GetX<RestaurantScreenController>(
       init: RestaurantScreenController(),
@@ -417,11 +615,14 @@ class ExampleAppBar extends SliverPersistentHeaderDelegate {
               child: SizedBox(
                 height: maxExtent - bottomHeight,
                 child: ColoredBox(
-                  color: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+                  color: themeChange.isDarkTheme()
+                      ? AppThemeData.grey1000
+                      : AppThemeData.grey50,
                   child: Opacity(
                     opacity: opacity,
                     child: NetworkImageWidget(
-                      imageUrl: controller.restaurantModel.value.coverImage.toString(),
+                      imageUrl: controller.restaurantModel.value.coverImage
+                          .toString(),
                       height: 255,
                       width: ScreenSize.width(100, context),
                       fit: BoxFit.fill,
@@ -450,7 +651,8 @@ class ExampleAppBar extends SliverPersistentHeaderDelegate {
                       child: Image.network(
                         controller.restaurantModel.value.logoImage.toString(),
                         fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => Icon(Icons.error),
+                        errorBuilder: (context, error, stackTrace) =>
+                            Icon(Icons.error),
                       ),
                     ),
                   ),
@@ -465,19 +667,26 @@ class ExampleAppBar extends SliverPersistentHeaderDelegate {
                 backgroundColor: Colors.transparent,
                 elevation: 0,
                 automaticallyImplyLeading: false,
-                surfaceTintColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+                surfaceTintColor: themeChange.isDarkTheme()
+                    ? AppThemeData.grey1000
+                    : AppThemeData.grey50,
                 actions: [
                   Padding(
                     padding: EdgeInsets.only(right: 16),
                     child: GestureDetector(
                       onTap: () {
-                        Get.to(() => AddRestaurantScreenView(), arguments: {"restaurantModel": controller.restaurantModel.value, "editPage": "Upload Restaurant Cover and Logo"});
+                        Get.to(() => AddRestaurantScreenView(), arguments: {
+                          "restaurantModel": controller.restaurantModel.value,
+                          "editPage": "Upload Restaurant Cover and Logo"
+                        });
                       },
                       child: Container(
                         height: 36,
                         width: 36,
                         decoration: BoxDecoration(
-                          color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                          color: themeChange.isDarkTheme()
+                              ? AppThemeData.grey900
+                              : AppThemeData.grey100,
                           shape: BoxShape.circle,
                         ),
                         child: Center(
@@ -485,7 +694,9 @@ class ExampleAppBar extends SliverPersistentHeaderDelegate {
                             "assets/icons/ic_edit.svg",
                             height: 20,
                             width: 20,
-                            color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey200
+                                : AppThemeData.grey800,
                           ),
                         ),
                       ),
@@ -507,7 +718,8 @@ class ExampleAppBar extends SliverPersistentHeaderDelegate {
   double get minExtent => Get.statusBarHeight;
 
   @override
-  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) => true;
+  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) =>
+      true;
 }
 
 class InvertedCircleClipper extends CustomClipper<Path> {
@@ -544,14 +756,18 @@ Padding rowTextWidget({required String name, required String value}) {
           title: name.tr,
           fontSize: 16,
           fontFamily: FontFamily.medium,
-          color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+          color: themeChange.isDarkTheme()
+              ? AppThemeData.grey50
+              : AppThemeData.grey1000,
         ),
         const Spacer(),
         TextCustom(
           title: value.tr,
           fontSize: 16,
           fontFamily: FontFamily.medium,
-          color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+          color: themeChange.isDarkTheme()
+              ? AppThemeData.grey50
+              : AppThemeData.grey1000,
         ),
       ],
     ),

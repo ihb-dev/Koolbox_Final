@@ -38,8 +38,8 @@ class IntroScreenPage extends StatelessWidget {
     const fallback = 'assets/images/landing_page.png';
     Widget localFallback() => Image.asset(fallback, fit: BoxFit.contain);
     if (source.startsWith('assets/')) {
-      return Image.asset(source, fit: BoxFit.contain,
-          errorBuilder: (_, __, ___) => localFallback());
+      return Image.asset(source,
+          fit: BoxFit.contain, errorBuilder: (_, __, ___) => localFallback());
     }
     final uri = Uri.tryParse(source);
     if (uri == null || (uri.scheme != 'https' && uri.scheme != 'http')) {
@@ -56,137 +56,135 @@ class IntroScreenPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final themeChange = Provider.of<DarkThemeProvider>(context);
-    return GetBuilder<IntroScreenController>(
-        builder: (controller) {
-          int index = controller.currentPage.value;
+    return GetBuilder<IntroScreenController>(builder: (controller) {
+      int index = controller.currentPage.value;
 
-          return SafeArea(
-            child: Container(
-            width: Responsive.width(100, context),
-            height: Responsive.height(100, context),
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: themeChange.isDarkTheme()
-                    ? [AppThemeData.darkSurface, AppThemeData.darkBackground]
-                    : [AppThemeData.lightBackground, AppThemeData.lightSurface],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
+      return SafeArea(
+        child: Container(
+          width: Responsive.width(100, context),
+          height: Responsive.height(100, context),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: themeChange.isDarkTheme()
+                  ? [AppThemeData.darkSurface, AppThemeData.darkBackground]
+                  : [AppThemeData.lightBackground, AppThemeData.lightSurface],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
             ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                index != 0
-                    ? Padding(
-                        padding: paddingEdgeInsets(horizontal: 0, vertical: 20),
-                        child: GestureDetector(
-                          onTap: () {
-                            index = index - 1;
-                            controller.pageController.jumpToPage(index);
-                          },
-                          child: Container(
-                            margin: EdgeInsets.only(top: 12),
-                            padding: EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: themeChange.isDarkTheme()
-                                  ? AppThemeData.grey1000
-                                  : AppThemeData.grey50,
-                            ),
-                            width: 40,
-                            height: 40,
-                            child: Icon(
-                              Icons.arrow_back_ios_new,
-                              size: 18,
-                              color: themeChange.isDarkTheme()
-                                  ? AppThemeData.grey100
-                                  : AppThemeData.grey900,
-                            ),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              index != 0
+                  ? Padding(
+                      padding: paddingEdgeInsets(horizontal: 0, vertical: 20),
+                      child: GestureDetector(
+                        onTap: () {
+                          index = index - 1;
+                          controller.pageController.jumpToPage(index);
+                        },
+                        child: Container(
+                          margin: EdgeInsets.only(top: 12),
+                          padding: EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey1000
+                                : AppThemeData.grey50,
                           ),
-                        ),
-                      )
-                    : Padding(
-                        padding: paddingEdgeInsets(horizontal: 0, vertical: 32),
-                        child: SizedBox(),
-                      ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      TextCustom(
-                          title: title,
-                          fontSize: 28,
-                          fontFamily: FontFamily.bold,
-                          color: textColor),
-                      const SizedBox(height: 7),
-                      TextCustom(
-                        title: body,
-                        textAlign: TextAlign.start,
-                        fontFamily: FontFamily.light,
-                        fontSize: 16,
-                        color: themeChange.isDarkTheme()
-                            ? AppThemeData.grey50
-                            : AppThemeData.grey1000,
-                      ),
-                      spaceH(height: 16),
-                      Flexible(
-                        child: Center(
-                          child: _onboardingImage(
-                            themeChange.isDarkTheme() ? imageDarkMode : image,
+                          width: 40,
+                          height: 40,
+                          child: Icon(
+                            Icons.arrow_back_ios_new,
+                            size: 18,
+                            color: themeChange.isDarkTheme()
+                                ? AppThemeData.grey100
+                                : AppThemeData.grey900,
                           ),
                         ),
                       ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: RoundShapeButton(
-                                size: Size(0, ScreenSize.height(6, context)),
-                                title: "Skip".tr,
-                                buttonColor: themeChange.isDarkTheme()
-                                    ? AppThemeData.grey700
-                                    : AppThemeData.grey300,
-                                buttonTextColor: themeChange.isDarkTheme()
-                                    ? AppThemeData.grey50
-                                    : AppThemeData.grey1000,
-                                onTap: () {
+                    )
+                  : Padding(
+                      padding: paddingEdgeInsets(horizontal: 0, vertical: 32),
+                      child: SizedBox(),
+                    ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    TextCustom(
+                        title: title,
+                        fontSize: 28,
+                        fontFamily: FontFamily.bold,
+                        color: textColor),
+                    const SizedBox(height: 7),
+                    TextCustom(
+                      title: body,
+                      textAlign: TextAlign.start,
+                      fontFamily: FontFamily.light,
+                      fontSize: 16,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey50
+                          : AppThemeData.grey1000,
+                    ),
+                    spaceH(height: 16),
+                    Flexible(
+                      child: Center(
+                        child: _onboardingImage(
+                          themeChange.isDarkTheme() ? imageDarkMode : image,
+                        ),
+                      ),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: RoundShapeButton(
+                              size: Size(0, ScreenSize.height(6, context)),
+                              title: "Skip".tr,
+                              buttonColor: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey700
+                                  : AppThemeData.grey300,
+                              buttonTextColor: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey50
+                                  : AppThemeData.grey1000,
+                              onTap: () {
+                                Preferences.setBoolean(
+                                    Preferences.isFinishOnBoardingKey, true);
+                                Get.offAll(LoginScreenView());
+                              }),
+                        ),
+                        spaceW(width: 12),
+                        Expanded(
+                          child: RoundShapeButton(
+                              size: Size(0, ScreenSize.height(6, context)),
+                              title: "Next".tr,
+                              buttonColor: AppThemeData.orange300,
+                              buttonTextColor: AppThemeData.primaryWhite,
+                              onTap: () {
+                                if (index ==
+                                    controller.onboardingList.length - 1) {
                                   Preferences.setBoolean(
                                       Preferences.isFinishOnBoardingKey, true);
                                   Get.offAll(LoginScreenView());
-                                }),
-                          ),
-                          spaceW(width: 12),
-                          Expanded(
-                            child: RoundShapeButton(
-                                size: Size(0, ScreenSize.height(6, context)),
-                                title: "Next".tr,
-                                buttonColor: AppThemeData.orange300,
-                                buttonTextColor: AppThemeData.primaryWhite,
-                                onTap: () {
-                                  if (index ==
-                                      controller.onboardingList.length - 1) {
-                                    Preferences.setBoolean(
-                                        Preferences.isFinishOnBoardingKey,
-                                        true);
-                                    Get.offAll(LoginScreenView());
-                                  } else {
-                                    index = index + 1;
-                                    controller.pageController.jumpToPage(index);
-                                  }
-                                }),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                                } else {
+                                  index = index + 1;
+                                  controller.pageController.jumpToPage(index);
+                                }
+                              }),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            ),
-          );
-        });
+              ),
+            ],
+          ),
+        ),
+      );
+    });
   }
 }

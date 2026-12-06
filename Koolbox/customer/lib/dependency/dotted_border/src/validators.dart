@@ -10,8 +10,8 @@ class Validators {
   /// - it has a negative element
   /// - it has a single element with value of 0
   static InvalidDashPatternResult? validateDashPattern(
-      List<double>? dashPattern,
-      ) {
+    List<double>? dashPattern,
+  ) {
     final dashSet = dashPattern?.toSet();
     if (dashSet == null) return InvalidDashPatternResult.nullDashPattern;
     if (dashSet.isEmpty) return InvalidDashPatternResult.emptyDashPattern;

@@ -33,16 +33,25 @@ class ReferralScreenController extends GetxController {
 
   Future<void> createReferEarnCode() async {
     isLoading.value = true;
-    await FireStoreUtils.fireStore.collection(CollectionName.driver).doc(FireStoreUtils.getCurrentUid()).get().then((value) {
+    await FireStoreUtils.fireStore
+        .collection(CollectionName.driver)
+        .doc(FireStoreUtils.getCurrentUid())
+        .get()
+        .then((value) {
       if (value.exists) {
         driverUserModel.value = DriverUserModel.fromJson(value.data()!);
       }
     });
 
-    String firstTwoChar = driverUserModel.value.slug!.substring(0, 2).toUpperCase();
+    String firstTwoChar =
+        driverUserModel.value.slug!.substring(0, 2).toUpperCase();
 
-    ReferralModel referralModel =
-        ReferralModel(userId: FireStoreUtils.getCurrentUid(), role: Constant.driver, referralRole: "", referralBy: "", referralCode: Constant.getReferralCode(firstTwoChar));
+    ReferralModel referralModel = ReferralModel(
+        userId: FireStoreUtils.getCurrentUid(),
+        role: Constant.driver,
+        referralRole: "",
+        referralBy: "",
+        referralCode: Constant.getReferralCode(firstTwoChar));
     await FireStoreUtils.referralAdd(referralModel);
     await getReferralCode();
     isLoading.value = false;

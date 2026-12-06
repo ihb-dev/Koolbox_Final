@@ -48,7 +48,8 @@ class ImportAdminProductController extends GetxController {
   Future<void> load() async {
     isLoading.value = true;
     try {
-      final data = await FireStoreUtils.getAdminProductList(searchQuery: searchQuery.value);
+      final data = await FireStoreUtils.getAdminProductList(
+          searchQuery: searchQuery.value);
       products.assignAll(data);
       // Load the product-wise tax pool alongside products so the pre-import
       // dialog has them ready. Only needed when the global mode is product.
@@ -60,7 +61,8 @@ class ImportAdminProductController extends GetxController {
           taxOptions.clear();
         }
       } catch (e, stack) {
-        developer.log("Error loading tax mode / product-wise tax pool:", error: e, stackTrace: stack);
+        developer.log("Error loading tax mode / product-wise tax pool:",
+            error: e, stackTrace: stack);
       }
     } finally {
       isLoading.value = false;
@@ -109,11 +111,14 @@ class ImportAdminProductController extends GetxController {
 
     final vendor = Constant.vendorModel;
     if (vendor == null || vendor.id == null || vendor.id!.isEmpty) {
-      ShowToastDialog.toast("Please add your restaurant first before importing.".tr);
+      ShowToastDialog.toast(
+          "Please add your restaurant first before importing.".tr);
       return;
     }
 
-    final selected = products.where((p) => p.id != null && selectedIds.contains(p.id)).toList();
+    final selected = products
+        .where((p) => p.id != null && selectedIds.contains(p.id))
+        .toList();
     if (selected.isEmpty) return;
 
     // Subscription quota gate — matches the single-add flow's semantics.
@@ -128,7 +133,8 @@ class ImportAdminProductController extends GetxController {
       final remaining = int.tryParse(remainingRaw) ?? 0;
       if (remaining < selected.length) {
         ShowToastDialog.toast(
-          "You can only add $remaining more product(s) on your plan. Unselect some items or upgrade.".tr,
+          "You can only add $remaining more product(s) on your plan. Unselect some items or upgrade."
+              .tr,
         );
         return;
       }
@@ -153,7 +159,9 @@ class ImportAdminProductController extends GetxController {
       if (saved == selected.length) {
         ShowToastDialog.toast("Imported $saved product(s).".tr);
       } else if (saved > 0) {
-        ShowToastDialog.toast("Imported $saved of ${selected.length}. Some failed — please retry.".tr);
+        ShowToastDialog.toast(
+            "Imported $saved of ${selected.length}. Some failed — please retry."
+                .tr);
       } else {
         ShowToastDialog.toast("Import failed. Please try again.".tr);
       }
@@ -192,7 +200,10 @@ class ImportAdminProductController extends GetxController {
       preparationTime: src.preparationTime,
       addonsList: src.addonsList == null
           ? <AddonsModel>[]
-          : src.addonsList!.map((a) => AddonsModel(name: a.name, price: a.price, inStock: a.inStock ?? true)).toList(),
+          : src.addonsList!
+              .map((a) => AddonsModel(
+                  name: a.name, price: a.price, inStock: a.inStock ?? true))
+              .toList(),
       variationList: src.variationList == null
           ? <VariationModel>[]
           : src.variationList!
@@ -201,7 +212,10 @@ class ImportAdminProductController extends GetxController {
                     inStock: v.inStock ?? true,
                     optionList: v.optionList == null
                         ? <OptionModel>[]
-                        : v.optionList!.map((o) => OptionModel(name: o.name, price: o.price)).toList(),
+                        : v.optionList!
+                            .map((o) =>
+                                OptionModel(name: o.name, price: o.price))
+                            .toList(),
                   ))
               .toList(),
       likedUser: const [],

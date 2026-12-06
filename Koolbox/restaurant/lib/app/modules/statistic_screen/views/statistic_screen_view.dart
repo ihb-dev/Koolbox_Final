@@ -31,7 +31,9 @@ class StatisticScreenView extends StatelessWidget {
           decoration: BoxDecoration(
               gradient: LinearGradient(
                   stops: const [0.1, 0.3],
-                  colors: themeChange.isDarkTheme() ? [const Color(0xff180202), const Color(0xff1C1C22)] : [const Color(0xffFDE7E7), const Color(0xffFAFAFA)],
+                  colors: themeChange.isDarkTheme()
+                      ? [const Color(0xff180202), const Color(0xff1C1C22)]
+                      : [const Color(0xffFDE7E7), const Color(0xffFAFAFA)],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter)),
           child: Scaffold(
@@ -66,12 +68,18 @@ class StatisticScreenView extends StatelessWidget {
                 Container(
                   height: 36,
                   width: 36,
-                  decoration: BoxDecoration(color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100, shape: BoxShape.circle),
+                  decoration: BoxDecoration(
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey900
+                          : AppThemeData.grey100,
+                      shape: BoxShape.circle),
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: SvgPicture.asset(
                       "assets/icons/ic_wallet.svg",
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey200
+                          : AppThemeData.grey800,
                     ),
                   ),
                 ),
@@ -79,12 +87,18 @@ class StatisticScreenView extends StatelessWidget {
                 Container(
                   height: 36,
                   width: 36,
-                  decoration: BoxDecoration(color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100, shape: BoxShape.circle),
+                  decoration: BoxDecoration(
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey900
+                          : AppThemeData.grey100,
+                      shape: BoxShape.circle),
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: SvgPicture.asset(
                       "assets/icons/ic_bell.svg",
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey200
+                          : AppThemeData.grey800,
                     ),
                   ),
                 ),
@@ -104,16 +118,22 @@ class StatisticScreenView extends StatelessWidget {
                               title: "Order Statistics".tr,
                               fontSize: 28,
                               maxLine: 2,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey100
+                                  : AppThemeData.grey1000,
                               fontFamily: FontFamily.bold,
                               textAlign: TextAlign.start,
                             ),
                             spaceH(height: 2),
                             TextCustom(
-                              title: "Track and analyze your restaurant’s order performance and trends.".tr,
+                              title:
+                                  "Track and analyze your restaurant’s order performance and trends."
+                                      .tr,
                               fontSize: 16,
                               maxLine: 2,
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey400
+                                  : AppThemeData.grey600,
                               fontFamily: FontFamily.regular,
                               textAlign: TextAlign.start,
                             ),
@@ -125,20 +145,28 @@ class StatisticScreenView extends StatelessWidget {
                                   children: [
                                     TextCustom(
                                       title: "Total Revenue".tr,
-                                      color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey50
+                                          : AppThemeData.grey1000,
                                       fontFamily: FontFamily.medium,
                                       textAlign: TextAlign.start,
                                       fontSize: 16,
                                     ),
                                     spaceH(height: 2),
                                     Row(
-                                      crossAxisAlignment: CrossAxisAlignment.center,
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
                                         TextCustom(
-                                          title: controller.selectedTimeRevenue.value == 'Weekly'
-                                              ? controller.weeklyRevenue.value.toStringAsFixed(2)
-                                              : controller.totalRevenue.value.toStringAsFixed(2),
+                                          title: controller.selectedTimeRevenue
+                                                      .value ==
+                                                  'Weekly'
+                                              ? controller.weeklyRevenue.value
+                                                  .toStringAsFixed(2)
+                                              : controller.totalRevenue.value
+                                                  .toStringAsFixed(2),
                                           fontSize: 12,
                                           color: AppThemeData.secondary300,
                                         ),
@@ -149,7 +177,12 @@ class StatisticScreenView extends StatelessWidget {
                                           color: AppThemeData.secondary300,
                                         ),
                                         spaceW(width: 6),
-                                        TextCustom(title: "Selected_TimeRevenue".trParams({"selectedTimeRevenue": controller.selectedTimeRevenue.value})
+                                        TextCustom(
+                                            title: "Selected_TimeRevenue"
+                                                .trParams({
+                                          "selectedTimeRevenue": controller
+                                              .selectedTimeRevenue.value
+                                        })
                                             // 'From Last ${controller.selectedTimeRevenue.value}'
                                             )
                                       ],
@@ -158,7 +191,8 @@ class StatisticScreenView extends StatelessWidget {
                                 ),
                                 Spacer(),
                                 Container(
-                                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 16, vertical: 8),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
@@ -167,28 +201,36 @@ class StatisticScreenView extends StatelessWidget {
                                     ),
                                   ),
                                   child: PopupMenuButton<String>(
-                                    color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                                    color: themeChange.isDarkTheme()
+                                        ? AppThemeData.grey900
+                                        : AppThemeData.grey100,
                                     padding: EdgeInsets.all(16),
                                     onSelected: (value) {
-                                      controller.selectedTimeRevenue.value = value;
+                                      controller.selectedTimeRevenue.value =
+                                          value;
                                     },
                                     itemBuilder: (context) => [
                                       PopupMenuItem(
                                         value: 'Weekly',
-                                        child: TextCustom(title:"Weekly".tr),
+                                        child: TextCustom(title: "Weekly".tr),
                                       ),
                                       PopupMenuItem(
                                         value: 'Monthly',
-                                        child: TextCustom(title:"Monthly".tr),
+                                        child: TextCustom(title: "Monthly".tr),
                                       ),
                                     ],
                                     child: Row(
-                                      crossAxisAlignment: CrossAxisAlignment.center,
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
                                         TextCustom(
-                                          title: controller.selectedTimeRevenue.value,
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey800,
+                                          title: controller
+                                              .selectedTimeRevenue.value,
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey100
+                                              : AppThemeData.grey800,
                                           fontSize: 14,
                                         ),
                                         spaceW(width: 4),
@@ -196,7 +238,9 @@ class StatisticScreenView extends StatelessWidget {
                                           "assets/icons/ic_down.svg",
                                           height: 8,
                                           width: 14,
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey100
+                                              : AppThemeData.grey900,
                                         ),
                                       ],
                                     ),
@@ -216,18 +260,23 @@ class StatisticScreenView extends StatelessWidget {
                                   children: [
                                     TextCustom(
                                       title: "Total Orders".tr,
-                                      color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey50
+                                          : AppThemeData.grey1000,
                                       fontFamily: FontFamily.medium,
                                       textAlign: TextAlign.start,
                                       fontSize: 16,
                                     ),
                                     spaceH(height: 2),
                                     Row(
-                                      crossAxisAlignment: CrossAxisAlignment.center,
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
                                         TextCustom(
-                                          title: '${controller.rejectedOrderListCount.value + controller.completedOrderListCount.value + controller.cancelledOrderListCount.value}',
+                                          title:
+                                              '${controller.rejectedOrderListCount.value + controller.completedOrderListCount.value + controller.cancelledOrderListCount.value}',
                                           fontSize: 12,
                                           color: AppThemeData.secondary300,
                                         ),
@@ -238,7 +287,12 @@ class StatisticScreenView extends StatelessWidget {
                                           color: AppThemeData.secondary300,
                                         ),
                                         spaceW(width: 4),
-                                        TextCustom(title: "Selected_TimeRevenue".trParams({"selectedTimeRevenue": controller.selectedTimeTotalOrders.value})
+                                        TextCustom(
+                                            title: "Selected_TimeRevenue"
+                                                .trParams({
+                                          "selectedTimeRevenue": controller
+                                              .selectedTimeTotalOrders.value
+                                        })
                                             //'From Last ${controller.selectedTimeTotalOrders.value}')
                                             )
                                       ],
@@ -247,7 +301,8 @@ class StatisticScreenView extends StatelessWidget {
                                 ),
                                 Spacer(),
                                 Container(
-                                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 16, vertical: 8),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
@@ -256,29 +311,37 @@ class StatisticScreenView extends StatelessWidget {
                                     ),
                                   ),
                                   child: PopupMenuButton<String>(
-                                    color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                                    color: themeChange.isDarkTheme()
+                                        ? AppThemeData.grey900
+                                        : AppThemeData.grey100,
                                     padding: EdgeInsets.all(16),
                                     onSelected: (value) {
-                                      controller.selectedTimeTotalOrders.value = value;
+                                      controller.selectedTimeTotalOrders.value =
+                                          value;
                                       controller.fetchOrderStats();
                                     },
                                     itemBuilder: (context) => [
                                       PopupMenuItem(
                                         value: 'Weekly',
-                                        child: TextCustom(title:"Weekly".tr),
+                                        child: TextCustom(title: "Weekly".tr),
                                       ),
                                       PopupMenuItem(
                                         value: 'Monthly',
-                                        child: TextCustom(title:"Monthly".tr),
+                                        child: TextCustom(title: "Monthly".tr),
                                       ),
                                     ],
                                     child: Row(
-                                      crossAxisAlignment: CrossAxisAlignment.center,
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
                                         TextCustom(
-                                          title: controller.selectedTimeTotalOrders.value,
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey800,
+                                          title: controller
+                                              .selectedTimeTotalOrders.value,
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey100
+                                              : AppThemeData.grey800,
                                           fontSize: 14,
                                         ),
                                         spaceW(width: 4),
@@ -286,7 +349,9 @@ class StatisticScreenView extends StatelessWidget {
                                           "assets/icons/ic_down.svg",
                                           height: 8,
                                           width: 14,
-                                          color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey100
+                                              : AppThemeData.grey900,
                                         ),
                                       ],
                                     ),
@@ -305,12 +370,18 @@ class StatisticScreenView extends StatelessWidget {
                                           explode: true,
                                           explodeIndex: 0,
                                           dataSource: controller.pieData,
-                                          xValueMapper: (PieData data, _) => data.xData,
-                                          yValueMapper: (PieData data, _) => data.yData,
-                                          dataLabelMapper: (PieData data, _) => data.text,
-                                          pointColorMapper: (PieData data, _) => data.color,
-                                          dataLabelSettings: DataLabelSettings(isVisible: true),
-                                          groupMode: CircularChartGroupMode.point,
+                                          xValueMapper: (PieData data, _) =>
+                                              data.xData,
+                                          yValueMapper: (PieData data, _) =>
+                                              data.yData,
+                                          dataLabelMapper: (PieData data, _) =>
+                                              data.text,
+                                          pointColorMapper: (PieData data, _) =>
+                                              data.color,
+                                          dataLabelSettings: DataLabelSettings(
+                                              isVisible: true),
+                                          groupMode:
+                                              CircularChartGroupMode.point,
                                           groupTo: 3),
                                     ],
                                   ),
@@ -334,7 +405,9 @@ class _BarChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    double maxY = barGroups.map((group) => group.barRods[0].toY).reduce((a, b) => a > b ? a : b);
+    double maxY = barGroups
+        .map((group) => group.barRods[0].toY)
+        .reduce((a, b) => a > b ? a : b);
 
     maxY = maxY + (maxY * 0.1);
 

@@ -485,7 +485,7 @@ const Map<String, String> hiIN = {
   "Cuisine Saved...!": "व्यंजन सहेजा गया...!",
   "Item Saved...!": "आइटम सहेजा गया...!",
   "Documents": "दस्तावेज़",
-  "Go 4 Food": "Go 4 Food",
+  "Koolbox": "Koolbox",
   "Finance Settings": "वित्तीय सेटिंग",
   "Policy Settings": "नीति सेटिंग",
   "Phone Number": "फ़ोन नंबर",

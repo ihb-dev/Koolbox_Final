@@ -55,12 +55,16 @@ class SearchMenuItemsState extends State<SearchMenuItems> {
                   child: Container(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey900
+                          : AppThemeData.grey100,
                     ),
                     child: Icon(
                       Icons.arrow_back_ios_sharp,
                       size: 20,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey100
+                          : AppThemeData.grey900,
                     ),
                   ),
                 ),
@@ -71,7 +75,11 @@ class SearchMenuItemsState extends State<SearchMenuItems> {
               child: SingleChildScrollView(
                 child: Column(
                   children: [
-                    buildTopWidget(context, "Search Your Menu Food".tr, "Find your menu dishes from our extensive category list.".tr),
+                    buildTopWidget(
+                        context,
+                        "Search Your Menu Food".tr,
+                        "Find your menu dishes from our extensive category list."
+                            .tr),
                     spaceH(),
                     SearchField(
                       controller: controller.searchController.value,
@@ -88,7 +96,9 @@ class SearchMenuItemsState extends State<SearchMenuItems> {
                                   title: "No data available".tr,
                                   fontSize: 16,
                                   fontFamily: FontFamily.medium,
-                                  color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                  color: themeChange.isDarkTheme()
+                                      ? AppThemeData.grey400
+                                      : AppThemeData.grey600,
                                 ),
                               ),
                             )
@@ -98,16 +108,19 @@ class SearchMenuItemsState extends State<SearchMenuItems> {
                               scrollDirection: Axis.vertical,
                               physics: AlwaysScrollableScrollPhysics(),
                               itemBuilder: (context, productIndex) {
-                                ProductModel product = controller.searchFoodList[productIndex];
+                                ProductModel product =
+                                    controller.searchFoodList[productIndex];
                                 return Padding(
-                                  padding: paddingEdgeInsets(horizontal: 0, vertical: 20),
+                                  padding: paddingEdgeInsets(
+                                      horizontal: 0, vertical: 20),
                                   child: FittedBox(
                                     child: Row(
                                       children: [
                                         Stack(
                                           children: [
                                             NetworkImageWidget(
-                                              imageUrl: product.productImage.toString(),
+                                              imageUrl: product.productImage
+                                                  .toString(),
                                               width: 140,
                                               height: 162,
                                               borderRadius: 10,
@@ -116,18 +129,29 @@ class SearchMenuItemsState extends State<SearchMenuItems> {
                                             Positioned(
                                               left: 2,
                                               child: Container(
-                                                margin: paddingEdgeInsets(horizontal: 8, vertical: 8),
-                                                padding: paddingEdgeInsets(horizontal: 8, vertical: 4),
+                                                margin: paddingEdgeInsets(
+                                                    horizontal: 8, vertical: 8),
+                                                padding: paddingEdgeInsets(
+                                                    horizontal: 8, vertical: 4),
                                                 decoration: BoxDecoration(
-                                                    color: themeChange.isDarkTheme() ? AppThemeData.grey900.withOpacity(0.8) : AppThemeData.grey100.withOpacity(0.8),
-                                                    borderRadius: BorderRadius.circular(5)),
+                                                    color: themeChange
+                                                            .isDarkTheme()
+                                                        ? AppThemeData.grey900
+                                                            .withOpacity(0.8)
+                                                        : AppThemeData.grey100
+                                                            .withOpacity(0.8),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            5)),
                                                 child: ConstrainedBox(
                                                   constraints: BoxConstraints(
                                                     maxWidth: 100,
                                                   ),
                                                   child: TextCustom(
-                                                    title: product.itemTag.toString(),
-                                                    color: AppThemeData.getRandomColor(),
+                                                    title: product.itemTag
+                                                        .toString(),
+                                                    color: AppThemeData
+                                                        .getRandomColor(),
                                                     fontSize: 12,
                                                     maxLine: 1,
                                                     textAlign: TextAlign.start,
@@ -140,21 +164,31 @@ class SearchMenuItemsState extends State<SearchMenuItems> {
                                         ),
                                         spaceW(width: 12),
                                         Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             SizedBox(
                                               width: 206,
                                               child: Row(
                                                 children: [
-                                                  Constant.showFoodType(name: product.foodType.toString()),
+                                                  Constant.showFoodType(
+                                                      name: product.foodType
+                                                          .toString()),
                                                   Spacer(),
                                                   GestureDetector(
                                                     onTap: () {
-                                                      Get.to(() => AddMenuItemsScreenView(), arguments: {'productModelId': product.id});
+                                                      Get.to(
+                                                          () =>
+                                                              AddMenuItemsScreenView(),
+                                                          arguments: {
+                                                            'productModelId':
+                                                                product.id
+                                                          });
                                                     },
                                                     child: SvgPicture.asset(
                                                       "assets/icons/ic_edit_2.svg",
-                                                      color: AppThemeData.secondary300,
+                                                      color: AppThemeData
+                                                          .secondary300,
                                                     ),
                                                   ),
                                                   spaceW(width: 12),
@@ -162,61 +196,110 @@ class SearchMenuItemsState extends State<SearchMenuItems> {
                                                     onTap: () {
                                                       showDialog(
                                                         context: context,
-                                                        builder: (BuildContext context) {
+                                                        builder: (BuildContext
+                                                            context) {
                                                           return CustomDialogBox(
                                                             img: Image.asset(
                                                               "assets/animation/am_delete.gif",
                                                               height: 64,
                                                               width: 64,
                                                             ),
-                                                            themeChange: themeChange,
-                                                            title: "Delete Item".tr,
-                                                            descriptions: "Are you sure you want to delete this item from the menu?".tr,
-                                                            positiveString: "Yes".tr,
-                                                            negativeString: "No".tr,
-                                                            positiveClick: () async {
-                                                              controller.removeItem(product.id.toString());
+                                                            themeChange:
+                                                                themeChange,
+                                                            title: "Delete Item"
+                                                                .tr,
+                                                            descriptions:
+                                                                "Are you sure you want to delete this item from the menu?"
+                                                                    .tr,
+                                                            positiveString:
+                                                                "Yes".tr,
+                                                            negativeString:
+                                                                "No".tr,
+                                                            positiveClick:
+                                                                () async {
+                                                              controller.removeItem(
+                                                                  product.id
+                                                                      .toString());
                                                             },
                                                             negativeClick: () {
-                                                              Navigator.pop(context);
+                                                              Navigator.pop(
+                                                                  context);
                                                             },
-                                                            positiveButtonColor: AppThemeData.danger300,
-                                                            negativeButtonColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
-                                                            positiveButtonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
-                                                            negativeButtonTextColor: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
-                                                            negativeButtonBorderColor: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400,
+                                                            positiveButtonColor:
+                                                                AppThemeData
+                                                                    .danger300,
+                                                            negativeButtonColor:
+                                                                themeChange
+                                                                        .isDarkTheme()
+                                                                    ? AppThemeData
+                                                                        .grey1000
+                                                                    : AppThemeData
+                                                                        .grey50,
+                                                            positiveButtonTextColor:
+                                                                themeChange
+                                                                        .isDarkTheme()
+                                                                    ? AppThemeData
+                                                                        .grey1000
+                                                                    : AppThemeData
+                                                                        .grey50,
+                                                            negativeButtonTextColor:
+                                                                themeChange
+                                                                        .isDarkTheme()
+                                                                    ? AppThemeData
+                                                                        .grey100
+                                                                    : AppThemeData
+                                                                        .grey900,
+                                                            negativeButtonBorderColor:
+                                                                themeChange
+                                                                        .isDarkTheme()
+                                                                    ? AppThemeData
+                                                                        .grey600
+                                                                    : AppThemeData
+                                                                        .grey400,
                                                           );
                                                         },
                                                       );
                                                     },
                                                     child: SvgPicture.asset(
                                                       "assets/icons/ic_delete.svg",
-                                                      color: AppThemeData.danger300,
+                                                      color: AppThemeData
+                                                          .danger300,
                                                     ),
                                                   ),
                                                 ],
                                               ),
                                             ),
                                             TextCustom(
-                                              title: product.productName.toString(),
+                                              title: product.productName
+                                                  .toString(),
                                               fontSize: 16,
                                               fontFamily: FontFamily.medium,
-                                              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                              color: themeChange.isDarkTheme()
+                                                  ? AppThemeData.grey50
+                                                  : AppThemeData.grey1000,
                                             ),
                                             TextCustom(
-                                              title: Constant.amountShow(amount: product.price.toString()),
+                                              title: Constant.amountShow(
+                                                  amount:
+                                                      product.price.toString()),
                                               fontSize: 16,
                                               fontFamily: FontFamily.bold,
-                                              color: themeChange.isDarkTheme() ? AppThemeData.grey50 : AppThemeData.grey1000,
+                                              color: themeChange.isDarkTheme()
+                                                  ? AppThemeData.grey50
+                                                  : AppThemeData.grey1000,
                                             ),
                                             SizedBox(
                                               width: 206,
                                               child: TextCustom(
-                                                title: product.description.toString(),
+                                                title: product.description
+                                                    .toString(),
                                                 maxLine: 1,
                                                 textAlign: TextAlign.start,
-                                                textOverflow: TextOverflow.ellipsis,
-                                                color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                                                textOverflow:
+                                                    TextOverflow.ellipsis,
+                                                color: themeChange.isDarkTheme()
+                                                    ? AppThemeData.grey400
+                                                    : AppThemeData.grey600,
                                               ),
                                             ),
                                             spaceH(height: 8),
@@ -230,7 +313,11 @@ class SearchMenuItemsState extends State<SearchMenuItems> {
                                                     child: TextCustom(
                                                       title: "In Stock".tr,
                                                       fontSize: 16,
-                                                      color: themeChange.isDarkTheme() ? AppThemeData.grey300 : AppThemeData.grey700,
+                                                      color: themeChange
+                                                              .isDarkTheme()
+                                                          ? AppThemeData.grey300
+                                                          : AppThemeData
+                                                              .grey700,
                                                     ),
                                                   ),
                                                   spaceW(width: 8),
@@ -239,13 +326,22 @@ class SearchMenuItemsState extends State<SearchMenuItems> {
                                                       height: 26,
                                                       child: FittedBox(
                                                         child: CupertinoSwitch(
-                                                          activeTrackColor: AppThemeData.primary300,
-                                                          value: product.inStock!,
+                                                          activeTrackColor:
+                                                              AppThemeData
+                                                                  .primary300,
+                                                          value:
+                                                              product.inStock!,
                                                           onChanged: (value) {
-                                                            product.inStock = value;
-                                                            controller.searchFoodList[productIndex].inStock = value;
+                                                            product.inStock =
+                                                                value;
+                                                            controller
+                                                                .searchFoodList[
+                                                                    productIndex]
+                                                                .inStock = value;
                                                             controller.update();
-                                                            controller.updateProduct(product);
+                                                            controller
+                                                                .updateProduct(
+                                                                    product);
                                                           },
                                                         ),
                                                       ),

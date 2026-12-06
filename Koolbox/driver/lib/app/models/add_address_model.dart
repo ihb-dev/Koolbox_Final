@@ -12,7 +12,16 @@ class AddAddressModel {
   LocationLatLng? location;
   Positions? position;
 
-  AddAddressModel({this.isDefault, this.address, this.addressAs, this.id, this.locality, this.location, this.position, this.name, this.landmark});
+  AddAddressModel(
+      {this.isDefault,
+      this.address,
+      this.addressAs,
+      this.id,
+      this.locality,
+      this.location,
+      this.position,
+      this.name,
+      this.landmark});
 
   String getFullAddress() {
     final List<String> parts = [];
@@ -43,8 +52,12 @@ class AddAddressModel {
     id = json['id'];
     locality = json['locality'] ?? "";
     landmark = json['landmark'] ?? "";
-    location = json['location'] != null ? LocationLatLng.fromJson(json['location']) : null;
-    position = json['position'] != null ? Positions.fromJson(json['position']) : Positions();
+    location = json['location'] != null
+        ? LocationLatLng.fromJson(json['location'])
+        : null;
+    position = json['position'] != null
+        ? Positions.fromJson(json['position'])
+        : Positions();
   }
 
   Map<String, dynamic> toJson() {

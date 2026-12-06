@@ -1,9 +1,3 @@
-
 import 'package:get/get.dart';
 
-class PrivacyPolicyScreenController extends GetxController {
-
-
-
-
-}
+class PrivacyPolicyScreenController extends GetxController {}

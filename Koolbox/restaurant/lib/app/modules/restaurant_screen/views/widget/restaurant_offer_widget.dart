@@ -28,7 +28,9 @@ class RestaurantOfferWidget extends GetView<RestaurantScreenController> {
       init: RestaurantScreenController(),
       builder: (controller) {
         return Scaffold(
-          backgroundColor: themeChange.isDarkTheme() ? AppThemeData.grey1000 : AppThemeData.grey50,
+          backgroundColor: themeChange.isDarkTheme()
+              ? AppThemeData.grey1000
+              : AppThemeData.grey50,
           appBar: AppBar(
             systemOverlayStyle: const SystemUiOverlayStyle(
               statusBarColor: Colors.transparent,
@@ -47,12 +49,16 @@ class RestaurantOfferWidget extends GetView<RestaurantScreenController> {
                 child: Container(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey900
+                        : AppThemeData.grey100,
                   ),
                   child: Icon(
                     Icons.arrow_back_ios_sharp,
                     size: 20,
-                    color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey900,
+                    color: themeChange.isDarkTheme()
+                        ? AppThemeData.grey100
+                        : AppThemeData.grey900,
                   ),
                 ),
               ),
@@ -70,52 +76,69 @@ class RestaurantOfferWidget extends GetView<RestaurantScreenController> {
                       title: "Add The Restaurant Offer".tr,
                       fontSize: 28,
                       maxLine: 2,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey100
+                          : AppThemeData.grey1000,
                       fontFamily: FontFamily.bold,
                       textAlign: TextAlign.start,
                     ),
                     spaceH(height: 2),
                     TextCustom(
-                      title: "Provide essential details such as name, address, type, and cuisine to set up your restaurant profile.".tr,
+                      title:
+                          "Provide essential details such as name, address, type, and cuisine to set up your restaurant profile."
+                              .tr,
                       fontSize: 16,
                       maxLine: 2,
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey400
+                          : AppThemeData.grey600,
                       fontFamily: FontFamily.regular,
                       textAlign: TextAlign.start,
                     ),
                     spaceH(height: 20),
                     TextFieldWidget(
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey900
+                          : AppThemeData.grey100,
                       title: "Coupon Title".tr,
                       hintText: "Enter Coupon Title".tr,
                       controller: controller.couponTitleController.value,
                       onPress: () {},
                     ),
                     TextFieldWidget(
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey900
+                          : AppThemeData.grey100,
                       title: "Enter Coupon Code".tr,
                       hintText: "Enter Coupon Code".tr,
                       controller: controller.couponCodeController.value,
                       onPress: () {},
                     ),
                     TextFieldWidget(
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey900
+                          : AppThemeData.grey100,
                       title: "Enter Minimum Amount".tr,
                       hintText: "Enter Minimum Amount".tr,
                       controller: controller.couponMinAmountController.value,
                       onPress: () {},
-                      textInputType: TextInputType.numberWithOptions(decimal: true, signed: true),
+                      textInputType: TextInputType.numberWithOptions(
+                          decimal: true, signed: true),
                       inputFormatters: <TextInputFormatter>[
                         FilteringTextInputFormatter.allow(RegExp("[0-9]")),
                       ],
                     ),
                     TextFieldWidget(
-                      color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                      color: themeChange.isDarkTheme()
+                          ? AppThemeData.grey900
+                          : AppThemeData.grey100,
                       title: "Enter Discount Amount".tr,
                       hintText: "Enter Discount Amount".tr,
-                      controller: controller.couponDiscountAmountController.value,
+                      controller:
+                          controller.couponDiscountAmountController.value,
                       onPress: () {},
-                      textInputType: TextInputType.numberWithOptions(decimal: true, signed: true),
+                      textInputType: TextInputType.numberWithOptions(
+                          decimal: true, signed: true),
                       inputFormatters: <TextInputFormatter>[
                         FilteringTextInputFormatter.allow(RegExp("[0-9]")),
                       ],
@@ -139,53 +162,86 @@ class RestaurantOfferWidget extends GetView<RestaurantScreenController> {
                                   isExpanded: true,
                                   style: TextStyle(
                                     fontFamily: FontFamily.medium,
-                                    color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.textBlack,
+                                    color: themeChange.isDarkTheme()
+                                        ? AppThemeData.primaryWhite
+                                        : AppThemeData.textBlack,
                                   ),
-                                  hint: TextCustom(title: "Select Commission Type".tr),
+                                  hint: TextCustom(
+                                      title: "Select Commission Type".tr),
                                   onChanged: (String? taxType) {
-                                    controller.selectedAdminCommissionType.value = taxType ?? "Fix";
+                                    controller.selectedAdminCommissionType
+                                        .value = taxType ?? "Fix";
                                   },
-                                  initialValue: controller.selectedAdminCommissionType.value,
-                                  items: controller.adminCommissionType.map<DropdownMenuItem<String>>((String value) {
+                                  initialValue: controller
+                                      .selectedAdminCommissionType.value,
+                                  items: controller.adminCommissionType
+                                      .map<DropdownMenuItem<String>>(
+                                          (String value) {
                                     return DropdownMenuItem(
                                       value: value,
                                       child: TextCustom(
                                         title: value.tr,
                                         fontFamily: FontFamily.regular,
                                         fontSize: 16,
-                                        color: themeChange.isDarkTheme() ? AppThemeData.grey500 : AppThemeData.grey800,
+                                        color: themeChange.isDarkTheme()
+                                            ? AppThemeData.grey500
+                                            : AppThemeData.grey800,
                                       ),
                                     );
                                   }).toList(),
                                   decoration: InputDecoration(
-                                    errorStyle: const TextStyle(fontFamily: FontFamily.regular),
+                                    errorStyle: const TextStyle(
+                                        fontFamily: FontFamily.regular),
                                     isDense: true,
                                     filled: true,
-                                    fillColor: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50,
-                                    contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                                    fillColor: themeChange.isDarkTheme()
+                                        ? AppThemeData.grey900
+                                        : AppThemeData.grey50,
+                                    contentPadding: const EdgeInsets.symmetric(
+                                        vertical: 16, horizontal: 16),
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(10),
-                                      borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+                                      borderSide: BorderSide(
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey600
+                                              : AppThemeData.grey400,
+                                          width: 1),
                                     ),
                                     disabledBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(10),
-                                      borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+                                      borderSide: BorderSide(
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey600
+                                              : AppThemeData.grey400,
+                                          width: 1),
                                     ),
                                     focusedErrorBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(10),
-                                      borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+                                      borderSide: BorderSide(
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey600
+                                              : AppThemeData.grey400,
+                                          width: 1),
                                     ),
                                     errorBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(10),
-                                      borderSide: const BorderSide(color: AppThemeData.danger300, width: 1),
+                                      borderSide: const BorderSide(
+                                          color: AppThemeData.danger300,
+                                          width: 1),
                                     ),
                                     enabledBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(10),
-                                      borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+                                      borderSide: BorderSide(
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey600
+                                              : AppThemeData.grey400,
+                                          width: 1),
                                     ),
                                     focusedBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(10),
-                                      borderSide: BorderSide(color: AppThemeData.primary300, width: 1),
+                                      borderSide: BorderSide(
+                                          color: AppThemeData.primary300,
+                                          width: 1),
                                     ),
                                   ),
                                 ),
@@ -211,52 +267,85 @@ class RestaurantOfferWidget extends GetView<RestaurantScreenController> {
                                   isExpanded: true,
                                   style: TextStyle(
                                     fontFamily: FontFamily.medium,
-                                    color: themeChange.isDarkTheme() ? AppThemeData.primaryWhite : AppThemeData.textBlack,
+                                    color: themeChange.isDarkTheme()
+                                        ? AppThemeData.primaryWhite
+                                        : AppThemeData.textBlack,
                                   ),
-                                  hint: TextCustom(title: "Select Coupon Type".tr),
+                                  hint: TextCustom(
+                                      title: "Select Coupon Type".tr),
                                   onChanged: (String? couponType) {
-                                    controller.couponPrivateType.value = couponType ?? "Public";
+                                    controller.couponPrivateType.value =
+                                        couponType ?? "Public";
                                   },
-                                  initialValue: controller.couponPrivateType.value,
-                                  items: controller.couponType.map<DropdownMenuItem<String>>((String value) {
+                                  initialValue:
+                                      controller.couponPrivateType.value,
+                                  items: controller.couponType
+                                      .map<DropdownMenuItem<String>>(
+                                          (String value) {
                                     return DropdownMenuItem(
                                       value: value,
                                       child: TextCustom(
                                         title: value.tr,
-                                        color: themeChange.isDarkTheme() ? AppThemeData.grey500 : AppThemeData.grey800,
+                                        color: themeChange.isDarkTheme()
+                                            ? AppThemeData.grey500
+                                            : AppThemeData.grey800,
                                         fontSize: 16,
                                       ),
                                     );
                                   }).toList(),
                                   decoration: InputDecoration(
-                                    errorStyle: const TextStyle(fontFamily: FontFamily.regular),
+                                    errorStyle: const TextStyle(
+                                        fontFamily: FontFamily.regular),
                                     isDense: true,
                                     filled: true,
-                                    fillColor: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey50,
-                                    contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                                    fillColor: themeChange.isDarkTheme()
+                                        ? AppThemeData.grey900
+                                        : AppThemeData.grey50,
+                                    contentPadding: const EdgeInsets.symmetric(
+                                        vertical: 16, horizontal: 16),
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(10),
-                                      borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+                                      borderSide: BorderSide(
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey600
+                                              : AppThemeData.grey400,
+                                          width: 1),
                                     ),
                                     disabledBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(10),
-                                      borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+                                      borderSide: BorderSide(
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey600
+                                              : AppThemeData.grey400,
+                                          width: 1),
                                     ),
                                     focusedErrorBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(10),
-                                      borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+                                      borderSide: BorderSide(
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey600
+                                              : AppThemeData.grey400,
+                                          width: 1),
                                     ),
                                     errorBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(10),
-                                      borderSide: const BorderSide(color: AppThemeData.danger300, width: 1),
+                                      borderSide: const BorderSide(
+                                          color: AppThemeData.danger300,
+                                          width: 1),
                                     ),
                                     enabledBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(10),
-                                      borderSide: BorderSide(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1),
+                                      borderSide: BorderSide(
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey600
+                                              : AppThemeData.grey400,
+                                          width: 1),
                                     ),
                                     focusedBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(10),
-                                      borderSide: BorderSide(color: AppThemeData.primary300, width: 1),
+                                      borderSide: BorderSide(
+                                          color: AppThemeData.primary300,
+                                          width: 1),
                                     ),
                                   ),
                                 ),
@@ -286,17 +375,30 @@ class RestaurantOfferWidget extends GetView<RestaurantScreenController> {
                                 child: Container(
                                   height: 50,
                                   alignment: Alignment.centerLeft,
-                                  padding: EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                                  padding: EdgeInsets.symmetric(
+                                      vertical: 16, horizontal: 16),
                                   width: ScreenSize.width(100, context),
                                   decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(10),
-                                      color: themeChange.isDarkTheme() ? AppThemeData.primaryBlack : AppThemeData.primaryWhite,
-                                      border: Border.all(color: themeChange.isDarkTheme() ? AppThemeData.grey600 : AppThemeData.grey400, width: 1)),
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.primaryBlack
+                                          : AppThemeData.primaryWhite,
+                                      border: Border.all(
+                                          color: themeChange.isDarkTheme()
+                                              ? AppThemeData.grey600
+                                              : AppThemeData.grey400,
+                                          width: 1)),
                                   child: Obx(
                                     () => TextCustom(
-                                      title: controller.expireDateController.value.text.isEmpty ? "Select coupon expire date".tr : controller.expireDateController.value.text,
+                                      title: controller.expireDateController
+                                              .value.text.isEmpty
+                                          ? "Select coupon expire date".tr
+                                          : controller
+                                              .expireDateController.value.text,
                                       fontSize: 14,
-                                      color: themeChange.isDarkTheme() ? AppThemeData.grey200 : AppThemeData.grey800,
+                                      color: themeChange.isDarkTheme()
+                                          ? AppThemeData.grey200
+                                          : AppThemeData.grey800,
                                       textAlign: TextAlign.start,
                                     ),
                                   ),
@@ -309,7 +411,8 @@ class RestaurantOfferWidget extends GetView<RestaurantScreenController> {
                                 children: [
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         TextCustom(
                                           title: "Status".tr,
@@ -320,7 +423,8 @@ class RestaurantOfferWidget extends GetView<RestaurantScreenController> {
                                         Transform.scale(
                                           scale: 0.8,
                                           child: CupertinoSwitch(
-                                            activeTrackColor: AppThemeData.primary300,
+                                            activeTrackColor:
+                                                AppThemeData.primary300,
                                             value: controller.isActive.value,
                                             onChanged: (value) {
                                               controller.isActive.value = value;
@@ -345,11 +449,15 @@ class RestaurantOfferWidget extends GetView<RestaurantScreenController> {
           bottomNavigationBar: Padding(
             padding: paddingEdgeInsets(vertical: 8),
             child: RoundShapeButton(
-              title: controller.isEditing.value == true ? "Update Restaurant Offer".tr : "Save Restaurant Offer".tr,
+              title: controller.isEditing.value == true
+                  ? "Update Restaurant Offer".tr
+                  : "Save Restaurant Offer".tr,
               buttonColor: AppThemeData.primary300,
               buttonTextColor: AppThemeData.primaryWhite,
               onTap: () {
-                controller.isEditing.value == true ? controller.updateCoupon() : controller.addCoupon();
+                controller.isEditing.value == true
+                    ? controller.updateCoupon()
+                    : controller.addCoupon();
               },
               size: Size(358, ScreenSize.height(6, context)),
             ),

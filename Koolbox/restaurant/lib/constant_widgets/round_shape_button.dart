@@ -39,9 +39,11 @@ class RoundShapeButton extends StatelessWidget {
         ),
         onPressed: onTap,
         child: titleWidget ??
-            TextCustom(title:title,
+            TextCustom(
+              title: title,
               fontFamily: FontFamily.medium,
               fontSize: textSize ?? 16,
-              color: buttonTextColor,));
+              color: buttonTextColor,
+            ));
   }
 }

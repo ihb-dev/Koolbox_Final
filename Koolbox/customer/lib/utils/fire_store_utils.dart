@@ -49,14 +49,16 @@ class FireStoreUtils {
     if (id.isEmpty) return Future<String?>.value(null);
     return _deliveryOtpFutures.putIfAbsent(id, () async {
       try {
-        final response = await FirebaseFunctions.instanceFor(region: 'us-central1')
-            .httpsCallable('getOrderDeliveryOtp')
-            .call<Map<String, dynamic>>({'orderId': id});
+        final response =
+            await FirebaseFunctions.instanceFor(region: 'us-central1')
+                .httpsCallable('getOrderDeliveryOtp')
+                .call<Map<String, dynamic>>({'orderId': id});
         final otp = response.data['otp'];
         return otp is String && RegExp(r'^\d{4}$').hasMatch(otp) ? otp : null;
       } catch (error, stack) {
         _deliveryOtpFutures.remove(id);
-        developer.log('Unable to load order delivery code', error: error, stackTrace: stack);
+        developer.log('Unable to load order delivery code',
+            error: error, stackTrace: stack);
         return null;
       }
     });
@@ -289,7 +291,8 @@ class FireStoreUtils {
         return CurrencyModel.fromJson(value.docs.single.data());
       }
       if (value.docs.length > 1) {
-        developer.log("Multiple active currencies are configured; refusing to choose one.");
+        developer.log(
+            "Multiple active currencies are configured; refusing to choose one.");
       }
     } catch (e) {
       developer.log("Error fetching currency: $e");
@@ -972,7 +975,8 @@ class FireStoreUtils {
   }
 
   static Future<bool> setOrder(OrderModel bookingModel) async {
-    developer.log("Direct order writes are disabled; use the createOrder callable.");
+    developer
+        .log("Direct order writes are disabled; use the createOrder callable.");
     return false;
   }
 
@@ -1354,7 +1358,10 @@ class FireStoreUtils {
       QuerySnapshot<Map<String, dynamic>> snapshot = await fireStore
           .collection(CollectionName.orders)
           .where('customerId', isEqualTo: getCurrentUid())
-          .where('orderStatus', whereIn: [OrderStatus.orderComplete, OrderStatus.lifecycleCompleted])
+          .where('orderStatus', whereIn: [
+            OrderStatus.orderComplete,
+            OrderStatus.lifecycleCompleted
+          ])
           .orderBy('createdAt', descending: true)
           .limit(1)
           .get();

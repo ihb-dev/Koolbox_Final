@@ -16,7 +16,8 @@ class PaypalServices {
       // Encode credentials in base64
       final credentials = base64Encode(utf8.encode('$clientId:$secret'));
 
-      final url = Uri.parse('${Constant.paymentModel!.paypal!.isSandbox! ? "https://api-m.sandbox.paypal.com" : "https://api.paypal.com"}/v1/oauth2/token');
+      final url = Uri.parse(
+          '${Constant.paymentModel!.paypal!.isSandbox! ? "https://api-m.sandbox.paypal.com" : "https://api.paypal.com"}/v1/oauth2/token');
 
       final response = await http.post(
         url,
@@ -41,10 +42,17 @@ class PaypalServices {
     }
   }
 
-  Future<Map<String, String>?> createPaypalPayment(transactions, accessToken) async {
+  Future<Map<String, String>?> createPaypalPayment(
+      transactions, accessToken) async {
     try {
-      var response = await http.post(Uri.parse("${Constant.paymentModel!.paypal!.isSandbox! ? "https://api-m.sandbox.paypal.com" : "https://api.paypal.com"}/v2/checkout/orders"),
-          body: convert.jsonEncode(transactions), headers: {"content-type": "application/json", 'Authorization': 'Bearer ' + accessToken});
+      var response = await http.post(
+          Uri.parse(
+              "${Constant.paymentModel!.paypal!.isSandbox! ? "https://api-m.sandbox.paypal.com" : "https://api.paypal.com"}/v2/checkout/orders"),
+          body: convert.jsonEncode(transactions),
+          headers: {
+            "content-type": "application/json",
+            'Authorization': 'Bearer ' + accessToken
+          });
 
       final body = convert.jsonDecode(response.body);
       if (response.statusCode == 201) {
@@ -54,15 +62,21 @@ class PaypalServices {
           String executeUrl = "";
           String approvalUrl = "";
           String id = body["id"];
-          final item = links.firstWhere((o) => o["rel"] == "approve", orElse: () => null);
+          final item = links.firstWhere((o) => o["rel"] == "approve",
+              orElse: () => null);
           if (item != null) {
             approvalUrl = item["href"];
           }
-          final item1 = links.firstWhere((o) => o["rel"] == "authorize", orElse: () => null);
+          final item1 = links.firstWhere((o) => o["rel"] == "authorize",
+              orElse: () => null);
           if (item1 != null) {
             executeUrl = item1["href"];
           }
-          return {"executeUrl": executeUrl, "approvalUrl": approvalUrl, "id": id};
+          return {
+            "executeUrl": executeUrl,
+            "approvalUrl": approvalUrl,
+            "id": id
+          };
         }
         return null;
       } else {
@@ -75,10 +89,17 @@ class PaypalServices {
 
   Future<String?> authorizePayment(url, payerId, accessToken) async {
     try {
-      var response = await http.post(url, body: convert.jsonEncode({"payer_id": payerId}), headers: {"content-type": "application/json", 'Authorization': 'Bearer ' + accessToken});
+      var response = await http.post(url,
+          body: convert.jsonEncode({"payer_id": payerId}),
+          headers: {
+            "content-type": "application/json",
+            'Authorization': 'Bearer ' + accessToken
+          });
 
       Map<String, dynamic> body = convert.jsonDecode(response.body);
-      if (response.body.contains('purchase_units') && response.body.contains('payments') && response.body.contains('authorizations')) {
+      if (response.body.contains('purchase_units') &&
+          response.body.contains('payments') &&
+          response.body.contains('authorizations')) {
         return body["purchase_units"][0]["payments"]["authorizations"][0]["id"];
       }
       return null;

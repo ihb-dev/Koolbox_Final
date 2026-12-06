@@ -97,14 +97,17 @@ class HomeController extends GetxController with GetTickerProviderStateMixin {
 
   Future<bool> updateOrder(OrderModel bookingOrder, {String? reason}) async {
     try {
-      final updated = await FireStoreUtils.updateOrder(bookingOrder, reason: reason);
+      final updated =
+          await FireStoreUtils.updateOrder(bookingOrder, reason: reason);
       if (!updated) {
-        ShowToastDialog.toast("Order could not be updated. Refresh and try again.".tr);
+        ShowToastDialog.toast(
+            "Order could not be updated. Refresh and try again.".tr);
       }
       return updated;
     } catch (e, stack) {
       developer.log('Error updating order', error: e, stackTrace: stack);
-      ShowToastDialog.toast("Order could not be updated. Refresh and try again.".tr);
+      ShowToastDialog.toast(
+          "Order could not be updated. Refresh and try again.".tr);
       return false;
     }
   }
@@ -117,23 +120,24 @@ class HomeController extends GetxController with GetTickerProviderStateMixin {
       _newOrderSub = FireStoreUtils.fireStore
           .collection(CollectionName.orders)
           .where('vendorId', isEqualTo: Constant.ownerModel!.vendorId)
-          .where('orderStatus', whereIn: [OrderStatus.orderPending, OrderStatus.lifecyclePending])
+          .where('orderStatus',
+              whereIn: [OrderStatus.orderPending, OrderStatus.lifecyclePending])
           .orderBy('createdAt', descending: true)
           .snapshots()
           .listen(
-        (event) {
-          newOrderList.clear();
-          List<OrderModel> orderList = [];
+            (event) {
+              newOrderList.clear();
+              List<OrderModel> orderList = [];
 
-          for (var doc in event.docs) {
-            OrderModel model = OrderModel.fromJson(doc.data());
-            orderList.add(model);
-          }
+              for (var doc in event.docs) {
+                OrderModel model = OrderModel.fromJson(doc.data());
+                orderList.add(model);
+              }
 
-          newOrderList.assignAll(orderList);
-          isLoading.value = false;
-        },
-      );
+              newOrderList.assignAll(orderList);
+              isLoading.value = false;
+            },
+          );
     } catch (e) {
       isLoading.value = false;
       developer.log("Error in getNewOrder(): $e");
@@ -180,20 +184,27 @@ class HomeController extends GetxController with GetTickerProviderStateMixin {
 
   Future<void> addPaymentInWalletForRestaurant(OrderModel orderModel) async {
     try {
-      double orderSubTotalAmount = double.tryParse(orderModel.subTotal ?? "0") ?? 0;
+      double orderSubTotalAmount =
+          double.tryParse(orderModel.subTotal ?? "0") ?? 0;
 
       double discountAmount = 0.0;
       double restaurantTaxAmount = 0.0;
       double packagingTaxAmount = 0.0;
-      double packagingFee = double.tryParse(orderModel.packagingFee ?? "0") ?? 0;
+      double packagingFee =
+          double.tryParse(orderModel.packagingFee ?? "0") ?? 0;
 
-      if (orderModel.coupon != null && orderModel.coupon!.isVendorOffer == true) {
+      if (orderModel.coupon != null &&
+          orderModel.coupon!.isVendorOffer == true) {
         discountAmount = double.tryParse(orderModel.discount ?? "0") ?? 0;
       }
 
-      if (orderModel.packagingFee != null && orderModel.packagingFee != "0.0" && orderModel.packagingFee != "0") {
+      if (orderModel.packagingFee != null &&
+          orderModel.packagingFee != "0.0" &&
+          orderModel.packagingFee != "0") {
         for (var taxModel in orderModel.packagingTaxList!) {
-          packagingTaxAmount += double.parse(Constant.calculateTax(amount: packagingFee.toString(), taxModel: taxModel).toString());
+          packagingTaxAmount += double.parse(Constant.calculateTax(
+                  amount: packagingFee.toString(), taxModel: taxModel)
+              .toString());
         }
       }
 
@@ -214,23 +225,31 @@ class HomeController extends GetxController with GetTickerProviderStateMixin {
         }
       } else {
         for (var taxModel in (orderModel.taxList ?? [])) {
-          restaurantTaxAmount += double.parse(Constant.calculateTax(amount: orderSubTotalAmount.toString(), taxModel: taxModel).toString());
+          restaurantTaxAmount += double.parse(Constant.calculateTax(
+                  amount: orderSubTotalAmount.toString(), taxModel: taxModel)
+              .toString());
         }
       }
 
-      double finalOwnerAmount = (orderSubTotalAmount - discountAmount) + restaurantTaxAmount + packagingFee + packagingTaxAmount;
+      double finalOwnerAmount = (orderSubTotalAmount - discountAmount) +
+          restaurantTaxAmount +
+          packagingFee +
+          packagingTaxAmount;
 
       /// --- ADMIN COMMISSION AMOUNT ---
       bool isApplyAdminCommission = false;
       if (Constant.isSubscriptionEnable == true) {
         bool mainCommission = orderModel.adminCommissionVendor?.active ?? false;
-        bool planCommission = Constant.ownerModel?.subscriptionPlan?.isAdminCommissionDeduct ?? false;
+        bool planCommission =
+            Constant.ownerModel?.subscriptionPlan?.isAdminCommissionDeduct ??
+                false;
 
         isApplyAdminCommission = mainCommission && planCommission;
 
         log("_____________> Subscription : ${Constant.isSubscriptionEnable} --- Main Commission : ${orderModel.adminCommissionVendor?.active} --- Plan Commission : ${Constant.ownerModel?.subscriptionPlan?.isAdminCommissionDeduct}");
       } else {
-        isApplyAdminCommission = orderModel.adminCommissionVendor?.active ?? false;
+        isApplyAdminCommission =
+            orderModel.adminCommissionVendor?.active ?? false;
         log("--- Main Commission : ${orderModel.adminCommissionVendor?.active}");
       }
 
@@ -241,7 +260,8 @@ class HomeController extends GetxController with GetTickerProviderStateMixin {
         ).toString();
 
         /// --- ADMIN COMMISSION TRANSACTION ---
-        WalletTransactionModel adminCommissionTransaction = WalletTransactionModel(
+        WalletTransactionModel adminCommissionTransaction =
+            WalletTransactionModel(
           id: Constant.getUuid(),
           amount: commissionAmount,
           createdDate: Timestamp.now(),
@@ -254,7 +274,8 @@ class HomeController extends GetxController with GetTickerProviderStateMixin {
         );
 
         /// --- COMMISSION DEDUCTION ---
-        bool? debitSuccess = await FireStoreUtils.setWalletTransaction(adminCommissionTransaction);
+        bool? debitSuccess = await FireStoreUtils.setWalletTransaction(
+            adminCommissionTransaction);
         if (debitSuccess!) {
           await FireStoreUtils.updateOwnerWallet(
             amount: "-$commissionAmount",
@@ -276,7 +297,8 @@ class HomeController extends GetxController with GetTickerProviderStateMixin {
           note: "Order Amount",
         );
 
-        bool? creditSuccess = await FireStoreUtils.setWalletTransaction(ownerTransaction);
+        bool? creditSuccess =
+            await FireStoreUtils.setWalletTransaction(ownerTransaction);
         if (creditSuccess!) {
           await FireStoreUtils.updateOwnerWallet(
             amount: finalOwnerAmount.toStringAsFixed(2),
@@ -290,7 +312,9 @@ class HomeController extends GetxController with GetTickerProviderStateMixin {
     }
   }
 
-  Future<bool> checkNearestDriverAvailable(double restaurantLat, double restaurantLng, {OrderModel? order}) async {
+  Future<bool> checkNearestDriverAvailable(
+      double restaurantLat, double restaurantLng,
+      {OrderModel? order}) async {
     try {
       final radiusInKm = double.tryParse(Constant.driverRadius) ?? 25;
       final isKm = Constant.driverDistanceType.toLowerCase() == "km";
@@ -333,8 +357,11 @@ class HomeController extends GetxController with GetTickerProviderStateMixin {
         final data = doc.data();
         final activeOrderIds = data is Map ? data['activeOrderIds'] : null;
         if (activeOrderIds is List && activeOrderIds.isNotEmpty) continue;
-        final location = data is Map && doc['location'] != null ? doc['location'] : null;
-        if (location == null || location['latitude'] == null || location['longitude'] == null) continue;
+        final location =
+            data is Map && doc['location'] != null ? doc['location'] : null;
+        if (location == null ||
+            location['latitude'] == null ||
+            location['longitude'] == null) continue;
 
         final driverLat = (location['latitude'] as num).toDouble();
         final driverLng = (location['longitude'] as num).toDouble();
@@ -344,7 +371,8 @@ class HomeController extends GetxController with GetTickerProviderStateMixin {
           driverLat,
           driverLng,
         );
-        final distance = isKm ? distanceInMeters / 1000 : distanceInMeters / 1609.34;
+        final distance =
+            isKm ? distanceInMeters / 1000 : distanceInMeters / 1609.34;
         if (distance <= effectiveRadius) return true;
       } catch (e) {
         debugPrint("Skipping driver ${doc.id}: $e");
@@ -353,7 +381,8 @@ class HomeController extends GetxController with GetTickerProviderStateMixin {
     return false;
   }
 
-  Future<void> computeAndSaveEtaLocalFallback(OrderModel order, {double avgKmph = 30.0}) async {
+  Future<void> computeAndSaveEtaLocalFallback(OrderModel order,
+      {double avgKmph = 30.0}) async {
     try {
       if (order.id == null) return;
 
@@ -370,9 +399,12 @@ class HomeController extends GetxController with GetTickerProviderStateMixin {
       // 2) VENDOR & CUSTOMER
       final vendorLoc = order.vendorAddress?.location;
       final customerLoc = order.customerAddress?.location;
-      if (vendorLoc == null || vendorLoc.latitude == null || vendorLoc.longitude == null) {
+      if (vendorLoc == null ||
+          vendorLoc.latitude == null ||
+          vendorLoc.longitude == null) {
         if (kDebugMode) {
-          print('computeAndSaveEtaLocalFallback: vendor location missing, skipping ETA write for order ${order.id}');
+          print(
+              'computeAndSaveEtaLocalFallback: vendor location missing, skipping ETA write for order ${order.id}');
         }
         return;
       }
@@ -380,33 +412,43 @@ class HomeController extends GetxController with GetTickerProviderStateMixin {
       final vendorLng = vendorLoc.longitude!.toDouble();
 
       int vendorToCustomerMin = 0;
-      if (customerLoc != null && customerLoc.latitude != null && customerLoc.longitude != null) {
+      if (customerLoc != null &&
+          customerLoc.latitude != null &&
+          customerLoc.longitude != null) {
         final km = Constant.haversineDistanceKm(
           vendorLat,
           vendorLng,
           customerLoc.latitude!.toDouble(),
           customerLoc.longitude!.toDouble(),
         );
-        vendorToCustomerMin = Constant.estimateMinutesByDistanceKm(km, avgKmph: avgKmph);
+        vendorToCustomerMin =
+            Constant.estimateMinutesByDistanceKm(km, avgKmph: avgKmph);
       }
 
       // 3) DRIVER -> VENDOR (only if driver already assigned)
       int driverToVendorMin = 0;
       if (order.driverId != null && order.driverId!.isNotEmpty) {
-        final drvDoc = await FirebaseFirestore.instance.collection(CollectionName.driver).doc(order.driverId).get();
+        final drvDoc = await FirebaseFirestore.instance
+            .collection(CollectionName.driver)
+            .doc(order.driverId)
+            .get();
         if (drvDoc.exists && drvDoc.data() != null) {
           final driver = DriverUserModel.fromJson(drvDoc.data()!);
-          if (driver.location != null && driver.location!.latitude != null && driver.location!.longitude != null) {
+          if (driver.location != null &&
+              driver.location!.latitude != null &&
+              driver.location!.longitude != null) {
             final km = Constant.haversineDistanceKm(
               driver.location!.latitude!.toDouble(),
               driver.location!.longitude!.toDouble(),
               vendorLat,
               vendorLng,
             );
-            driverToVendorMin = Constant.estimateMinutesByDistanceKm(km, avgKmph: avgKmph);
+            driverToVendorMin =
+                Constant.estimateMinutesByDistanceKm(km, avgKmph: avgKmph);
           } else {
             if (kDebugMode) {
-              print('computeAndSaveEtaLocalFallback: driver ${order.driverId} has no location yet');
+              print(
+                  'computeAndSaveEtaLocalFallback: driver ${order.driverId} has no location yet');
             }
           }
         }
@@ -429,7 +471,8 @@ class HomeController extends GetxController with GetTickerProviderStateMixin {
       // documents are never written from the restaurant client.
 
       if (kDebugMode) {
-        print('computeAndSaveEtaLocalFallback: wrote ETA for order ${order.id} -> '
+        print(
+            'computeAndSaveEtaLocalFallback: wrote ETA for order ${order.id} -> '
             'prep=$prepMinutes, d2v=$driverToVendorMin, v2c=$vendorToCustomerMin, total=$total, eta=$estimatedAt');
       }
     } catch (e, st) {

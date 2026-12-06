@@ -30,7 +30,9 @@ class _SelectZoneWidgetState extends State<SelectZoneWidget> {
   void initState() {
     super.initState();
     // Safely obtain controller instance
-    controller = Get.isRegistered<SignupScreenController>() ? Get.find<SignupScreenController>() : Get.put(SignupScreenController());
+    controller = Get.isRegistered<SignupScreenController>()
+        ? Get.find<SignupScreenController>()
+        : Get.put(SignupScreenController());
 
     // If opened in edit mode, ensure zones and selected ids are loaded
     if (widget.editMode) {
@@ -55,7 +57,9 @@ class _SelectZoneWidgetState extends State<SelectZoneWidget> {
           ? BoxDecoration(
               gradient: LinearGradient(
                 stops: const [0.1, 0.3],
-                colors: themeChange.isDarkTheme() ? [const Color(0xff01190B), const Color(0xff1C1C22)] : [const Color(0xffE6FEF1), const Color(0xffFFFFFF)],
+                colors: themeChange.isDarkTheme()
+                    ? [const Color(0xff01190B), const Color(0xff1C1C22)]
+                    : [const Color(0xffE6FEF1), const Color(0xffFFFFFF)],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
               ),
@@ -83,16 +87,22 @@ class _SelectZoneWidgetState extends State<SelectZoneWidget> {
                 maxLine: 2,
                 textAlign: TextAlign.start,
                 fontFamily: FontFamily.bold,
-                color: themeChange.isDarkTheme() ? AppThemeData.grey100 : AppThemeData.grey1000,
+                color: themeChange.isDarkTheme()
+                    ? AppThemeData.grey100
+                    : AppThemeData.grey1000,
               ),
               spaceH(height: 2),
               TextCustom(
-                title: "Delivery zones are assigned by an administrator after registration. You can review your current assignments here.".tr,
+                title:
+                    "Delivery zones are assigned by an administrator after registration. You can review your current assignments here."
+                        .tr,
                 fontSize: 14,
                 maxLine: 3,
                 fontFamily: FontFamily.regular,
                 textAlign: TextAlign.start,
-                color: themeChange.isDarkTheme() ? AppThemeData.grey400 : AppThemeData.grey600,
+                color: themeChange.isDarkTheme()
+                    ? AppThemeData.grey400
+                    : AppThemeData.grey600,
               ),
               spaceH(height: 16),
               Expanded(
@@ -112,10 +122,13 @@ class _SelectZoneWidgetState extends State<SelectZoneWidget> {
                             margin: const EdgeInsets.only(bottom: 10),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(12),
-                              color: themeChange.isDarkTheme() ? AppThemeData.grey900 : AppThemeData.grey100,
+                              color: themeChange.isDarkTheme()
+                                  ? AppThemeData.grey900
+                                  : AppThemeData.grey100,
                             ),
                             child: Obx(() => CheckboxListTile(
-                                  value: controller.selectedZoneIds.contains(zone.id?.toString()),
+                                  value: controller.selectedZoneIds
+                                      .contains(zone.id?.toString()),
                                   title: TextCustom(
                                     title: zone.name ?? "",
                                     textAlign: TextAlign.start,

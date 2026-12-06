@@ -44,7 +44,8 @@ class OrderDetailsScreenController extends GetxController {
 
         final matchingReason = rejectedReasons.firstWhere(
           (reason) => reason.driverId == FireStoreUtils.getCurrentUid(),
-          orElse: () => RejectDriverReasonModel(reason: 'No reason found', driverId: ''),
+          orElse: () =>
+              RejectDriverReasonModel(reason: 'No reason found', driverId: ''),
         );
 
         userRejectedReasons.value = matchingReason.reason ?? 'No reason found';
@@ -58,7 +59,8 @@ class OrderDetailsScreenController extends GetxController {
 
   Future<void> getReview() async {
     try {
-      final value = await FireStoreUtils.getReview(orderModel.value.id.toString());
+      final value =
+          await FireStoreUtils.getReview(orderModel.value.id.toString());
       if (value != null) {
         reviewModel.value = value;
       }
@@ -94,7 +96,9 @@ class OrderDetailsScreenController extends GetxController {
     if (orderTaxList != null && orderTaxList.isNotEmpty) {
       for (var element in orderTaxList) {
         restaurantTaxAmount.value += Constant.calculateTax(
-          amount: ((double.parse(orderModel.value.subTotal ?? '0.0')) - double.parse((orderModel.value.discount ?? '0.0').toString())).toString(),
+          amount: ((double.parse(orderModel.value.subTotal ?? '0.0')) -
+                  double.parse((orderModel.value.discount ?? '0.0').toString()))
+              .toString(),
           taxModel: element,
         );
       }
@@ -106,12 +110,15 @@ class OrderDetailsScreenController extends GetxController {
         for (final t in itemTaxes) {
           if (t.active != true) continue;
           final rate = double.tryParse(t.value?.toString() ?? '0') ?? 0.0;
-          restaurantTaxAmount.value += t.isFix == true ? rate : (base * rate / 100);
+          restaurantTaxAmount.value +=
+              t.isFix == true ? rate : (base * rate / 100);
         }
       }
     }
 
-    if (Constant.isDeliveryCharge == true && orderModel.value.deliveryCharge != "0.0" && orderModel.value.deliveryCharge != "0") {
+    if (Constant.isDeliveryCharge == true &&
+        orderModel.value.deliveryCharge != "0.0" &&
+        orderModel.value.deliveryCharge != "0") {
       for (var element in (orderModel.value.deliveryTaxList ?? [])) {
         deliveryTaxAmount.value += Constant.calculateTax(
           amount: orderModel.value.deliveryCharge.toString(),
@@ -127,6 +134,8 @@ class OrderDetailsScreenController extends GetxController {
       );
     }
 
-    return restaurantTaxAmount.value + packagingTaxAmount.value + deliveryTaxAmount.value;
+    return restaurantTaxAmount.value +
+        packagingTaxAmount.value +
+        deliveryTaxAmount.value;
   }
 }

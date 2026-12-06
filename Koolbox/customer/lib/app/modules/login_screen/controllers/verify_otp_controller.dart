@@ -14,11 +14,13 @@ class VerifyOtpController extends GetxController {
   RxBool enableResend = false.obs;
   Timer? timer;
 
-  Rx<TextEditingController> mobileNumberController = TextEditingController().obs;
+  Rx<TextEditingController> mobileNumberController =
+      TextEditingController().obs;
   Rx<String?> countryCode = Constant.countryCode.obs;
   Rx<String> verificationId = "".obs;
 
-  EnterMobileNumberController enterMobileNumberController = Get.put(EnterMobileNumberController());
+  EnterMobileNumberController enterMobileNumberController =
+      Get.put(EnterMobileNumberController());
 
   @override
   void onInit() {

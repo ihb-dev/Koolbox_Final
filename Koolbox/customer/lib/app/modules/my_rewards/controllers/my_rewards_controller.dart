@@ -41,7 +41,8 @@ class MyRewardsController extends GetxController {
     transactions.value = await FireStoreUtils.getRewardTransactions();
   }
 
-  int get currentPoints => int.tryParse(userModel.value.rewardPoints ?? '0') ?? 0;
+  int get currentPoints =>
+      int.tryParse(userModel.value.rewardPoints ?? '0') ?? 0;
 
   double get equivalentAmount {
     final rate = rewardSetting.value.conversionRateDouble;
@@ -68,7 +69,8 @@ class MyRewardsController extends GetxController {
     }
     if (pts < rewardSetting.value.minRedemptionInt) {
       ShowToastDialog.showToast(
-        "Minimum ${rewardSetting.value.minRedemptionInt} points required to redeem.".tr,
+        "Minimum ${rewardSetting.value.minRedemptionInt} points required to redeem."
+            .tr,
       );
       return;
     }
@@ -80,11 +82,13 @@ class MyRewardsController extends GetxController {
         setting: rewardSetting.value,
       );
       if (credited == null) {
-        ShowToastDialog.showToast("Reward-to-wallet redemption is temporarily unavailable.".tr);
+        ShowToastDialog.showToast(
+            "Reward-to-wallet redemption is temporarily unavailable.".tr);
         return;
       }
       await loadAll();
-      ShowToastDialog.showToast("Successfully converted $pts points to wallet!".tr);
+      ShowToastDialog.showToast(
+          "Successfully converted $pts points to wallet!".tr);
     } finally {
       isRedeeming.value = false;
       ShowToastDialog.closeLoader();

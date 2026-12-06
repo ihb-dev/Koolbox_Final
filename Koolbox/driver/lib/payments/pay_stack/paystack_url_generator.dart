@@ -8,7 +8,11 @@ import 'package:driver/payments/pay_stack/pay_stack_url_model.dart';
 import 'package:http/http.dart' as http;
 
 class PayStackURLGen {
-  static Future payStackURLGen({required String amount, required String secretKey, required String currency, required DriverUserModel driverModel}) async {
+  static Future payStackURLGen(
+      {required String amount,
+      required String secretKey,
+      required String currency,
+      required DriverUserModel driverModel}) async {
     const url = "https://api.pay_stack.co/transaction/initialize";
     final response = await http.post(Uri.parse(url), body: {
       "email": driverModel.email,
@@ -45,8 +49,12 @@ class PayStackURLGen {
     //PayPalClientSettleModel.fromJson(data);
   }
 
-  static Future<String> getPayHTML({required String amount, required PayFast payFastSettingData, required DriverUserModel driverModel}) async {
-    String newUrl = 'https://${payFastSettingData.isSandbox == false ? "www" : "sandbox"}.payfast.co.za/eng/process';
+  static Future<String> getPayHTML(
+      {required String amount,
+      required PayFast payFastSettingData,
+      required DriverUserModel driverModel}) async {
+    String newUrl =
+        'https://${payFastSettingData.isSandbox == false ? "www" : "sandbox"}.payfast.co.za/eng/process';
     Map body = {
       'merchant_id': payFastSettingData.merchantId,
       'merchant_key': payFastSettingData.merchantKey,

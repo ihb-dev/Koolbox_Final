@@ -116,7 +116,8 @@ class Constant {
   static const userProfileUrl =
       'https://s3-alpha-sig.figma.com/img/20d5/da6d/b190e6e3976b2e61bb6266d015024d1e?Expires=1731888000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=SX4deLi0xrmRyzogAhwim9YFeqJgG6VAkJFpQikP1INNWLqPxtTuWYn9QxR2izi8fac653gXC9cvq6WMaKFpn0l2kJn2hVUl-hllV8dT0mxoQ9QW~ScMr3-q4gdgSkTdG2kajM819HPwfcHWPckZ5BCSDog9ahOBdnkSJj~9VgNQtIkK1jOX0HfT527rnCCYBUXmFDHb1Dcx1nCyxFVSYhpaKiuFgfbrxKXkPlzAk6dphr-XXdUSdbBfdzAMwednEBStu9olh7jcMJbKSJrEpyLmJ4Qv7dpBNhM48J2l-vD1C1zZXpajDaQPdB0J7McldtN0xOoNJaCBNU~QZ8KO-w__';
 
-  static const demo = 'https://c8.alamy.com/comp/M4KDT8/handsome-indian-carpenter-or-wood-driver-in-action-isolated-over-white-M4KDT8.jpg';
+  static const demo =
+      'https://c8.alamy.com/comp/M4KDT8/handsome-indian-carpenter-or-wood-driver-in-action-isolated-over-white-M4KDT8.jpg';
 
   static OwnerModel? ownerModel;
 
@@ -162,18 +163,25 @@ class Constant {
   Color getStatusContainerColor(String? status, bool isDark) {
     switch (status) {
       case Constant.ticketPending:
-        return isDark ? AppThemeData.pending600.withOpacity(0.35) : AppThemeData.pending50;
+        return isDark
+            ? AppThemeData.pending600.withOpacity(0.35)
+            : AppThemeData.pending50;
       case Constant.ticketActive:
-        return isDark ? AppThemeData.info600.withOpacity(0.35) : AppThemeData.info50;
+        return isDark
+            ? AppThemeData.info600.withOpacity(0.35)
+            : AppThemeData.info50;
       case Constant.ticketComplete:
-        return isDark ? AppThemeData.success600.withOpacity(0.35) : AppThemeData.success50;
+        return isDark
+            ? AppThemeData.success600.withOpacity(0.35)
+            : AppThemeData.success50;
       default:
         return isDark ? AppThemeData.grey800 : AppThemeData.grey200;
     }
   }
 
   bool hasValidUrlChat(String value) {
-    String pattern = r'(http|https)://[\w-]+(\.[\w-]+)+([\w.,@?^=%&amp;:/~+#-]*[\w@?^=%&amp;/~+#-])?';
+    String pattern =
+        r'(http|https)://[\w-]+(\.[\w-]+)+([\w.,@?^=%&amp;:/~+#-]*[\w@?^=%&amp;/~+#-])?';
     RegExp regExp = RegExp(pattern);
     if (value.isEmpty) {
       return false;
@@ -184,8 +192,11 @@ class Constant {
   }
 
   static Future<List<String>> uploadChatImage(List<String> images) async {
-    var imageUrls = await Future.wait(
-        images.map((image) => uploadUserImageToFireStorage(File(image), "helpSupportImages/${FireStoreUtils.getCurrentUid()}", File(image).path.split("/").last)));
+    var imageUrls = await Future.wait(images.map((image) =>
+        uploadUserImageToFireStorage(
+            File(image),
+            "helpSupportImages/${FireStoreUtils.getCurrentUid()}",
+            File(image).path.split("/").last)));
     return imageUrls;
   }
 
@@ -225,7 +236,8 @@ class Constant {
     }
   }
 
-  static String calculateReview({required String? reviewCount, required String? reviewSum}) {
+  static String calculateReview(
+      {required String? reviewCount, required String? reviewSum}) {
     try {
       if (reviewCount == "0.0" && reviewSum == "0.0") {
         return "0.0";
@@ -244,7 +256,8 @@ class Constant {
 
   static String? validateEmail(String? value) {
     try {
-      String pattern = r'^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$';
+      String pattern =
+          r'^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$';
       RegExp regExp = RegExp(pattern);
 
       if (value == null || value.isEmpty) {
@@ -280,24 +293,31 @@ class Constant {
         child: TextCustom(
           title: message,
           fontSize: 18,
-          color: themeChange.isDarkTheme() ? AppThemeData.gallery200 : AppThemeData.gallery800,
+          color: themeChange.isDarkTheme()
+              ? AppThemeData.gallery200
+              : AppThemeData.gallery800,
         ),
       );
     } catch (e) {
       return const Center(
-        child: TextCustom(title: "Something went wrong", fontSize: 18, color: Colors.grey),
+        child: TextCustom(
+            title: "Something went wrong", fontSize: 18, color: Colors.grey),
       );
     }
   }
 
-  static Future<String> uploadUserImageToFireStorage(File image, String filePath, String fileName) async {
+  static Future<String> uploadUserImageToFireStorage(
+      File image, String filePath, String fileName) async {
     try {
-      Reference upload = FirebaseStorage.instance.ref().child('$filePath/$fileName');
+      Reference upload =
+          FirebaseStorage.instance.ref().child('$filePath/$fileName');
       UploadTask uploadTask = upload.putFile(image);
-      var downloadUrl = await (await uploadTask.whenComplete(() {})).ref.getDownloadURL();
+      var downloadUrl =
+          await (await uploadTask.whenComplete(() {})).ref.getDownloadURL();
       return downloadUrl.toString();
     } catch (e, stack) {
-      developer.log("Error in uploadUserImageToFireStorage", error: e, stackTrace: stack);
+      developer.log("Error in uploadUserImageToFireStorage",
+          error: e, stackTrace: stack);
       return '';
     }
   }
@@ -310,7 +330,9 @@ class Constant {
         targetWidth: width,
       );
       ui.FrameInfo fi = await codec.getNextFrame();
-      return (await fi.image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
+      return (await fi.image.toByteData(format: ui.ImageByteFormat.png))!
+          .buffer
+          .asUint8List();
     } catch (e, stack) {
       developer.log("Error in getBytesFromAsset", error: e, stackTrace: stack);
       rethrow;
@@ -356,7 +378,8 @@ class Constant {
 
       String firstTwoDigits = mobileNumber.substring(0, 2);
       String lastTwoDigits = mobileNumber.substring(mobileNumber.length - 2);
-      String maskedNumber = firstTwoDigits + 'x' * (mobileNumber.length - 4) + lastTwoDigits;
+      String maskedNumber =
+          firstTwoDigits + 'x' * (mobileNumber.length - 4) + lastTwoDigits;
 
       return "$countryCode $maskedNumber";
     } catch (e, stack) {
@@ -369,7 +392,8 @@ class Constant {
     try {
       if (value.isEmpty) return false;
 
-      String pattern = r'(http|https)://[\w-]+(\.[\w-]+)+([\w.,@?^=%&:/~+#-]*[\w@?^=%&/~+#-])?';
+      String pattern =
+          r'(http|https)://[\w-]+(\.[\w-]+)+([\w.,@?^=%&:/~+#-]*[\w@?^=%&/~+#-])?';
       RegExp regExp = RegExp(pattern);
 
       return regExp.hasMatch(value);
@@ -401,12 +425,14 @@ class Constant {
     final currencyLabel = Constant.currencySymbolOrCode;
     if (value == null || !value.isFinite || currencyLabel == null) return 'N/A';
 
-    final digits = (Constant.currencyModel?.decimalDigits ?? 2).clamp(0, 4).toInt();
+    final digits =
+        (Constant.currencyModel?.decimalDigits ?? 2).clamp(0, 4).toInt();
     final formatted = value.toStringAsFixed(digits);
     return Constant.currencyModel?.symbolAtRight == true
         ? '$formatted $currencyLabel'
         : '$currencyLabel $formatted';
   }
+
   static double calculateTax({String? amount, TaxModel? taxModel}) {
     double taxAmount = 0.0;
 
@@ -427,9 +453,11 @@ class Constant {
     return taxAmount;
   }
 
-  static String calculateDistance(double startLatitude, double startLongitude, double endLatitude, double endLongitude) {
+  static String calculateDistance(double startLatitude, double startLongitude,
+      double endLatitude, double endLongitude) {
     try {
-      double distanceInMeters = Geolocator.distanceBetween(startLatitude, startLongitude, endLatitude, endLongitude);
+      double distanceInMeters = Geolocator.distanceBetween(
+          startLatitude, startLongitude, endLatitude, endLongitude);
       if (distanceType.toLowerCase() == "miles") {
         // meters → miles
         double distanceInMiles = distanceInMeters / 1609.34;
@@ -456,12 +484,14 @@ class Constant {
           commissionAmount = double.parse(adminCommission.value.toString());
         } else {
           double parsedAmount = double.parse(amount ?? "0.0");
-          double commissionRate = double.parse(adminCommission.value?.toString() ?? "0.0");
+          double commissionRate =
+              double.parse(adminCommission.value?.toString() ?? "0.0");
           commissionAmount = (parsedAmount * commissionRate) / 100;
         }
       }
     } catch (e, stack) {
-      developer.log("Error in calculateAdminCommission", error: e, stackTrace: stack);
+      developer.log("Error in calculateAdminCommission",
+          error: e, stackTrace: stack);
     }
 
     return commissionAmount;
@@ -501,7 +531,8 @@ class Constant {
       DateTime dateTime = timestamp.toDate();
       return DateFormat('dd MMMM yyyy \'at\' hh:mm a').format(dateTime);
     } catch (e, stack) {
-      developer.log("Error in timestampToDateTime", error: e, stackTrace: stack);
+      developer.log("Error in timestampToDateTime",
+          error: e, stackTrace: stack);
       return '';
     }
   }
@@ -511,12 +542,14 @@ class Constant {
       DateTime dateTime = timestamp.toDate();
       return DateFormat.jm().format(dateTime);
     } catch (e, stack) {
-      developer.log("Error in timestampToTime12Hour", error: e, stackTrace: stack);
+      developer.log("Error in timestampToTime12Hour",
+          error: e, stackTrace: stack);
       return '';
     }
   }
 
-  Future<void> commonLaunchUrl(String url, {LaunchMode launchMode = LaunchMode.inAppWebView}) async {
+  Future<void> commonLaunchUrl(String url,
+      {LaunchMode launchMode = LaunchMode.inAppWebView}) async {
     try {
       await launchUrl(Uri.parse(url), mode: launchMode);
     } catch (e, stack) {
@@ -527,13 +560,17 @@ class Constant {
 
   static double calculateFinalAmount(OrderModel bookingModel) {
     try {
-      double deliveryCharge = double.parse(bookingModel.deliveryCharge ?? '0.0');
-      double platformFee = double.tryParse(bookingModel.platFormFee ?? '0.0') ?? 0.0;
+      double deliveryCharge =
+          double.parse(bookingModel.deliveryCharge ?? '0.0');
+      double platformFee =
+          double.tryParse(bookingModel.platFormFee ?? '0.0') ?? 0.0;
       double deliveryTip = double.parse(bookingModel.deliveryTip ?? '0.0');
       double packagingFee = double.parse(bookingModel.packagingFee ?? '0.0');
 
-      final double subTotal = double.tryParse(bookingModel.subTotal ?? '0') ?? 0.0;
-      final double discount = double.tryParse(bookingModel.discount?.toString() ?? '0') ?? 0.0;
+      final double subTotal =
+          double.tryParse(bookingModel.subTotal ?? '0') ?? 0.0;
+      final double discount =
+          double.tryParse(bookingModel.discount?.toString() ?? '0') ?? 0.0;
 
       double taxAmount = 0.0;
       if (bookingModel.taxMode == 'product_wise') {
@@ -556,7 +593,9 @@ class Constant {
       }
 
       double deliveryTaxAmount = 0.0;
-      if (bookingModel.deliveryCharge != null && bookingModel.deliveryCharge != "0" && bookingModel.deliveryCharge != "0.0") {
+      if (bookingModel.deliveryCharge != null &&
+          bookingModel.deliveryCharge != "0" &&
+          bookingModel.deliveryCharge != "0.0") {
         for (var element in (bookingModel.deliveryTaxList ?? [])) {
           deliveryTaxAmount += Constant.calculateTax(
             amount: deliveryCharge.toString(),
@@ -566,7 +605,9 @@ class Constant {
       }
 
       double packagingTaxAmount = 0.0;
-      if (bookingModel.packagingFee != null && bookingModel.packagingFee != "0" && bookingModel.packagingFee != "0.0") {
+      if (bookingModel.packagingFee != null &&
+          bookingModel.packagingFee != "0" &&
+          bookingModel.packagingFee != "0.0") {
         for (var element in (bookingModel.packagingTaxList ?? [])) {
           packagingTaxAmount += Constant.calculateTax(
             amount: packagingFee.toString(),
@@ -575,10 +616,18 @@ class Constant {
         }
       }
 
-      double finalAmount = (subTotal - discount) + taxAmount + deliveryCharge + deliveryTaxAmount + packagingFee + packagingTaxAmount + platformFee + deliveryTip;
+      double finalAmount = (subTotal - discount) +
+          taxAmount +
+          deliveryCharge +
+          deliveryTaxAmount +
+          packagingFee +
+          packagingTaxAmount +
+          platformFee +
+          deliveryTip;
 
       return double.parse(
-        finalAmount.toStringAsFixed((Constant.currencyModel?.decimalDigits ?? 2).clamp(0, 4).toInt()),
+        finalAmount.toStringAsFixed(
+            (Constant.currencyModel?.decimalDigits ?? 2).clamp(0, 4).toInt()),
       );
     } catch (e) {
       developer.log(
@@ -606,7 +655,8 @@ class Constant {
   void launchMail(String? url) {
     try {
       if (url.validate().isNotEmpty) {
-        commonLaunchUrl('mailto:${url!}', launchMode: LaunchMode.externalApplication);
+        commonLaunchUrl('mailto:${url!}',
+            launchMode: LaunchMode.externalApplication);
       } else {
         ShowToastDialog.showToast('Email address is empty or invalid.');
       }
@@ -668,7 +718,8 @@ class Constant {
         isDense: true,
         filled: true,
         fillColor: isDark ? AppThemeData.grey1000 : AppThemeData.grey50,
-        contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+        contentPadding:
+            const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
         disabledBorder: OutlineInputBorder(
           borderRadius: const BorderRadius.all(Radius.circular(100)),
           borderSide: BorderSide(
@@ -707,7 +758,8 @@ class Constant {
         ),
       );
     } catch (e, stack) {
-      developer.log("Error in DefaultInputDecoration", error: e, stackTrace: stack);
+      developer.log("Error in DefaultInputDecoration",
+          error: e, stackTrace: stack);
       return const InputDecoration(
         hintText: "Select time",
         border: OutlineInputBorder(),
@@ -742,11 +794,16 @@ class Constant {
     return keywords.toSet().toList();
   }
 
-  static double haversineDistanceKm(double lat1, double lon1, double lat2, double lon2) {
+  static double haversineDistanceKm(
+      double lat1, double lon1, double lat2, double lon2) {
     const R = 6371.0;
     final dLat = (lat2 - lat1) * pi / 180.0;
     final dLon = (lon2 - lon1) * pi / 180.0;
-    final a = sin(dLat / 2) * sin(dLat / 2) + cos(lat1 * pi / 180.0) * cos(lat2 * pi / 180.0) * sin(dLon / 2) * sin(dLon / 2);
+    final a = sin(dLat / 2) * sin(dLat / 2) +
+        cos(lat1 * pi / 180.0) *
+            cos(lat2 * pi / 180.0) *
+            sin(dLon / 2) *
+            sin(dLon / 2);
     final c = 2 * atan2(sqrt(a), sqrt(1 - a));
     return R * c;
   }
@@ -765,27 +822,42 @@ class Constant {
     return int.tryParse(m) ?? 0;
   }
 
-  static Future<void> updateEtaFromDriverLocation({required String driverId, required double driverLat, required double driverLng, double avgKmph = 30.0}) async {
+  static Future<void> updateEtaFromDriverLocation(
+      {required String driverId,
+      required double driverLat,
+      required double driverLng,
+      double avgKmph = 30.0}) async {
     try {
       // DRIVER DOC
-      final driverDoc = await FirebaseFirestore.instance.collection(CollectionName.driver).doc(driverId).get();
+      final driverDoc = await FirebaseFirestore.instance
+          .collection(CollectionName.driver)
+          .doc(driverId)
+          .get();
       if (!driverDoc.exists || driverDoc.data() == null) {
         if (kDebugMode) {
-          print('updateEtaFromDriverLocation: driver doc not found for $driverId');
+          print(
+              'updateEtaFromDriverLocation: driver doc not found for $driverId');
         }
         return;
       }
       final driverData = DriverUserModel.fromJson(driverDoc.data()!);
-      final orderId = (driverData.activeOrderIds != null && driverData.activeOrderIds!.isNotEmpty) ? driverData.activeOrderIds!.first.toString() : '';
+      final orderId = (driverData.activeOrderIds != null &&
+              driverData.activeOrderIds!.isNotEmpty)
+          ? driverData.activeOrderIds!.first.toString()
+          : '';
       if (orderId.isEmpty) {
         if (kDebugMode) {
-          print('updateEtaFromDriverLocation: driver $driverId has no active orderId');
+          print(
+              'updateEtaFromDriverLocation: driver $driverId has no active orderId');
         }
         return;
       }
 
       // ORDER DOC
-      final orderSnap = await FirebaseFirestore.instance.collection(CollectionName.orders).doc(orderId).get();
+      final orderSnap = await FirebaseFirestore.instance
+          .collection(CollectionName.orders)
+          .doc(orderId)
+          .get();
       if (!orderSnap.exists || orderSnap.data() == null) {
         if (kDebugMode) {
           print('updateEtaFromDriverLocation: order $orderId not found');
@@ -798,15 +870,21 @@ class Constant {
       final vendorLoc = orderData.vendorAddress?.location;
       final customerLoc = orderData.customerAddress?.location;
 
-      if (vendorLoc == null || vendorLoc.latitude == null || vendorLoc.longitude == null) {
+      if (vendorLoc == null ||
+          vendorLoc.latitude == null ||
+          vendorLoc.longitude == null) {
         if (kDebugMode) {
-          print('updateEtaFromDriverLocation: vendor location missing for order $orderId');
+          print(
+              'updateEtaFromDriverLocation: vendor location missing for order $orderId');
         }
         return;
       }
-      if (customerLoc == null || customerLoc.latitude == null || customerLoc.longitude == null) {
+      if (customerLoc == null ||
+          customerLoc.latitude == null ||
+          customerLoc.longitude == null) {
         if (kDebugMode) {
-          print('updateEtaFromDriverLocation: customer location missing for order $orderId');
+          print(
+              'updateEtaFromDriverLocation: customer location missing for order $orderId');
         }
         return;
       }
@@ -821,13 +899,18 @@ class Constant {
         print('updateEtaFromDriverLocation: order=$orderId status=$status');
       }
       if (kDebugMode) {
-        print('  driver=($driverLat, $driverLng), vendor=($vendorLat, $vendorLng), customer=($custLat, $custLng)');
+        print(
+            '  driver=($driverLat, $driverLng), vendor=($vendorLat, $vendorLng), customer=($custLat, $custLng)');
       }
 
       // PREP MINUTES
       int prepMinutes = 0;
-      if (orderData.estimatedDeliveryTime != null && orderData.estimatedDeliveryTime!.prepMinutes != null && orderData.estimatedDeliveryTime!.prepMinutes!.isNotEmpty) {
-        prepMinutes = int.tryParse(orderData.estimatedDeliveryTime!.prepMinutes.toString()) ?? 0;
+      if (orderData.estimatedDeliveryTime != null &&
+          orderData.estimatedDeliveryTime!.prepMinutes != null &&
+          orderData.estimatedDeliveryTime!.prepMinutes!.isNotEmpty) {
+        prepMinutes = int.tryParse(
+                orderData.estimatedDeliveryTime!.prepMinutes.toString()) ??
+            0;
       } else {
         if (orderData.items != null && orderData.items!.isNotEmpty) {
           for (final item in orderData.items!) {
@@ -842,33 +925,45 @@ class Constant {
       int vendorToCustomerMin = 0;
 
       // BEFORE PICKUP
-      if (status == OrderStatus.orderAccepted || status == OrderStatus.driverAssigned || status == OrderStatus.driverAccepted || status == OrderStatus.orderOnReady) {
-        final d2vKm = haversineDistanceKm(driverLat, driverLng, vendorLat, vendorLng);
-        driverToVendorMin = estimateMinutesByDistanceKm(d2vKm, avgKmph: avgKmph);
+      if (status == OrderStatus.orderAccepted ||
+          status == OrderStatus.driverAssigned ||
+          status == OrderStatus.driverAccepted ||
+          status == OrderStatus.orderOnReady) {
+        final d2vKm =
+            haversineDistanceKm(driverLat, driverLng, vendorLat, vendorLng);
+        driverToVendorMin =
+            estimateMinutesByDistanceKm(d2vKm, avgKmph: avgKmph);
         if (driverToVendorMin == 0 && d2vKm > 0) driverToVendorMin = 1;
 
-        final v2cKm = haversineDistanceKm(vendorLat, vendorLng, custLat, custLng);
-        vendorToCustomerMin = estimateMinutesByDistanceKm(v2cKm, avgKmph: avgKmph);
+        final v2cKm =
+            haversineDistanceKm(vendorLat, vendorLng, custLat, custLng);
+        vendorToCustomerMin =
+            estimateMinutesByDistanceKm(v2cKm, avgKmph: avgKmph);
         if (vendorToCustomerMin == 0 && v2cKm > 0) vendorToCustomerMin = 1;
 
         if (kDebugMode) {
-          print('  BEFORE_PICKUP: d2vKm=$d2vKm → $driverToVendorMin min, v2cKm=$v2cKm → $vendorToCustomerMin min');
+          print(
+              '  BEFORE_PICKUP: d2vKm=$d2vKm → $driverToVendorMin min, v2cKm=$v2cKm → $vendorToCustomerMin min');
         }
       }
       // AFTER PICKUP
       else if (status == OrderStatus.driverPickup) {
         driverToVendorMin = 0;
 
-        final d2cKm = haversineDistanceKm(driverLat, driverLng, custLat, custLng);
-        vendorToCustomerMin = estimateMinutesByDistanceKm(d2cKm, avgKmph: avgKmph);
+        final d2cKm =
+            haversineDistanceKm(driverLat, driverLng, custLat, custLng);
+        vendorToCustomerMin =
+            estimateMinutesByDistanceKm(d2cKm, avgKmph: avgKmph);
         if (vendorToCustomerMin == 0 && d2cKm > 0) vendorToCustomerMin = 1;
 
         if (kDebugMode) {
-          print('  AFTER_PICKUP: d2cKm=$d2cKm → $vendorToCustomerMin min (driver→customer)');
+          print(
+              '  AFTER_PICKUP: d2cKm=$d2cKm → $vendorToCustomerMin min (driver→customer)');
         }
       } else {
         if (kDebugMode) {
-          print('updateEtaFromDriverLocation: status $status not ETA-tracked for order $orderId');
+          print(
+              'updateEtaFromDriverLocation: status $status not ETA-tracked for order $orderId');
         }
         return;
       }
@@ -884,10 +979,13 @@ class Constant {
 
       orderData.estimatedDeliveryTime ??= ETAModel();
       orderData.estimatedDeliveryTime!.prepMinutes = prepMinutes.toString();
-      orderData.estimatedDeliveryTime!.driverToVendorMinutes = driverToVendorMin.toString();
-      orderData.estimatedDeliveryTime!.vendorToCustomerMinutes = vendorToCustomerMin.toString();
+      orderData.estimatedDeliveryTime!.driverToVendorMinutes =
+          driverToVendorMin.toString();
+      orderData.estimatedDeliveryTime!.vendorToCustomerMinutes =
+          vendorToCustomerMin.toString();
       orderData.estimatedDeliveryTime!.totalMinutes = total.toString();
-      orderData.estimatedDeliveryTime!.estimatedDeliveryAt = Timestamp.fromDate(estimatedAt);
+      orderData.estimatedDeliveryTime!.estimatedDeliveryAt =
+          Timestamp.fromDate(estimatedAt);
       orderData.estimatedDeliveryTime!.lastUpdated = Timestamp.now();
 
       await FireStoreUtils.updateOrder(orderData);
@@ -908,9 +1006,12 @@ class Constant {
       loc.PermissionStatus permissionStatus = await location.hasPermission();
       bool serviceEnabled = await location.serviceEnabled();
 
-      print("Permission Status: $permissionStatus, Service Enabled: $serviceEnabled");
+      print(
+          "Permission Status: $permissionStatus, Service Enabled: $serviceEnabled");
 
-      if ((permissionStatus == loc.PermissionStatus.granted || permissionStatus == loc.PermissionStatus.grantedLimited) && serviceEnabled) {
+      if ((permissionStatus == loc.PermissionStatus.granted ||
+              permissionStatus == loc.PermissionStatus.grantedLimited) &&
+          serviceEnabled) {
         // Permission granted and service enabled
         return true;
       }
@@ -918,7 +1019,8 @@ class Constant {
       // Permission denied forever
       else if (permissionStatus == loc.PermissionStatus.deniedForever) {
         ShowToastDialog.showToast(
-          "Location permission is permanently denied. Please enable it from app settings.".tr,
+          "Location permission is permanently denied. Please enable it from app settings."
+              .tr,
         );
         return false;
       }
@@ -967,7 +1069,8 @@ class Constant {
     }
 
     if (status.isPermanentlyDenied) {
-      ShowToastDialog.showToast("Please enable storage permission from settings".tr);
+      ShowToastDialog.showToast(
+          "Please enable storage permission from settings".tr);
       await openAppSettings();
       return false;
     }
@@ -975,7 +1078,9 @@ class Constant {
     return false;
   }
 
-  static Future<List<LatLng>> fetchGoogleRoute(PointLatLng origin, PointLatLng destination, bool forceReroute, {List<PointLatLng> waypoints = const []}) async {
+  static Future<List<LatLng>> fetchGoogleRoute(
+      PointLatLng origin, PointLatLng destination, bool forceReroute,
+      {List<PointLatLng> waypoints = const []}) async {
     final url = Uri.parse(
       "https://routes.googleapis.com/directions/v2:computeRoutes",
     );
@@ -996,7 +1101,8 @@ class Constant {
         headers: {
           "Content-Type": "application/json",
           "X-Goog-Api-Key": Constant.mapAPIKey,
-          "X-Goog-FieldMask": "routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline",
+          "X-Goog-FieldMask":
+              "routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline",
         },
         body: jsonEncode({
           "origin": {
@@ -1020,10 +1126,14 @@ class Constant {
 
           "travelMode": "DRIVE",
           // 🔥 BEST TRAFFIC MODE
-          "routingPreference": forceReroute ? "TRAFFIC_AWARE" : "TRAFFIC_UNAWARE",
+          "routingPreference":
+              forceReroute ? "TRAFFIC_AWARE" : "TRAFFIC_UNAWARE",
 
           // 🔥 REQUIRED FOR SMART ETA
-          "departureTime": DateTime.now().add(Duration(seconds: 10)).toUtc().toIso8601String(), // 🔥 Choose based on your use case
+          "departureTime": DateTime.now()
+              .add(Duration(seconds: 10))
+              .toUtc()
+              .toIso8601String(), // 🔥 Choose based on your use case
           "polylineQuality": "HIGH_QUALITY",
           "computeAlternativeRoutes": false
         }));
@@ -1033,7 +1143,8 @@ class Constant {
       final data = jsonDecode(response.body);
 
       if (data['routes'] != null && data['routes'].isNotEmpty) {
-        final encodedPolyline = data['routes'][0]['polyline']['encodedPolyline'];
+        final encodedPolyline =
+            data['routes'][0]['polyline']['encodedPolyline'];
 
         final decoded = decodePolyline(encodedPolyline);
 
@@ -1060,10 +1171,12 @@ class Constant {
   static Future<void> awardRewardPointsIfEligible(OrderModel orderModel) async {
     try {
       if (orderModel.pointsAwarded == true) {
-        developer.log("Reward: already awarded for order ${orderModel.id}, skipping.");
+        developer.log(
+            "Reward: already awarded for order ${orderModel.id}, skipping.");
         return;
       }
-      if (orderModel.customerId == null || orderModel.customerId!.isEmpty) return;
+      if (orderModel.customerId == null || orderModel.customerId!.isEmpty)
+        return;
 
       final setting = await FireStoreUtils.getRewardSetting();
       if (setting == null) {
@@ -1083,7 +1196,8 @@ class Constant {
 
       final orderTotal = double.tryParse(orderModel.totalAmount ?? '0') ?? 0.0;
       if (orderTotal < setting.minOrderAmountDouble) {
-        developer.log("Reward: order total $orderTotal < min ${setting.minOrderAmountDouble}, skipping.");
+        developer.log(
+            "Reward: order total $orderTotal < min ${setting.minOrderAmountDouble}, skipping.");
         return;
       }
 
@@ -1094,7 +1208,8 @@ class Constant {
       );
       if (ok) {
         orderModel.pointsAwarded = true;
-        developer.log("Reward: credited $points points to ${orderModel.customerId} for order ${orderModel.id}");
+        developer.log(
+            "Reward: credited $points points to ${orderModel.customerId} for order ${orderModel.id}");
       }
     } catch (e, s) {
       developer.log("Reward: award failed", error: e, stackTrace: s);
@@ -1112,5 +1227,4 @@ class Constant {
       name: 'wallet.settlement',
     );
   }
-
 }
